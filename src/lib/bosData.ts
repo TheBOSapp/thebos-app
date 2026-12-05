@@ -7,6 +7,44 @@ import { canonical } from "@/lib/merge";
 
 export type Docs = Record<string, string>;
 
+/**
+ * With a confidential folder these parts of a company are stored apart:
+ * "full" – this account can open that folder, "hidden" – it cannot.
+ */
+export type Split = "full" | "hidden" | undefined;
+
+const LISTS = ["bd", "je", "acc", "inv", "rc", "ed", "ob"];
+const NUMBERS = ["cash", "ar", "ap", "assets", "liab"];
+const MONTHS = ["rev", "cost"];
+export const CONFIDENTIAL = [...MONTHS, ...NUMBERS, ...LISTS];
+const empty = (key: string): unknown => (MONTHS.includes(key) ? Array(12).fill(0) : NUMBERS.includes(key) ? 0 : []);
+
+type Data = Record<string, unknown>;
+const record = (v: unknown): Data => (v && typeof v === "object" ? (v as Data) : {});
+
+/** `snap` holds bos.html's fingerprints of every section; they travel with their section. */
+function divide(biz: unknown): { open: Data; secret: Data; snap: Data } {
+  const open: Data = { ...record(biz) };
+  const secret: Data = {};
+  const snap: Data = {};
+  const openSnap: Data = { ...record(open["snap"]) };
+  for (const key of CONFIDENTIAL) {
+    if (key in open) secret[key] = open[key];
+    if (key in openSnap) snap[key] = openSnap[key];
+    delete open[key];
+    delete openSnap[key];
+  }
+  if ("snap" in open) open["snap"] = openSnap;
+  return { open, secret, snap };
+}
+
+function combine(open: Data, secret: Data, snap: Data): Data {
+  const biz: Data = { ...open, ...secret };
+  for (const key of CONFIDENTIAL) if (!(key in biz)) biz[key] = empty(key);
+  if (Object.keys(snap).length || "snap" in open) biz["snap"] = { ...record(open["snap"]), ...snap };
+  return biz;
+}
+
 const STATE = "awbos1";
 const LIST = "awlist";
 const ACCOUNTS = "awacc";
@@ -48,7 +86,7 @@ function parse<T>(storage: Storage, key: string): T | null {
 
 const shareable = (b: Biz) => !!b && !!b.biz && b.id !== undefined && b.id !== null && b.mode !== "demo";
 
-export function readDocs(storage: Storage): { docs: Docs; mayDelete: (docId: string) => boolean } {
+export function readDocs(storage: Storage, split?: Split): { docs: Docs; mayDelete: (docId: string) => boolean } {
   const docs: Docs = {};
   const list = parse<Biz[]>(storage, LIST);
   const state = parse<Biz>(storage, STATE);
@@ -56,7 +94,13 @@ export function readDocs(storage: Storage): { docs: Docs; mayDelete: (docId: str
     if (!shareable(entry)) continue;
     // `awbos1` is written first, so it is the fresher copy of the open business.
     const current = state && shareable(state) && String(state.id) === String(entry.id) ? state : entry;
-    docs[`biz/${entry.id}`] = canonical({ id: current.id, biz: current.biz, setup: !!current.setup });
+    let biz = current.biz;
+    if (split) {
+      const parts = divide(biz);
+      biz = parts.open;
+      if (split === "full") docs[`sec/${entry.id}`] = canonical({ id: current.id, data: parts.secret, snap: parts.snap });
+    }
+    docs[`biz/${entry.id}`] = canonical({ id: current.id, biz, setup: !!current.setup });
   }
   const accounts = parse<Accounts>(storage, ACCOUNTS);
   for (const account of accounts?.list ?? []) {
@@ -67,6 +111,7 @@ export function readDocs(storage: Storage): { docs: Docs; mayDelete: (docId: str
 
   // A record is deleted in the cloud only when its absence here can be trusted.
   const mayDelete = (docId: string) => {
+    // Confidential records ("sec/") are never deleted by absence.
     if (docId.startsWith("biz/")) return Array.isArray(list) && list.length < LIST_LIMIT;
     if (docId.startsWith("acc/")) return Array.isArray(accounts?.list);
     return docId.startsWith("kv/");
@@ -74,15 +119,46 @@ export function readDocs(storage: Storage): { docs: Docs; mayDelete: (docId: str
   return { docs, mayDelete };
 }
 
-export function writeDoc(storage: Storage, docId: string, value: string | null): void {
+/** Removes confidential parts from this device, for an account that has lost access to them. */
+export function scrubConfidential(storage: Storage): void {
+  const clean = (b: Biz) => {
+    if (!shareable(b)) return b;
+    const parts = divide(b.biz);
+    return { ...b, biz: combine(parts.open, {}, {}) };
+  };
+  const list = parse<Biz[]>(storage, LIST);
+  if (Array.isArray(list)) storage.setItem(LIST, JSON.stringify(list.map(clean)));
+  const state = parse<Biz>(storage, STATE);
+  if (state) storage.setItem(STATE, JSON.stringify(clean(state)));
+}
+
+/** Replaces the confidential parts of a company already on this device; false if the company is not here yet. */
+function writeSecret(storage: Storage, name: string, value: string): boolean {
+  const next = JSON.parse(value) as { data: Data; snap: Data };
+  const apply = (b: Biz) => {
+    const parts = divide(b.biz);
+    return { ...b, biz: combine(parts.open, next.data, next.snap) };
+  };
+  const list = parse<Biz[]>(storage, LIST) ?? [];
+  const at = list.findIndex((b) => String(b.id) === name);
+  if (at < 0) return false;
+  list[at] = apply(list[at]!);
+  const state = parse<Biz>(storage, STATE);
+  if (state && String(state.id) === name && state.mode !== "demo") storage.setItem(STATE, JSON.stringify(apply(state)));
+  storage.setItem(LIST, JSON.stringify(list));
+  return true;
+}
+
+/** False when the record could not be placed yet. */
+export function writeDoc(storage: Storage, docId: string, value: string | null, split?: Split): boolean {
   const slash = docId.indexOf("/");
   const kind = docId.slice(0, slash);
   const name = docId.slice(slash + 1);
   if (kind === "kv") {
-    if (!isSharedKey(name)) return;
+    if (!isSharedKey(name)) return true;
     if (value === null) storage.removeItem(name);
     else storage.setItem(name, value);
-    return;
+    return true;
   }
   if (kind === "acc") {
     const accounts = parse<Accounts>(storage, ACCOUNTS) ?? { list: [], last: null };
@@ -97,9 +173,10 @@ export function writeDoc(storage: Storage, docId: string, value: string | null):
       else accounts.list.push(next);
     }
     storage.setItem(ACCOUNTS, JSON.stringify(accounts));
-    return;
+    return true;
   }
-  if (kind !== "biz") return;
+  if (kind === "sec") return value !== null && split === "full" && writeSecret(storage, name, value);
+  if (kind !== "biz") return true;
   const list = parse<Biz[]>(storage, LIST) ?? [];
   const state = parse<Biz>(storage, STATE);
   const at = list.findIndex((b) => String(b.id) === name);
@@ -109,11 +186,16 @@ export function writeDoc(storage: Storage, docId: string, value: string | null):
     if (open) storage.removeItem(STATE);
   } else {
     const next = JSON.parse(value) as { id: number | string; biz: unknown; setup: boolean };
+    if (split) {
+      const mine = divide((open ? state : list[at])?.biz);
+      next.biz = combine(divide(next.biz).open, mine.secret, mine.snap);
+    }
     if (at >= 0) list[at] = { ...list[at], biz: next.biz, setup: next.setup };
     else list.push({ mode: "own", biz: next.biz, setup: next.setup, id: next.id, role: null, panel: "fin" });
     if (open) storage.setItem(STATE, JSON.stringify({ ...state, biz: next.biz, setup: next.setup }));
   }
   storage.setItem(LIST, JSON.stringify(list));
+  return true;
 }
 
 export function listBusinesses(storage: Storage): { docId: string; name: string; value: string }[] {

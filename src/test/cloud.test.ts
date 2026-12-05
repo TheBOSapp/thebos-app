@@ -173,3 +173,77 @@ describe("photos outside localStorage", () => {
     expect(record.value!.length < 300).toBe(true);
   });
 });
+
+describe("confidential folder", () => {
+  beforeEach(() => localStorage.clear());
+  const company = JSON.stringify([{ id: 7, mode: "own", biz: { name: "F", cash: 500, inv: [{ id: "FV1" }], tasks: [], snap: { cash: 1, tasks: 2 } } }]);
+  const biz = () => (JSON.parse(localStorage.getItem("awlist")!) as { biz: { cash: number; inv: unknown[]; name: string } }[])[0]!.biz;
+
+  function setup() {
+    const main = fakeCloud();
+    const secret = fakeCloud();
+    const state = { refused: false };
+    const guarded: RecordStore = {
+      list: async () => {
+        if (state.refused) throw Object.assign(new Error("403"), { status: 403 });
+        return secret.list();
+      },
+      write: secret.write,
+    };
+    const run = (vault: ReturnType<typeof memoryStore>, owner = false) =>
+      syncWorkspace({ store: main, storage: localStorage, vault, workspaceId: "w", mayApply: () => true, confidential: { open: () => guarded, owner } });
+    const enable = () => main.write(recordFileName("cfg/confidential"), { key: "cfg/confidential", value: '{"driveId":"d","folderId":"s"}', changedAt: "" }, null);
+    const texts = async (s: RecordStore) => (await Promise.all((await s.list()).map((e) => e.read()))).map((r) => r!.value).join("");
+    return { main, secret, state, run, enable, texts };
+  }
+
+  it("moves finances apart, hides them without access and keeps them with access", async () => {
+    const t = setup();
+    const owner = memoryStore();
+    const member = memoryStore();
+    const accountant = memoryStore();
+    localStorage.setItem(OWNER_KEY, "w");
+    localStorage.setItem("awlist", company);
+    await t.run(owner, true);
+    const ownerCopy = company;
+    await t.enable();
+    await t.run(owner, true);
+    expect(await t.texts(t.main)).not.toContain("FV1");
+    expect(await t.texts(t.secret)).toContain("FV1");
+    expect(biz().cash).toBe(500);
+
+    // an employee who had the data before loses it, and cannot damage it
+    localStorage.setItem("awlist", ownerCopy);
+    t.state.refused = true;
+    await t.run(member);
+    expect(biz().cash).toBe(0);
+    expect(biz().inv.length).toBe(0);
+    const edited = JSON.parse(localStorage.getItem("awlist")!);
+    edited[0].biz.name = "G";
+    localStorage.setItem("awlist", JSON.stringify(edited));
+    await t.run(member);
+
+    // a new device with access gets everything
+    t.state.refused = false;
+    localStorage.setItem("awlist", "[]");
+    await t.run(accountant);
+    expect(biz().cash).toBe(500);
+    expect(biz().inv.length).toBe(1);
+    expect(biz().name).toBe("G");
+    await t.run(accountant);
+    expect(await t.texts(t.secret)).toContain("FV1");
+    expect(await t.texts(t.main)).not.toContain("FV1");
+  });
+
+  it("never wipes the owner's data when the folder cannot be opened", async () => {
+    const t = setup();
+    localStorage.setItem(OWNER_KEY, "w");
+    localStorage.setItem("awlist", company);
+    await t.enable();
+    t.state.refused = true;
+    let failed = false;
+    await t.run(memoryStore(), true).catch(() => (failed = true));
+    expect(failed).toBe(true);
+    expect(biz().cash).toBe(500);
+  });
+});

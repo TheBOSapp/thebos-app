@@ -8,7 +8,8 @@ const STEPS: { title: string; items: string[] }[] = [
       "OneDrive: na onedrive.com otwórz folder „The BOS - nazwa firmy” → Udostępnij → wpisz e-maile pracowników → „Może edytować”.",
       "SharePoint: otwórz witrynę → Ustawienia → Uprawnienia witryny → dodaj pracowników jako członków.",
       "Wróć do aplikacji → „Kod i link zaproszenia” i wyślij pracownikom.",
-      "Udostępniaj tylko zaufanym osobom: kto ma dostęp do folderu firmy, może czytać i zmieniać wszystkie jej dane.",
+      "Udostępniaj tylko zaufanym osobom: kto ma dostęp do folderu firmy, może czytać i zmieniać wszystkie dane, które w nim są.",
+      "Finanse, faktury i kadry: panel konta (przy wybranej firmie) → „Włącz folder poufny”, a potem udostępnij folder „The BOS - POUFNE” tylko np. księgowej.",
     ],
   },
   {

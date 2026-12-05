@@ -40,3 +40,4 @@ use the editor.
 - With the user's approval, `public/bos.html` may be edited; keep changes additive (the `v40`–`v42` blocks before `</body>`) where possible. Why: easy to review or carry into a new app version.
 
 - Photos/attachments: large base64 data URLs in `awbos1`/`awlist` are stored in IndexedDB (`src/lib/blobs.ts`); localStorage and cloud records keep `bosblob:<hash>`. `public/mod/storage.js` must stay the first script of `bos.html`. Photos sync as immutable `blob-*.json` files.
+- Confidential folder: `cfg/confidential` in the company store points to a second folder; keys in `CONFIDENTIAL` (src/lib/bosData.ts) live there as `sec/<id>`. New finance/HR keys in bos.html must be added to that list. `public/mod/confidential.js` is the last script and hides those panels.

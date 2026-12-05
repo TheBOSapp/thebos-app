@@ -185,6 +185,7 @@ export function OrganizationManager({ session }: { session: CloudSession }) {
 
       {section === "list" && (
         <div className="space-y-2">
+          <ConfidentialBox session={session} busy={busy} run={run} />
           {profile.organizations.map((o) => (
             <div key={o.id} className="rounded-lg border p-3 text-sm">
               <div className="flex items-start justify-between gap-2">
@@ -310,6 +311,50 @@ export function OrganizationManager({ session }: { session: CloudSession }) {
       {consent && <button className={`${primary} w-full`} onClick={() => void session.signInAgain(consent)}>Nadaj dostęp</button>}
       {busy && <p className="text-xs text-muted-foreground">Pracuję…</p>}
     </section>
+  );
+}
+
+function ConfidentialBox({ session, busy, run }: { session: CloudSession; busy: boolean; run: (action: () => Promise<unknown>) => Promise<void> }) {
+  const organization = session.workspace.organization;
+  if (!organization || organization.mode === "server") return null;
+  const state = session.confidential;
+  const owner = organization.role === "owner";
+  if (!state && !owner) return null;
+  return (
+    <div className="space-y-2 rounded-lg border p-3 text-sm">
+      <b>Dane poufne: finanse i kadry</b>
+      {!state && (
+        <>
+          <p className="text-xs text-muted-foreground">
+            Teraz każdy z dostępem do folderu firmy widzi też finanse, faktury, rekrutację i dokumenty kadrowe. Możesz przenieść je do osobnego folderu.
+          </p>
+          <button
+            className={`${secondary} w-full`}
+            disabled={busy}
+            onClick={() => {
+              if (window.confirm("Przenieść finanse, faktury i dane kadrowe do osobnego folderu? Najpierw upewnij się, że wszyscy mają najnowszą wersję aplikacji.")) {
+                void run(() => session.enableConfidential());
+              }
+            }}
+          >
+            Włącz folder poufny
+          </button>
+        </>
+      )}
+      {state?.split === "full" && (
+        <>
+          <p className="text-xs text-muted-foreground">
+            Włączone. Folder „The BOS - POUFNE” udostępnij w Microsoft 365 (z prawem edycji) tylko osobom, które mają widzieć te dane, np. księgowej. Starsze wersje plików w historii OneDrive folderu firmy mogą jeszcze zawierać te dane.
+          </p>
+          {state.folder.webUrl && (
+            <a className="text-xs underline" href={state.folder.webUrl} target="_blank" rel="noreferrer">Otwórz folder poufny w OneDrive</a>
+          )}
+        </>
+      )}
+      {state?.split === "hidden" && (
+        <p className="text-xs text-muted-foreground">Finanse, faktury i dane kadrowe tej firmy są ukryte dla Twojego konta. Jeśli ich potrzebujesz, poproś właściciela o udostępnienie folderu poufnego.</p>
+      )}
+    </div>
   );
 }
 

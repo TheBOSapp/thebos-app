@@ -2,7 +2,7 @@
 // which workspace is on screen and how it is synchronised.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AccountInfo } from "@azure/msal-browser";
-import { isDataKey } from "@/lib/bosData";
+import { isDataKey, readDocs } from "@/lib/bosData";
 import {
   captureInvite,
   clearInvite,
@@ -15,7 +15,7 @@ import {
   type UserProfile,
   type Workspace,
 } from "@/lib/cloudCore";
-import { openProfile, pairNewDevice, recordStore, updateProfile } from "@/lib/cloudStore";
+import { confidentialStore, createConfidentialFolder, openProfile, pairNewDevice, recordFileName, recordStore, updateProfile } from "@/lib/cloudStore";
 import { createBlobs } from "@/lib/blobs";
 import { idbStore, OWNER_KEY, storageOwner, switchStorage, type KeyValue } from "@/lib/localVault";
 import {
@@ -27,7 +27,7 @@ import {
   MICROSOFT_CLIENT_ID,
   SignInRequiredError,
 } from "@/lib/microsoft";
-import { pendingCount, syncWorkspace } from "@/lib/microsoftSync";
+import { CONFIDENTIAL_KEY, confidentialState, pendingCount, syncWorkspace, type ConfidentialState } from "@/lib/microsoftSync";
 
 export type SyncStatus = "local" | "offline" | "syncing" | "synced" | "signin" | "error";
 export type View =
@@ -113,6 +113,7 @@ export function useCloudSession() {
   const [pending, setPending] = useState(0);
   const [incoming, setIncoming] = useState(0);
   const [invite, setInvite] = useState("");
+  const [confidential, setConfidential] = useState<ConfidentialState | null>(null);
 
   const frame = useRef<HTMLIFrameElement>(null);
   const accountRef = useRef<AccountInfo | null>(null);
@@ -154,6 +155,11 @@ export function useCloudSession() {
     setProfile(next);
   };
 
+  /** bos.html hides the sections this account may not see (public/mod/confidential.js). */
+  const hide = (state: ConfidentialState | null) => {
+    (window as unknown as { __bosHidden?: boolean }).__bosHidden = state?.split === "hidden";
+  };
+
   const report = (error: unknown) => {
     console.error(error);
     if (error instanceof SignInRequiredError) {
@@ -177,7 +183,13 @@ export function useCloudSession() {
       vault: vault(),
       workspaceId: ws.id,
       mayApply: () => !frame.current,
+      confidential:
+        ws.organization && ws.organization.mode !== "server"
+          ? { open: (folder) => confidentialStore(who, folder), owner: ws.organization.role === "owner" }
+          : undefined,
     });
+    const state = await confidentialState(vault(), ws.id);
+    setConfidential(state ?? null);
     setIncoming(result.incoming);
     setPending(result.pending);
     setStatus("synced");
@@ -202,6 +214,9 @@ export function useCloudSession() {
       throw error;
     }
     await prepareBlobs();
+    const state = (await confidentialState(vault(), ws.id)) ?? null;
+    setConfidential(state);
+    hide(state);
     workspaceRef.current = ws;
     setWorkspace(ws);
     setIncoming(0);
@@ -214,6 +229,7 @@ export function useCloudSession() {
       setStatus("local");
     }
     await prepareBlobs(); // photos that have just arrived
+    hide((await confidentialState(vault(), ws.id)) ?? null);
     setView({ kind: "app" });
     setMounted(true);
   };
@@ -358,6 +374,38 @@ export function useCloudSession() {
     configured: !!MICROSOFT_CLIENT_ID,
     view, account, profile, workspace, mounted, status, problem, scopes, pending, incoming, invite, frame,
     refresh,
+    confidential,
+    /** Owner only: moves finances and personnel records into a folder shared separately. */
+    enableConfidential: () =>
+      exclusive(async () => {
+        const who = accountRef.current!;
+        const ws = workspaceRef.current;
+        const organization = ws.organization!;
+        if (!navigator.onLine) throw new Error("Ta operacja wymaga internetu.");
+        await closeApp();
+        try {
+          await synchronise(who, ws); // everything current before it is divided
+          const folder = await createConfidentialFolder(who, organization);
+          const store = recordStore(who, ws);
+          const name = recordFileName(CONFIDENTIAL_KEY);
+          if (!(await store.list()).some((e) => e.name === name)) {
+            // The confidential copies go first; only then are other devices told to divide the data.
+            const other = confidentialStore(who, folder);
+            const there = new Set((await other.list()).map((e) => e.name));
+            const { docs } = readDocs(localStorage, "full");
+            for (const [key, value] of Object.entries(docs)) {
+              if (key.startsWith("sec/") && !there.has(recordFileName(key))) {
+                await other.write(recordFileName(key), { key, value, changedAt: new Date().toISOString() }, null);
+              }
+            }
+            await store.write(name, { key: CONFIDENTIAL_KEY, value: JSON.stringify(folder), changedAt: new Date().toISOString() }, null);
+          }
+          await synchronise(who, ws);
+        } finally {
+          await prepareBlobs();
+          setMounted(true);
+        }
+      }),
     login: async () => {
       localStorage.removeItem(LOCAL_FLAG);
       await loginMicrosoft();

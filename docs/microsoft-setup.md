@@ -70,6 +70,19 @@ Potrzebny jest katalog Microsoft Entra (ma go każda firma z Microsoft 365; pryw
 3. **Aktywna przestrzeń** przełącza między **Konto osobiste** a firmami. Na ekranie startowym BOS po naciśnięciu „The BOS” widać **Firmy w tej przestrzeni**.
 4. **Opuść firmę** usuwa ją z Twojej listy (pliki firmy zostają).
 
+## Folder poufny (finanse i kadry)
+
+Właściciel firmy (OneDrive lub SharePoint): wybierz firmę jako aktywną przestrzeń → „Włącz folder poufny”.
+Obok folderu firmy powstaje „The BOS - POUFNE - …”. Udostępnij go („Może edytować”) tylko osobom, które mają widzieć:
+przychody i koszty, gotówkę, należności i zobowiązania, budżet, księgowania, faktury, rekrutację, dokumenty kadrowe i onboarding.
+Pozostali nie dostają tych danych, a sekcje są u nich ukryte.
+
+- Wcześniej wszyscy powinni zaktualizować aplikację.
+- Historia wersji plików w folderze firmy może nadal zawierać starsze dane.
+- Nie są rozdzielane: stawki i budżety zapisane w projektach, dziennik zdarzeń oraz pliki dodane w innych sekcjach.
+- Co ktoś bez dostępu sam wpisze w ukrytych obszarach (np. fakturę z rozliczenia projektu), zostaje tylko na jego urządzeniu.
+- Folderu poufnego nie można na razie wyłączyć z poziomu aplikacji.
+
 ## Ważne ograniczenia
 
 - Kod nowego urządzenia to blokada w aplikacji, a nie zabezpieczenie po stronie Microsoft. Włącz na kontach **weryfikację dwuetapową (MFA)**.

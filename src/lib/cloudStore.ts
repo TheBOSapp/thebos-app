@@ -20,7 +20,8 @@ export interface DriveItem {
   name: string;
   eTag?: string;
   folder?: Record<string, unknown>;
-  parentReference?: { driveId?: string };
+  webUrl?: string;
+  parentReference?: { driveId?: string; id?: string };
   "@microsoft.graph.downloadUrl"?: string;
 }
 
@@ -168,7 +169,14 @@ async function ensureFolder(account: AccountInfo, parentPath: string, name: stri
   }
 }
 
-function graphStore(account: AccountInfo, organization: Organization | null): RecordStore {
+/** A second company folder, shared only with people who may see finances and personnel matters. */
+export interface ConfidentialFolder {
+  driveId: string;
+  folderId: string;
+  webUrl?: string | undefined;
+}
+
+function graphStore(account: AccountInfo, organization: Pick<Organization, "driveId" | "folderId"> | null): RecordStore {
   const scopes = organization ? SHARED_SCOPES : LOGIN_SCOPES;
   const root = organization ? `/drives/${enc(organization.driveId!)}/items/${enc(organization.folderId!)}` : APPROOT;
   const folderName = organization ? SHARED_DATA_FOLDER : DATA_FOLDER;
@@ -271,6 +279,26 @@ export function serverStore(account: AccountInfo, serverUrl: string): RecordStor
 export function recordStore(account: AccountInfo, workspace: Workspace): RecordStore {
   const organization = workspace.organization;
   return organization?.mode === "server" ? serverStore(account, organization.serverUrl!) : graphStore(account, organization);
+}
+
+export const confidentialStore = (account: AccountInfo, folder: ConfidentialFolder) => graphStore(account, folder);
+
+/** Creates the confidential folder next to the company folder (not inside it, which would share it with everyone). */
+export async function createConfidentialFolder(account: AccountInfo, organization: Organization): Promise<ConfidentialFolder> {
+  const driveId = organization.driveId!;
+  const company = await graphJson<DriveItem>(account, `/drives/${enc(driveId)}/items/${enc(organization.folderId!)}`, {}, SHARED_SCOPES);
+  const parentId = company.parentReference?.id;
+  if (!parentId) throw new Error("Nie udało się ustalić folderu nadrzędnego firmy.");
+  const name = `The BOS - POUFNE - ${sanitizeFolderName(organization.name)} - ${organization.id.slice(0, 8)}`;
+  const children = `/drives/${enc(driveId)}/items/${enc(parentId)}`;
+  let folder: DriveItem;
+  try {
+    folder = await graphJson<DriveItem>(account, `${children}/children`, jsonInit("POST", { name, folder: {}, "@microsoft.graph.conflictBehavior": "fail" }), SHARED_SCOPES);
+  } catch (error) {
+    if (!isStatus(error, 409)) throw error;
+    folder = await graphJson<DriveItem>(account, `${children}:/${enc(name)}`, {}, SHARED_SCOPES); // left by an interrupted attempt
+  }
+  return { driveId, folderId: folder.id, webUrl: folder.webUrl };
 }
 
 /* ---- choosing and creating company locations ---- */
