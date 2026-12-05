@@ -38,3 +38,5 @@ use the editor.
 - GitHub Pages: a separate static build (`vite.pages.config.ts`, entry `pages/`, output `dist-pages/`) deployed by `.github/workflows/pages.yml`; the shell UI lives in `src/components/BosShell.tsx`, shared with the Lovable route. Why: github.io can't run the TanStack Start server. Use `import.meta.env.BASE_URL` for app paths, never a leading `/`.
 - GitHub Pages opens the app only when launched as an installed app; a browser tab shows `src/components/InstallGate.tsx` (wired in `pages/main.tsx`). Why: the user requires install before use. The Lovable route stays ungated.
 - With the user's approval, `public/bos.html` may be edited; keep changes additive (the `v40`–`v42` blocks before `</body>`) where possible. Why: easy to review or carry into a new app version.
+
+- Photos/attachments: large base64 data URLs in `awbos1`/`awlist` are stored in IndexedDB (`src/lib/blobs.ts`); localStorage and cloud records keep `bosblob:<hash>`. `public/mod/storage.js` must stay the first script of `bos.html`. Photos sync as immutable `blob-*.json` files.

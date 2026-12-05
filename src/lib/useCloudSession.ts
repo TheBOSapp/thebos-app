@@ -16,6 +16,7 @@ import {
   type Workspace,
 } from "@/lib/cloudCore";
 import { openProfile, pairNewDevice, recordStore, updateProfile } from "@/lib/cloudStore";
+import { createBlobs } from "@/lib/blobs";
 import { idbStore, OWNER_KEY, storageOwner, switchStorage, type KeyValue } from "@/lib/localVault";
 import {
   authorize,
@@ -122,6 +123,17 @@ export function useCloudSession() {
   viewRef.current = view.kind;
 
   const vault = () => (vaultRef.current ??= idbStore());
+  const blobsRef = useRef<ReturnType<typeof createBlobs> | null>(null);
+  /** Photos live in IndexedDB; must run while the app view is closed. */
+  const prepareBlobs = async () => {
+    const blobs = (blobsRef.current ??= createBlobs(vault()));
+    try {
+      await blobs.prepare(localStorage);
+      (window as unknown as { __bosBlobs?: unknown }).__bosBlobs = blobs.bridge;
+    } catch (error) {
+      console.warn(error); // without IndexedDB everything stays in localStorage as before
+    }
+  };
 
   /** Sign-in, switching and synchronisation never run at the same time. */
   const exclusive = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
@@ -189,6 +201,7 @@ export function useCloudSession() {
       }
       throw error;
     }
+    await prepareBlobs();
     workspaceRef.current = ws;
     setWorkspace(ws);
     setIncoming(0);
@@ -200,6 +213,7 @@ export function useCloudSession() {
       setPending(0);
       setStatus("local");
     }
+    await prepareBlobs(); // photos that have just arrived
     setView({ kind: "app" });
     setMounted(true);
   };
@@ -321,6 +335,14 @@ export function useCloudSession() {
       clearTimeout(timer);
     };
   }, [view.kind, refresh]);
+
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (blobsRef.current?.bridge.pending()) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
 
   useEffect(() => {
     const onInvite = () => setInvite(captureInvite());

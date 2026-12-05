@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { blobKey, blobRefs, createBlobs } from "@/lib/blobs";
 import { isWorkspaceKey, readDocs, writeDoc } from "@/lib/bosData";
 import {
   applyPairing,
@@ -133,5 +134,42 @@ describe("workspaces and synchronisation", () => {
   it("keeps a separate device copy when a company moves", () => {
     const company: Organization = { id: "1", name: "F", mode: "onedrive", role: "owner", driveId: "d", folderId: "f" };
     expect(organizationWorkspace("me", company).id).not.toBe(organizationWorkspace("me", { ...company, folderId: "g" }).id);
+  });
+});
+
+describe("photos outside localStorage", () => {
+  beforeEach(() => localStorage.clear());
+  const photo = `data:image/jpeg;base64,${"QUJD".repeat(2000)}`;
+  const withPhoto = JSON.stringify([{ id: 7, mode: "own", biz: { name: "F", ph: photo } }]);
+
+  it("moves a photo to the vault and gives it back unchanged", async () => {
+    const vault = memoryStore();
+    localStorage.setItem("awlist", withPhoto);
+    const blobs = createBlobs(vault);
+    await blobs.prepare(localStorage);
+    const short = localStorage.getItem("awlist")!;
+    expect(short.length < 300).toBe(true);
+    expect(await vault.get(blobKey(blobRefs(short)[0]!))).toBe(photo);
+    expect(blobs.bridge.hydrate(short)).toBe(withPhoto);
+    expect(createBlobs(memoryStore()).bridge.hydrate(short)).toBe(short);
+  });
+
+  it("sends the photo with the record and brings it to another device", async () => {
+    const cloud = fakeCloud();
+    const a = memoryStore();
+    const b = memoryStore();
+    const run = (vault: ReturnType<typeof memoryStore>) =>
+      syncWorkspace({ store: cloud, storage: localStorage, vault, workspaceId: "w", mayApply: () => true });
+    localStorage.setItem(OWNER_KEY, "w");
+    localStorage.setItem("awlist", withPhoto);
+    await createBlobs(a).prepare(localStorage);
+    await run(a);
+    localStorage.setItem("awlist", "[]");
+    await run(b);
+    const hash = blobRefs(localStorage.getItem("awlist")!)[0]!;
+    expect(await b.get(blobKey(hash))).toBe(photo);
+    expect((await cloud.list()).length).toBe(2);
+    const record = (await Promise.all((await cloud.list()).map((e) => e.read()))).find((r) => r!.key === "biz/7")!;
+    expect(record.value!.length < 300).toBe(true);
   });
 });

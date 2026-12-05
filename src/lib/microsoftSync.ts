@@ -1,8 +1,9 @@
 // Offline-first synchronisation of one workspace.
 // For every record the last version seen in the cloud is remembered ("base"), which tells apart
 // changes made here from changes made by others. No clocks are compared and nothing is overwritten blindly.
-import { readDocs, writeDoc } from "@/lib/bosData";
-import { isConflict, recordFileName, type RecordStore } from "@/lib/cloudStore";
+import { blobKey, blobRefs } from "@/lib/blobs";
+import { readDocs, writeDoc, type Docs } from "@/lib/bosData";
+import { isConflict, recordFileName, type RecordStore, type RemoteEntry } from "@/lib/cloudStore";
 import { storageOwner, type KeyValue } from "@/lib/localVault";
 import { canonical, merge3 } from "@/lib/merge";
 
@@ -43,6 +44,28 @@ export async function pendingCount(storage: Storage, vault: KeyValue, workspaceI
   return count;
 }
 
+/** Photos never change (their name is their content), so they are only copied where missing. */
+async function syncPhotos(store: RecordStore, vault: KeyValue, photos: Map<string, RemoteEntry>, local: Docs, remote: Map<string, BaseEntry>) {
+  const mine = new Set(Object.values(local).flatMap(blobRefs));
+  const theirs = new Set([...remote.values()].flatMap((r) => (r.value ? blobRefs(r.value) : [])));
+  for (const hash of new Set([...mine, ...theirs])) {
+    const key = `blob/${hash}`;
+    const name = recordFileName(key);
+    const there = photos.get(name);
+    const here = await vault.get<string>(blobKey(hash));
+    if (here !== undefined && !there) {
+      try {
+        await store.write(name, { key, value: here, changedAt: new Date().toISOString() }, null);
+      } catch (error) {
+        if (!isConflict(error)) throw error; // somebody else has just sent it
+      }
+    } else if (here === undefined && there) {
+      const record = await there.read();
+      if (record?.key === key && record.value) await vault.set(blobKey(hash), record.value);
+    }
+  }
+}
+
 export async function syncWorkspace(options: {
   store: RecordStore;
   storage: Storage;
@@ -62,7 +85,12 @@ export async function syncWorkspace(options: {
   const entries = await store.list();
   const byName = new Map(Object.entries(base).map(([id, b]) => [b.name, id]));
   const remote = new Map<string, BaseEntry>();
+  const photos = new Map<string, RemoteEntry>();
   for (const entry of entries) {
+    if (entry.name.startsWith("blob-")) {
+      photos.set(entry.name, entry); // read only when this device lacks the photo
+      continue;
+    }
     const known = byName.get(entry.name);
     if (known && base[known]!.eTag === entry.eTag) {
       remote.set(known, base[known]!);
@@ -80,6 +108,13 @@ export async function syncWorkspace(options: {
   const local = readDocs(storage);
   const result: SyncResult = { applied: 0, incoming: 0, pending: 0 };
   let failure: unknown = null;
+  // Photos first, so that no record ever points at a photo that has not arrived.
+  try {
+    await syncPhotos(store, vault, photos, local.docs, remote);
+  } catch (error) {
+    failure = error;
+  }
+  if (failure) throw failure;
 
   for (const id of new Set([...Object.keys(local.docs), ...remote.keys()])) {
     const b = base[id];
