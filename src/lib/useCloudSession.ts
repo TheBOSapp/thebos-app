@@ -136,6 +136,24 @@ export function useCloudSession() {
     }
   };
 
+  type Live = { idle?: () => boolean; apply?: () => boolean };
+  const live = (): Live | undefined => {
+    try {
+      return (frame.current?.contentWindow as unknown as { bosLive?: Live } | null | undefined)?.bosLive;
+    } catch {
+      return undefined;
+    }
+  };
+  /** The person is not typing or editing: new data may be shown without losing their work. */
+  const liveIdle = () => !!live()?.idle?.();
+  const liveApply = () => {
+    try {
+      live()?.apply?.();
+    } catch (error) {
+      console.warn(error);
+    }
+  };
+
   /** Sign-in, switching and synchronisation never run at the same time. */
   const exclusive = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
     const run = queue.current.then(task, task);
@@ -182,7 +200,7 @@ export function useCloudSession() {
       storage: localStorage,
       vault: vault(),
       workspaceId: ws.id,
-      mayApply: () => !frame.current,
+      mayApply: () => !frame.current || liveIdle(),
       confidential:
         ws.organization && ws.organization.mode !== "server"
           ? { open: (folder) => confidentialStore(who, folder), owner: ws.organization.role === "owner" }
@@ -192,6 +210,11 @@ export function useCloudSession() {
     setConfidential(state ?? null);
     setIncoming(result.incoming);
     setPending(result.pending);
+    if (result.applied > 0 && frame.current) {
+      // Changes from other people appear in the open app straight away.
+      await prepareBlobs(); // photos that have just arrived
+      liveApply();
+    }
     setStatus("synced");
     setProblem(null);
     setScopes(null);
@@ -324,6 +347,27 @@ export function useCloudSession() {
     [],
   );
 
+  /** A short round: only the data, without the approval check. Skipped while another round is waiting. */
+  const lightBusy = useRef(false);
+  const light = useCallback(async () => {
+    if (lightBusy.current) return;
+    lightBusy.current = true;
+    try {
+      await exclusive(async () => {
+        const who = accountRef.current;
+        if (!who || viewRef.current !== "app" || !navigator.onLine || workspaceRef.current.id === LOCAL_WORKSPACE_ID) return;
+        try {
+          await synchronise(who, workspaceRef.current);
+        } catch (error) {
+          if (error instanceof TypeError) setStatus("offline"); // no connection: the quiet poll just waits
+          else report(error);
+        }
+      });
+    } finally {
+      lightBusy.current = false;
+    }
+  }, []);
+
   useEffect(() => {
     if (view.kind !== "app") return;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -332,7 +376,7 @@ export function useCloudSession() {
       if (e.key === OWNER_KEY && e.newValue !== workspaceRef.current.id) return window.location.reload();
       if (!isDataKey(e.key)) return;
       clearTimeout(timer);
-      timer = setTimeout(() => void refresh(), 3000);
+      timer = setTimeout(() => void light(), 700); // sent a moment after every change or module switch
     };
     const wake = () => void refresh();
     const visible = () => document.visibilityState === "visible" && wake();
@@ -342,15 +386,18 @@ export function useCloudSession() {
     window.addEventListener("offline", offline);
     document.addEventListener("visibilitychange", visible);
     const interval = setInterval(wake, 60_000);
+    // Others' changes show up within seconds while the window is in use.
+    const quick = setInterval(() => document.visibilityState === "visible" && void light(), 5_000);
     return () => {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("online", wake);
       window.removeEventListener("offline", offline);
       document.removeEventListener("visibilitychange", visible);
       clearInterval(interval);
+      clearInterval(quick);
       clearTimeout(timer);
     };
-  }, [view.kind, refresh]);
+  }, [view.kind, refresh, light]);
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
