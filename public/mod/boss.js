@@ -125,6 +125,7 @@
         put(u.kzd, 'Podwykonawcy', 'Zwrot kaucji: ' + u.f + ' (' + p.name + ')', 'prj');
       });
     });
+    (window.bosDeadlineHooks || []).forEach(function (f) { try { f(put); } catch (e) { console.error(e); } });
     return out.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
   }
   function ics(L) {
@@ -153,4 +154,5 @@
   }
   K.panel('trm', 'Terminy', ['Administrator', 'Prezes', 'Dyrektor finansowy', 'Księgowy', 'Kierownik projektu', 'HR', 'Magazynier', 'Prawnik'], terms);
   window.bosDeadlines = deadlines;
+  window.bosMissing = missing;
 })();
