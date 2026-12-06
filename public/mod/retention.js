@@ -12,9 +12,11 @@
   function plan(kg, base, pct) {
     kg = kg || {};
     var g = { gm: kg.gm == null || kg.gm === '' ? DEF.gm : +kg.gm, s1: kg.s1 == null || kg.s1 === '' ? DEF.s1 : +kg.s1, d1: kg.d1 == null || kg.d1 === '' ? DEF.d1 : +kg.d1, d2: kg.d2 == null || kg.d2 === '' ? DEF.d2 : +kg.d2 };
-    var total = Math.round((+base || 0) * (+pct || 0)) / 100;
-    var a1 = Math.round(total * g.s1) / 100, a2 = Math.round((total - a1) * 100) / 100;
-    var r = { total: total, g: g, acc: kg.acc || '', parts: [] };
+    var own = kg.p1 != null && kg.p1 !== '' || kg.p2 != null && kg.p2 !== '';
+    var q1 = own ? +kg.p1 || 0 : (+pct || 0) * g.s1 / 100, q2 = own ? +kg.p2 || 0 : (+pct || 0) - q1;
+    var a1 = Math.round((+base || 0) * q1) / 100, a2 = Math.round((+base || 0) * q2) / 100;
+    var total = Math.round((a1 + a2) * 100) / 100;
+    var r = { total: total, q1: q1, q2: q2, g: g, acc: kg.acc || '', parts: [] };
     r.end = kg.acc ? months(kg.acc, g.gm) : '';
     var mk = function (n, amt, from, due, rec) {
       var st, note;
@@ -60,13 +62,15 @@
   function settings(x, redo) {
     var kg = x.kg, p = x.plan, isInv = x.kind === 'inv';
     open('<h3>' + (isInv ? 'Kaucja: ' : 'Kaucja podwykonawcy: ') + esc(x.name) + '</h3><div class="bos-note" style="font-size:13px">Wysokość kaucji i terminy zwrotu wynikają z <b>umowy</b>. Wpisane wartości domyślne (70% / 30 dni po odbiorze, reszta 15 dni po końcu gwarancji) to zasady z Prawa zamówień publicznych, stosowane też w wielu umowach prywatnych. Sprawdź swoją umowę.</div>' +
-      (isInv ? '<label for="rkV">Wartość kontraktu (zł)</label><input id="rkV" type="number" min="0" value="' + (x.base || '') + '"><label for="rkP">Kaucja / zabezpieczenie (% kontraktu)</label><input id="rkP" type="number" min="0" max="100" step="0.5" value="' + (x.pct || '') + '">' : '<p>Wartość umowy: <b>' + K.zl(x.base) + '</b>, kaucja <b>' + x.pct + '%</b> (zmienisz je w „Kosztorys i płatności → Podwykonawcy”).</p>') +
+      (isInv ? '<label for="rkV">Wartość kontraktu (zł)</label><input id="rkV" type="number" min="0" value="' + (x.base || '') + '">' : '<p>Wartość umowy: <b>' + K.zl(x.base) + '</b> (zmienisz ją w „Kosztorys i płatności → Podwykonawcy”).</p>') +
+      '<label for="rkP1">Część 1: % wartości kontraktu zwracany po odbiorze</label><input id="rkP1" type="number" min="0" max="100" step="0.1" value="' + (Math.round(p.q1 * 100) / 100 || '') + '">' +
+      '<label for="rkP2">Część 2: % wartości kontraktu zwracany po okresie gwarancji</label><input id="rkP2" type="number" min="0" max="100" step="0.1" value="' + (Math.round(p.q2 * 100) / 100 || '') + '">' +
+      '<div class="bos-note" style="font-size:13px">Np. kaucja 7%: część 1 = 4% po odbiorze, część 2 = 3% po 3 latach (okres gwarancji niżej: 36 miesięcy).</div>' +
       '<label for="rkF">Forma zabezpieczenia</label><select id="rkF">' + FORMS.map(function (f) { return '<option' + (f === (kg.form || FORMS[0]) ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select>' +
       '<label for="rkX">Gwarancja/zabezpieczenie ważne do (dla gwarancji bankowej lub ubezpieczeniowej)</label><input id="rkX" type="date" value="' + esc(kg.gexp || '') + '">' +
       '<label for="rkA">Data odbioru końcowego</label><input id="rkA" type="date" value="' + esc(kg.acc || '') + '">' +
       '<label for="rkM">Okres gwarancji / rękojmi (miesiące od odbioru)</label><input id="rkM" type="number" min="0" max="240" value="' + p.g.gm + '">' +
-      '<label for="rkS">Pierwsza część zwracana po odbiorze (%)</label><input id="rkS" type="number" min="0" max="100" value="' + p.g.s1 + '">' +
-      '<label for="rkD1">Termin zwrotu pierwszej części (dni od odbioru)</label><input id="rkD1" type="number" min="0" value="' + p.g.d1 + '">' +
+            '<label for="rkD1">Termin zwrotu pierwszej części (dni od odbioru)</label><input id="rkD1" type="number" min="0" value="' + p.g.d1 + '">' +
       '<label for="rkD2">Termin zwrotu reszty (dni po końcu gwarancji)</label><input id="rkD2" type="number" min="0" value="' + p.g.d2 + '">' +
       '<label for="rkN">Notatka (nr umowy, paragraf o kaucji)</label><input id="rkN" value="' + esc(kg.note || '') + '">' +
       '<div class="row" style="margin-top:14px"><button class="btn" id="rkOk">Zapisz</button><button class="btn g" id="rkX2">Anuluj</button></div>');
@@ -74,13 +78,14 @@
     K.el('rkOk').onclick = function () {
       var v = function (id) { return K.el(id).value; };
       if (isInv) {
-        var base = K.num(v('rkV')) || 0, pct = K.num(v('rkP')) || 0;
-        if (pct < 0 || pct > 100) { toast('Kaucja musi mieć od 0 do 100%'); return; }
-        x.obj.rev = base; x.obj.ret = Object.assign({}, x.obj.ret, { pct: pct });
+        x.obj.rev = K.num(v('rkV')) || 0;
       }
-      var s1 = K.num(v('rkS')); if (!(s1 >= 0 && s1 <= 100)) { toast('Procent pierwszej części: 0–100'); return; }
-      Object.assign(kg, { form: v('rkF'), gexp: v('rkX'), acc: v('rkA'), gm: K.num(v('rkM')) || 0, s1: s1, d1: K.num(v('rkD1')) || 0, d2: K.num(v('rkD2')) || 0, note: v('rkN').trim() });
-      if (kg.acc) { var pl = plan(kg, x.base, x.pct); if (pl.end) x.obj.ret = Object.assign({}, x.obj.ret, { until: pl.end }); }
+      var p1 = K.num(v('rkP1')) || 0, p2 = K.num(v('rkP2')) || 0;
+      if (p1 < 0 || p2 < 0 || p1 + p2 > 100) { toast('Procenty kaucji muszą się mieścić w 0–100%'); return; }
+      if (isInv) x.obj.ret = Object.assign({}, x.obj.ret, { pct: Math.round((p1 + p2) * 100) / 100 });
+      else x.obj.k = Math.round((p1 + p2) * 100) / 100;
+      Object.assign(kg, { form: v('rkF'), gexp: v('rkX'), acc: v('rkA'), gm: K.num(v('rkM')) || 0, p1: p1, p2: p2, d1: K.num(v('rkD1')) || 0, d2: K.num(v('rkD2')) || 0, note: v('rkN').trim() });
+      if (kg.acc) { var pl = plan(kg, +x.obj.rev || x.base, 0); if (pl.end) x.obj.ret = Object.assign({}, x.obj.ret, { until: pl.end }); }
       save(); close(); redo();
     };
   }
@@ -144,7 +149,7 @@
   function card(x, redo, idx) {
     var p = x.plan, sub = x.kind === 'sub';
     var head = '<div class="bos-line"><b>' + esc(x.name) + '</b><b>' + (p.total ? K.zl(p.total) : 'brak kaucji') + '</b></div>';
-    var info = '<small style="color:var(--mut)">' + (p.total ? x.pct + '% z ' + K.zl(x.base) + ' · ' + esc(x.kg.form || FORMS[0]) : (sub ? '' : 'Ustaw wysokość kaucji z umowy')) + (p.acc ? ' · odbiór ' + K.date(p.acc) + ', koniec gwarancji ' + K.date(p.end) : '') + '</small>';
+    var info = '<small style="color:var(--mut)">' + (p.total ? (Math.round((p.q1 + p.q2) * 100) / 100) + '% z ' + K.zl(x.base) + ' (' + p.q1 + '% po odbiorze + ' + p.q2 + '% po gwarancji)' + ' · ' + esc(x.kg.form || FORMS[0]) : (sub ? '' : 'Ustaw wysokość kaucji z umowy')) + (p.acc ? ' · odbiór ' + K.date(p.acc) + ', koniec gwarancji ' + K.date(p.end) : '') + '</small>';
     var warn = '';
     if (inst(x.kg) && x.kg.gexp) { var dl = diff(x.kg.gexp); if (dl < 0) warn = '<div class="bad" role="alert">⚠ Gwarancja zabezpieczająca wygasła ' + K.date(x.kg.gexp) + '</div>'; else if (dl <= 60) warn = '<div class="bad" role="status">⚠ Gwarancja zabezpieczająca wygasa za ' + dl + ' dni (' + K.date(x.kg.gexp) + ')</div>'; }
     var parts = p.parts.map(function (q) {
@@ -169,7 +174,7 @@
       '<h3 class="sec">Gwarancje</h3><div class="bos-list"><div class="chart">' + sites().filter(function (p) { return p.kg && p.kg.acc; }).map(function (p) { var e = plan(p.kg, 0, 0).end; return '<div class="bos-line"><span>' + esc(p.name) + '<br><small style="color:var(--mut)">nasza gwarancja dla inwestora</small></span><span class="' + (e < TODAY ? '' : diff(e) <= 90 ? 'bad' : '') + '">do ' + K.date(e) + '<br><small>' + (e < TODAY ? 'zakończona' : 'za ' + diff(e) + ' dni') + '</small></span></div>'; }).join('') +
       (soon.length ? '<h3 class="sec">Gwarancje na wyroby kończące się w 90 dni</h3>' + soon.map(function (w) { return '<div class="bos-line"><span>' + esc(w.t) + '<br><small style="color:var(--mut)">' + esc(w.pr || '') + '</small></span><span>' + K.date(wrEnd(w)) + '</span></div>'; }).join('') : '') +
       '<div class="row" style="margin-top:10px"><button class="btn g sm" id="kgW">Wszystkie gwarancje na wyroby</button></div></div></div>' +
-      '<div class="bos-note" style="font-size:13px;margin-top:14px"><b>Jak liczone są terminy.</b> Domyślnie: pierwsza część (70%) wraca do 30 dni po odbiorze końcowym, reszta do 15 dni po końcu gwarancji. Tak ustawia to Pzp (art. 453) w zamówieniach publicznych. W umowach prywatnych kaucja wynika wyłącznie z umowy, więc terminy popraw w „Ustawieniach kaucji”. To narzędzie pomocnicze, nie porada prawna.</div>';
+      '<div class="bos-note" style="font-size:13px;margin-top:14px"><b>Jak liczone są terminy.</b> Procenty obu części ustawiasz sam (np. 4% po odbiorze i 3% po 3 latach). Bez własnych procentów: pierwsza część (70% kaucji) wraca do 30 dni po odbiorze końcowym, reszta do 15 dni po końcu gwarancji. Tak ustawia to Pzp (art. 453) w zamówieniach publicznych. W umowach prywatnych kaucja wynika wyłącznie z umowy, więc terminy popraw w „Ustawieniach kaucji”. To narzędzie pomocnicze, nie porada prawna.</div>';
     var find = function (id) { return (id[0] === 'a' ? A : B)[+id.slice(1)]; };
     el.querySelectorAll('[data-ks]').forEach(function (b) { b.onclick = function () { settings(find(b.dataset.ks), redo); }; });
     el.querySelectorAll('[data-kp]').forEach(function (b) { var s = b.dataset.kp.split(':'); b.onclick = function () { prepare(find(s[0]), +s[1], redo); }; });
