@@ -5,7 +5,7 @@ import { blobKey, blobRefs } from "@/lib/blobs";
 import { readDocs, scrubConfidential, writeDoc, type Split } from "@/lib/bosData";
 import { isConflict, recordFileName, type ConfidentialFolder, type RecordStore, type RemoteEntry } from "@/lib/cloudStore";
 import { storageOwner, type KeyValue } from "@/lib/localVault";
-import { canonical, merge3 } from "@/lib/merge";
+import { canonical, merge3, type Conflict } from "@/lib/merge";
 
 export interface BaseEntry {
   value: string | null;
@@ -22,6 +22,8 @@ export interface SyncResult {
   incoming: number;
   /** Local changes that could not be sent yet. */
   pending: number;
+  /** Fields changed at the same moment by two people: this device's value was kept and the person is told. */
+  conflicts: number;
 }
 
 const baseKey = (workspaceId: string) => `base:${workspaceId}`;
@@ -52,13 +54,28 @@ interface Place {
   entries: RemoteEntry[];
 }
 
-function mergeDoc(base: string | null, local: string | null, remote: string | null): string | null {
+function mergeDoc(base: string | null, local: string | null, remote: string | null, conflicts?: Conflict[]): string | null {
   if (local === null) return remote; // edited by someone else after being deleted here: keep it
   if (remote === null) return local;
   try {
-    return canonical(merge3(base === null ? undefined : JSON.parse(base), JSON.parse(local), JSON.parse(remote)));
+    return canonical(merge3(base === null ? undefined : JSON.parse(base), JSON.parse(local), JSON.parse(remote), conflicts));
   } catch {
     return local; // plain text records (avatars)
+  }
+}
+
+/** The app (public/mod/live.js) shows these and lets the person take the other value. */
+export const CONFLICTS_KEY = "bosconf";
+function noteConflicts(storage: Storage, doc: string, found: Conflict[]) {
+  try {
+    const old: { doc: string; path: string[]; local: unknown; remote: unknown; at: string }[] = JSON.parse(storage.getItem(CONFLICTS_KEY) || "[]");
+    const at = new Date().toISOString();
+    const key = (c: { doc: string; path: string[] }) => `${c.doc}\u0000${c.path.join("\u0001")}`;
+    const next = new Map(old.map((c) => [key(c), c]));
+    for (const c of found) next.set(key({ doc, path: c.path }), { doc, ...c, at });
+    storage.setItem(CONFLICTS_KEY, JSON.stringify([...next.values()].slice(-50)));
+  } catch {
+    /* the notice is a courtesy, never a reason to fail a sync */
   }
 }
 
@@ -169,7 +186,7 @@ export async function syncWorkspace(options: {
 
   assertOwner();
   const local = readDocs(storage, split);
-  const result: SyncResult = { applied: 0, incoming: waiting, pending: 0 };
+  const result: SyncResult = { applied: 0, incoming: waiting, pending: 0, conflicts: 0 };
   let failure: unknown = null;
   // Photos first, so that no record ever points at a photo that has not arrived.
   try {
@@ -209,13 +226,19 @@ export async function syncWorkspace(options: {
       result.incoming++;
       continue;
     }
-    const merged = changedHere && changedThere ? mergeDoc(was, here, there) : changedThere ? there : here;
+    const all: Conflict[] = [];
+    const merged = changedHere && changedThere ? mergeDoc(was, here, there, all) : changedThere ? there : here;
+    const found = all.filter((c) => !c.path.includes("snap")); // `snap` holds the app's own bookkeeping, not anything a person typed
     try {
       let next = r;
       if (merged !== there || !r) {
         const name = r?.name ?? recordFileName(id);
         const written = await placeOf(id).store.write(name, { key: id, value: merged, changedAt: new Date().toISOString() }, r ? { eTag: r.eTag, id: r.id } : null);
         next = { value: merged, name, eTag: written.eTag, id: written.id };
+      }
+      if (found.length) {
+        noteConflicts(storage, id, found);
+        result.conflicts += found.length;
       }
       if (merged !== here) {
         assertOwner();

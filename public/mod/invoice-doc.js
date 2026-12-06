@@ -54,8 +54,9 @@
     add(nipOk(v.nip), (sale ? 'NIP nabywcy (dla firm obowiązkowy)' : 'NIP sprzedawcy'), sale);
     add(!!v.sale, 'Data dostawy lub wykonania usługi (gdy inna niż data wystawienia)');
     add(L.length > 0 && L.every(function (l) { return l.name.trim(); }), 'Nazwa towaru lub usługi');
-    add(L.length > 0 && L.every(function (l) { return l.q > 0 && l.u; }), 'Ilość i miara');
-    add(L.length > 0 && L.every(function (l) { return l.p >= 0; }), 'Cena jednostkowa netto');
+    add(L.length > 0 && L.every(function (l) { return (v.kor ? l.q !== 0 : l.q > 0) && l.u; }), 'Ilość i miara');
+    add(L.length > 0 && (v.kor || L.every(function (l) { return l.p >= 0; })), 'Cena jednostkowa netto');
+    if (v.kor) add(!!(v.kor.of && v.kor.reason), 'Korekta: numer i data faktury korygowanej oraz przyczyna');
     add(L.length > 0 && L.every(function (l) { return l.vr !== ''; }), 'Stawka podatku przy każdej pozycji');
     add(L.length > 0 && Math.abs(sums(L).t.gross - (+v.gross || sums(L).t.gross)) < 0.02, 'Suma netto, kwota VAT i kwota należności zgadzają się');
     var ex = L.some(function (l) { return l.vr === 'zw'; });
@@ -79,6 +80,16 @@
       '.iv-q{text-align:center;font-size:10.5px;word-break:break-all;max-width:170px}.iv-q svg{display:block;margin:0 auto 4px;width:130px;height:130px}' +
       '.iv-i{font:inherit;color:inherit;background:#fff7d6;border:1px dashed #c9a400;border-radius:4px;padding:2px 4px;width:100%;min-width:40px}.iv td .iv-i{text-align:right}' +
       '@media print{.iv{padding:0}.iv-i{background:none;border:0;padding:0}}';
+  }
+  function korHtml(v) {
+    if (!v.kor) return '';
+    var k = v.kor, B = lines({ items: k.before || [], rate: v.rate }), A = lines({ items: k.after || [], rate: v.rate }), n = Math.max(B.length, A.length), rows = '';
+    for (var i = 0; i < n; i++) {
+      var b = B[i], a = A[i];
+      rows += '<tr><td>' + (i + 1) + '</td><td>' + esc((a || b).name) + '</td><td>' + (b ? b.q + ' × ' + money(b.p) : '—') + '</td><td>' + (a ? a.q + ' × ' + money(a.p) : '—') + '</td><td>' + money((a ? a.net : 0) - (b ? b.net : 0)) + '</td></tr>';
+    }
+    return '<div class="iv-a"><b>Dotyczy faktury:</b> nr ' + esc(k.of) + (k.ofIssue ? ' z dnia ' + esc(k.ofIssue) : '') + (k.ofKsef ? ', numer KSeF ' + esc(k.ofKsef) : '') + '<br><b>Przyczyna korekty:</b> ' + esc(k.reason || '') + (k.note ? ', ' + esc(k.note) : '') + '</div>' +
+      (rows ? '<table><tr><th>Lp.</th><th>Pozycja</th><th>Przed korektą</th><th>Po korekcie</th><th>Różnica netto</th></tr>' + rows + '</table><div class="iv-a"><b>Kwoty poniżej to różnice korekty (plus lub minus).</b></div>' : '');
   }
   function docHtml(v, o) {
     o = o || {}; var t = tpl(), c = cfg(), L = lines(v), S2 = sums(L), edit = !!o.edit;
@@ -106,10 +117,10 @@
     }
     var meth = { przelew: 'przelew', gotówka: 'gotówka', karta: 'karta', inna: 'inna' }[v.meth] || v.meth || t.meth || 'przelew', bank = v.bank || t.bank;
     return '<div class="iv">' + (edit ? '<datalist id="ivR">' + RATES.map(function (r) { return '<option>' + r + '</option>'; }).join('') + '</datalist>' : '') +
-      '<div class="iv-h"><div>' + (t.logo && sale ? '<img class="iv-logo" src="' + esc(t.logo) + '" alt="Logo firmy">' : '') + '<div style="font-size:15px"><b>' + esc(sale ? (c.name || S.biz.name || '') : (v.party || '')) + '</b></div></div><div><div class="iv-t">' + esc(t.title || 'Faktura VAT') + '</div>' +
+      '<div class="iv-h"><div>' + (t.logo && sale ? '<img class="iv-logo" src="' + esc(t.logo) + '" alt="Logo firmy">' : '') + '<div style="font-size:15px"><b>' + esc(sale ? (c.name || S.biz.name || '') : (v.party || '')) + '</b></div></div><div><div class="iv-t">' + esc(v.kor ? 'Faktura korygująca' : (t.title || 'Faktura VAT')) + '</div>' +
       '<div class="iv-m">Nr: <b>' + E('id', v.id, 'text', '170px') + '</b><br>Data wystawienia: ' + date('issue') + '<br>Data sprzedaży: ' + date('sale') + '<br>Termin płatności: ' + date('due') + '</div></div></div>' +
       '<div class="iv-p"><div><h4>Sprzedawca</h4>' + seller + '</div><div><h4>Nabywca</h4>' + buyer + '</div></div>' +
-      '<div style="overflow-x:auto"><table><tr><th>Lp.</th><th>Nazwa towaru lub usługi</th><th>Jm</th><th>Ilość</th><th>Cena netto</th><th>Wartość netto</th><th>VAT</th><th>Kwota VAT</th><th>Brutto</th>' + (edit ? '<th></th>' : '') + '</tr>' + rows + '</table></div>' +
+      korHtml(v) + '<div style="overflow-x:auto"><table><tr><th>Lp.</th><th>Nazwa towaru lub usługi</th><th>Jm</th><th>Ilość</th><th>Cena netto</th><th>Wartość netto</th><th>VAT</th><th>Kwota VAT</th><th>Brutto</th>' + (edit ? '<th></th>' : '') + '</tr>' + rows + '</table></div>' +
       (edit ? '<button type="button" class="btn g sm" id="ivAdd">Dodaj pozycję</button>' : '') +
       '<div data-calc="sum"><div class="iv-s"><div><table><tr><th>Stawka</th><th>Netto</th><th>VAT</th><th>Brutto</th></tr>' + S2.by.map(function (s) { return '<tr><td>' + esc(s.vr) + (isNaN(+s.vr) ? '' : '%') + '</td><td>' + money(s.net) + '</td><td>' + money(s.vat) + '</td><td>' + money(s.gross) + '</td></tr>'; }).join('') +
       '<tr><td><b>Razem</b></td><td><b>' + money(S2.t.net) + '</b></td><td><b>' + money(S2.t.vat) + '</b></td><td><b>' + money(S2.t.gross) + '</b></td></tr></table></div><div>' + qr + '</div></div>' +
@@ -190,6 +201,7 @@
     open('<h3>Wygląd faktury i dane firmy</h3><div class="bos-note" style="font-size:13px">Dane sprzedawcy (nazwa, NIP, adres) są wspólne z KSeF. Logo zapisuje się razem z danymi firmy.</div>' +
       '<label for="itN">Nazwa firmy</label><input id="itN" value="' + esc(c.name || S.biz.name || '') + '"><label for="itP">NIP</label><input id="itP" value="' + esc(c.nip) + '" inputmode="numeric"><label for="itA">Adres (ulica, kod, miasto)</label><input id="itA" value="' + esc(c.addr) + '">' +
       '<label for="itC">Kontakt na fakturze (telefon, e-mail, strona)</label><input id="itC" value="' + esc(t.contact) + '"><label for="itB">Domyślny rachunek bankowy</label><input id="itB" value="' + esc(t.bank) + '">' +
+      '<div class="fg"><div><label for="itN1">Wzór numeru faktury</label><input id="itN1" value="' + esc((S.biz.invNum || {}).inv || 'FV/{NNN}/{RRRR}') + '"></div><div><label for="itN2">Wzór numeru korekty</label><input id="itN2" value="' + esc((S.biz.invNum || {}).kor || 'KOR/{NNN}/{RRRR}') + '"></div></div><div style="font-size:12px;color:var(--mut)">{NNN} numer kolejny (liczba N = liczba cyfr), {RRRR} rok, {RR} rok dwucyfrowo, {MM} miesiąc.</div>' +
       '<label for="itT">Tytuł dokumentu</label><input id="itT" value="' + esc(t.title) + '"><div class="fg"><div><label for="itK">Kolor</label><input id="itK" type="color" value="' + esc(t.color) + '"></div><div><label for="itF">Czcionka</label><select id="itF"><option value="sans"' + (t.font === 'sans' ? ' selected' : '') + '>Bezszeryfowa</option><option value="serif"' + (t.font === 'serif' ? ' selected' : '') + '>Szeryfowa</option></select></div></div>' +
       '<label for="itL">Logo</label><div class="row" style="gap:10px;align-items:center">' + (t.logo ? '<img id="itLp" src="' + esc(t.logo) + '" alt="Logo" style="max-height:50px;max-width:160px">' : '<span id="itLp" style="color:var(--mut)">brak</span>') + '<input type="file" id="itL" accept="image/png,image/jpeg,image/svg+xml,image/webp"><button type="button" class="btn g sm" id="itLx">Bez logo</button></div>' +
       '<label for="itR">Stopka (np. wpis do rejestru, kapitał, dane do przelewu)</label><textarea id="itR" style="width:100%;min-height:70px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">' + esc(t.footer) + '</textarea>' +
@@ -212,6 +224,9 @@
       var nip = K.el('itP').value.trim();
       if (nip && window.bosKsef && !bosKsef.nipOk(nip)) { toast('NIP ma niepoprawną sumę kontrolną'); return; }
       Object.assign(cfg(), { name: K.el('itN').value.trim(), nip: nip, addr: K.el('itA').value.trim() });
+      var n1 = K.el('itN1').value.trim(), n2 = K.el('itN2').value.trim();
+      if (!/\{N+\}/.test(n1) || !/\{N+\}/.test(n2)) { toast('Wzór numeru musi zawierać {NNN}'); return; }
+      S.biz.invNum = { inv: n1, kor: n2 };
       Object.assign(tpl(), { contact: K.el('itC').value.trim(), bank: K.el('itB').value.trim(), title: K.el('itT').value.trim() || 'Faktura VAT', color: K.el('itK').value, font: K.el('itF').value, footer: K.el('itR').value, logo: logo });
       save(); close(); toast('Zapisano wygląd faktury'); if (done) done();
     };

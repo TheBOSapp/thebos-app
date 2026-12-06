@@ -215,7 +215,7 @@ export function useCloudSession() {
     setConfidential(state ?? null);
     setIncoming(result.incoming);
     setPending(result.pending);
-    if (result.applied > 0 && frame.current) {
+    if ((result.applied > 0 || result.conflicts > 0) && frame.current) {
       // Changes from other people appear in the open app straight away.
       await prepareBlobs(); // photos that have just arrived
       liveApply();

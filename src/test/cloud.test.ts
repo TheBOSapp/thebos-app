@@ -14,7 +14,7 @@ import {
 } from "@/lib/cloudCore";
 import { recordFileName, type DataRecord, type RecordStore } from "@/lib/cloudStore";
 import { memoryStore, OWNER_KEY, switchStorage } from "@/lib/localVault";
-import { merge3 } from "@/lib/merge";
+import { merge3, type Conflict } from "@/lib/merge";
 import { syncWorkspace } from "@/lib/microsoftSync";
 
 const first = newDevice("a", "A");
@@ -63,6 +63,12 @@ describe("merging", () => {
     expect(out.b).toBe(3);
     expect(out.t.map((x) => x.id).sort()).toEqual([1, 2, 3]);
     expect(out.t.find((x) => x.id === 1)!.n).toBe("there");
+  });
+  it("reports a field changed on both sides and keeps this device's value", () => {
+    const found: Conflict[] = [];
+    const out = merge3({ inv: [{ id: "A", due: "1", note: "x" }] }, { inv: [{ id: "A", due: "2", note: "x" }] }, { inv: [{ id: "A", due: "3", note: "y" }] }, found);
+    expect(out).toEqual({ inv: [{ id: "A", due: "2", note: "y" }] });
+    expect(found).toEqual([{ path: ["inv", "#A", "due"], local: "2", remote: "3" }]);
   });
   it("keeps a deletion", () => expect(merge3(["a", "b"], ["b"], ["a", "b", "c"])).toEqual(["b", "c"]));
 });

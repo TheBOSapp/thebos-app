@@ -29,7 +29,7 @@
       Podmiot1: { NIP: digits(c.nip), Nazwa: c.name, Adres: c.addr },
       Podmiot2: { NIP: digits(v.nip), Nazwa: v.party },
       Fa: {
-        KodWaluty: 'PLN', P_1: v.issue, P_2: v.id, P_6: v.sale, RodzajFaktury: 'VAT',
+        KodWaluty: 'PLN', P_1: v.issue, P_2: v.id, P_6: v.sale, RodzajFaktury: v.kor ? 'KOR' : 'VAT', PrzyczynaKorekty: v.kor ? v.kor.reason + (v.kor.note ? ': ' + v.kor.note : '') : undefined, DaneFaKorygowanej: v.kor ? { DataWystFaKorygowanej: v.kor.ofIssue, NrFaKorygowanej: v.kor.of, NrKSeFFaKorygowanej: v.kor.ofKsef || undefined } : undefined,
         Netto: r2(v.net), VAT: r2(v.vat), Brutto: r2(v.gross), StawkaVAT: rate, TerminPlatnosci: v.due,
         FaWiersz: (v.items || []).map(function (it, i) { return { NrWierszaFa: i + 1, P_7: it.n, P_8B: +it.qty || 0, P_9A: r2(it.price), P_11: r2((+it.qty || 0) * (+it.price || 0)), P_12: rate }; })
       }
@@ -67,9 +67,9 @@
 
   /* ---- 3. widok: oznaczenie i blok w formularzu ---- */
   var badge = function (v) {
-    var s = state(v);
-    if (!s) return '<span class="pill" style="opacity:.55">zwykła</span>';
-    return '<span class="pill ' + (CLS[s] || '') + '" title="Faktura KSeF">KSeF: ' + esc(s) + '</span>';
+    var s = state(v), tag = v.kor ? ' <span class="pill" title="Faktura korygująca">KOR</span>' : (v.corrBy && v.corrBy.length ? ' <span class="pill" title="Skorygowana">skorygowana</span>' : '');
+    if (!s) return '<span class="pill" style="opacity:.55">zwykła</span>' + tag;
+    return '<span class="pill ' + (CLS[s] || '') + '" title="Faktura KSeF">KSeF: ' + esc(s) + '</span>' + tag;
   };
   function newInvoice() { invForm({ type: 'sprzedażowa', ksOn: 'tak' }, -1); }
 
