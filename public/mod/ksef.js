@@ -58,6 +58,10 @@
       status: function () { return Promise.reject(new Error('API_NOT_CONNECTED')); }
     }
   };
+  /* Zmiany statusu zapisane w oknie faktury nie mogą zostać nadpisane starą kopią z formularza przy zapisie. */
+  var LAST = window.bosLast = window.bosLast || {};
+  var prevApprove = window.approve;
+  window.approve = function (o, on) { var l = LAST[o.id]; if (l) { Object.keys(l).forEach(function (k) { o[k] = l[k]; }); delete LAST[o.id]; } return prevApprove(o, on); };
   function logTo(o, text) { var k = o.ks = o.ks || {}; (k.log = k.log || []).unshift({ t: new Date().toISOString(), w: (window.me && me() && me().name) || '', x: text }); k.log = k.log.slice(0, 30); }
   function setState(o, st, extra) { o.ks = Object.assign(o.ks || {}, { on: true, st: st }, extra || {}); logTo(o, 'Status: ' + st + (extra && extra.err ? ' (' + extra.err + ')' : '')); }
 
@@ -81,7 +85,7 @@
       '<div id="ksOut" role="status" style="margin-top:10px;font-size:13px"></div>' +
       ((k.log || []).length ? '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">Historia (' + k.log.length + ')</summary>' + k.log.slice(0, 10).map(function (l) { return '<div style="font-size:12px;color:var(--mut)">' + esc(l.t.slice(0, 16).replace('T', ' ')) + ' ' + esc(l.w || '') + ' ' + esc(l.x) + '</div>'; }).join('') + '</details>' : '') + '</div>';
     if (!salesInv) return;
-    var out = K.el('ksOut'), redo = function () { save(); block(el, idx); };
+    var out = K.el('ksOut'), redo = function () { LAST[o.id] = Object.assign(LAST[o.id] || {}, { ks: o.ks, ksef: o.ksef }); save(); block(el, idx); };
     K.el('ksV').onclick = function () {
       var L = validate(o), bad = L.filter(function (x) { return !x.ok; });
       out.innerHTML = L.map(function (x) { return '<div class="' + (x.ok ? 'ok' : 'bad') + '">' + (x.ok ? '✓ ' : '✗ ') + esc(x.t) + '</div>'; }).join('') + (bad.length ? '' : '<div class="ok"><b>Dane kompletne.</b></div>');
@@ -102,6 +106,7 @@
   }
   var prevForm = window.invForm;
   window.invForm = function (v, idx) {
+    if (idx >= 0 && INV()[idx]) delete LAST[INV()[idx].id];
     prevForm(v, idx);
     var sh = document.getElementById('sheetc'), g = sh && sh.querySelector('.fg'); if (!g || sh.querySelector('[data-h="ksOn"]')) return;
     var on = isKs(v) ? 'tak' : '';

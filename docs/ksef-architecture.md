@@ -24,3 +24,20 @@ Dostawca `manual` nie wysyła. Dostawca `api` ma ten kształt, ale `canSend=fals
 - Pierwsze kroki: środowisko testowe `api-test.ksef.mf.gov.pl`, tylko tam dopuszczone są certyfikaty samopodpisane.
 
 Źródło: https://flopsstuff.github.io/ksef-docs/en/uwierzytelnianie.html (lustro dokumentacji MF), https://ksef.podatki.gov.pl
+
+## Przyjmowanie faktur z KSeF (`public/mod/ksef-import.js`)
+- Przycisk **Przyjmij z KSeF (XML / Excel)** na liście faktur. Obsługuje pliki XML faktur (FA(2) i FA(3), kilka naraz), zestawienia w .xlsx i .csv.
+- XML daje pozycje, stawki VAT, termin i rachunek, adnotacje (MPP, metoda kasowa, odwrotne obciążenie, zwolnienie) i kod QR (skrót SHA-256 pliku). Numer KSeF jest brany z nazwy pliku lub treści, jeśli tam jest.
+- Zestawienie (Excel/CSV): kolumny są rozpoznawane po nagłówkach i można je poprawić ręcznie przed wczytaniem. Daje tylko kwoty, bez pozycji.
+- Typ faktury (sprzedażowa lub zakupowa) wynika z porównania NIP sprzedawcy z NIP firmy z „Ustawień KSeF”. Duplikaty (ten sam numer KSeF albo numer + NIP + data) są odznaczone.
+- Wszystko trafia jako faktura robocza. Czytanie plików dzieje się w przeglądarce.
+
+## Wizualizacja faktury (`public/mod/invoice-doc.js`)
+- „Widok wizualny” w formularzu faktury: faktura jak na wydruku, pola edytowalne w miejscu, przycisk powrotu do zwykłego formularza, „Drukuj / PDF”.
+- „Wygląd i dane firmy”: logo, kolor, czcionka, tytuł, stopka, kontakt, domyślny rachunek, dane sprzedawcy.
+- Dodatkowe dane na fakturze: adres nabywcy, forma płatności, rachunek, MPP, metoda kasowa, odwrotne obciążenie, samofakturowanie, podstawa zwolnienia, miara i stawka VAT przy każdej pozycji (kilka stawek na jednej fakturze).
+- Lista wymaganych elementów wg art. 106e ustawy o VAT (pomoc, nie porada prawna).
+- **KOD I (QR)**: `{adres QR}/invoice/{NIP sprzedawcy}/{DD-MM-RRRR}/{SHA-256 pliku XML w Base64URL}`, pod kodem numer KSeF. Adresy: `qr-test.ksef.mf.gov.pl`, `qr-demo.ksef.mf.gov.pl`, `qr.ksef.mf.gov.pl`. Skrót liczy się z pliku XML, więc dla własnej faktury wgrywasz plik XML z KSeF („Wgraj plik XML z KSeF”).
+- **KOD II (certyfikat)** potrzebny tylko dla faktur offline i wymaga certyfikatu KSeF: nie jest zaimplementowany.
+
+Źródło: https://flopsstuff.github.io/ksef-docs/en/kody-qr.html, https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/kody-weryfikujace-qr/
