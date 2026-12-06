@@ -138,40 +138,101 @@ export function LoadingScreen() {
   );
 }
 
-/** First screen of every visit: a short animation and "click to continue", before the online / local choice. */
+/** First screen of every visit: a calm branded animation and "click to continue", before the online / local choice. */
 export function SplashScreen(props: { onDone: () => void }) {
+  const [leaving, setLeaving] = useState(false);
+  const go = () => {
+    if (leaving) return;
+    setLeaving(true);
+    window.setTimeout(props.onDone, 380);
+  };
+  const base = import.meta.env.BASE_URL;
   return (
     <button
       type="button"
       aria-label="Kliknij, aby kontynuować"
-      onClick={props.onDone}
-      className="fixed inset-0 z-[80] flex cursor-pointer flex-col items-center justify-center bg-background text-foreground"
+      onClick={go}
+      autoFocus
+      className="bs-splash fixed inset-0 z-[80] flex cursor-pointer flex-col items-center justify-center overflow-hidden text-white outline-none"
+      style={{ background: "radial-gradient(120% 90% at 50% 0%, #1b2748 0%, #0b1020 55%, #070b16 100%)", opacity: leaving ? 0 : 1, transition: "opacity .38s ease", transform: leaving ? "scale(1.02)" : "none" }}
     >
       <style>{`
-        @keyframes bs-spin{to{transform:rotate(360deg)}}
-        @keyframes bs-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-        @keyframes bs-rise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
-        @media (prefers-reduced-motion:reduce){.bs-a{animation:none!important;opacity:1!important}}
+        @keyframes bs-drift1{0%,100%{transform:translate(-8%,-6%) scale(1)}50%{transform:translate(8%,6%) scale(1.15)}}
+        @keyframes bs-drift2{0%,100%{transform:translate(10%,8%) scale(1.1)}50%{transform:translate(-10%,-4%) scale(.95)}}
+        @keyframes bs-grid{from{opacity:0}to{opacity:1}}
+        @keyframes bs-logo{0%{opacity:0;transform:translateY(14px) scale(.86)}100%{opacity:1;transform:none}}
+        @keyframes bs-ring{to{stroke-dashoffset:0}}
+        @keyframes bs-word{0%{opacity:0;letter-spacing:.9em}100%{opacity:1;letter-spacing:.34em}}
+        @keyframes bs-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+        @keyframes bs-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+        @keyframes bs-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+        @keyframes bs-chev{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+        .bs-splash:focus-visible .bs-cta{outline:2px solid #7aa7ff;outline-offset:6px;border-radius:999px}
+        @media (prefers-reduced-motion:reduce){.bs-splash *{animation-duration:.01s!important;animation-delay:0s!important}}
       `}</style>
-      <div className="bs-a relative h-24 w-24" style={{ animation: "bs-breathe 4s ease-in-out infinite" }}>
-        <div
-          className="bs-a absolute -inset-4 rounded-[2.6rem] opacity-80 blur-[1px]"
-          style={{ background: "conic-gradient(from 0deg,#0071e3,#8e5cf7,#34c759,#ff9f0a,#0071e3)", animation: "bs-spin 7s linear infinite" }}
-        />
-        <picture className="relative">
-          <source media="(prefers-color-scheme: dark)" srcSet={`${import.meta.env.BASE_URL}icons/logo-dark.png`} />
-          <img src={`${import.meta.env.BASE_URL}icons/logo-light.png`} alt="" width={96} height={96} className="relative rounded-[1.6rem]" />
-        </picture>
+
+      {/* slow colour fields */}
+      <div aria-hidden className="pointer-events-none absolute -left-1/4 -top-1/4 h-[70vmax] w-[70vmax] rounded-full opacity-40 blur-3xl" style={{ background: "radial-gradient(circle,#2f6bff 0%,transparent 65%)", animation: "bs-drift1 16s ease-in-out infinite" }} />
+      <div aria-hidden className="pointer-events-none absolute -bottom-1/3 -right-1/4 h-[65vmax] w-[65vmax] rounded-full opacity-30 blur-3xl" style={{ background: "radial-gradient(circle,#8e5cf7 0%,transparent 65%)", animation: "bs-drift2 20s ease-in-out infinite" }} />
+      {/* blueprint grid, fading out towards the edges */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: "linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px)",
+          backgroundSize: "44px 44px",
+          WebkitMaskImage: "radial-gradient(circle at 50% 45%,#000 0%,transparent 70%)",
+          maskImage: "radial-gradient(circle at 50% 45%,#000 0%,transparent 70%)",
+          animation: "bs-grid 1.6s ease both",
+        }}
+      />
+
+      <div className="relative flex flex-col items-center px-6 text-center">
+        <div className="relative h-32 w-32" style={{ animation: "bs-logo .9s cubic-bezier(.2,.8,.2,1) .15s both" }}>
+          <svg viewBox="0 0 128 128" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
+            <circle cx="64" cy="64" r="60" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="1.5" />
+            <circle
+              cx="64"
+              cy="64"
+              r="60"
+              fill="none"
+              stroke="url(#bsg)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray="377"
+              strokeDashoffset="377"
+              style={{ animation: "bs-ring 1.7s cubic-bezier(.4,0,.2,1) .5s forwards" }}
+            />
+            <defs>
+              <linearGradient id="bsg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#6ea0ff" />
+                <stop offset="100%" stopColor="#b18cff" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <img src={`${base}icons/logo-dark.png`} alt="" width={84} height={84} className="absolute left-1/2 top-1/2 h-[84px] w-[84px] -translate-x-1/2 -translate-y-1/2 rounded-[1.3rem] shadow-[0_8px_40px_rgba(70,120,255,.45)]" />
+        </div>
+
+        <h1 className="mt-9 text-3xl font-semibold uppercase sm:text-4xl" style={{ animation: "bs-word 1.4s cubic-bezier(.2,.7,.2,1) .7s both" }}>
+          The BOS
+        </h1>
+        <p className="mt-2 text-sm tracking-wide text-white/60" style={{ animation: "bs-fade .9s ease 1.5s both" }}>
+          Business Operating System
+        </p>
+
+        <div className="mt-10 h-px w-40 origin-left overflow-hidden bg-white/10" style={{ animation: "bs-fade .6s ease 1.7s both" }}>
+          <div className="h-full w-full origin-left bg-gradient-to-r from-[#6ea0ff] to-[#b18cff]" style={{ animation: "bs-bar 1.1s cubic-bezier(.4,0,.2,1) 1.8s both" }} />
+        </div>
+
+        <div className="bs-cta mt-8 flex flex-col items-center gap-2 px-4 py-1" style={{ animation: "bs-fade .8s ease 2.7s both" }}>
+          <span className="text-sm font-medium tracking-wide text-white/90" style={{ animation: "bs-pulse 2.6s ease-in-out 3.4s infinite" }}>
+            Kliknij, aby kontynuować
+          </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/60" style={{ animation: "bs-chev 1.8s ease-in-out 3.4s infinite" }} aria-hidden>
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </div>
       </div>
-      <h1 className="bs-a mt-10 text-4xl font-bold" style={{ animation: "bs-rise .9s .4s both" }}>
-        The BOS
-      </h1>
-      <p className="bs-a mt-1 text-muted-foreground" style={{ animation: "bs-rise .8s .9s both" }}>
-        Business Operating System
-      </p>
-      <p className="bs-a mt-12 text-sm text-muted-foreground" style={{ animation: "bs-rise .8s 1.5s both" }}>
-        Kliknij, aby kontynuować
-      </p>
     </button>
   );
 }
