@@ -138,100 +138,50 @@ export function LoadingScreen() {
   );
 }
 
-/** First screen of every visit: a calm branded animation and "click to continue", before the online / local choice. */
+/** First screen of every visit. Same look as the app inside the frame: Apple-style neutrals, blue accent, light and dark. */
 export function SplashScreen(props: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const go = () => {
     if (leaving) return;
     setLeaving(true);
-    window.setTimeout(props.onDone, 380);
+    window.setTimeout(props.onDone, 320);
   };
-  const base = import.meta.env.BASE_URL;
   return (
-    <button
-      type="button"
-      aria-label="Kliknij, aby kontynuować"
-      onClick={go}
-      autoFocus
-      className="bs-splash fixed inset-0 z-[80] flex cursor-pointer flex-col items-center justify-center overflow-hidden text-white outline-none"
-      style={{ background: "radial-gradient(120% 90% at 50% 0%, #1b2748 0%, #0b1020 55%, #070b16 100%)", opacity: leaving ? 0 : 1, transition: "opacity .38s ease", transform: leaving ? "scale(1.02)" : "none" }}
-    >
+    <button type="button" aria-label="Kliknij, aby kontynuować" onClick={go} autoFocus className={`bs-splash${leaving ? " bs-leave" : ""}`}>
       <style>{`
-        @keyframes bs-drift1{0%,100%{transform:translate(-8%,-6%) scale(1)}50%{transform:translate(8%,6%) scale(1.15)}}
-        @keyframes bs-drift2{0%,100%{transform:translate(10%,8%) scale(1.1)}50%{transform:translate(-10%,-4%) scale(.95)}}
-        @keyframes bs-grid{from{opacity:0}to{opacity:1}}
-        @keyframes bs-logo{0%{opacity:0;transform:translateY(14px) scale(.86)}100%{opacity:1;transform:none}}
-        @keyframes bs-ring{to{stroke-dashoffset:0}}
-        @keyframes bs-word{0%{opacity:0;letter-spacing:.9em}100%{opacity:1;letter-spacing:.34em}}
-        @keyframes bs-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-        @keyframes bs-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-        @keyframes bs-pulse{0%,100%{opacity:.55}50%{opacity:1}}
-        @keyframes bs-chev{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-        .bs-splash:focus-visible .bs-cta{outline:2px solid #7aa7ff;outline-offset:6px;border-radius:999px}
-        @media (prefers-reduced-motion:reduce){.bs-splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+        .bs-splash{--bg:#f5f5f7;--ink:#1d1d1f;--mut:#6e6e73;--ac:#0071e3;--acs:#e8f1fc;--line:#e5e5ea;
+          position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;overflow:hidden;cursor:pointer;border:0;padding:24px;text-align:center;
+          background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Display","Inter","Segoe UI",sans-serif;transition:opacity .32s ease,transform .32s ease;outline:none}
+        @media (prefers-color-scheme:dark){.bs-splash{--bg:#000;--ink:#f5f5f7;--mut:#98989d;--ac:#2f8cff;--acs:#13243a;--line:#2c2c2e}}
+        .bs-leave{opacity:0;transform:scale(1.015)}
+        .bs-splash::before{content:"";position:absolute;inset:-20%;z-index:0;background:radial-gradient(circle at 25% 30%,rgba(0,113,227,.2),transparent 40%),radial-gradient(circle at 75% 70%,rgba(142,92,247,.18),transparent 40%);animation:bs-drift 14s ease-in-out infinite alternate}
+        .bs-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+        .bs-halo{position:relative;width:84px;height:84px;animation:bs-breathe 4s ease-in-out infinite}
+        .bs-ring{position:absolute;inset:-14px;border-radius:40px;background:conic-gradient(from 0deg,var(--ac),#8e5cf7,#34c759,#ff9f0a,var(--ac));animation:bs-spin 7s linear infinite;filter:blur(22px);opacity:.5}
+        .bs-logo{position:relative;width:84px;height:84px;border-radius:24px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:28px;letter-spacing:-.04em;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.12);animation:bs-pop 1.1s cubic-bezier(.2,.8,.2,1) both}
+        .bs-h{margin:28px 0 0;font-size:clamp(30px,6vw,46px);font-weight:600;letter-spacing:-.022em;background:linear-gradient(90deg,var(--ink) 30%,var(--ac) 50%,var(--ink) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bs-rise .9s .45s both,bs-shine 4s 1.4s ease-in-out infinite}
+        .bs-sub{margin:8px 0 0;color:var(--mut);font-size:16px;animation:bs-rise .8s 1s both}
+        .bs-cta{margin-top:40px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:var(--acs);color:var(--ac);font-weight:600;font-size:15px;animation:bs-rise .8s 1.7s both,bs-pulse 2.8s 2.6s ease-in-out infinite}
+        .bs-splash:hover .bs-cta,.bs-splash:focus-visible .bs-cta{box-shadow:0 0 0 2px var(--ac)}
+        @keyframes bs-drift{from{transform:translate(-3%,-2%) scale(1)}to{transform:translate(3%,2%) scale(1.08)}}
+        @keyframes bs-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+        @keyframes bs-spin{to{transform:rotate(360deg)}}
+        @keyframes bs-pop{0%{opacity:0;transform:scale(.7)}60%{opacity:1;transform:scale(1.05)}100%{transform:scale(1)}}
+        @keyframes bs-rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+        @keyframes bs-shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+        @keyframes bs-pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+        @media (prefers-reduced-motion:reduce){.bs-splash *,.bs-splash::before{animation:none!important}}
       `}</style>
-
-      {/* slow colour fields */}
-      <div aria-hidden className="pointer-events-none absolute -left-1/4 -top-1/4 h-[70vmax] w-[70vmax] rounded-full opacity-40 blur-3xl" style={{ background: "radial-gradient(circle,#2f6bff 0%,transparent 65%)", animation: "bs-drift1 16s ease-in-out infinite" }} />
-      <div aria-hidden className="pointer-events-none absolute -bottom-1/3 -right-1/4 h-[65vmax] w-[65vmax] rounded-full opacity-30 blur-3xl" style={{ background: "radial-gradient(circle,#8e5cf7 0%,transparent 65%)", animation: "bs-drift2 20s ease-in-out infinite" }} />
-      {/* blueprint grid, fading out towards the edges */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: "linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px)",
-          backgroundSize: "44px 44px",
-          WebkitMaskImage: "radial-gradient(circle at 50% 45%,#000 0%,transparent 70%)",
-          maskImage: "radial-gradient(circle at 50% 45%,#000 0%,transparent 70%)",
-          animation: "bs-grid 1.6s ease both",
-        }}
-      />
-
-      <div className="relative flex flex-col items-center px-6 text-center">
-        <div className="relative h-32 w-32" style={{ animation: "bs-logo .9s cubic-bezier(.2,.8,.2,1) .15s both" }}>
-          <svg viewBox="0 0 128 128" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
-            <circle cx="64" cy="64" r="60" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="1.5" />
-            <circle
-              cx="64"
-              cy="64"
-              r="60"
-              fill="none"
-              stroke="url(#bsg)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeDasharray="377"
-              strokeDashoffset="377"
-              style={{ animation: "bs-ring 1.7s cubic-bezier(.4,0,.2,1) .5s forwards" }}
-            />
-            <defs>
-              <linearGradient id="bsg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#6ea0ff" />
-                <stop offset="100%" stopColor="#b18cff" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <img src={`${base}icons/logo-dark.png`} alt="" width={84} height={84} className="absolute left-1/2 top-1/2 h-[84px] w-[84px] -translate-x-1/2 -translate-y-1/2 rounded-[1.3rem] shadow-[0_8px_40px_rgba(70,120,255,.45)]" />
+      <div className="bs-in">
+        <div className="bs-halo">
+          <div className="bs-ring" aria-hidden />
+          <div className="bs-logo" aria-hidden>
+            BOS
+          </div>
         </div>
-
-        <h1 className="mt-9 text-3xl font-semibold uppercase sm:text-4xl" style={{ animation: "bs-word 1.4s cubic-bezier(.2,.7,.2,1) .7s both" }}>
-          The BOS
-        </h1>
-        <p className="mt-2 text-sm tracking-wide text-white/60" style={{ animation: "bs-fade .9s ease 1.5s both" }}>
-          Business Operating System
-        </p>
-
-        <div className="mt-10 h-px w-40 origin-left overflow-hidden bg-white/10" style={{ animation: "bs-fade .6s ease 1.7s both" }}>
-          <div className="h-full w-full origin-left bg-gradient-to-r from-[#6ea0ff] to-[#b18cff]" style={{ animation: "bs-bar 1.1s cubic-bezier(.4,0,.2,1) 1.8s both" }} />
-        </div>
-
-        <div className="bs-cta mt-8 flex flex-col items-center gap-2 px-4 py-1" style={{ animation: "bs-fade .8s ease 2.7s both" }}>
-          <span className="text-sm font-medium tracking-wide text-white/90" style={{ animation: "bs-pulse 2.6s ease-in-out 3.4s infinite" }}>
-            Kliknij, aby kontynuować
-          </span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/60" style={{ animation: "bs-chev 1.8s ease-in-out 3.4s infinite" }} aria-hidden>
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </div>
+        <h1 className="bs-h">The BOS</h1>
+        <p className="bs-sub">Business Operating System</p>
+        <span className="bs-cta">Kliknij, aby kontynuować</span>
       </div>
     </button>
   );
