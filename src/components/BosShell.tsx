@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { setupPwa } from "@/lib/pwa";
 import { useCloudSession, type SyncStatus } from "@/lib/useCloudSession";
-import { BlockedScreen, ChooseModeScreen, DevicePairingScreen, LoadingScreen, MicrosoftLoginScreen } from "@/components/MicrosoftAuthScreens";
+import { BlockedScreen, ChooseModeScreen, DevicePairingScreen, LoadingScreen, MicrosoftLoginScreen, SplashScreen } from "@/components/MicrosoftAuthScreens";
 import { MicrosoftAccountPanel } from "@/components/MicrosoftAccountPanel";
 
 // Shared by the Lovable route (src/routes/index.tsx) and the GitHub Pages build (pages/main.tsx).
@@ -22,6 +22,30 @@ export function BosShell() {
   const [update, setUpdate] = useState<(() => void) | null>(null);
   const [installEvt, setInstallEvt] = useState<InstallEvent | null>(null);
   const [installed, setInstalled] = useState(false);
+  const [splash, setSplash] = useState(() => {
+    try {
+      return sessionStorage.getItem("__bos_splash") !== "1";
+    } catch {
+      return true;
+    }
+  });
+  const enter = () => {
+    try {
+      sessionStorage.setItem("__bos_splash", "1");
+    } catch {
+      /* ignored */
+    }
+    setSplash(false);
+  };
+  const back = session.backToChoice;
+  // The app inside the frame asks to go back to the online / local choice.
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin === window.location.origin && (e.data as { type?: string } | null)?.type === "bos-back") void back();
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  });
 
   useEffect(() => {
     void setupPwa((apply) => setUpdate(() => apply));
@@ -50,13 +74,14 @@ export function BosShell() {
 
   return (
     <div className="fixed inset-0 bg-background">
+      {splash && <SplashScreen onDone={enter} />}
       {/* The frame leaves the page whenever stored data is swapped or updated. */}
       {session.mounted && view.kind === "app" && (
         <iframe ref={session.frame} src={`${import.meta.env.BASE_URL}bos.html`} title="The BOS" className="h-full w-full border-0" />
       )}
       {(view.kind === "loading" || (view.kind === "app" && !session.mounted)) && <LoadingScreen />}
       {view.kind === "login" && (
-        <MicrosoftLoginScreen onLogin={session.login} onLocal={() => void session.useLocally()} error={view.error} invited={!!session.invite} />
+        <MicrosoftLoginScreen onLogin={session.login} onLocal={() => void session.useLocally()} onBack={() => void back()} error={view.error} invited={!!session.invite} />
       )}
       {view.kind === "choose" && (
         <ChooseModeScreen
@@ -116,6 +141,7 @@ export function BosShell() {
           install={!installed && installEvt ? () => void installEvt.prompt().then(() => setInstallEvt(null)) : null}
           installed={installed}
           onUpdate={update}
+          onBack={() => void back()}
         />
       )}
     </div>

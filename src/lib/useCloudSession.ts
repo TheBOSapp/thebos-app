@@ -497,6 +497,24 @@ export function useCloudSession() {
       }
       return exclusive(() => show(null, LOCAL));
     },
+    /** "Cofnij": saves what waits, closes the app and returns to the online / local choice. */
+    backToChoice: () =>
+      exclusive(async () => {
+        try {
+          sessionStorage.removeItem(CHOICE);
+          sessionStorage.removeItem(RETURN_FLAG);
+        } catch {
+          /* ignored */
+        }
+        const who = accountRef.current;
+        try {
+          await closeApp();
+          if (who && navigator.onLine) await synchronise(who, workspaceRef.current).catch(console.warn);
+        } catch (error) {
+          console.warn(error);
+        }
+        window.location.reload();
+      }),
     /** Goes to Microsoft to sign in again or to grant the missing permission. */
     signInAgain: async (needed?: string[]) => {
       if (accountRef.current) await authorize(accountRef.current, needed ?? scopes ?? ["User.Read"]);

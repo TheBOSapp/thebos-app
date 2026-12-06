@@ -127,6 +127,12 @@
       b.onclick = newInvoice;
       if (first) first.textContent = 'Wystaw fakturę (bez KSeF)';
     }
+    if (!K.el('ioff') && K.el('iks')) {
+      var o2 = document.createElement('button'); o2.className = 'btn g sm'; o2.id = 'ioff'; o2.type = 'button'; o2.textContent = 'Wprowadź fakturę spoza KSeF';
+      o2.title = 'Faktura zakupowa lub sprzedażowa, która nie pochodzi z KSeF (papierowa, e-mailem, od zagranicznego dostawcy)';
+      K.el('iks').insertAdjacentElement('afterend', o2);
+      o2.onclick = function () { invForm({ type: 'zakupowa', ksOn: '' }, -1); };
+    }
     if (!K.el('ksF') && K.el('ia')) {
       var cur = IF.ks || '', n = INV().filter(isKs).length, all = INV().length;
       var seg = document.createElement('div'); seg.id = 'ksF'; seg.className = 'row'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Pokaż faktury');

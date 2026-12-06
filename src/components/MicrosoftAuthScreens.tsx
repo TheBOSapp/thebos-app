@@ -35,7 +35,7 @@ function useAction() {
   return { busy, error, run };
 }
 
-export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLocal: () => void; error?: string | undefined; invited: boolean }) {
+export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLocal: () => void; onBack?: () => void; error?: string | undefined; invited: boolean }) {
   const { busy, error, run } = useAction();
   return (
     <Screen>
@@ -49,6 +49,7 @@ export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLo
       </button>
       <button className={link} onClick={props.onLocal}>Używaj lokalnie bez konta</button>
       <p className="text-xs text-muted-foreground">Tryb lokalny nie synchronizuje danych i nie obsługuje wspólnych firm.</p>
+      {props.onBack && <button className={link} onClick={props.onBack}>‹ Cofnij</button>}
       {(error || props.error) && <p role="alert" className={alert}>{error || props.error}</p>}
     </Screen>
   );
@@ -134,5 +135,43 @@ export function LoadingScreen() {
     <Screen>
       <p role="status" className="text-sm text-muted-foreground">Wczytuję dane…</p>
     </Screen>
+  );
+}
+
+/** First screen of every visit: a short animation and "click to continue", before the online / local choice. */
+export function SplashScreen(props: { onDone: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="Kliknij, aby kontynuować"
+      onClick={props.onDone}
+      className="fixed inset-0 z-[80] flex cursor-pointer flex-col items-center justify-center bg-background text-foreground"
+    >
+      <style>{`
+        @keyframes bs-spin{to{transform:rotate(360deg)}}
+        @keyframes bs-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+        @keyframes bs-rise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+        @media (prefers-reduced-motion:reduce){.bs-a{animation:none!important;opacity:1!important}}
+      `}</style>
+      <div className="bs-a relative h-24 w-24" style={{ animation: "bs-breathe 4s ease-in-out infinite" }}>
+        <div
+          className="bs-a absolute -inset-4 rounded-[2.6rem] opacity-80 blur-[1px]"
+          style={{ background: "conic-gradient(from 0deg,#0071e3,#8e5cf7,#34c759,#ff9f0a,#0071e3)", animation: "bs-spin 7s linear infinite" }}
+        />
+        <picture className="relative">
+          <source media="(prefers-color-scheme: dark)" srcSet={`${import.meta.env.BASE_URL}icons/logo-dark.png`} />
+          <img src={`${import.meta.env.BASE_URL}icons/logo-light.png`} alt="" width={96} height={96} className="relative rounded-[1.6rem]" />
+        </picture>
+      </div>
+      <h1 className="bs-a mt-10 text-4xl font-bold" style={{ animation: "bs-rise .9s .4s both" }}>
+        The BOS
+      </h1>
+      <p className="bs-a mt-1 text-muted-foreground" style={{ animation: "bs-rise .8s .9s both" }}>
+        Business Operating System
+      </p>
+      <p className="bs-a mt-12 text-sm text-muted-foreground" style={{ animation: "bs-rise .8s 1.5s both" }}>
+        Kliknij, aby kontynuować
+      </p>
+    </button>
   );
 }

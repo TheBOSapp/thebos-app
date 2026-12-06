@@ -34,6 +34,34 @@ async function unregisterOld() {
   );
 }
 
+type Reg = ServiceWorkerRegistration;
+let registration: Reg | undefined;
+let notify: (() => void) | undefined;
+
+/** Asks the server for a new version now. "ready": a new version waits, "none": this is the newest, "off": no service worker. */
+export async function checkForUpdate(): Promise<"ready" | "none" | "off"> {
+  const reg = registration;
+  if (!reg) return "off";
+  await reg.update().catch(() => {});
+  const worker = reg.installing;
+  if (worker) {
+    await new Promise<void>((done) => {
+      const timer = setTimeout(done, 20000);
+      worker.addEventListener("statechange", () => {
+        if (worker.state === "installed" || worker.state === "redundant" || worker.state === "activated") {
+          clearTimeout(timer);
+          done();
+        }
+      });
+    });
+  }
+  if (reg.waiting) {
+    notify?.();
+    return "ready";
+  }
+  return "none";
+}
+
 export async function setupPwa(onNeedRefresh: (apply: () => void) => void) {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
   if (isRefused()) {
@@ -43,16 +71,35 @@ export async function setupPwa(onNeedRefresh: (apply: () => void) => void) {
   const { registerSW } = await import("virtual:pwa-register");
   const updateSW = registerSW({
     onNeedRefresh() {
-      onNeedRefresh(() => void updateSW(true));
+      notify = () => onNeedRefresh(() => void updateSW(true));
+      notify();
     },
-    onRegisteredSW(_url, registration) {
-      if (!registration) return;
-      // Check for a new version every 30 minutes and whenever the app comes back online.
-      setInterval(() => void registration.update().catch(() => {}), 30 * 60 * 1000);
-      window.addEventListener("online", () => void registration.update().catch(() => {}));
+    onRegisteredSW(_url, reg) {
+      if (!reg) return;
+      registration = reg;
+      const apply = () => void updateSW(true);
+      // Used by the "Sprawdź aktualizacje" buttons (account panel and app settings).
+      (window as unknown as { __bosUpdate: unknown }).__bosUpdate = {
+        check: checkForUpdate,
+        apply,
+        run: () => {
+          void checkForUpdate().then((r) => {
+            if (r === "ready") apply();
+            else window.alert(r === "none" ? "Masz najnowszą wersję aplikacji." : "Aktualizacje nie są dostępne w tym oknie. Odśwież stronę.");
+          });
+        },
+      };
+      // The badge must show up by itself: check every minute, when the window gets focus and when the connection returns.
+      const poll = () => void reg.update().catch(() => {});
+      setInterval(poll, 60 * 1000);
+      window.addEventListener("online", poll);
+      window.addEventListener("focus", poll);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") poll();
+      });
       void (async () => {
         try {
-          const cache = await caches.open(`workbox-runtime-${registration.scope}`);
+          const cache = await caches.open(`workbox-runtime-${reg.scope}`);
           if (!(await cache.match(location.pathname))) await cache.add(location.pathname);
         } catch {
           /* ignore */

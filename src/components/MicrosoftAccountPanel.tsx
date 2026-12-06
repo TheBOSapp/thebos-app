@@ -13,6 +13,7 @@ export function MicrosoftAccountPanel(props: {
   installed: boolean;
   install: (() => void) | null;
   onUpdate: (() => void) | null;
+  onBack?: () => void;
 }) {
   const { session } = props;
   const { account, profile } = session;
@@ -130,7 +131,21 @@ export function MicrosoftAccountPanel(props: {
       <section className="mt-4 space-y-2 border-t pt-4 text-sm">
         <button className={secondary} onClick={() => setGuide(true)}>Poradnik: firma i pracownicy</button>
         {guide && <SetupGuide onClose={() => setGuide(false)} />}
-        {props.onUpdate && <button onClick={props.onUpdate} className={primary}>Zainstaluj aktualizację</button>}
+        {props.onUpdate ? (
+          <button onClick={props.onUpdate} className={primary}>Zainstaluj aktualizację</button>
+        ) : (
+          <button
+            className={secondary}
+            onClick={() => {
+              const u = (window as unknown as { __bosUpdate?: { run: () => void } }).__bosUpdate;
+              if (u) u.run();
+              else window.location.reload();
+            }}
+          >
+            Sprawdź aktualizacje
+          </button>
+        )}
+        {props.onBack && <button onClick={props.onBack} className={secondary}>‹ Cofnij do wyboru: online / lokalnie</button>}
         {props.installed ? (
           <p className="text-xs text-muted-foreground">Aplikacja jest zainstalowana na tym urządzeniu.</p>
         ) : props.install ? (
