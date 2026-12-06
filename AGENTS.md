@@ -41,3 +41,5 @@ use the editor.
 
 - Photos/attachments: large base64 data URLs in `awbos1`/`awlist` are stored in IndexedDB (`src/lib/blobs.ts`); localStorage and cloud records keep `bosblob:<hash>`. `public/mod/storage.js` must stay the first script of `bos.html`. Photos sync as immutable `blob-*.json` files.
 - Confidential folder: `cfg/confidential` in the company store points to a second folder; keys in `CONFIDENTIAL` (src/lib/bosData.ts) live there as `sec/<id>`. New finance/HR keys in bos.html must be added to that list. `public/mod/confidential.js` is the last script and hides those panels.
+
+- `public/mod/*.js` are additive modules loaded at the end of `bos.html` (order: qr, base, backup, field, boss, office, confidential). They use `window.bosK` helpers from `base.js`. qr.js bundles qrcode-terminal's MIT QRCode library. Weather uses api.met.no (CC BY 4.0, attribution shown).

@@ -3,7 +3,7 @@
   var hidden = false;
   try { hidden = window.parent !== window && !!window.parent.__bosHidden; } catch (e) {}
   if (!hidden) return;
-  var IDS = ['fin', 'inv', 'pay', 'rec', 'onb', 'edoc', 'rpt'];
+  var IDS = ['fin', 'inv', 'pay', 'rec', 'onb', 'edoc', 'rpt', 'rnt'];
   for (var i = PANELS.length - 1; i >= 0; i--) if (IDS.indexOf(PANELS[i][0]) >= 0) PANELS.splice(i, 1);
   Object.keys(ROLES).forEach(function (r) {
     if (Array.isArray(ROLES[r])) ROLES[r] = ROLES[r].filter(function (x) { return IDS.indexOf(x) < 0; });
