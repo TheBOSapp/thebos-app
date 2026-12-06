@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { setupPwa } from "@/lib/pwa";
 import { useCloudSession, type SyncStatus } from "@/lib/useCloudSession";
-import { BlockedScreen, DevicePairingScreen, LoadingScreen, MicrosoftLoginScreen } from "@/components/MicrosoftAuthScreens";
+import { BlockedScreen, ChooseModeScreen, DevicePairingScreen, LoadingScreen, MicrosoftLoginScreen } from "@/components/MicrosoftAuthScreens";
 import { MicrosoftAccountPanel } from "@/components/MicrosoftAccountPanel";
 
 // Shared by the Lovable route (src/routes/index.tsx) and the GitHub Pages build (pages/main.tsx).
@@ -58,6 +58,14 @@ export function BosShell() {
       {view.kind === "login" && (
         <MicrosoftLoginScreen onLogin={session.login} onLocal={() => void session.useLocally()} error={view.error} invited={!!session.invite} />
       )}
+      {view.kind === "choose" && (
+        <ChooseModeScreen
+          accountName={view.who?.username || view.who?.name || ""}
+          onOnline={session.chooseOnline}
+          onLocal={() => void session.useLocally()}
+          invited={!!session.invite}
+        />
+      )}
       {view.kind === "pair" && <DevicePairingScreen accountName={accountName} onPair={session.pair} onLogout={session.signOut} />}
       {view.kind === "blocked" && (
         <BlockedScreen
@@ -71,7 +79,7 @@ export function BosShell() {
       {update && (
         <div className="fixed left-1/2 top-3 z-[70] flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-3 rounded-full bg-foreground px-4 py-2 text-sm text-background shadow-lg">
           <span>Jest nowa wersja aplikacji</span>
-          <button onClick={update} className="rounded-full bg-amber-500 px-3 py-1 font-medium text-black">
+          <button onClick={update} className="rounded-full bg-blue-600 px-3 py-1 font-medium text-white hover:bg-blue-500">
             Zainstaluj aktualizację
           </button>
         </div>

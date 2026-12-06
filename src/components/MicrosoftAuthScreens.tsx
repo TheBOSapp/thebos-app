@@ -54,6 +54,29 @@ export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLo
   );
 }
 
+/** Shown every time the app is opened: work online with the account, or only on this device. */
+export function ChooseModeScreen(props: { accountName: string; onOnline: () => Promise<void>; onLocal: () => void; invited: boolean }) {
+  const { busy, error, run } = useAction();
+  return (
+    <Screen>
+      <div>
+        <h1 className="text-2xl font-bold">The BOS</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Jak chcesz dziś pracować?</p>
+      </div>
+      {props.invited && <p className={alert}>Masz zaproszenie do firmy. Wybierz pracę online, aby dołączyć.</p>}
+      <button className={primary} onClick={() => void run(props.onOnline)} disabled={busy}>
+        {busy ? "Łączę…" : props.accountName ? `Online jako ${props.accountName}` : "Online (zaloguj przez Microsoft)"}
+      </button>
+      <p className="-mt-3 text-xs text-muted-foreground">Dane synchronizują się z OneDrive, wspólne firmy działają.</p>
+      <button className={primary + " bg-secondary text-secondary-foreground"} onClick={props.onLocal} disabled={busy}>
+        Lokalnie na tym urządzeniu
+      </button>
+      <p className="-mt-3 text-xs text-muted-foreground">Bez konta i bez synchronizacji. Dane zostają w tej przeglądarce.</p>
+      {error && <p role="alert" className={alert}>{error}</p>}
+    </Screen>
+  );
+}
+
 export function DevicePairingScreen(props: { accountName: string; onPair: (code: string) => Promise<void>; onLogout: () => Promise<void> }) {
   const [code, setCode] = useState("");
   const { busy, error, run } = useAction();

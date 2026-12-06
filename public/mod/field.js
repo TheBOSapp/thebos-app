@@ -6,7 +6,11 @@
     return K.role('Administrator', 'Prezes', 'Kierownik projektu', 'HR') || !!(m && /kierownik|brygadz|majster/i.test(m.role || ''));
   };
   var sites = function () { return PR().filter(function (p) { return p.type === 'Budowlany'; }); };
-  var simple = function () { var v = K.get('awsimple'); return v === '1' || (v === null && !!S && S.role === 'Pracownik'); };
+  /* Tryb prosty jest dla telefonu. Na laptopie i dużym ekranie nie działa, żeby nie psuć widoku. */
+  var narrow = function () { return window.matchMedia('(max-width: 899px)').matches; };
+  var simple = function () { var v = K.get('awsimple'); return narrow() && (v === '1' || (v === null && !!S && S.role === 'Pracownik')); };
+  var wasNarrow = narrow();
+  window.addEventListener('resize', function () { var n = narrow(); if (n !== wasNarrow) { wasNarrow = n; if (K.ready()) renderApp(); } });
 
   /* ---- godziny brygady ---- */
   function crew(day, pid) {
@@ -91,6 +95,11 @@
     document.body.classList.toggle('bos-simple', on);
     document.body.classList.toggle('bos-dash', dash);
     document.body.classList.toggle('bos-sun', K.get('awsun') === '1');
+    var out = K.el('bosOut');
+    if (on && !out) {
+      document.body.insertAdjacentHTML('beforeend', '<button class="btn g" id="bosOut" type="button" aria-label="Wyłącz tryb prosty">↩ Pełna aplikacja</button>');
+      K.el('bosOut').onclick = function () { setSimple(false); };
+    } else if (out && !on) out.remove();
     var back = K.el('bosBack');
     if (on && !dash && !back) {
       document.body.insertAdjacentHTML('beforeend', '<button class="btn" id="bosBack">‹ Start</button>');
@@ -106,7 +115,7 @@
     if (K.can('trm')) add('📅 Terminy', function () { K.go('trm'); });
     if (!on && K.can('rnt')) add('📊 Rentowność budów', function () { K.go('rnt'); });
     if (!on && K.role('Administrator', 'Prezes', 'HR', 'Księgowy', 'Kierownik projektu')) add('🧾 Godziny za miesiąc', function () { month(); });
-    add(on ? '↩ Pełna aplikacja' : '📱 Tryb prosty', function () { setSimple(!on); });
+    if (on || narrow()) add(on ? '↩ Pełna aplikacja' : '📱 Tryb prosty', function () { setSimple(!on); });
     add(K.get('awsun') === '1' ? '🌙 Zwykły kontrast' : '☀️ Tryb na słońce', function () { K.set('awsun', K.get('awsun') === '1' ? '0' : '1'); renderApp(); });
     var html = '<section class="bos-x" id="bosXs">' + b.map(function (x, i) { return '<button type="button" class="btn g" data-bx="' + i + '">' + x[0] + '</button>'; }).join('') + '</section>';
     var today = K.el('bosToday');

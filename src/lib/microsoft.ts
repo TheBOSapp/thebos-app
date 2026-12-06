@@ -68,8 +68,19 @@ export async function completeMicrosoftLogin(): Promise<AccountInfo | null> {
   return account;
 }
 
+/** Set before leaving for Microsoft: coming back from there must not ask "local or online" again. */
+export const RETURN_FLAG = "__bos_return";
+const markReturn = () => {
+  try {
+    sessionStorage.setItem(RETURN_FLAG, "1");
+  } catch {
+    /* ignored */
+  }
+};
+
 export async function loginMicrosoft(): Promise<void> {
   const client = await microsoftClient();
+  markReturn();
   await client.loginRedirect({ scopes: LOGIN_SCOPES, prompt: "select_account" });
 }
 
@@ -81,6 +92,7 @@ export async function logoutMicrosoft(account: AccountInfo): Promise<void> {
 /** Leaves the page for Microsoft to sign in again or to grant more access. Only after a user's action. */
 export async function authorize(account: AccountInfo, scopes: string[]): Promise<void> {
   const client = await microsoftClient();
+  markReturn();
   await client.acquireTokenRedirect({ account, scopes });
 }
 

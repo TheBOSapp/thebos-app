@@ -25,6 +25,7 @@ import {
   loginMicrosoft,
   logoutMicrosoft,
   MICROSOFT_CLIENT_ID,
+  RETURN_FLAG,
   SignInRequiredError,
 } from "@/lib/microsoft";
 import { CONFIDENTIAL_KEY, confidentialState, pendingCount, syncWorkspace, type ConfidentialState } from "@/lib/microsoftSync";
@@ -33,12 +34,15 @@ export type SyncStatus = "local" | "offline" | "syncing" | "synced" | "signin" |
 export type View =
   | { kind: "loading" }
   | { kind: "login"; error?: string }
+  | { kind: "choose"; who: AccountInfo | null }
   | { kind: "pair" }
   | { kind: "blocked"; message: string }
   | { kind: "app" };
 
 const DEVICE_KEY = "__bos_device";
 const LOCAL_FLAG = "__bos_local";
+/** The choice "online or on this device only" is asked each time the app is opened (and kept while the tab lives, e.g. after an update). */
+const CHOICE = "__bos_choice";
 const profileKey = (account: AccountInfo) => `__bos_profile:${account.homeAccountId}`;
 const activeKey = (account: AccountInfo) => `__bos_active:${account.homeAccountId}`;
 const settingsKey = (account: AccountInfo) => `__bos_settings:${account.homeAccountId}`;
@@ -117,6 +121,7 @@ export function useCloudSession() {
 
   const frame = useRef<HTMLIFrameElement>(null);
   const accountRef = useRef<AccountInfo | null>(null);
+  const chosen = useRef<AccountInfo | null>(null); // the account signed in on this device, offered on the start screen
   const workspaceRef = useRef<Workspace>(LOCAL);
   const viewRef = useRef<View["kind"]>("loading");
   const vaultRef = useRef<KeyValue | null>(null);
@@ -307,14 +312,29 @@ export function useCloudSession() {
       who = await completeMicrosoftLogin();
     } catch (error) {
       console.error(error);
-      if (localStorage.getItem(LOCAL_FLAG)) return show(null, LOCAL);
       return setView({ kind: "login", error: `Logowanie nie powiodło się: ${message(error)}` });
     }
-    if (who) return openAccount(who);
-    if (localStorage.getItem(LOCAL_FLAG)) return show(null, LOCAL);
-    // Never leave an account's data visible when nobody is signed in.
+    let returning = false;
+    try {
+      returning = sessionStorage.getItem(RETURN_FLAG) === "1";
+      sessionStorage.removeItem(RETURN_FLAG);
+      if (returning) sessionStorage.setItem(CHOICE, "online");
+    } catch {
+      /* ignored */
+    }
+    const choice = (() => {
+      try {
+        return sessionStorage.getItem(CHOICE);
+      } catch {
+        return null;
+      }
+    })();
+    if (who && choice === "online") return openAccount(who);
+    if (choice === "local") return show(null, LOCAL);
+    // Every start asks. Nothing of an account stays visible until the person chooses.
     await switchStorage(localStorage, vault(), LOCAL_WORKSPACE_ID);
-    setView({ kind: "login" });
+    chosen.current = who;
+    setView({ kind: "choose", who });
   };
 
   const started = useRef(false);
@@ -457,8 +477,24 @@ export function useCloudSession() {
       localStorage.removeItem(LOCAL_FLAG);
       await loginMicrosoft();
     },
+    /** "Online": continues with the account already signed in on this device, or goes to Microsoft. */
+    chooseOnline: async () => {
+      try {
+        sessionStorage.setItem(CHOICE, "online");
+      } catch {
+        /* ignored */
+      }
+      const who = accountRef.current ?? chosen.current;
+      if (who) return exclusive(() => openAccount(who));
+      localStorage.removeItem(LOCAL_FLAG);
+      await loginMicrosoft();
+    },
     useLocally: () => {
-      localStorage.setItem(LOCAL_FLAG, "1");
+      try {
+        sessionStorage.setItem(CHOICE, "local");
+      } catch {
+        /* ignored */
+      }
       return exclusive(() => show(null, LOCAL));
     },
     /** Goes to Microsoft to sign in again or to grant the missing permission. */
@@ -493,6 +529,11 @@ export function useCloudSession() {
       exclusive(async () => {
         const who = accountRef.current!;
         if (!navigator.onLine) throw new Error("Wylogowanie wymaga internetu.");
+        try {
+          sessionStorage.removeItem(CHOICE);
+        } catch {
+          /* ignored */
+        }
         await closeApp();
         const ws = workspaceRef.current;
         await synchronise(who, ws).catch(console.warn);

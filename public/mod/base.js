@@ -48,6 +48,7 @@ window.bosK = (function () {
     'body.bos-simple #side{display:none!important}',
     'body.bos-simple.bos-dash #view>*:not(#bosToday):not(#bosXs){display:none!important}',
     'body.bos-simple .bos-today .bos-big,body.bos-simple .bos-x .btn{min-height:92px;font-size:18px}',
+    '#bosOut{position:fixed;right:10px;top:10px;z-index:31;min-height:40px;padding:0 14px;box-shadow:0 2px 10px #0004}',
     '#bosBack{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;min-height:52px;padding:0 22px;box-shadow:0 4px 16px #0005}',
     'body.bos-sun{--bg:#fff!important;--sf:#fff!important;--ink:#000!important;--mut:#222!important;--line:#555!important}',
     'body.bos-sun .btn{border:2px solid currentColor!important;font-weight:700!important;min-height:46px}',
