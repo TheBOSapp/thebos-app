@@ -58,3 +58,7 @@ use the editor.
 - Faktury: `mod/invoice-vat.js` (zaliczkowa/końcowa, odwrotne obciążenie, MPP, biała lista, rabat) i serie numeracji (`S.biz.invNum.series`, `kind 's:KOD'`).
 - Windykacja (`mod/collect.js`): wpłaty częściowe (`v.part`, `rem()`, `applyPay`), ugody ratalne, kurs NBP, wyciągi MT940, zapamiętany układ kolumn (`cfg().bankMap`), przypomnienia tylko wewnętrzne (`bosDeadlineHooks`). Nic nie jest wysyłane na zewnątrz.
 - `.github/workflows/checks.yml`: tsc + vitest.
+- `mod/logic.js` (UMD, czysta logika: MT940, odsetki, wpłaty, przedmiar, CSV, migracje `biz.ver`) + testy `src/test/logic.test.ts`. Nowa logika bez DOM trafia tutaj.
+- `mod/budowa.js` (panel `bkb`, dane `p.bk`; NIE `p.bud` — to budżet), `mod/safety.js` (panel `eks`: CSV, historia wersji w IndexedDB `bos-ver`, dziennik błędów `bos_errlog`), `mod/ux.js` (confirm „Usunąć…” → pasek Cofnij, kreator, ulubione, a11y).
+- Moduły z polami w `tr/.chart/.card` muszą mieć `data-keep` na wrapperze, inaczej blokada edycji (v24) wyłączy pola.
+- docs/INSTRUKCJA.md: instrukcja użytkownika.

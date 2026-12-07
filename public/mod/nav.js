@@ -34,13 +34,13 @@
     pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     def: '<circle cx="12" cy="12" r="3.5"/>'
   };
-  P.rec = P.pay; P.onb = P.hr; P.edoc = P.inv; P.rpt = P.fin;
+  P.bkb = P.prj; P.eks = P.inv; P.rec = P.pay; P.onb = P.hr; P.edoc = P.inv; P.rpt = P.fin;
   P.mtk = P.chk; P.tsk = P.chk; P.wnk = P.msg; P.wsz = P.lst; P.gen = P.act; P.tms = P.trm; P.lve = P.cal; P.ctr = P.inv; P.leg2 = P.leg;
   P.kpi = P.chart; P.ana = P.chart; P.bud = P.fin; P.cen = P.pay; P.por = P.org; P.res = P.hr; P.ofc = P.org; P.pfe = P.prj; P.war = P.kgw; P.qc = P.chk; P.tl = P.cal; P.rej = P.lst; P.gov = P.leg; P.scp = P.prj; P.ctxd = P.wyw;
   var icon = function (id) { var k = P[id] ? id : /^(ph_|pj_|gn_)/.test(id) ? 'prj' : 'def'; return ST + P[k] + '</svg>'; };
   var AWAY = ['rnt', 'trm', 'kgw', 'wnd'];   /* poza paskiem bocznym */
-  var NAMES = { rnt: 'Rentowność budów', trm: 'Terminy', kgw: 'Kaucje i gwarancje', wnd: 'Windykacja' };
-  var TILES = { inv: ['wnd', 'kgw'], dash: ['rnt', 'trm', 'kgw', 'wnd'], fin: ['rnt', 'kgw', 'wnd', 'trm'], prj: ['rnt', 'trm', 'kgw'] };
+  var NAMES = { bkb: 'Budowa: dokumenty', eks: 'Księgowość i kopie', rnt: 'Rentowność budów', trm: 'Terminy', kgw: 'Kaucje i gwarancje', wnd: 'Windykacja' };
+  var TILES = { inv: ['wnd', 'kgw'], dash: ['rnt', 'trm', 'kgw', 'wnd'], fin: ['rnt', 'kgw', 'wnd', 'trm'], prj: ['rnt', 'trm', 'kgw', 'bkb'] };
 
   var css = document.createElement('style');
   css.textContent = '.nav .ic{width:18px;height:18px;margin-right:10px;vertical-align:-4px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}.nav.on .ic{opacity:1}' +

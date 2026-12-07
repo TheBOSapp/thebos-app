@@ -1,0 +1,42 @@
+# The BOS: krótka instrukcja
+
+## Pierwsze kroki
+1. Otwórz aplikację i wybierz: **Zaloguj się kontem Microsoft** (dane synchronizują się z Twoim OneDrive/SharePoint) albo **Lokalnie na tym urządzeniu**.
+2. Na Pulpicie zobaczysz „Pierwsze kroki”: dane firmy, pierwszy projekt, pierwsza faktura, kopia zapasowa.
+3. Przycisk **‹ Cofnij** wraca do wyboru online/lokalnie.
+
+## Faktury i KSeF
+- Numeracja jest automatyczna. W ustawieniach faktur można ustawić wzorzec i osobne serie (np. FS dla zaliczkowych).
+- Faktura zaliczkowa i końcowa (z odliczeniem zaliczek), rabat, odwrotne obciążenie, MPP i biała lista: aplikacja podpowiada, kiedy są wymagane.
+- Faktury z KSeF importujesz z pliku. Aplikacja **nie wysyła** niczego do KSeF.
+
+## Windykacja
+- Lista zaległych faktur z odsetkami ustawowymi (stopę wpisujesz w ustawieniach) i rekompensatą 40/70/100 euro.
+- **Wpłata** (częściowa lub pełna), **ugoda ratalna**, status sprawy, pismo do wydruku.
+- **Wyciąg bankowy**: CSV, XLSX lub MT940. Układ kolumn jest zapamiętywany. Pewne dopasowania są zaznaczone, resztę zaznaczasz sam.
+- Przypomnienia są **tylko w aplikacji** (Terminy, dzwonek). Nic nie jest wysyłane na zewnątrz.
+
+## Budowa: dokumenty
+- **Podwykonawcy**: data zgłoszenia umowy inwestorowi, 30 dni na zastrzeżenia (art. 647¹ KC), zgoda lub sprzeciw, oświadczenia o zapłacie, wzory pism.
+- **Przedmiar i obmiar**: pozycje, import kosztorysu z CSV, procent wykonania.
+- **Etapy i faktury**: protokół częściowy z obmiaru i szkic faktury etapowej.
+- **Książka obiektu**: wpisy z datą i autorem, wydruk.
+- Wzory pism są ogólne. Przed użyciem skonsultuj z prawnikiem.
+
+## Księgowość i kopie
+- Eksport faktur do CSV (średnik, przecinek dziesiętny). JPK generuje program księgowy.
+- **Historia wersji**: automatyczne zapisy co 30 minut, ostatnie 12. Przywrócenie zapisuje wcześniej obecny stan.
+- **Dziennik błędów**: do skopiowania i wysłania osobie wspierającej.
+
+## Cofanie zamiast „Na pewno?”
+Usunięcie wykonuje się od razu, a przez 10 sekund widać pasek **Cofnij**.
+
+## Ulubione
+Gwiazdka obok tytułu dodaje panel do ulubionych. W menu bocznym widać też ostatnio otwarte panele.
+
+## Brak internetu
+Zmiany zapisują się na urządzeniu i wysyłają po powrocie sieci. Przy konflikcie dwóch osób aplikacja pokazuje, co wybrać.
+
+## Dla administratora
+- Logowanie Microsoft wymaga identyfikatora aplikacji Azure (`MICROSOFT_CLIENT_ID`) ustawionego przy budowaniu.
+- Aktualizacje: Ustawienia → Sprawdź aktualizacje.

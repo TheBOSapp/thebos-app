@@ -166,28 +166,7 @@
     });
     return out;
   }
-  /* MT940: :61: operacja, :86: opis (podpola ~20..~25 tytuł, ~32/~33 kontrahent) */
-  function parseMt940(text) {
-    var out = [], cur = null, lines = text.replace(/\r/g, '').split('\n');
-    var flush = function () { if (cur) out.push(cur); cur = null; };
-    lines.forEach(function (ln) {
-      var m = /^:61:(\d{6})(?:\d{4})?(R?[CD])[A-Z]?(\d+,\d*)/.exec(ln);
-      if (m) {
-        flush(); var y = +m[1].slice(0, 2), yy = (y > 70 ? 1900 : 2000) + y, amt = +m[3].replace(',', '.'); if (m[2][m[2].length - 1] === 'D') amt = -amt; if (m[2][0] === 'R') amt = -amt;
-        cur = { d: yy + '-' + m[1].slice(2, 4) + '-' + m[1].slice(4, 6), amt: r2(amt), title: '', party: '', raw: '' }; return;
-      }
-      if (/^:86:/.test(ln)) { if (cur) cur.raw += ln.slice(4); return; }
-      if (/^:/.test(ln)) { return; }
-      if (cur && cur.raw !== undefined && !/^-/.test(ln)) cur.raw += ln;
-    });
-    flush();
-    out.forEach(function (t) {
-      var f = {}; String(t.raw).split(/[~?](?=\d\d)/).slice(1).forEach(function (x) { f[x.slice(0, 2)] = (f[x.slice(0, 2)] || '') + x.slice(2); });
-      var title = ['20', '21', '22', '23', '24', '25'].map(function (k) { return f[k] || ''; }).join(' ').replace(/\s+/g, ' ').trim();
-      t.title = title || String(t.raw).replace(/\s+/g, ' ').trim(); t.party = ((f['32'] || '') + ' ' + (f['33'] || '')).trim(); delete t.raw;
-    });
-    return out;
-  }
+  var parseMt940 = function (t) { return window.bosLogic.parseMt940(t); };
   function subset(list, target) {
     var best = null; (function go(i, sum, pick) {
       if (best || pick.length > 8) return;
