@@ -55,3 +55,6 @@ use the editor.
 - Updates: `src/lib/pwa.ts` polls `registration.update()` every minute, on focus/visibility/online, and exposes `window.__bosUpdate` {check, apply, run}; the app's "Ustawienia i narzędzia" (shell.js) and the account panel have "Sprawdź aktualizacje".
 - Menu: `public/mod/nav.js` adds icons to sidebar buttons and removes `rnt`, `trm`, `kgw`, `wnd` from it; they are reached from "Na skróty" tiles (Pulpit, Finanse, Projekty, Faktury) and from "Chcę zrobić". `public/mod/wtd.js`: own tasks and procedures in `S.biz.own` ({t, d, p, steps:[{t,p}]}); step progress is per device (localStorage). `public/mod/protviz.js`: "Podgląd" for protocols and handovers; `pd_print` is not reachable (separate scope), so it reads the `#pdprint` iframe instead.
 - Icons: `public/favicon.ico` was the Lovable icon; it is now the BOS icon (also `icons/favicon-32.png`, linked in `pages/index.html`).
+- Faktury: `mod/invoice-vat.js` (zaliczkowa/końcowa, odwrotne obciążenie, MPP, biała lista, rabat) i serie numeracji (`S.biz.invNum.series`, `kind 's:KOD'`).
+- Windykacja (`mod/collect.js`): wpłaty częściowe (`v.part`, `rem()`, `applyPay`), ugody ratalne, kurs NBP, wyciągi MT940, zapamiętany układ kolumn (`cfg().bankMap`), przypomnienia tylko wewnętrzne (`bosDeadlineHooks`). Nic nie jest wysyłane na zewnątrz.
+- `.github/workflows/checks.yml`: tsc + vitest.

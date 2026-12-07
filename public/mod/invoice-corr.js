@@ -20,9 +20,10 @@
       make: function (n) { return parts.map(function (s) { return /^\{N+\}$/.test(s) ? ('0000000000' + n).slice(-Math.max(width, String(n).length)) : s === '{RRRR}' ? y : s === '{RR}' ? y.slice(2) : s === '{MM}' ? m : s; }).join(''); }
     };
   }
+  var patOf = function (kind) { var p = pat(); if (kind === 'inv' || kind === 'kor') return p[kind]; var f = (p.series || []).filter(function (x) { return 's:' + x.k === kind; })[0]; return f ? f.pat : p.inv; };
   var mine = function (v, kind) { return kind === 'kor' ? !!v.kor && v.type === 'sprzedażowa' : !v.kor && v.type === 'sprzedażowa'; };
   function seqs(kind, date) {
-    var b = build(pat()[kind], date), out = [];
+    var b = build(patOf(kind), date), out = [];
     INV().forEach(function (v) { if (!mine(v, kind)) return; var m = String(v.id || '').match(b.re); if (m) out.push(+m[1]); });
     return { b: b, list: out };
   }
@@ -92,15 +93,21 @@
     var auto = '', note = document.createElement('small'); note.id = 'ivDup'; note.className = 'bad'; note.setAttribute('role', 'status'); idEl.insertAdjacentElement('afterend', note);
     var warn = function () { var cur = { type: tEl.value, id: idEl.value }; note.textContent = dupAll(cur, idx) ? 'Faktura o takim numerze już istnieje.' : ''; };
     var dateEl = sh.querySelector('[data-h="issue"]');
+    var SER = (pat().series || []);
+    var kindNow = function () { var se = sh.querySelector('[data-h="series"]'); return se && se.value ? 's:' + se.value : (orig.kor ? 'kor' : 'inv'); };
+    if (SER.length && idx < 0 && !orig.kor) {
+      idEl.parentNode.insertAdjacentHTML('beforebegin', '<div><label for="ivSer">Seria numeracji</label><select id="ivSer" data-h="series"><option value="">Podstawowa</option>' + SER.map(function (x) { return '<option value="' + esc(x.k) + '"' + (orig.series === x.k ? ' selected' : '') + '>' + esc(x.k) + ': ' + esc(x.pat) + '</option>'; }).join('') + '</select></div>');
+      sh.querySelector('#ivSer').addEventListener('change', function () { idEl.value = ''; auto = ''; fill(); });
+    }
     var fill = function () {
       if (idx >= 0) return;
-      if (tEl.value === 'sprzedażowa' && (!idEl.value || idEl.value === auto)) { auto = nextNumber(orig.kor ? 'kor' : 'inv', (dateEl && dateEl.value) || TODAY); idEl.value = auto; }
+      if (tEl.value === 'sprzedażowa' && (!idEl.value || idEl.value === auto)) { auto = nextNumber(kindNow(), (dateEl && dateEl.value) || TODAY); idEl.value = auto; }
       else if (tEl.value !== 'sprzedażowa' && auto && idEl.value === auto) { idEl.value = ''; auto = ''; }
       warn();
     };
     tEl.addEventListener('change', fill); idEl.addEventListener('input', warn); fill(); warn();
     var old = sh.querySelector('#v12k'); if (old) old.remove();
-    var n12 = sh.querySelector('#v12n'); if (n12) n12.onclick = function () { tEl.value = 'sprzedażowa'; idEl.value = nextNumber(orig.kor ? 'kor' : 'inv', (dateEl && dateEl.value) || TODAY); auto = idEl.value; warn(); toast('Nadano numer ' + idEl.value); };
+    var n12 = sh.querySelector('#v12n'); if (n12) n12.onclick = function () { tEl.value = 'sprzedażowa'; idEl.value = nextNumber(kindNow(), (dateEl && dateEl.value) || TODAY); auto = idEl.value; warn(); toast('Nadano numer ' + idEl.value); };
     var he = sh.querySelector('#he');
     if (idx >= 0 && !orig.draft && !orig.kor && he && !sh.querySelector('#kkOpen')) {
       he.insertAdjacentHTML('beforebegin', '<button type="button" class="btn g" id="kkOpen">Wystaw korektę</button>');

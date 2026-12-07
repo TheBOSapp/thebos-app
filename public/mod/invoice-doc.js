@@ -109,7 +109,7 @@
       return '<tr><td>' + it.n + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.u) + '</td><td>' + it.q + '</td><td>' + money(it.p) + '</td><td>' + money(it.net) + '</td><td>' + esc(it.vr) + (isNaN(+it.vr) ? '' : '%') + '</td><td>' + money(it.vat) + '</td><td>' + money(it.gross) + '</td></tr>';
     }).join('');
     var ann = [];
-    if (v.mpp) ann.push('Mechanizm podzielonej płatności'); if (v.cash) ann.push('Metoda kasowa'); if (v.rc) ann.push('Odwrotne obciążenie'); if (v.self) ann.push('Samofakturowanie');
+    if (v.mpp) ann.push('Mechanizm podzielonej płatności'); if (v.cash) ann.push('Metoda kasowa'); if (v.rc) ann.push('Odwrotne obciążenie'); if (v.self) ann.push('Samofakturowanie'); if (v.adv === 'zaliczkowa') ann.push('Faktura zaliczkowa'); if (v.adv === 'końcowa' && v.advOf) ann.push('Faktura końcowa, rozliczone zaliczki: ' + esc(v.advOf));
     if (L.some(function (l) { return l.vr === 'zw'; })) ann.push('Zwolnienie z VAT' + (v.exm ? ': ' + esc(v.exm) : ''));
     var url = qrUrl(v), qr = '';
     if (isKs(v)) {
@@ -201,6 +201,7 @@
     open('<h3>Wygląd faktury i dane firmy</h3><div class="bos-note" style="font-size:13px">Dane sprzedawcy (nazwa, NIP, adres) są wspólne z KSeF. Logo zapisuje się razem z danymi firmy.</div>' +
       '<label for="itN">Nazwa firmy</label><input id="itN" value="' + esc(c.name || S.biz.name || '') + '"><label for="itP">NIP</label><input id="itP" value="' + esc(c.nip) + '" inputmode="numeric"><label for="itA">Adres (ulica, kod, miasto)</label><input id="itA" value="' + esc(c.addr) + '">' +
       '<label for="itC">Kontakt na fakturze (telefon, e-mail, strona)</label><input id="itC" value="' + esc(t.contact) + '"><label for="itB">Domyślny rachunek bankowy</label><input id="itB" value="' + esc(t.bank) + '">' +
+      '<label for="itNS">Dodatkowe serie numeracji (jedna w linii: KOD = wzór, np. FS = FS/{NNN}/{RRRR})</label><textarea id="itNS" style="width:100%;min-height:60px">' + esc(((S.biz.invNum || {}).series || []).map(function (x) { return x.k + ' = ' + x.pat; }).join('\n')) + '</textarea>' +
       '<div class="fg"><div><label for="itN1">Wzór numeru faktury</label><input id="itN1" value="' + esc((S.biz.invNum || {}).inv || 'FV/{NNN}/{RRRR}') + '"></div><div><label for="itN2">Wzór numeru korekty</label><input id="itN2" value="' + esc((S.biz.invNum || {}).kor || 'KOR/{NNN}/{RRRR}') + '"></div></div><div style="font-size:12px;color:var(--mut)">{NNN} numer kolejny (liczba N = liczba cyfr), {RRRR} rok, {RR} rok dwucyfrowo, {MM} miesiąc.</div>' +
       '<label for="itT">Tytuł dokumentu</label><input id="itT" value="' + esc(t.title) + '"><div class="fg"><div><label for="itK">Kolor</label><input id="itK" type="color" value="' + esc(t.color) + '"></div><div><label for="itF">Czcionka</label><select id="itF"><option value="sans"' + (t.font === 'sans' ? ' selected' : '') + '>Bezszeryfowa</option><option value="serif"' + (t.font === 'serif' ? ' selected' : '') + '>Szeryfowa</option></select></div></div>' +
       '<label for="itL">Logo</label><div class="row" style="gap:10px;align-items:center">' + (t.logo ? '<img id="itLp" src="' + esc(t.logo) + '" alt="Logo" style="max-height:50px;max-width:160px">' : '<span id="itLp" style="color:var(--mut)">brak</span>') + '<input type="file" id="itL" accept="image/png,image/jpeg,image/svg+xml,image/webp"><button type="button" class="btn g sm" id="itLx">Bez logo</button></div>' +
@@ -226,7 +227,9 @@
       Object.assign(cfg(), { name: K.el('itN').value.trim(), nip: nip, addr: K.el('itA').value.trim() });
       var n1 = K.el('itN1').value.trim(), n2 = K.el('itN2').value.trim();
       if (!/\{N+\}/.test(n1) || !/\{N+\}/.test(n2)) { toast('Wzór numeru musi zawierać {NNN}'); return; }
-      S.biz.invNum = { inv: n1, kor: n2 };
+      var ser = K.el('itNS').value.split('\n').map(function (l) { var m = /^\s*([A-Za-z0-9_-]{1,12})\s*=\s*(.+?)\s*$/.exec(l); return m ? { k: m[1], pat: m[2] } : null; }).filter(Boolean);
+      if (ser.some(function (x) { return !/\{N+\}/.test(x.pat); })) { toast('Każdy wzór serii musi zawierać {NNN}'); return; }
+      S.biz.invNum = { inv: n1, kor: n2, series: ser };
       Object.assign(tpl(), { contact: K.el('itC').value.trim(), bank: K.el('itB').value.trim(), title: K.el('itT').value.trim() || 'Faktura VAT', color: K.el('itK').value, font: K.el('itF').value, footer: K.el('itR').value, logo: logo });
       save(); close(); toast('Zapisano wygląd faktury'); if (done) done();
     };
@@ -280,5 +283,5 @@
     seg.insertAdjacentHTML('beforeend', '<button type="button" class="btn g sm" id="ivSet">Wygląd faktury</button>');
     K.el('ivSet').onclick = function () { template(); };
   });
-  window.bosInvDoc = { docHtml: docHtml, fullHtml: fullHtml, viz: viz, legal: legal, qrUrl: qrUrl, sha256url: sha256url, template: template, lines: lines, sums: sums };
+  window.bosInvDoc = { readForm: readForm, docHtml: docHtml, fullHtml: fullHtml, viz: viz, legal: legal, qrUrl: qrUrl, sha256url: sha256url, template: template, lines: lines, sums: sums };
 })();
