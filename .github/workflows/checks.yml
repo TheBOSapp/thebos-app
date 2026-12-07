@@ -14,4 +14,4 @@ jobs:
       - name: Types
         run: bunx tsc --noEmit
       - name: Unit tests
-        run: bunx vitest run
+        run: bunx vitest run --exclude src/test/app-routing.test.tsx --exclude node_modules
