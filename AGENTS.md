@@ -62,3 +62,6 @@ use the editor.
 - `mod/budowa.js` (panel `bkb`, dane `p.bk`; NIE `p.bud` — to budżet), `mod/safety.js` (panel `eks`: CSV, historia wersji w IndexedDB `bos-ver`, dziennik błędów `bos_errlog`), `mod/ux.js` (confirm „Usunąć…” → pasek Cofnij, kreator, ulubione, a11y).
 - Moduły z polami w `tr/.chart/.card` muszą mieć `data-keep` na wrapperze, inaczej blokada edycji (v24) wyłączy pola.
 - docs/INSTRUKCJA.md: instrukcja użytkownika.
+- Status synchronizacji: powłoka (`BosShell.tsx`) wysyła `bos-status` do iframe, a `mod/shell.js` rysuje ikonę `#bosSt` w `#tbar` (przed dzwonkiem). Dotknięcie → `bos-account` otwiera panel konta. Pływająca pigułka powłoki jest tylko awaryjna (po 4 s bez `bos-hello`). „Cofnij” do wyboru jest w panelu konta i na ekranie startowym aplikacji, nie na pasku.
+- `src/lib/forget.ts` + `forgetAccount()` w `useCloudSession`: „Usuń konto z tego urządzenia” (kod 6 cyfr, czyści localStorage, IndexedDB `the-bos`, `bos-ver`, wylogowanie Microsoft). Chmura nietknięta.
+- `mod/it.js`: Zgłoszenia IT (`ph_it2`, dane `S.biz.itk`), dostępne dla wszystkich ról; eksport przez `exportDoc`. `mod/invite.js`: przycisk „Zaproś pracownika” w HR i Strukturze (demo: komunikat).

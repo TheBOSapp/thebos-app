@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { generatePairingCode, removeDevice } from "@/lib/cloudCore";
+import { confirmationCode } from "@/lib/forget";
 import { deviceId, type CloudSession } from "@/lib/useCloudSession";
 import { OrganizationManager } from "@/components/OrganizationManager";
 import { SetupGuide } from "@/components/SetupGuide";
@@ -21,6 +22,8 @@ export function MicrosoftAccountPanel(props: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guide, setGuide] = useState(false);
+  const [forgetting, setForgetting] = useState<string | null>(null);
+  const [typed, setTyped] = useState("");
   const pairing = profile?.devicePairingCode ?? null;
   const remaining = pairing ? Math.max(0, Date.parse(pairing.expiresAt) - now) : 0;
 
@@ -122,6 +125,34 @@ export function MicrosoftAccountPanel(props: {
                 <button className="text-muted-foreground underline" onClick={() => remove(device.id, device.name)} disabled={busy}>Odłącz</button>
               </div>
             ))}
+          </section>
+
+          <section className="mt-4 space-y-2 border-t pt-4 text-sm">
+            <h3 className="font-semibold">Konto zapamiętane na tym urządzeniu</h3>
+            <p className="text-xs text-muted-foreground">
+              Zapisane tu jest: konto <b className="break-all">{account.username || account.name}</b>, jego profil, kopie danych firm i pamięć logowania.
+              Dzięki temu aplikacja działa bez ponownego logowania.
+            </p>
+            {forgetting === null ? (
+              <button className={`${secondary} border-destructive text-destructive`} disabled={busy} onClick={() => { setForgetting(confirmationCode()); setTyped(""); }}>
+                Usuń konto z tego urządzenia
+              </button>
+            ) : (
+              <div className="space-y-2 rounded-md border border-destructive p-3" role="alertdialog" aria-label="Usuwanie konta z urządzenia">
+                <p className="text-xs">
+                  Zostaniesz wylogowany, a z tego urządzenia zniknie konto i wszystkie kopie danych, <b>także to, czego jeszcze nie wysłano{session.pending > 0 ? ` (zmiany do wysłania: ${session.pending})` : ""}</b>.
+                  Tego nie da się cofnąć na tym urządzeniu. Dane w OneDrive / SharePoint zostają. Żeby wrócić, trzeba zalogować się od nowa (i wpisać kod z innego urządzenia).
+                </p>
+                <label className="block text-xs" htmlFor="forget-code">Aby potwierdzić, przepisz kod: <b className="text-base tracking-widest">{forgetting}</b></label>
+                <input id="forget-code" inputMode="numeric" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value.replace(/\D/g, "").slice(0, 6))} className="w-full rounded-md border bg-background px-3 py-2 text-base tracking-widest" />
+                <div className="flex gap-2">
+                  <button className={secondary} onClick={() => setForgetting(null)} disabled={busy}>Anuluj</button>
+                  <button className="w-full rounded-md bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground disabled:opacity-50" disabled={busy || typed !== forgetting} onClick={() => void run(session.forgetAccount)}>
+                    Usuń na zawsze
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
 
           <button onClick={() => void run(session.signOut)} className={`${secondary} mt-4`} disabled={busy}>Wyloguj</button>

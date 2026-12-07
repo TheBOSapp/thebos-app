@@ -31,6 +31,17 @@
 ## Cofanie zamiast „Na pewno?”
 Usunięcie wykonuje się od razu, a przez 10 sekund widać pasek **Cofnij**.
 
+## Zgłoszenia IT
+- Każdy pracownik: **Zgłoś problem** (menu IT → Zgłoszenia IT albo „Chcę zrobić”). Wybierasz: błąd lub pomysł w aplikacji albo sprawa IT w firmie (sprzęt, konto, sieć).
+- Informatyk (Administrator, Prezes) ustawia status, pilność, osobę prowadzącą i termin, dopisuje historię napraw.
+- **Eksport dla twórcy**: PDF, Word, Excel lub CSV ze zgłoszeniami do aplikacji. Wysyłasz plik sam. Nic nie wychodzi automatycznie.
+
+## Konto na tym urządzeniu
+Panel konta pokazuje, jakie konto Microsoft jest zapamiętane. **Usuń konto z tego urządzenia** wylogowuje i kasuje je oraz kopie danych na tym urządzeniu (trzeba przepisać kod). Dane w OneDrive / SharePoint zostają.
+
+## Zaproszenie pracownika
+HR lub Struktura organizacyjna → **Zaproś pracownika**. W demo zaproszenia nie działają.
+
 ## Ulubione
 Gwiazdka obok tytułu dodaje panel do ulubionych. W menu bocznym widać też ostatnio otwarte panele.
 

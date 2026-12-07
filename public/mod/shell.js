@@ -20,6 +20,44 @@
     if (sp) { sp.style.display = 'none'; sp.click(); }
   }
 
+
+  /* stan synchronizacji: ikona w górnym pasku zamiast pływającego paska powłoki */
+  if (embedded) {
+    var SIC = {
+      local: '<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M11 18h2"/>',
+      offline: '<path d="M2 2l20 20"/><path d="M17 17H7a4 4 0 0 1-.9-7.9M9 5.3A6 6 0 0 1 18 10a4 4 0 0 1 3 3.8"/>',
+      syncing: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
+      synced: '<path d="M17.5 19a4.5 4.5 0 1 0-1-8.9A6 6 0 1 0 5 14a4 4 0 0 0 .5 5z"/><path d="M9 13l2 2 4-4"/>',
+      signin: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+      error: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>'
+    };
+    var cur = null;
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'bos-status') return;
+      cur = e.data; window.bosShellStatus = cur; paintStatus();
+    });
+    var hello = function () { try { window.parent.postMessage({ type: 'bos-hello' }, location.origin); } catch (e) {} };
+    hello(); setTimeout(function () { if (!cur) hello(); }, 1500); setTimeout(function () { if (!cur) hello(); }, 4000);
+    function paintStatus() {
+      var top = K.el('tbar') || document.querySelector('.top'), b = K.el('bosSt');
+      if (!cur || !top || !K.ready()) { if (b && !K.ready()) b.remove(); return; }
+      var st = SIC[cur.status] ? cur.status : 'local', tip = cur.label + (cur.pending > 0 ? ' (' + cur.pending + ' do wysłania)' : '') + (cur.workspace ? '. ' + cur.workspace : '') + '. Dotknij, aby otworzyć konto';
+      if (!b) {
+        b = document.createElement('button'); b.type = 'button'; b.id = 'bosSt'; b.className = 'btn g tbi';
+        b.onclick = function () { window.parent.postMessage({ type: 'bos-account' }, location.origin); };
+        var anchor = K.el('tbn') || K.el('emt'); (anchor && anchor.parentNode ? anchor.parentNode : top).insertBefore(b, anchor || null);
+      }
+      var sig = st + '|' + tip + '|' + cur.label;
+      if (b.dataset.sig === sig) return; b.dataset.sig = sig;
+      b.setAttribute('aria-label', tip); b.title = tip;
+      b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round">' + SIC[st] + '</svg><span class="bos-stl">' + (cur.label.replace(/^Tylko na tym urządzeniu$/, 'Tylko to urządzenie')) + '</span>';
+    }
+    K.watch(paintStatus);
+    var css = document.createElement('style');
+    css.textContent = '#bosSt{display:inline-flex;align-items:center;gap:6px;min-width:40px;min-height:40px;justify-content:center}#bosSt .bos-stl{display:none;font-size:12px}@media (min-width:900px){#bosSt .bos-stl{display:inline}}';
+    document.head.appendChild(css);
+  }
+
   var ou = typeof uxSettings === 'function' ? uxSettings : null;
   if (ou) uxSettings = function () {
     ou.apply(this, arguments);

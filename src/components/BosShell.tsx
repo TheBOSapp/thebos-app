@@ -18,7 +18,6 @@ const STATUS: Record<SyncStatus, [label: string, color: string]> = {
 
 export function BosShell() {
   const session = useCloudSession();
-  const [open, setOpen] = useState(false);
   const [update, setUpdate] = useState<(() => void) | null>(null);
   const [installEvt, setInstallEvt] = useState<InstallEvent | null>(null);
   const [installed, setInstalled] = useState(false);
@@ -38,14 +37,38 @@ export function BosShell() {
     setSplash(false);
   };
   const back = session.backToChoice;
-  // The app inside the frame asks to go back to the online / local choice.
+  // The app inside the frame shows the sync status in its own top bar: it says hello, we send the status,
+  // and a tap on it asks us to open the account panel. Until it has said hello, a small pill is shown instead.
+  const [hosted, setHosted] = useState(false);
+  const [late, setLate] = useState(false);
+  const [open, setOpen] = useState(false);
+  const { view, account } = session;
+  const [label, color] = STATUS[session.status];
+  const post = () => {
+    const w = session.frame.current?.contentWindow;
+    if (w) w.postMessage({ type: "bos-status", status: session.status, label, pending: session.pending, signedIn: !!account, workspace: account ? session.workspace.name : "" }, window.location.origin);
+  };
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
-      if (e.origin === window.location.origin && (e.data as { type?: string } | null)?.type === "bos-back") void back();
+      if (e.origin !== window.location.origin) return;
+      const type = (e.data as { type?: string } | null)?.type;
+      if (type === "bos-back") void back();
+      else if (type === "bos-account") setOpen(true);
+      else if (type === "bos-hello") {
+        setHosted(true);
+        post();
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   });
+  useEffect(post, [session.status, session.pending, session.mounted, account, session.workspace.name]);
+  useEffect(() => {
+    if (view.kind !== "app") setHosted(false);
+    setLate(false);
+    const t = setTimeout(() => setLate(true), 4000);
+    return () => clearTimeout(t);
+  }, [view.kind]);
 
   useEffect(() => {
     void setupPwa((apply) => setUpdate(() => apply));
@@ -68,9 +91,7 @@ export function BosShell() {
     if (session.invite && session.view.kind === "app") setOpen(true);
   }, [session.invite, session.view.kind]);
 
-  const { view, account } = session;
   const accountName = account?.username || account?.name || "";
-  const [label, color] = STATUS[session.status];
 
   return (
     <div className="fixed inset-0 bg-background">
@@ -119,28 +140,15 @@ export function BosShell() {
         </div>
       )}
 
-      {view.kind === "app" && (
-        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 z-40 flex max-w-[calc(100vw-7.5rem)] items-center gap-2 md:bottom-3 md:max-w-[calc(100vw-1.5rem)]">
-        <button
-          onClick={() => void back()}
-          aria-label="Cofnij do wyboru: online lub lokalnie"
-          className="flex shrink-0 items-center gap-1 rounded-full border bg-card/95 px-3 py-1.5 text-xs text-card-foreground shadow-md backdrop-blur"
-        >
-          ‹ Cofnij
-        </button>
+      {view.kind === "app" && session.mounted && !hosted && late && (
         <button
           onClick={() => setOpen((o) => !o)}
           aria-label="Konto, firmy i synchronizacja"
-          className="flex min-w-0 items-center gap-2 rounded-full border bg-card/95 px-3 py-1.5 text-xs text-card-foreground shadow-md backdrop-blur"
+          className="fixed right-3 top-3 z-40 flex max-w-[60vw] items-center gap-2 rounded-full border bg-card/95 px-3 py-1.5 text-xs text-card-foreground shadow-md backdrop-blur"
         >
           <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${color}`} />
-          <span className="truncate">
-            {account ? `${session.workspace.name} · ` : ""}
-            {label}
-          </span>
-          {session.pending > 0 && account && <span className="text-muted-foreground">({session.pending})</span>}
+          <span className="truncate">{label}</span>
         </button>
-        </div>
       )}
 
       {open && view.kind === "app" && (

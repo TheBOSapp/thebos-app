@@ -72,7 +72,7 @@
     var on = rd(FAV).indexOf(S.panel) >= 0, b = document.createElement('button');
     b.type = 'button'; b.className = 'bos-star'; b.textContent = on ? '★' : '☆'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'); b.title = b.getAttribute('aria-label');
     b.onclick = function () { var a = rd(FAV), i = a.indexOf(S.panel); if (i >= 0) a.splice(i, 1); else a.unshift(S.panel); K.set(FAV, JSON.stringify(a.slice(0, 6))); b.remove(); star(); favs(); };
-    h.insertBefore(b, h.children[1] || null);
+    (h.firstElementChild || h).appendChild(b);
   }
 
   /* ---- dostępność ---- */

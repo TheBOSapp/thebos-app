@@ -17,6 +17,7 @@ import {
 } from "@/lib/cloudCore";
 import { confidentialStore, createConfidentialFolder, openProfile, pairNewDevice, recordFileName, recordStore, updateProfile } from "@/lib/cloudStore";
 import { createBlobs } from "@/lib/blobs";
+import { deleteDatabases, wipeStorage } from "@/lib/forget";
 import { idbStore, OWNER_KEY, storageOwner, switchStorage, type KeyValue } from "@/lib/localVault";
 import {
   authorize,
@@ -564,6 +565,24 @@ export function useCloudSession() {
         await switchStorage(localStorage, vault(), LOCAL_WORKSPACE_ID);
         setView({ kind: "loading" });
         await logoutMicrosoft(who);
+      }),
+    /** Irreversibly removes this account and every local copy of its data from this device (the cloud is untouched). */
+    forgetAccount: () =>
+      exclusive(async () => {
+        const who = accountRef.current!;
+        await closeApp();
+        wipeStorage(localStorage, true);
+        try {
+          sessionStorage.clear();
+        } catch {
+          /* ignored */
+        }
+        await deleteDatabases(["the-bos", "bos-ver"]);
+        setView({ kind: "loading" });
+        await logoutMicrosoft(who).catch(() => {
+          wipeStorage(localStorage, false); // offline: the Microsoft sign-in cache goes too
+          window.location.reload();
+        });
       }),
   };
 }
