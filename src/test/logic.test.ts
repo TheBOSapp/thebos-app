@@ -22,7 +22,7 @@ describe("MT940", () => {
     const t = L.parseMt940(sample);
     expect(t).toHaveLength(2);
     expect(t[0]).toMatchObject({ d: "2026-12-05", amt: 100, title: "Zaplata FV/002/2026", party: "Beta Sp. z o.o." });
-    expect(t[1].amt).toBe(-50.5);
+    expect(t[1]?.amt).toBe(-50.5);
   });
   it("pusty plik nie daje operacji", () => expect(L.parseMt940("")).toEqual([]));
 });
@@ -59,8 +59,8 @@ describe("CSV dla księgowej", () => {
 describe("migracje", () => {
   it("podnosi wersję i jest idempotentna", () => {
     const b = L.migrate({ inv: [{ part: "x" }] });
-    expect(b.ver).toBe(L.SCHEMA);
-    expect((b.inv as { part: unknown }[])[0].part).toEqual([]);
+    expect(b["ver"]).toBe(L.SCHEMA);
+    expect((b["inv"] as { part: unknown }[])[0]?.part).toEqual([]);
     const again = JSON.stringify(L.migrate(b));
     expect(again).toBe(JSON.stringify(b));
   });
