@@ -14,6 +14,10 @@ function Screen({ children }: { children: ReactNode }) {
   );
 }
 
+export function Spinner() {
+  return <span aria-hidden className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent align-[-2px]" />;
+}
+
 const primary = "w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50";
 const link = "text-sm text-muted-foreground underline";
 const alert = "rounded-md bg-muted p-3 text-sm";
@@ -35,7 +39,7 @@ function useAction() {
   return { busy, error, run };
 }
 
-export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLocal: () => void; onBack?: () => void; error?: string | undefined; invited: boolean }) {
+export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLocal: () => unknown; onBack?: () => void; error?: string | undefined; invited: boolean }) {
   const { busy, error, run } = useAction();
   return (
     <Screen>
@@ -45,9 +49,9 @@ export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLo
       </div>
       {props.invited && <p className={alert}>Masz zaproszenie do firmy. Zaloguj się, aby dołączyć.</p>}
       <button className={primary} onClick={() => void run(props.onLogin)} disabled={busy}>
-        {busy ? "Otwieram logowanie Microsoft…" : "Zaloguj przez Microsoft"}
+        {busy ? <><Spinner />Otwieram logowanie Microsoft…</> : "Zaloguj przez Microsoft"}
       </button>
-      <button className={link} onClick={props.onLocal}>Używaj lokalnie bez konta</button>
+      <button className={link} onClick={() => void props.onLocal()}>Używaj lokalnie bez konta</button>
       <p className="text-xs text-muted-foreground">Tryb lokalny nie synchronizuje danych i nie obsługuje wspólnych firm.</p>
       {props.onBack && <button className={link} onClick={props.onBack}>‹ Cofnij</button>}
       {(error || props.error) && <p role="alert" className={alert}>{error || props.error}</p>}
@@ -56,7 +60,7 @@ export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLo
 }
 
 /** Shown every time the app is opened: work online with the account, or only on this device. */
-export function ChooseModeScreen(props: { accountName: string; onOnline: () => Promise<void>; onLocal: () => void; invited: boolean }) {
+export function ChooseModeScreen(props: { accountName: string; onOnline: () => Promise<void>; onLocal: () => unknown; invited: boolean }) {
   const { busy, error, run } = useAction();
   return (
     <Screen>
@@ -66,10 +70,10 @@ export function ChooseModeScreen(props: { accountName: string; onOnline: () => P
       </div>
       {props.invited && <p className={alert}>Masz zaproszenie do firmy. Wybierz pracę online, aby dołączyć.</p>}
       <button className={primary} onClick={() => void run(props.onOnline)} disabled={busy}>
-        {busy ? "Łączę…" : props.accountName ? `Online jako ${props.accountName}` : "Online (zaloguj przez Microsoft)"}
+        {busy ? <><Spinner />Łączę…</> : props.accountName ? `Online jako ${props.accountName}` : "Online (zaloguj przez Microsoft)"}
       </button>
       <p className="-mt-3 text-xs text-muted-foreground">Dane synchronizują się z OneDrive, wspólne firmy działają.</p>
-      <button className={primary + " bg-secondary text-secondary-foreground"} onClick={props.onLocal} disabled={busy}>
+      <button className={primary + " bg-secondary text-secondary-foreground"} onClick={() => void run(async () => { await props.onLocal(); })} disabled={busy}>
         Lokalnie na tym urządzeniu
       </button>
       <p className="-mt-3 text-xs text-muted-foreground">Bez konta i bez synchronizacji. Dane zostają w tej przeglądarce.</p>
@@ -106,7 +110,7 @@ export function DevicePairingScreen(props: { accountName: string; onPair: (code:
           required
         />
         <button className={primary} disabled={busy || code.length !== 6}>
-          {busy ? "Sprawdzam…" : "Zatwierdź urządzenie"}
+          {busy ? <><Spinner />Sprawdzam…</> : "Zatwierdź urządzenie"}
         </button>
       </form>
       <button className={link} onClick={() => void run(props.onLogout)}>Wyloguj</button>
@@ -133,7 +137,7 @@ export function BlockedScreen(props: { message: string; onRetry: () => void; onS
 export function LoadingScreen() {
   return (
     <Screen>
-      <p role="status" className="text-sm text-muted-foreground">Wczytuję dane…</p>
+      <p role="status" className="flex items-center text-sm text-muted-foreground"><Spinner />Wczytuję dane…</p>
     </Screen>
   );
 }

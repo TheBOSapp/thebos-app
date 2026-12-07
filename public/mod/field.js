@@ -96,8 +96,8 @@
     document.body.classList.toggle('bos-dash', dash);
     document.body.classList.toggle('bos-sun', K.get('awsun') === '1');
     var out = K.el('bosOut');
-    if (on && !out) {
-      document.body.insertAdjacentHTML('beforeend', '<button class="btn g" id="bosOut" type="button" aria-label="Wyłącz tryb prosty">↩ Pełna aplikacja</button>');
+    if (on && !out && v) {
+      if (v) v.insertAdjacentHTML('afterbegin', '<button class="btn g" id="bosOut" type="button" aria-label="Wyłącz tryb prosty">↩ Pełna aplikacja</button>');
       K.el('bosOut').onclick = function () { setSimple(false); };
     } else if (out && !on) out.remove();
     var back = K.el('bosBack');

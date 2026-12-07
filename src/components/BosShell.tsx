@@ -81,13 +81,13 @@ export function BosShell() {
       )}
       {(view.kind === "loading" || (view.kind === "app" && !session.mounted)) && <LoadingScreen />}
       {view.kind === "login" && (
-        <MicrosoftLoginScreen onLogin={session.login} onLocal={() => void session.useLocally()} onBack={() => void back()} error={view.error} invited={!!session.invite} />
+        <MicrosoftLoginScreen onLogin={session.login} onLocal={() => session.useLocally()} onBack={() => void back()} error={view.error} invited={!!session.invite} />
       )}
       {view.kind === "choose" && (
         <ChooseModeScreen
           accountName={view.who?.username || view.who?.name || ""}
           onOnline={session.chooseOnline}
-          onLocal={() => void session.useLocally()}
+          onLocal={() => session.useLocally()}
           invited={!!session.invite}
         />
       )}
@@ -120,10 +120,18 @@ export function BosShell() {
       )}
 
       {view.kind === "app" && (
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 z-40 flex max-w-[calc(100vw-7.5rem)] items-center gap-2 md:bottom-3 md:max-w-[calc(100vw-1.5rem)]">
+        <button
+          onClick={() => void back()}
+          aria-label="Cofnij do wyboru: online lub lokalnie"
+          className="flex shrink-0 items-center gap-1 rounded-full border bg-card/95 px-3 py-1.5 text-xs text-card-foreground shadow-md backdrop-blur"
+        >
+          ‹ Cofnij
+        </button>
         <button
           onClick={() => setOpen((o) => !o)}
           aria-label="Konto, firmy i synchronizacja"
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 z-40 flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full border bg-card/95 px-3 py-1.5 text-xs text-card-foreground shadow-md backdrop-blur md:bottom-3"
+          className="flex min-w-0 items-center gap-2 rounded-full border bg-card/95 px-3 py-1.5 text-xs text-card-foreground shadow-md backdrop-blur"
         >
           <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${color}`} />
           <span className="truncate">
@@ -132,6 +140,7 @@ export function BosShell() {
           </span>
           {session.pending > 0 && account && <span className="text-muted-foreground">({session.pending})</span>}
         </button>
+        </div>
       )}
 
       {open && view.kind === "app" && (

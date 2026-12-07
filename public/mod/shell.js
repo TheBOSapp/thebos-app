@@ -35,4 +35,7 @@
       });
     };
   };
+  /* wczytywanie zakończone: spinner znika płynnie */
+  var boot = document.getElementById('bosBoot');
+  if (boot) { setTimeout(function () { boot.classList.add('off'); setTimeout(function () { boot.remove(); }, 300); }, 120); }
 })();
