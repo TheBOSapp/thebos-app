@@ -49,6 +49,10 @@ Kółko w prawym górnym rogu: status (Dostępny, Zajęty, Nie przeszkadzać, Po
 
 Na górze jest wyszukiwarka (Ctrl+K), pod nią przypięte i ostatnio otwarte moduły, potem Główne, Praca i Sfery. Sfery otwierają się po jednej. Moduły, do których nie masz uprawnień, są ukryte; wiersz „Ukryte moduły… Pokaż” je odsłania. Strzałka u góry zwija menu do ikon. „Dostosuj menu” na dole zmienia układ i zestawy. Na telefonie menu otwiera się z lewej, zamkniesz je krzyżykiem, Esc, tłem lub przesunięciem w lewo.
 
+## Pulpit
+
+Na górze widzisz datę i powitanie, potem „Wymaga uwagi”. Każdą sprawę otworzysz przyciskiem „Otwórz” lub odłożysz do jutra („Odłóż”). Odłożone wracają następnego dnia, a „Pokaż odłożone” przywraca je od razu. Pod listą są liczby (kliknięcie otwiera właściwy moduł), potem jeden rząd skrótów. „Dziś na budowie” jest zwinięte dla ról biurowych. „Dostosuj pulpit” jest w prawym górnym rogu powitania.
+
 ## Ulubione
 Gwiazdka obok tytułu dodaje panel do ulubionych. W menu bocznym widać też ostatnio otwarte panele.
 
