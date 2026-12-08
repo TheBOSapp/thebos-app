@@ -53,6 +53,10 @@ Na górze jest wyszukiwarka (Ctrl+K), pod nią przypięte i ostatnio otwarte mod
 
 Na górze widzisz datę i powitanie, potem „Wymaga uwagi”. Każdą sprawę otworzysz przyciskiem „Otwórz” lub odłożysz do jutra („Odłóż”). Odłożone wracają następnego dnia, a „Pokaż odłożone” przywraca je od razu. Pod listą są liczby (kliknięcie otwiera właściwy moduł), potem jeden rząd skrótów. „Dziś na budowie” jest zwinięte dla ról biurowych. „Dostosuj pulpit” jest w prawym górnym rogu powitania.
 
+## Chcę zrobić, Kalendarz, Zadania, Wnioski
+
+W „Chcę zrobić” wpisz w wyszukiwarce, co chcesz zrobić, albo zacznij od podpowiedzi na pustej liście. W kalendarzu dotknij karty (Zaległe, Dziś, W tym tygodniu), żeby zobaczyć tylko tę grupę; własne wpisy przełożysz na jutro lub dziś. W „Moich zadaniach” zadania są pogrupowane według terminu, a „Zrobione” zamyka zadanie jednym kliknięciem. W „Moich wnioskach” wybierz rodzaj wniosku nad listą; wycofanie można cofnąć. Osoby, które rozpatrują wnioski, widzą ich licznik przy pozycji w menu. Pomoc do panelu rozwiniesz przyciskiem „Jak działa ten panel”.
+
 ## Ulubione
 Gwiazdka obok tytułu dodaje panel do ulubionych. W menu bocznym widać też ostatnio otwarte panele.
 
