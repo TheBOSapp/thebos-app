@@ -57,6 +57,10 @@ Na górze widzisz datę i powitanie, potem „Wymaga uwagi”. Każdą sprawę o
 
 W „Chcę zrobić” wpisz w wyszukiwarce, co chcesz zrobić, albo zacznij od podpowiedzi na pustej liście. W kalendarzu dotknij karty (Zaległe, Dziś, W tym tygodniu), żeby zobaczyć tylko tę grupę; własne wpisy przełożysz na jutro lub dziś. W „Moich zadaniach” zadania są pogrupowane według terminu, a „Zrobione” zamyka zadanie jednym kliknięciem. W „Moich wnioskach” wybierz rodzaj wniosku nad listą; wycofanie można cofnąć. Osoby, które rozpatrują wnioski, widzą ich licznik przy pozycji w menu. Pomoc do panelu rozwiniesz przyciskiem „Jak działa ten panel”.
 
+## Wszystkie prace, Działalność bieżąca, Projekty
+
+W „Wszystkich pracach” filtry są w jednym pasku (szukanie, Typ, Sfera), projekty w tabeli, a zadania na tablicy z zakładkami kolumn na telefonie. „Cała działalność bieżąca” ma grupy modułów, które rozwijasz kliknięciem; grupy z alertami są rozwinięte od razu. W „Wszystkich projektach” przycisk „+ Nowy projekt” jest przy filtrach, a wybrany widok (Kafelki, Lista, Portfel) zostaje zapamiętany na tym urządzeniu.
+
 ## Ulubione
 Gwiazdka obok tytułu dodaje panel do ulubionych. W menu bocznym widać też ostatnio otwarte panele.
 

@@ -64,7 +64,8 @@
     if (!f.length && !r.length) return;
     box = document.createElement('div'); box.id = 'bosFav'; box.dataset.sig = sig; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Ulubione i ostatnio otwarte');
     box.innerHTML = (f.length ? '<div class="bos-fh">★ Przypięte</div>' + f.map(function (id) { return '<button type="button" class="nav' + (id === S.panel ? ' on' : '') + '" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '') + (r.length ? '<div class="bos-fh">Ostatnio</div>' + r.map(function (id) { return '<button type="button" class="nav" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '');
-    first.parentNode.insertBefore(box, first.parentNode.querySelector('.nav'));
+    var tr = K.el('mntree') || first.parentNode; tr.insertBefore(box, tr.firstChild);
+    if (window.bosIcons) box.querySelectorAll('[data-fp]').forEach(function (b) { if (!b.querySelector('.ic')) b.insertAdjacentHTML('afterbegin', window.bosIcons.icon(b.dataset.fp)); });
     box.querySelectorAll('[data-fp]').forEach(function (b) { b.onclick = function () { K.go(b.dataset.fp); }; });
   }
   function star() {

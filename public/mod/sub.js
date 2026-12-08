@@ -3,14 +3,17 @@
 (function () {
   var K = window.bosK, I = window.bosIcons;
   if (!K) return;
-  var PANELS_ = { wtd: 1, cal: 1, mtk: 1, wnk: 1 };
+  var PANELS_ = { wtd: 1, cal: 1, mtk: 1, wnk: 1, wsz: 1, gen: 1, prj: 1 };
   var ico = function (id) { return I ? I.icon(id) : ''; };
   var strip = function (s) { return String(s || '').replace(/[←-⯿\uD800-\uDFFF️‍]+/g, '').replace(/\s+/g, ' ').trim(); };
   var HELP = {
     wtd: 'Wybierz akcję z listy. „Zrób teraz” otwiera właściwy edytor, „Dodaj do mojej listy” zapamiętuje ją na później.',
     cal: 'Dodaj własny wpis albo przejrzyj terminy: zaległe, dziś i później. „Otwórz” przenosi do źródła terminu.',
     mtk: 'Zadania przypisane do Ciebie z projektów i działalności bieżącej. Status zmienisz bezpośrednio na liście.',
-    wnk: 'Wybierz rodzaj wniosku. Decyzję zobaczysz tu i w powiadomieniach.'
+    wnk: 'Wybierz rodzaj wniosku. Decyzję zobaczysz tu i w powiadomieniach.',
+    wsz: 'Jedna tablica: wszystkie dostępne dla Ciebie projekty i działalność bieżąca z różnych sfer. Zawęź ją filtrami albo wyszukiwarką.',
+    gen: 'Wpisy ogólne firmy, niezwiązane z żadnym projektem (np. faktura za oprogramowanie biurowe, koszty stałe, sprawy administracyjne). Grupy z alertami są rozwinięte.',
+    prj: 'Projekty: zadania, godziny i budżet. Otwórz projekt, aby zobaczyć szczegóły.'
   };
   var ROLE_CAT = { 'Magazynier': 'Magazyn', 'Księgowy': 'Finanse', 'Dyrektor finansowy': 'Finanse', 'Kierownik projektu': 'Projekty', 'Handlowiec': 'Sprzedaż', 'HR': 'HR', 'Prawnik': 'Prawo' };
   var WNI = [[/urlop/i, 'cal'], [/awans/i, 'rnt'], [/podwy/i, 'pay'], [/szkol/i, 'lrn'], [/zdaln/i, 'org'], [/sprzęt|sprzet/i, 'box'], [/zaliczk/i, 'pay'], [/inny/i, 'wtd']];
@@ -215,13 +218,14 @@
   function organize() {
     badge();
     var p = S && S.panel; if (!PANELS_[p] || S.setup || !S.biz) return;
-    var v = K.el('view'); if (!v || v.querySelector('#subM')) return;
+    var v = K.el('view'); if (!v) return;
+    if (v.querySelector('#subM')) { if (v.querySelector('#tut:not(.sb-tut)')) { try { tutor(v, p); } catch (e) { } } return; }
     try { tutor(v, p); if (p === 'wtd') wtd(v); else if (p === 'cal') cal(v); else if (p === 'mtk') mtk(v); else if (p === 'wnk') wnk(v); } catch (e) { if (window.console) console.warn('sub', e); }
     if (!v.querySelector('#subM')) { var m = mk('i'); m.id = 'subM'; m.hidden = true; v.appendChild(m); }
   }
 
-  var tm;
-  var ob = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(organize, 140); });
+  var tm = 0;
+  var ob = new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = 0; organize(); }, 140); });
   var start = function () { var m = document.body; ob.observe(m, { childList: true, subtree: true }); organize(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.bosSub = { organize: organize };
