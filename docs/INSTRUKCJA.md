@@ -70,3 +70,10 @@ Zmiany zapisują się na urządzeniu i wysyłają po powrocie sieci. Przy konfli
 ## Dla administratora
 - Logowanie Microsoft wymaga identyfikatora aplikacji Azure (`MICROSOFT_CLIENT_ID`) ustawionego przy budowaniu.
 - Aktualizacje: Ustawienia → Sprawdź aktualizacje.
+
+## Pasek boczny: szukanie, Asystent, ścieżka, F5
+- Pole „Szukaj w menu” na górze paska znajduje moduły po nazwie i ścieżce (np. „Biznes”). Enter otwiera pierwszy wynik.
+- „Asystent” (skrót Ctrl K) szuka w danych firmy: faktury, klienci, towary, pracownicy.
+- Ścieżka u góry jest klikalna: kliknięcie sfery otwiera jej widok, kliknięcie „Magazyn” wraca do wyboru magazynu.
+- Po odświeżeniu strony (F5) wracasz do ostatniego miejsca. Zamknięcie karty lub wylogowanie to kasuje.
+- Przy logowaniu online zawsze wybierasz, którego e-maila Microsoft użyć.

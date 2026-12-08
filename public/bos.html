@@ -1547,7 +1547,7 @@ return A}
 function dashp(){const b=S.biz,al=alerts().filter(a=>allowed().includes(a[0])),open=DL().filter(d=>d.s<5).reduce((s,d)=>s+d.val,0),tk=PR().reduce((s,p)=>s+p.tasks.filter(t=>t.st!=='Gotowe').length,0),low=IT().filter(x=>x.qty<x.min).length,burn=b.cost.reduce((a,c)=>a+c,0)/12,K=(a,v,e)=>`<div class="kpi"><span>${a}</span><b>${v}</b>${e?`<em>${e}</em>`:''}</div>`;
 $('#view').innerHTML=`<div class="kpis">${K('Gotówka',fm(b.cash),burn?'Runway '+(b.cash/burn).toFixed(1).replace('.',',')+' mies.':'')}${K('Aktywny lejek sprzedaży',zl(open))}${K('Otwarte zadania',tk)}${K('Towary poniżej minimum',low)}${K('Faktury do opłacenia',INVA().filter(v=>v.type==='zakupowa'&&v.st!=='opłacona').length)}</div><h3 class="sec">Wymaga uwagi</h3>${al.length?al.map(a=>`<button class="dis" style="width:100%;text-align:left;cursor:pointer;color:${a[2]?'var(--bad)':'var(--ink)'}" data-go="${a[0]}">${esc(a[1])}</button>`).join(''):`<div class="dis ok">Wszystko w porządku. Brak pilnych spraw.</div>`}<p style="color:var(--mut);font-size:13px;margin-top:18px">Wskazówka: naciśnij Ctrl+K (Cmd+K na Macu), aby szybko szukać w całej aplikacji.</p>`;
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.panel=b.dataset.go;save();renderApp()})}
-function openSearch(){open(`<h3>Szukaj</h3><input id="qs" placeholder="Faktura, klient, towar, pracownik, umowa…" autocomplete="off" style="margin-top:12px"><div id="qr" style="margin-top:12px"></div>`);const b=S.biz,al=allowed(),X=[];
+function openSearch(){open(`<h3>Asystent</h3><input id="qs" placeholder="Co chcesz znaleźć lub zrobić? Faktura, klient, towar, pracownik…" autocomplete="off" style="margin-top:12px"><div id="qr" style="margin-top:12px"></div>`);const b=S.biz,al=allowed(),X=[];
 INV().forEach(v=>X.push(['inv','Faktura',v.id+' '+v.party]));IT().forEach(x=>X.push(['wh','Towar',x.name+' '+x.sku]));PE().forEach(x=>X.push(['hr','Pracownik',x.n+' '+x.role]));DL().forEach(d=>X.push(['crm','Szansa',d.name+' '+d.client]));CL().forEach(c=>X.push(['crm','Klient',c.n]));CT().forEach(c=>X.push(['leg','Umowa',c.t+' '+c.party]));LC().forEach(c=>X.push(['lrn','Kurs',c.t]));MK().forEach(c=>X.push(['mkt','Kampania',c.n]));PO().forEach(o=>X.push(['buy','Zamówienie',o.id+' '+o.sup]));PR().forEach(p=>{X.push(['prj','Projekt',p.name]);p.tasks.forEach(t=>X.push(['prj','Zadanie',t.name]))});
 const run=()=>{const q=$('#qs').value.trim().toLowerCase(),r=q?X.filter(x=>al.includes(x[0])&&x[2].toLowerCase().includes(q)).slice(0,12):[];$('#qr').innerHTML=q?(r.length?r.map((x,i)=>`<button class="dis" style="width:100%;text-align:left;cursor:pointer;color:var(--ink)" data-r="${x[0]}"><span class="pill">${x[1]}</span> ${esc(x[2])}</button>`).join(''):'<p style="color:var(--mut)">Brak wyników.</p>'):'';$('#qr').querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{S.panel=e.dataset.r;save();close();renderApp()})};
 $('#qs').oninput=run;$('#qs').focus()}
@@ -5206,7 +5206,7 @@ const v35roles=A=>{if(!Array.isArray(A))return;if(A.includes('prj'))PJA.forEach(
 Object.keys(ROLES).forEach(r=>v35roles(ROLES[r]));
 {const o=mnDef;mnDef=function(){return v35ren(v35tree(o()))}}
 {const o=renderApp;renderApp=function(){const B=S&&S.biz;if(B&&!S.setup){pjNorm(B);Object.keys(B.acl||{}).forEach(r=>v35roles(B.acl[r]));if(B.v35M!==1){[B.menu].concat(Object.values(B.mnu||{})).forEach(m=>{if(m&&Array.isArray(m.t))v35ren(v35tree(m.t))});B.v35M=1}}o();
-if(!B||S.setup||!$('#tbar')||$('#tbcm'))return;const on=S.panel==='wsz',s=$('#tbs')||$('#tblk');if(!s)return;s.insertAdjacentHTML('beforebegin',`<button class="btn g tbi" id="tbcm" title="Widok łączony (Moje sfery)" aria-label="Widok łączony (Moje sfery)" aria-pressed="${on}" ${on?'style="outline:2px solid var(--ac)"':''}>⧉</button>`);
+return;/* widok łączony usunięty: zamiast niego „Wszystkie prace” */const on=S.panel==='wsz',s=$('#tbs')||$('#tblk');if(!s)return;s.insertAdjacentHTML('beforebegin',`<button class="btn g tbi" id="tbcm" title="Widok łączony (Moje sfery)" aria-label="Widok łączony (Moje sfery)" aria-pressed="${on}" ${on?'style="outline:2px solid var(--ac)"':''}>⧉</button>`);
 $('#tbcm').onclick=e=>{e.stopPropagation();if(S.panel==='wsz'){S.panel=V35.prev&&allowed().includes(V35.prev)?V35.prev:'dash'}else{V35.prev=S.panel;S.panel='wsz'}S.ctx=null;S.cxLast=undefined;save();renderApp()}}}
 /* powłoka zakresu: filtr obszaru dla projektów */
 /* (zmiany w powłoce wprowadzone w kodzie źródłowym: ctx.area, flt, sync, pasek zakresu, CXREAL) */
@@ -5562,6 +5562,7 @@ function uxCrumbs(taskName) {
     label: node.n,
     action: 'group',
     id: node.id,
+    top: (uxPath()[0] || {}).id || node.id,
   }));
   const panelName = ((PANELS.find(p => p[0] === S.panel) || [])[1] || '');
   let current = panelName;
@@ -5588,11 +5589,15 @@ function uxCrumbs(taskName) {
       const back = (PANELS.find(p => p[0] === S.ctx.back) || [])[1];
       if (back) items.push({ label: back, action: 'back' });
     }
+    if (S.panel === 'wh' && typeof wvOpen !== 'undefined' && wvOpen && typeof WV !== 'undefined') {
+      const wsel = WV.f && WH().find(q => q.id === WV.f);
+      if (wsel) { items.push({ label: panelName || 'Magazyn', action: 'whpick' }); current = wsel.n; }
+    }
     if (taskName) current = taskName;
   }
 
   const html = items.map(item =>
-    `<span class="pre"><button type="button" data-uxgo="${item.action}" data-uxid="${esc(item.id || '')}" title="Przejdź do: ${esc(item.label)}">${esc(item.label)}</button><span class="sep" aria-hidden="true">›</span></span>`
+    `<span class="pre"><button type="button" data-uxgo="${item.action}" data-uxid="${esc(item.id || '')}" data-uxtop="${esc(item.top || '')}" title="Przejdź do: ${esc(item.label)}">${esc(item.label)}</button><span class="sep" aria-hidden="true">›</span></span>`
   ).join('') + (current ? `<b>${esc(current)}</b>` : '');
 
   [nav, $('#uxSheetPath')].filter(Boolean).forEach(target => {
@@ -5605,6 +5610,11 @@ function uxCrumbs(taskName) {
           const m = S.mnO = S.mnO || {};
           m[button.dataset.uxid] = true;
           mnForce = true;
+          const hd = document.querySelector('#mntree .nav.sp.sh[data-mg="' + (button.dataset.uxtop || button.dataset.uxid) + '"]');
+          if (hd && !hd.dataset.glk) { hd.click(); return; }
+        } else if (action === 'whpick') {
+          wvOpen = false;
+          WV.sel = null;
         } else if (action === 'projects') {
           S.panel = 'prj';
           S.ctx = null;
@@ -7736,5 +7746,6 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/dash.js"></script>
 <script src="mod/sub.js"></script>
 <script src="mod/work.js"></script>
+<script src="mod/f5.js"></script>
 </body>
 </html>

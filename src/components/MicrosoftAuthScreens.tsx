@@ -70,9 +70,9 @@ export function ChooseModeScreen(props: { accountName: string; onOnline: () => P
       </div>
       {props.invited && <p className={alert}>Masz zaproszenie do firmy. Wybierz pracę online, aby dołączyć.</p>}
       <button className={primary} onClick={() => void run(props.onOnline)} disabled={busy}>
-        {busy ? <><Spinner />Łączę…</> : props.accountName ? `Online jako ${props.accountName}` : "Online (zaloguj przez Microsoft)"}
+        {busy ? <><Spinner />Łączę…</> : "Online – wybierz konto Microsoft"}
       </button>
-      <p className="-mt-3 text-xs text-muted-foreground">Dane synchronizują się z OneDrive, wspólne firmy działają.</p>
+      <p className="-mt-3 text-xs text-muted-foreground">Za każdym razem wybierasz, którego e-maila użyć. Dane synchronizują się z OneDrive.</p>
       <button className={primary + " bg-secondary text-secondary-foreground"} onClick={() => void run(async () => { await props.onLocal(); })} disabled={busy}>
         Lokalnie na tym urządzeniu
       </button>
@@ -137,7 +137,14 @@ export function BlockedScreen(props: { message: string; onRetry: () => void; onS
 export function LoadingScreen() {
   return (
     <Screen>
-      <p role="status" className="flex items-center text-sm text-muted-foreground"><Spinner />Wczytuję dane…</p>
+      <div role="status" aria-busy="true" aria-label="Wczytuję dane" className="w-full space-y-3">
+        <style>{`@keyframes bs-sk{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}.bs-sk{border-radius:10px;background:var(--muted);animation:bs-sk 1.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.bs-sk{animation:none}}`}</style>
+        <div className="bs-sk mx-auto h-6 w-2/3" />
+        <div className="bs-sk h-12 w-full" />
+        <div className="bs-sk h-12 w-full" />
+        <div className="bs-sk h-12 w-5/6" />
+        <span className="sr-only">Wczytuję dane…</span>
+      </div>
     </Screen>
   );
 }

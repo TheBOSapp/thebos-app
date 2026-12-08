@@ -485,8 +485,7 @@ export function useCloudSession() {
       } catch {
         /* ignored */
       }
-      const who = accountRef.current ?? chosen.current;
-      if (who) return exclusive(() => openAccount(who));
+      // Never continue silently with a remembered account: Microsoft always asks which e-mail to use.
       localStorage.removeItem(LOCAL_FLAG);
       await loginMicrosoft();
     },

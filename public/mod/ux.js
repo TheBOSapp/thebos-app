@@ -57,16 +57,17 @@
     if (!K.ready()) return;
     var side = K.el('side'), first = side && side.querySelector('.nav[data-p]'); if (!side || !first) return;
     var al; try { al = allowed(); } catch (e) { return; }
-    var f = rd(FAV).filter(function (x) { return al.indexOf(x) >= 0; }), r = rd(REC).filter(function (x) { return al.indexOf(x) >= 0 && f.indexOf(x) < 0 && x !== S.panel; }).slice(0, 3);
+    var f = rd(FAV).filter(function (x) { return al.indexOf(x) >= 0; }), r = K.get('bos_norc') === '1' ? [] : rd(REC).filter(function (x) { return al.indexOf(x) >= 0 && f.indexOf(x) < 0 && x !== S.panel; }).slice(0, 3);
     var sig = f.join() + '|' + r.join() + '|' + S.panel, box = K.el('bosFav');
     if (box && box.dataset.sig === sig) return;
     if (box) box.remove();
     if (!f.length && !r.length) return;
     box = document.createElement('div'); box.id = 'bosFav'; box.dataset.sig = sig; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Ulubione i ostatnio otwarte');
-    box.innerHTML = (f.length ? '<div class="bos-fh">★ Przypięte</div>' + f.map(function (id) { return '<button type="button" class="nav' + (id === S.panel ? ' on' : '') + '" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '') + (r.length ? '<div class="bos-fh">Ostatnio</div>' + r.map(function (id) { return '<button type="button" class="nav" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '');
+    box.innerHTML = (f.length ? '<div class="bos-fh">★ Przypięte</div>' + f.map(function (id) { return '<button type="button" class="nav' + (id === S.panel ? ' on' : '') + '" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '') + (r.length ? '<div class="bos-fh bos-fhx"><span>Ostatnio</span><button type="button" class="bos-fx" aria-label="Ukryj sekcję Ostatnio" title="Ukryj Ostatnio (przywrócisz w Dostosuj menu)">✕</button></div>' + r.map(function (id) { return '<button type="button" class="nav" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '');
     var tr = K.el('mntree') || first.parentNode; tr.insertBefore(box, tr.firstChild);
     if (window.bosIcons) box.querySelectorAll('[data-fp]').forEach(function (b) { if (!b.querySelector('.ic')) b.insertAdjacentHTML('afterbegin', window.bosIcons.icon(b.dataset.fp)); });
     box.querySelectorAll('[data-fp]').forEach(function (b) { b.onclick = function () { K.go(b.dataset.fp); }; });
+    var fx = box.querySelector('.bos-fx'); if (fx) fx.onclick = function () { K.set('bos_norc', '1'); favs(); if (typeof toast === 'function') toast('Ukryto „Ostatnio”. Przywrócisz je w „Dostosuj menu”.'); };
   }
   function star() {
     var h = document.querySelector('.top'); if (!h || !S.panel || /^(dash)$/.test(S.panel) || !title(S.panel) || h.querySelector('.bos-star')) return;
@@ -99,7 +100,7 @@
   var css = document.createElement('style');
   css.textContent = ':focus-visible{outline:3px solid var(--acc,#0071e3)!important;outline-offset:2px}' +
     '#bosUndo{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;display:flex;gap:12px;align-items:center;padding:8px 8px 8px 16px;border-radius:14px;background:var(--ink,#111);color:var(--bg,#fff);box-shadow:0 6px 24px #0005;max-width:92vw}#bosUndo .btn{min-height:40px}' +
-    '#bosFav{margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--line,#ddd)}.bos-fh{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:6px 12px 2px}' +
+    '.bos-fhx{display:flex;align-items:center;justify-content:space-between}.bos-fx{border:0;background:none;color:var(--mut);cursor:pointer;min-width:32px;min-height:32px;border-radius:8px}.bos-fx:hover{background:rgba(0,0,0,.06)}#bosFav{margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--line,#ddd)}.bos-fh{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:6px 12px 2px}' +
     '.top .bos-star{flex:none}.bos-star{background:none;border:0;font-size:22px;line-height:1;margin-left:10px;cursor:pointer;color:var(--acc,#0071e3);min-width:40px;min-height:40px;vertical-align:middle}' +
     '@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}';
   document.head.appendChild(css);
