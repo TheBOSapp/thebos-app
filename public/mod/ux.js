@@ -57,13 +57,13 @@
     if (!K.ready()) return;
     var side = K.el('side'), first = side && side.querySelector('.nav[data-p]'); if (!side || !first) return;
     var al; try { al = allowed(); } catch (e) { return; }
-    var f = rd(FAV).filter(function (x) { return al.indexOf(x) >= 0; }), r = rd(REC).filter(function (x) { return al.indexOf(x) >= 0 && f.indexOf(x) < 0; }).slice(0, 3);
+    var f = rd(FAV).filter(function (x) { return al.indexOf(x) >= 0; }), r = rd(REC).filter(function (x) { return al.indexOf(x) >= 0 && f.indexOf(x) < 0 && x !== S.panel; }).slice(0, 3);
     var sig = f.join() + '|' + r.join() + '|' + S.panel, box = K.el('bosFav');
     if (box && box.dataset.sig === sig) return;
     if (box) box.remove();
     if (!f.length && !r.length) return;
     box = document.createElement('div'); box.id = 'bosFav'; box.dataset.sig = sig; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Ulubione i ostatnio otwarte');
-    box.innerHTML = (f.length ? '<div class="bos-fh">★ Ulubione</div>' + f.map(function (id) { return '<button type="button" class="nav' + (id === S.panel ? ' on' : '') + '" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '') + (r.length ? '<div class="bos-fh">Ostatnio</div>' + r.map(function (id) { return '<button type="button" class="nav" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '');
+    box.innerHTML = (f.length ? '<div class="bos-fh">★ Przypięte</div>' + f.map(function (id) { return '<button type="button" class="nav' + (id === S.panel ? ' on' : '') + '" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '') + (r.length ? '<div class="bos-fh">Ostatnio</div>' + r.map(function (id) { return '<button type="button" class="nav" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '');
     first.parentNode.insertBefore(box, first.parentNode.querySelector('.nav'));
     box.querySelectorAll('[data-fp]').forEach(function (b) { b.onclick = function () { K.go(b.dataset.fp); }; });
   }

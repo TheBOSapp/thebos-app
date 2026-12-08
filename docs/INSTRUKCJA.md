@@ -45,6 +45,10 @@ HR lub Struktura organizacyjna → **Zaproś pracownika**. W demo zaproszenia ni
 ## Menu konta i status
 Kółko w prawym górnym rogu: status (Dostępny, Zajęty, Nie przeszkadzać, Poza biurem, z opisem i czasem wygaśnięcia) widzi cała firma. To tylko informacja, nic nie wycisza. Postać zmieniasz w „Zmień postać lub zdjęcie”. Poza biurem ustawia się samo podczas zatwierdzonego urlopu.
 
+## Pasek boczny
+
+Na górze jest wyszukiwarka (Ctrl+K), pod nią przypięte i ostatnio otwarte moduły, potem Główne, Praca i Sfery. Sfery otwierają się po jednej. Moduły, do których nie masz uprawnień, są ukryte; wiersz „Ukryte moduły… Pokaż” je odsłania. Strzałka u góry zwija menu do ikon. „Dostosuj menu” na dole zmienia układ i zestawy. Na telefonie menu otwiera się z lewej, zamkniesz je krzyżykiem, Esc, tłem lub przesunięciem w lewo.
+
 ## Ulubione
 Gwiazdka obok tytułu dodaje panel do ulubionych. W menu bocznym widać też ostatnio otwarte panele.
 

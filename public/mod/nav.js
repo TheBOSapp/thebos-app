@@ -32,12 +32,16 @@
     msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     chart: '<path d="M18 20V10M12 20V4M6 20v-6"/>',
     pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-    def: '<circle cx="12" cy="12" r="3.5"/>'
+    def: '<circle cx="12" cy="12" r="3.5"/>',
+    it: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'
   };
   P.bkb = P.prj; P.eks = P.inv; P.rec = P.pay; P.onb = P.hr; P.edoc = P.inv; P.rpt = P.fin;
   P.mtk = P.chk; P.tsk = P.chk; P.wnk = P.msg; P.wsz = P.lst; P.gen = P.act; P.tms = P.trm; P.lve = P.cal; P.ctr = P.inv; P.leg2 = P.leg;
   P.kpi = P.chart; P.ana = P.chart; P.bud = P.fin; P.cen = P.pay; P.por = P.org; P.res = P.hr; P.ofc = P.org; P.pfe = P.prj; P.war = P.kgw; P.qc = P.chk; P.tl = P.cal; P.rej = P.lst; P.gov = P.leg; P.scp = P.prj; P.ctxd = P.wyw;
   var icon = function (id) { var k = P[id] ? id : /^(ph_|pj_|gn_)/.test(id) ? 'prj' : 'def'; return ST + P[k] + '</svg>'; };
+  window.bosIcons = { icon: icon, P: P };
   var AWAY = ['rnt', 'trm', 'kgw', 'wnd'];   /* poza paskiem bocznym */
   var NAMES = { bkb: 'Budowa: dokumenty', eks: 'Księgowość i kopie', rnt: 'Rentowność budów', trm: 'Terminy', kgw: 'Kaucje i gwarancje', wnd: 'Windykacja' };
   var TILES = { inv: ['wnd', 'kgw'], dash: ['rnt', 'trm', 'kgw', 'wnd'], fin: ['rnt', 'kgw', 'wnd', 'trm'], prj: ['rnt', 'trm', 'kgw', 'bkb'] };
