@@ -46,7 +46,7 @@ export function BosShell() {
   const [label, color] = STATUS[session.status];
   const post = () => {
     const w = session.frame.current?.contentWindow;
-    if (w) w.postMessage({ type: "bos-status", status: session.status, label, pending: session.pending, signedIn: !!account, workspace: account ? session.workspace.name : "" }, window.location.origin);
+    if (w) w.postMessage({ type: "bos-status", status: session.status, label, pending: session.pending, signedIn: !!account, account: account ? account.username || account.name || "" : "", workspace: account ? session.workspace.name : "" }, window.location.origin);
   };
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -54,6 +54,7 @@ export function BosShell() {
       const type = (e.data as { type?: string } | null)?.type;
       if (type === "bos-back") void back();
       else if (type === "bos-account") setOpen(true);
+      else if (type === "bos-signout") void session.signOut().catch((err: Error) => window.alert(err.message));
       else if (type === "bos-hello") {
         setHosted(true);
         post();

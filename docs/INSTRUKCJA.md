@@ -42,6 +42,9 @@ Panel konta pokazuje, jakie konto Microsoft jest zapamiętane. **Usuń konto z t
 ## Zaproszenie pracownika
 HR lub Struktura organizacyjna → **Zaproś pracownika**. W demo zaproszenia nie działają.
 
+## Menu konta i status
+Kółko w prawym górnym rogu: status (Dostępny, Zajęty, Nie przeszkadzać, Poza biurem, z opisem i czasem wygaśnięcia) widzi cała firma. To tylko informacja, nic nie wycisza. Postać zmieniasz w „Zmień postać lub zdjęcie”. Poza biurem ustawia się samo podczas zatwierdzonego urlopu.
+
 ## Ulubione
 Gwiazdka obok tytułu dodaje panel do ulubionych. W menu bocznym widać też ostatnio otwarte panele.
 
