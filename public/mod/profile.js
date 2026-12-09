@@ -188,12 +188,20 @@
     var sess = [];
     if (embedded) {
       sess.push(row(signed ? 'Konto i synchronizacja' + (st && st.pending > 0 ? ' <span class="pill">' + st.pending + '</span>' : '') : 'Konto i synchronizacja', function () { window.parent.postMessage({ type: 'bos-account' }, location.origin); }));
-      sess.push(signed ? row('Wyloguj', function () { window.parent.postMessage({ type: 'bos-signout' }, location.origin); }) : row('Zaloguj kontem Microsoft', function () { window.parent.postMessage({ type: 'bos-back' }, location.origin); }));
+      if (!signed) sess.push(row('Zaloguj kontem Microsoft', function () { window.parent.postMessage({ type: 'bos-back' }, location.origin); }));
+    }
+    var outs = [];
+    if (embedded) outs.push(row(signed ? 'Wyloguj z aplikacji (konto Microsoft)' : 'Wyloguj z aplikacji (wybór: lokalnie / online)', function () { window.parent.postMessage({ type: signed ? 'bos-signout' : 'bos-back' }, location.origin); }));
+    outs.push(row('Wyloguj z organizacji (wybór firmy)', function () { try { window.bosF5 && window.bosF5.clear(); } catch (e) {} startScreen(); }));
+    if (S.acct) {
+      outs.push(row('Wyloguj z konta aplikacji', function () { try { window.bosF5 && window.bosF5.clear(); homeScr(); if (typeof loginScr === 'function') loginScr(); } catch (e) {} }));
+      outs.push(row('Usuń to konto aplikacji…', delAcct));
     }
     if (old.pvb) sess.push(asItem(old.pvb));
     if (demo && old.chg) sess.push(row('Zmień stanowisko (demo)', function () { old.chg.click(); })); else if (old.chg) hold.appendChild(old.chg);
     if (multi && old.home) sess.push(row('Zmień firmę', function () { old.home.click(); })); else if (old.home) hold.appendChild(old.home);
     sections.push(sec('Sesja', sess));
+    sections.push(sec('Wyloguj z…', outs));
 
     m.innerHTML = ''; m.appendChild(head);
     sections.forEach(function (s) { if (s) m.appendChild(s); });
@@ -204,6 +212,23 @@
     sp.onclick = function () { var p = K.el('avst'); p.hidden = !p.hidden; sp.setAttribute('aria-expanded', String(!p.hidden)); };
     K.el('avb2').onclick = lookDialog;
     paintBtn();
+  }
+
+
+  function delAcct() {
+    var a = ACC.get().list.find(function (x) { return x.id === S.acct; }); if (!a) return;
+    open('<h3>Usunąć konto aplikacji?</h3><p>Konto <b>' + esc(a.email || a.name || '') + '</b> zniknie z tego urządzenia razem z hasłem i powiązaniami z firmami. Firmy, w których jesteś tylko pracownikiem, zostają u właściciela.</p><p style="margin-top:8px">Aby potwierdzić, wpisz <b>USUŃ</b>:</p><input id="dat" autocomplete="off" data-keep><div class="row" style="margin-top:10px"><button class="btn" id="dan">Anuluj</button><button class="btn danger" id="day" disabled>Usuń konto</button></div>');
+    K.el('dan').onclick = function () { close(); };
+    K.el('dat').oninput = function () { K.el('day').disabled = K.el('dat').value.trim().toUpperCase() !== 'USUŃ'; };
+    K.el('day').onclick = function () {
+      var all = ACC.get();
+      all.list = all.list.filter(function (x) { return x.id !== a.id; }); if (all.last === a.id) all.last = null; ACC.set(all);
+      var L = lget();
+      (function unlink(o) { if (!o || typeof o !== 'object') return; if (o.acct === a.id) delete o.acct; Object.keys(o).forEach(function (k) { unlink(o[k]); }); })(L);
+      try { localStorage.setItem(LK, JSON.stringify(L)); } catch (e) {}
+      try { window.bosF5 && window.bosF5.clear(); } catch (e) {}
+      close(); toast('Konto aplikacji usunięte'); homeScr();
+    };
   }
 
   /* ---- klawiatura i dolny panel ---- */

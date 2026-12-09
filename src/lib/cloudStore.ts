@@ -354,3 +354,14 @@ export async function verifyCompanyAccess(account: AccountInfo, organization: Or
   }
   await graphJson(account, `/drives/${enc(organization.driveId!)}/items/${enc(organization.folderId!)}`, {}, SHARED_SCOPES);
 }
+
+/** Deletes everything in this app's own OneDrive folder (profile, company copies). Needs only the login permission. Returns how many items were removed. */
+export async function deleteAppData(account: AccountInfo): Promise<number> {
+  let removed = 0;
+  const children = await graphJson<{ value: DriveItem[] }>(account, "/me/drive/special/approot/children?$top=999", {}, LOGIN_SCOPES);
+  for (const item of children.value) {
+    const response = await graphRequest(account, `/me/drive/items/${item.id}`, { method: "DELETE" }, LOGIN_SCOPES);
+    if (response.ok || response.status === 404) removed++;
+  }
+  return removed;
+}

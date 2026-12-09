@@ -15,7 +15,7 @@ import {
   type UserProfile,
   type Workspace,
 } from "@/lib/cloudCore";
-import { confidentialStore, createConfidentialFolder, openProfile, pairNewDevice, recordFileName, recordStore, updateProfile } from "@/lib/cloudStore";
+import { confidentialStore, createConfidentialFolder, deleteAppData, openProfile, pairNewDevice, recordFileName, recordStore, updateProfile } from "@/lib/cloudStore";
 import { createBlobs } from "@/lib/blobs";
 import { deleteDatabases, wipeStorage } from "@/lib/forget";
 import { idbStore, OWNER_KEY, storageOwner, switchStorage, type KeyValue } from "@/lib/localVault";
@@ -565,10 +565,14 @@ export function useCloudSession() {
         setView({ kind: "loading" });
         await logoutMicrosoft(who);
       }),
-    /** Irreversibly removes this account and every local copy of its data from this device (the cloud is untouched). */
-    forgetAccount: () =>
+    /** Irreversibly removes this account and every local copy (with `alsoCloud` also the app folder in OneDrive) of its data from this device (the cloud is untouched). */
+    forgetAccount: (alsoCloud = false) =>
       exclusive(async () => {
         const who = accountRef.current!;
+        if (alsoCloud) {
+          if (!navigator.onLine) throw new Error("Usunięcie danych z OneDrive wymaga internetu.");
+          await deleteAppData(who);
+        }
         await closeApp();
         wipeStorage(localStorage, true);
         try {
