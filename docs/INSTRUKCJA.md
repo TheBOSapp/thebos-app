@@ -77,3 +77,13 @@ Zmiany zapisują się na urządzeniu i wysyłają po powrocie sieci. Przy konfli
 - Ścieżka u góry jest klikalna: kliknięcie sfery otwiera jej widok, kliknięcie „Magazyn” wraca do wyboru magazynu.
 - Po odświeżeniu strony (F5) wracasz do ostatniego miejsca. Zamknięcie karty lub wylogowanie to kasuje.
 - Przy logowaniu online zawsze wybierasz, którego e-maila Microsoft użyć.
+
+## Wylogowanie i usuwanie konta
+W menu profilu (prawy górny róg) na dole jest „Wyloguj z…”: z aplikacji (konto Microsoft, wracasz do wyboru lokalnie/online), z organizacji (wybór firmy), z konta aplikacji (ekran logowania). „Usuń to konto aplikacji…” kasuje konto z urządzenia. W „Konto i synchronizacja” → „Usuń konto z tego urządzenia” możesz zaznaczyć też usunięcie danych aplikacji z OneDrive. Zgody dla aplikacji cofniesz na stronie konta Microsoft (linki są w oknie).
+
+## Inne zmiany
+- PDF z eksportu ma zaznaczalny tekst.
+- Protokoły: wpisz własny tytuł.
+- Zakładki projektu przewijasz strzałkami lub kółkiem myszy.
+- Magazyn → wybór magazynu ma widok „Mapa” (OpenStreetMap, wymaga internetu).
+- Role w demo budowlanym mają realistyczne uprawnienia (np. pracownik budowy nie widzi finansów).

@@ -77,3 +77,11 @@ use the editor.
 - Okruszki (`uxCrumbs` w bos.html): sfera → otwiera widok sfery (klik w nagłówek `.sh[data-mg]`), `whpick` wraca do wyboru magazynu, konkretny magazyn jest ostatnim okruszkiem.
 - `mod/f5.js`: stan (konto, firma, panel, projekt/zakładka, magazyn) w `sessionStorage` `bos_f5`; po F5 wraca w to samo miejsce. Czyszczony przy powrocie na ekran startowy/wyboru firm. Tylko ta karta przeglądarki.
 - React: `chooseOnline` zawsze idzie do Microsoft z `prompt: select_account` (bez cichego „Online jako…”); `LoadingScreen` to szkielet (`.bs-sk`), nie kółko.
+
+## Partia #47 (PDF, protokoły, zakładki projektu, mapa, role)
+- PDF z `exportDoc` (`pdfJpegs`/`pdfBytes`): strona to obraz JPEG + niewidzialna warstwa tekstu (`3 Tr`, Helvetica, `Differences` dla polskich znaków), więc tekst da się zaznaczać i wyszukiwać.
+- Protokoły w projekcie (`pd_prot`): pole „Tytuł protokołu” (`x.k`), także dla „Inny protokół”.
+- `.pwnav` (zakładki projektu): strzałki `.pwar` (sticky), kółko myszy przewija poziomo, cienki pasek na urządzeniach z myszą.
+- Magazyn: wybór magazynu (`wvPick`) ma widok „Mapa” (`S.whv==='map'`, Leaflet + kafelki OSM, pinezki z `w.lat/w.lng`; brak współrzędnych → geokodowanie Nominatim, wymaga internetu).
+- `mod/perms.js`: realistyczne zestawy paneli dla ról (Pracownik, Magazynier, Księgowy, Dyrektor finansowy, Handlowiec, HR, Prawnik, Kierownik projektu). Ustawienia firmy (`S.biz.acl`, granty) mają pierwszeństwo.
+- Wylogowanie: sekcja „Wyloguj z…” w menu profilu (z aplikacji / z organizacji / z konta aplikacji), „Usuń to konto aplikacji…”; „Usuń konto z tego urządzenia” może też skasować folder aplikacji w OneDrive (`deleteAppData`). Zgód Microsoft nie da się cofnąć z aplikacji (brak backendu): panel linkuje do stron Microsoft.
