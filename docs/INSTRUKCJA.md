@@ -87,3 +87,6 @@ W menu profilu (prawy górny róg) na dole jest „Wyloguj z…”: z aplikacji 
 - Zakładki projektu przewijasz strzałkami lub kółkiem myszy.
 - Magazyn → wybór magazynu ma widok „Mapa” (OpenStreetMap, wymaga internetu).
 - Role w demo budowlanym mają realistyczne uprawnienia (np. pracownik budowy nie widzi finansów).
+
+## Nowy wygląd (etap próbny: Faktury)
+Aplikacja dostaje spokojniejszy styl: jaśniejsze karty, przełączniki zakładek zamiast rzędu przycisków i jeden niebieski przycisk główny. W Fakturach: zakładki są pod paskiem górnym, „Wystaw fakturę” jest głównym przyciskiem, inne sposoby dodania i ustawienia są w rozwijanych menu, a nad listą są cztery kafelki z sumami. Filtry pokazują wybrane warunki jako znaczniki, które usuniesz krzyżykiem. Na telefonie „+” pływa nad dolnym paskiem. Pozostałe moduły zmienię po Twojej akceptacji tego wzoru.

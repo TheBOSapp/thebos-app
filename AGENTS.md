@@ -85,3 +85,10 @@ use the editor.
 - Magazyn: wybór magazynu (`wvPick`) ma widok „Mapa” (`S.whv==='map'`, Leaflet + kafelki OSM, pinezki z `w.lat/w.lng`; brak współrzędnych → geokodowanie Nominatim, wymaga internetu).
 - `mod/perms.js`: realistyczne zestawy paneli dla ról (Pracownik, Magazynier, Księgowy, Dyrektor finansowy, Handlowiec, HR, Prawnik, Kierownik projektu). Ustawienia firmy (`S.biz.acl`, granty) mają pierwszeństwo.
 - Wylogowanie: sekcja „Wyloguj z…” w menu profilu (z aplikacji / z organizacji / z konta aplikacji), „Usuń to konto aplikacji…”; „Usuń konto z tego urządzenia” może też skasować folder aplikacji w OneDrive (`deleteAppData`). Zgód Microsoft nie da się cofnąć z aplikacji (brak backendu): panel linkuje do stron Microsoft.
+
+## Partia #48 (styl „Apple minimal” – etap 1 i moduł wzorcowy Faktury)
+- `mod/apple.js` (ładowany po `perms.js`, przed `f5.js`): tylko nadpisania wyglądu i opakowanie istniejących elementów, bez zmiany funkcji. Zmienne: `--ctl`, `--r-card:18px`, `--r-ctl:12px`, `--ease` (sprężyna); karty 18 px, kontrolki 12 px, przyciski `.g` neutralne (akcent tylko na głównym przycisku), fokus 2 px, szkło na pasku bocznym, `prefers-reduced-motion`.
+- `UI.tabs` zwraca `.seg` (`role=tablist`, `aria-selected`); `segs()` opakowuje ręcznie budowane rzędy `.btn.sm` (ten sam pierwszy atrybut `data-*`, jeden aktywny) w segment. `dkey()` pomija atrybuty znaczników (`data-ds7`, `data-st`, `data-apc`, `data-ap`).
+- Moduł wzorcowy **Faktury** (`chrome()`, `bars()`, `kpis()`): zakładki modułu na górze widoku; wiersz `.ap-head` (Zakres + „Analizy działu ▾”); jeden przycisk główny + „Inne sposoby ▾” + „Ustawienia ▾” (węzły są przenoszone, więc zachowują obsługę zdarzeń); pasek `.ap-bar` (szukaj, sortuj, kierunek, eksport), „Filtry” + chipy aktywnych filtrów z ×; kafelki KPI. Tytuł strony (`.top h2`) jest tylko dla czytników ekranu, bo tytuł jest w okruszkach.
+- „+” : na komputerze w pasku górnym (`#tbp`), na telefonie pływający `#fab` nad dolnym paskiem. Nic z tego nie zmienia danych ani logiki.
+- Kolejne moduły przejmują wzorzec dopiero po akceptacji wzorca przez użytkownika.
