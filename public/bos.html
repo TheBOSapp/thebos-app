@@ -4507,7 +4507,7 @@ $('#v24pk').onclick=()=>{const n=$('#v24pn').value.trim();if(!n){toast('Podaj na
 newProc=v24new;
 /* ---- F1: dostępność i mały ekran ---- */
 (()=>{const q=(s,r=document)=>[...r.querySelectorAll(s)],mob=()=>matchMedia('(max-width:820px)').matches,sh=$('#sheet');
-document.body.insertAdjacentHTML('afterbegin','<a class="skip" href="#view">Przejdź do treści</a>');
+/* link „Przejdź do treści” usunięty na życzenie */
 const tt=$('#toast');if(tt){tt.setAttribute('role','status');tt.setAttribute('aria-live','polite');tt.setAttribute('aria-atomic','true')}
 sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Okno szczegółów');
 let prev=null,was=false;

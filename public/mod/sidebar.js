@@ -232,6 +232,6 @@
   try { if (K.get(RAIL)) document.body.classList.add('sb-rail'); } catch (e) {}
 
   var oR = renderApp;
-  renderApp = function () { oR.apply(this, arguments); try { if (!S.setup) { build(); extras(); drawer(); skip(); reveal(); persist(); var c = K.el('sbCol'); if (c) { var on = document.body.classList.contains('sb-rail'); c.setAttribute('aria-label', on ? 'Rozwiń menu' : 'Zwiń menu'); c.title = c.getAttribute('aria-label'); } } } catch (e) { console.error('pasek', e); } };
+  renderApp = function () { oR.apply(this, arguments); try { if (!S.setup) { build(); extras(); drawer(); reveal(); persist(); var c = K.el('sbCol'); if (c) { var on = document.body.classList.contains('sb-rail'); c.setAttribute('aria-label', on ? 'Rozwiń menu' : 'Zwiń menu'); c.title = c.getAttribute('aria-label'); } } } catch (e) { console.error('pasek', e); } };
   window.bosSidebar = { reveal: reveal };
 })();
