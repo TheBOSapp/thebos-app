@@ -99,3 +99,14 @@ Aplikacja dostaje spokojniejszy styl: jaśniejsze karty, przełączniki zakłade
 
 ## Nowy wygląd w całej aplikacji
 Wszystkie panele mają ten sam układ: zakładki modułu pod paskiem górnym, jeden niebieski przycisk główny, reszta w rozwijanych menu, filtry z znacznikami do usunięcia krzyżykiem i spokojne stany puste. „Symulacje działu” i „Strategia działu” są teraz w menu „Analizy działu” w prawym górnym rogu panelu. Aplikacja pamięta, której zakładki użyłeś ostatnio w danym panelu. Na telefonie „+” (szybkie dodawanie) jest pływającym przyciskiem nad dolnym paskiem, a na komputerze w pasku górnym. Styl działa w jasnym i ciemnym motywie.
+
+## Projekt: koniec przycisku „Narzędzia”
+- Dawny przycisk „Narzędzia” został usunięty. Jego zawartość jest teraz w zakładkach paska nad projektem, jako przełącznik widoków tuż pod paskiem:
+  - **Pulpit:** Moduły i fazy (z oś zdarzeń i „Przypnij do paska bocznego”), Aktywność, Portfel, Automatyzacje.
+  - **Zadania:** Kanban, Eisenhower, RACI.
+  - **Harmonogram** (dawny Kalendarz): Fazy, Gantt, Gantt + kalendarz, Kalendarz pracy, Kamienie milowe, Linia czasu.
+  - **Ludzie:** Obciążenie, Podwykonawcy. **Finanse:** Budżet, Rozliczenie, Inwestor.
+  - **Rejestry** (nowa zakładka): Ryzyka, Decyzje, Akceptacje, Problemy.
+- Skróty do Rentowności budów, Kaucji i gwarancji, Terminów i „Budowa: dokumenty” są w rzędzie „Powiązane” pod odpowiednią zakładką. Zakładki możesz wyłączyć w „⚙ Ustawienia”.
+- Telefon: znaczek powiadomień nie jest już ucinany, zdjęcie profilu jest wyśrodkowane, pole „Szukaj w menu” ma zwykłą szarą ramkę, a pod treścią jest wolne miejsce na niebieski „+”.
+

@@ -6887,6 +6887,7 @@ select.pws.pws0{background:var(--line)!important;color:var(--ink)!important}sele
 const PCL=['#0071e3','#1f8f4e','#c27c0e','#8e44ad','#d33a2c','#16a2b8'];
 const PW={zoom:1,key:null,scope:null,mod:'dash',sv:'Lista',adv:false,wo:'p',cm:null};
 const PWM=[['dash','Pulpit'],['tsk','Zadania'],['str','Struktura'],['fin','Finanse'],['ppl','Ludzie'],['cal','Kalendarz'],['fil','Pliki'],['wh','Magazyn'],['bud','Dziennik budowy'],['ust','Usterki i odbiory'],['czas','Czas pracy'],['kos','Kosztorys i płatności'],['mat','Materiały i sprzęt'],['dok','Dokumenty'],['bhp','BHP i uprawnienia'],['prot','Protokoły']];
+window.__PW={PW,PWM};
 const uid=x=>x+Date.now().toString(36)+Math.floor(Math.random()*1e3);
 const ad=(d,n)=>{const x=new Date((d||TODAY)+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const zl=n=>Math.round(+n||0).toLocaleString('pl-PL')+' zł';
@@ -6928,11 +6929,9 @@ function pw_ws(p){
   pid(p);const M=mods(p);if(!M.find(m=>m[0]===PW.mod))PW.mod=(M[0]||['dash'])[0];
   if(!p.pwLast||p.pwLast.s!==PW.scope||p.pwLast.m!==PW.mod){p.pwLast={s:PW.scope,m:PW.mod};save()}
   const sc=PW.scope==='all'?'Cały projekt':'Faza: '+phN(p,PW.scope);
-  V().innerHTML=`<div class="pwhd"><button class="pwbk" id="pwb" aria-label="Zmień widok projektu" title="Zmień widok projektu">‹</button><h3 title="${esc(p.name)}">${esc(p.name)}<span class="pwsc">${esc(sc)}</span></h3>
-  <button class="btn g sm" id="pwadv">Narzędzia</button></div>
+  V().innerHTML=`<div class="pwhd"><button class="pwbk" id="pwb" aria-label="Zmień widok projektu" title="Zmień widok projektu">‹</button><h3 title="${esc(p.name)}">${esc(p.name)}<span class="pwsc">${esc(sc)}</span></h3></div>
   <nav class="pwnav" aria-label="Moduły projektu">${M.map(m=>`<button class="${PW.mod===m[0]?'on':''}" data-pwm="${m[0]}">${m[1]}</button>`).join('')}<button class="pwset" id="pwset" aria-label="Ustawienia modułów">⚙ Ustawienia</button></nav><div id="pwv"></div>`;
   $('#pwb').onclick=()=>{PW.scope=null;projects()};
-  $('#pwadv').onclick=()=>{PW.adv=true;projects()};
   $('#pwset').onclick=()=>pw_settings(p);
   V().querySelectorAll('[data-pwm]').forEach(b=>b.onclick=()=>{PW.mod=b.dataset.pwm;projects()});
   {const n=$('.pwnav'),mk=(c,t,l)=>{const b=document.createElement('button');b.type='button';b.className='pwar '+c;b.tabIndex=-1;b.setAttribute('aria-label',l);b.textContent=t;return b},L=mk('l','‹','Przewiń zakładki w lewo'),R=mk('r','›','Przewiń zakładki w prawo');n.prepend(L);n.append(R);const up=()=>{const o=n.scrollWidth>n.clientWidth+4;L.hidden=!o||n.scrollLeft<4;R.hidden=!o||n.scrollLeft+n.clientWidth>=n.scrollWidth-4};L.onclick=()=>n.scrollBy({left:-240,behavior:'smooth'});R.onclick=()=>n.scrollBy({left:240,behavior:'smooth'});n.addEventListener('scroll',up,{passive:true});n.addEventListener('wheel',ev=>{if(n.scrollWidth>n.clientWidth&&Math.abs(ev.deltaY)>Math.abs(ev.deltaX)){n.scrollLeft+=ev.deltaY;ev.preventDefault()}},{passive:false});window.addEventListener('resize',up);setTimeout(up,60);setTimeout(up,400)}
@@ -7761,6 +7760,7 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/perms.js"></script>
 <script src="mod/apple.js"></script>
 <script src="mod/report.js"></script>
+<script src="mod/pwtools.js"></script>
 <script src="mod/f5.js"></script>
 </body>
 </html>
