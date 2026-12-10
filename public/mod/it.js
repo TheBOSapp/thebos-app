@@ -19,17 +19,35 @@
     return 'Przeglądarka: ' + navigator.userAgent + '\nEkran: ' + innerWidth + 'x' + innerHeight + '\nPanel: ' + (S.panel || '') + '\nRola: ' + S.role + (errs.length ? '\nOstatnie błędy: ' + errs.join(' | ') : '');
   };
 
-  function form(prefCat) {
+  /* kopiowanie zgłoszenia jako zwykły tekst (do wklejenia w wiadomość do informatyka lub twórcy) */
+  function ticketText(t) {
+    return ['ZGŁOSZENIE ' + t.n + ': ' + t.t, 'Rodzaj: ' + CAT[t.cat] + ' / ' + t.sub, 'Pilność: ' + t.pr + ' | status: ' + t.st,
+      'Zgłosił(a): ' + t.who + ' (' + t.role + '), ' + t.cr, t.scr && !t.env ? 'Ekran: ' + t.scr : '', 'Opis: ' + (t.d || '-'), t.env ? '--- dane techniczne ---\n' + t.env : ''].filter(Boolean).join('\n');
+  }
+  function copyText(txt) {
+    var ok = function () { toast('Skopiowano do schowka'); };
+    var fb = function () { var a = document.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('Nie udało się skopiować'); } a.remove(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb();
+  }
+
+  /* ctx (opcjonalnie): dane zebrane przez przycisk „Zgłoś błąd” w pasku górnym (mod/report.js) */
+  function form(prefCat, ctx) {
+    var viaBtn = !!ctx;
+    if (!ctx && window.bosBug) { try { ctx = window.bosBug.collect('z formularza Zgłoszeń IT'); } catch (e) { ctx = null; } }
+    var snap = function () { return ctx ? window.bosBug.lines(ctx).join('\n') : tech(); };
     open('<h3>Nowe zgłoszenie</h3><div class="fg"><div><label for="itC">Czego dotyczy</label><select id="itC"><option value="app">' + CAT.app + ' (błąd, pomysł)</option><option value="wew">' + CAT.wew + ' (sprzęt, konta, sieć)</option></select></div><div><label for="itS">Rodzaj</label><select id="itS"></select></div><div style="grid-column:1/-1"><label for="itT">Krótki tytuł</label><input id="itT" maxlength="120"></div><div style="grid-column:1/-1"><label for="itD">Co się stało i co miało się stać</label><textarea id="itD" rows="4" style="width:100%"></textarea></div><div><label for="itP">Pilność</label><select id="itP">' + PRI.map(function (p) { return '<option' + (p === 'Normalny' ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></div></div>' +
-      '<label class="bos-chk" id="itTechL"><input type="checkbox" id="itTech" checked> <span>Dołącz dane techniczne (przeglądarka, ekran, panel). Pomaga twórcy znaleźć błąd.</span></label>' +
+      '<label class="bos-chk" id="itTechL"><input type="checkbox" id="itTech" checked> <span>Dołącz dane techniczne (ekran, rola, urządzenie, ostatnie kroki i błędy). Pomaga znaleźć błąd.</span></label>' +
+      '<details class="wnb" id="itCtx" data-keep><summary>Zapisane automatycznie (dla informatyka)</summary><pre id="itCtxP"></pre></details>' +
       '<div class="row" style="margin-top:10px"><button type="button" class="btn g" id="itX">Anuluj</button><button type="button" class="btn" id="itOk">Wyślij zgłoszenie</button></div>');
     var c = K.el('itC'), s = K.el('itS');
-    var fill = function () { s.innerHTML = SUB[c.value].map(function (x) { return '<option>' + x + '</option>'; }).join(''); K.el('itTechL').style.display = c.value === 'app' ? '' : 'none'; };
-    c.value = prefCat || 'app'; c.onchange = fill; fill();
+    var showCtx = function () { var on = c.value === 'app' && K.el('itTech').checked; K.el('itCtx').style.display = on ? '' : 'none'; if (on) K.el('itCtxP').textContent = snap(); };
+    var fill = function () { s.innerHTML = SUB[c.value].map(function (x) { return '<option>' + x + '</option>'; }).join(''); K.el('itTechL').style.display = c.value === 'app' ? '' : 'none'; showCtx(); };
+    c.value = prefCat || 'app'; c.onchange = fill; K.el('itTech').onchange = showCtx; fill();
+    if (viaBtn) { K.el('itT').value = 'Problem na ekranie: ' + (ctx.screenName || ''); setTimeout(function () { var d = K.el('itD'); if (d) d.focus(); }, 60); }
     K.el('itX').onclick = close;
     K.el('itOk').onclick = function () {
       var t = K.el('itT').value.trim(); if (!t) { toast('Wpisz krótki tytuł'); K.el('itT').focus(); return; }
-      var p = K.el('itP').value, tk = { id: K.id('it'), n: next(), t: t, d: K.el('itD').value.trim(), cat: c.value, sub: s.value, pr: p, st: 'Nowe', who: who(), role: S.role, asg: '', cr: TODAY, due: K.add(TODAY, SLA[p]), env: c.value === 'app' && K.el('itTech').checked ? tech() : '', dev: '', log: [{ d: TODAY, w: who(), x: 'Zgłoszenie utworzone' }] };
+      var isApp = c.value === 'app', p = K.el('itP').value, tk = { id: K.id('it'), n: next(), t: t, d: K.el('itD').value.trim(), cat: c.value, sub: s.value, pr: p, st: 'Nowe', who: who(), role: S.role, asg: '', cr: TODAY, due: K.add(TODAY, SLA[p]), env: isApp && K.el('itTech').checked ? snap() : '', scr: isApp && K.el('itTech').checked && ctx ? ctx.screenName || '' : '', dev: '', log: [{ d: TODAY, w: who(), x: 'Zgłoszenie utworzone' }] };
       list().unshift(tk); save(); close(); toast('Zgłoszenie ' + tk.n + ' zapisane'); view(K.el('view'));
     };
   }
@@ -37,13 +55,14 @@
   function detail(id) {
     var t = list().filter(function (x) { return x.id === id; })[0]; if (!t) return;
     var boss = mine();
-    open('<h3>' + esc(t.n) + ': ' + esc(t.t) + '</h3><div style="font-size:13px;color:var(--mut)">' + CAT[t.cat] + ' · ' + esc(t.sub) + ' · zgłosił(a): ' + esc(t.who) + ', ' + K.date(t.cr) + '</div>' +
+    open('<h3>' + esc(t.n) + ': ' + esc(t.t) + '</h3><div style="font-size:13px;color:var(--mut)">' + CAT[t.cat] + ' · ' + esc(t.sub) + ' · zgłosił(a): ' + esc(t.who) + ', ' + K.date(t.cr) + (t.scr ? ' · ekran: ' + esc(t.scr) : '') + '</div>' +
       (t.d ? '<p style="white-space:pre-wrap">' + esc(t.d) + '</p>' : '') + (t.env ? '<details><summary>Dane techniczne</summary><pre style="white-space:pre-wrap;font-size:12px">' + esc(t.env) + '</pre></details>' : '') +
       (boss ? '<div class="fg" data-keep><div><label for="itSt">Status</label><select id="itSt">' + ST.map(function (s) { return '<option' + (s === t.st ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div><div><label for="itPr">Pilność</label><select id="itPr">' + PRI.map(function (s) { return '<option' + (s === t.pr ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div><div><label for="itA">Prowadzi</label><input id="itA" value="' + esc(t.asg) + '" placeholder="np. Jan, informatyk"></div><div><label for="itDu">Termin</label><input id="itDu" type="date" value="' + esc(t.due) + '"></div></div>' : '<div>Status: <b>' + t.st + '</b>, termin ' + K.date(t.due) + '</div>') +
       '<h4>Historia</h4><div id="itH" style="max-height:160px;overflow:auto;font-size:13px">' + t.log.map(function (l) { return '<div>' + K.date(l.d) + ' <b>' + esc(l.w) + '</b>: ' + esc(l.x) + '</div>'; }).join('') + '</div>' +
       '<div data-keep><label for="itN">Dodaj wpis (np. co naprawiono)</label><input id="itN"></div>' +
-      '<div class="row" style="margin-top:10px"><button type="button" class="btn g" id="itX">Zamknij</button><button type="button" class="btn" id="itSv">Zapisz</button></div>');
+      '<div class="row" style="margin-top:10px"><button type="button" class="btn g" id="itX">Zamknij</button><button type="button" class="btn g" id="itCp">Kopiuj zgłoszenie</button><button type="button" class="btn" id="itSv">Zapisz</button></div>');
     K.el('itX').onclick = close;
+    K.el('itCp').onclick = function () { copyText(ticketText(t)); };
     K.el('itSv').onclick = function () {
       var n = K.el('itN').value.trim(), ch = [];
       if (boss) {
@@ -59,7 +78,7 @@
 
   var fCat = '', fSt = 'otwarte';
   function row(t, boss) {
-    return '<tr data-it="' + t.id + '" tabindex="0" style="cursor:pointer"><td>' + esc(t.n) + '</td><td>' + esc(t.t) + '<br><small style="color:var(--mut)">' + CAT[t.cat] + ' · ' + esc(t.sub) + (boss ? ' · ' + esc(t.who) : '') + '</small></td><td>' + t.pr + '</td><td>' + t.st + (t.dev ? '<br><small>u twórcy od ' + K.date(t.dev) + '</small>' : '') + '</td><td class="' + (late(t) ? 'bad' : '') + '">' + K.date(t.due) + (late(t) ? '<br><small>po terminie</small>' : '') + '</td></tr>';
+    return '<tr data-it="' + t.id + '" tabindex="0" style="cursor:pointer"><td>' + esc(t.n) + '</td><td>' + esc(t.t) + '<br><small style="color:var(--mut)">' + CAT[t.cat] + ' · ' + esc(t.sub) + (t.scr ? ' · ekran: ' + esc(t.scr) : '') + (boss ? ' · ' + esc(t.who) : '') + '</small></td><td>' + t.pr + '</td><td>' + t.st + (t.dev ? '<br><small>u twórcy od ' + K.date(t.dev) + '</small>' : '') + '</td><td class="' + (late(t) ? 'bad' : '') + '">' + K.date(t.due) + (late(t) ? '<br><small>po terminie</small>' : '') + '</td></tr>';
   }
   function view(h) {
     var boss = mine(), all = list(), L = all.filter(function (t) { return boss || t.who === who(); });
@@ -84,7 +103,7 @@
   /* eksport: PDF, Word, Excel, CSV wybiera okno eksportu aplikacji */
   function exportFor(L, forDev) {
     var ver = ''; try { ver = (window.parent && window.parent.__bosVersion) || ''; } catch (e) {}
-    var rows = [['Nr', 'Tytuł', 'Rodzaj', 'Pilność', 'Status', 'Zgłosił(a)', 'Data', 'Opis', 'Dane techniczne']].concat(L.map(function (t) { return [t.n, t.t, CAT[t.cat] + ': ' + t.sub, t.pr, t.st, t.who, t.cr, t.d, t.env]; }));
+    var rows = [['Nr', 'Tytuł', 'Rodzaj', 'Ekran', 'Pilność', 'Status', 'Zgłosił(a)', 'Data', 'Opis', 'Dane techniczne']].concat(L.map(function (t) { return [t.n, t.t, CAT[t.cat] + ': ' + t.sub, t.scr || '', t.pr, t.st, t.who, t.cr, t.d, t.env]; }));
     exportDoc({ title: (forDev ? 'Zgłoszenia do twórcy aplikacji The BOS - ' : 'Zgłoszenia IT - ') + TODAY, blocks: [{ h: forDev ? 'Zgłoszenia do wdrożenia' : 'Rejestr zgłoszeń' }, { p: (S.biz.name || '') + ', ' + TODAY + (ver ? ', wersja ' + ver : '') + '. Liczba zgłoszeń: ' + L.length + '.' }, { t: rows }] });
     if (forDev) {
       var mark = K.el('xcl'); var done = function () { L.forEach(function (t) { t.dev = TODAY; t.st = t.st === 'Nowe' ? 'Czeka na twórcę' : t.st; t.log.push({ d: TODAY, w: who(), x: 'Przekazano twórcy aplikacji (eksport)' }); }); save(); };
@@ -98,7 +117,7 @@
     list().filter(isOpen).forEach(function (t) { put(t.due, 'Zgłoszenia IT', t.n + ': ' + t.t + ' (' + t.pr + ')', ID); });
   });
 
-  window.bosIt = { next: next, SLA: SLA };
+  window.bosIt = { next: next, SLA: SLA, form: form, ID: ID };
   /* dostęp dla wszystkich ról: każdy może zgłosić problem */
   K.panel(ID, 'Zgłoszenia IT', Object.keys(ROLES), view);
   if (typeof WTD !== 'undefined') WTD.push(['Pomoc', 'Zgłosić problem lub błąd w aplikacji', ID, 0, function () { var b = K.el('itNew'); if (b) b.click(); }]);

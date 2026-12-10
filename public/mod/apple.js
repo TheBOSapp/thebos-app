@@ -44,6 +44,7 @@
     '.main>.top{border:0!important;margin:0 0 6px!important;padding:0!important;min-height:0;justify-content:flex-end!important;gap:8px}',
     '@media(min-width:821px){#fab{display:none!important}#tbar .tbp{display:inline-flex!important;align-items:center;justify-content:center;min-width:40px}}',
     '@media(max-width:820px){html body.bos-tbp #fab{display:block!important;box-shadow:0 8px 24px rgba(0,113,227,.35)}body:has(#fab) #tbar .tbp{display:none!important}}',
+    '@media(max-width:820px){html body.bos-tbp:has(.sheet.on) #fab,html body:has(.sheet.on) .fab{display:none!important}}',
     '#bosKs{cursor:pointer}#bosKs .ap-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#bosKs.ap-open .ap-clamp{display:block;overflow:visible}',
     '@media(max-width:560px){.ap-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.ap-kpis .kpi{padding:14px!important}.ap-kpis .kpi b{font-size:18px}}',
     '@media(max-width:560px){.ap-tools #ia{flex:1 1 100%}.ap-tools #iks,.ap-tools .ap-menu{flex:1 1 calc(50% - 4px)}.ap-tools .ap-menu>summary{width:100%;justify-content:center}.ap-tools #iks{justify-content:center}.ap-bar input[type=search]{flex:1 1 100%}.ap-bar .btn{flex:1 1 auto}}',

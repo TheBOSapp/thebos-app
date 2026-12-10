@@ -36,6 +36,12 @@ Usunięcie wykonuje się od razu, a przez 10 sekund widać pasek **Cofnij**.
 - Informatyk (Administrator, Prezes) ustawia status, pilność, osobę prowadzącą i termin, dopisuje historię napraw.
 - **Eksport dla twórcy**: PDF, Word, Excel lub CSV ze zgłoszeniami do aplikacji. Wysyłasz plik sam. Nic nie wychodzi automatycznie.
 
+### Przycisk „Zgłoś błąd” na pasku górnym
+- Ikonka robaka na pasku górnym (obok „+”) działa na każdym ekranie. Jedno dotknięcie otwiera **Zgłoszenia IT** z gotowym formularzem „Aplikacja The BOS: Błąd, coś nie działa”. Tytuł jest już wpisany (nazwa ekranu), Ty opisujesz tylko, co się stało.
+- Aplikacja sama zapisuje w zgłoszeniu: ścieżkę ekranu, aktywne zakładki, otwarte okno, rolę i tryb, rozmiar ekranu, dotyk albo mysz, motyw, przeglądarkę, ostatnie 8 kliknięć (nazwy przycisków), ostatnie 8 ekranów i ostatnie błędy. **Nie zapisuje** haseł ani wpisanych danych. Całość widzisz w rozwijanym polu „Zapisane automatycznie” i możesz odznaczyć „Dołącz dane techniczne”.
+- Informatyk widzi ekran w liście („ekran: Faktury”), w szczegółach i w eksporcie dla twórcy (kolumny „Ekran” i „Dane techniczne”). Przycisk „Kopiuj zgłoszenie” kopiuje całość jako tekst do wklejenia w wiadomość. Nic nie jest wysyłane automatycznie.
+- Przycisk znika, jeśli moduł Zgłoszenia IT jest wyłączony lub niedostępny dla Twojej roli.
+
 ## Konto na tym urządzeniu
 Panel konta pokazuje, jakie konto Microsoft jest zapamiętane. **Usuń konto z tego urządzenia** wylogowuje i kasuje je oraz kopie danych na tym urządzeniu (trzeba przepisać kod). Dane w OneDrive / SharePoint zostają.
 

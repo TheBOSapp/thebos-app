@@ -108,3 +108,11 @@ use the editor.
 - Kontrola jakości (poza repo, skrypty w katalogu roboczym): przegląd wszystkich ~96 paneli × 320/360/414/768/1024/1280 px, jasny i ciemny motyw, role Administrator/Kierownik projektu/Magazynier/Pracownik: brak przewijania poziomego, ucięć i nakładania (wyjątek: celowa nakładka „Zdjęcie” na okładce projektu).
 - Znane, odziedziczone: `tbxEnhance` nie buduje paska szukania dla tabel <6 wierszy, więc po zawężeniu filtrem pole szukania znika do wyczyszczenia filtra (chipy zostają).
 - Pasek boczny: szkło (`--glass` + blur) tylko na komputerze; na telefonie (≤820 px, szuflada) tło jest pełne `var(--sf)`, bo półprzezroczystość pokazywała szare przyciemnienie spod szuflady.
+
+## Partia #50 (przycisk „Zgłoś błąd” → Zgłoszenia IT)
+- `mod/report.js` (po `apple.js`): przycisk `#tbb` (ikona robaka, `btn g tbi`) w `#tbar` przed `#tbp`, dokładany przez MutationObserver (`ensure()`), widoczny tylko gdy `allowed()` zawiera `ph_it2` (wyłączony moduł lub ACL ukrywa przycisk). Klik: `collect('przycisk')` → `S.panel='ph_it2'` → po 80 ms `window.bosIt.form('app', ctx)`.
+- `collect()` zwraca ekran (okruszki bez „Przejdź do:”), nazwę i id panelu, poprzedni ekran, aktywne `.seg`, otwarte okno, rolę/tryb/firmę, rozmiar ekranu, dotyk/mysz, motyw, online, UA, adres, datę budowy, ostatnie 8 kliknięć (tylko etykiety przycisków), 8 ekranów (opakowany `renderApp`) i 8 błędów (`error`, `unhandledrejection`, `console.error`, błędy ładowania zasobów); stan w `sessionStorage` `bos_rep`. `window.bosBug = {collect, lines}`.
+- `mod/it.js`: `form(prefCat, ctx)`; bez `ctx` (formularz z listy) dane zbiera `bosBug.collect('z formularza Zgłoszeń IT')`, a bez `report.js` działa dawne `tech()`. Zgłoszenie dostaje `env` (tekst danych technicznych) i `scr` (nazwa ekranu). Szczegóły: „Kopiuj zgłoszenie” (`ticketText`), eksport ma kolumnę „Ekran”. `window.bosIt = {next, SLA, form, ID}`.
+- `.wnb` (rozwijane „Zapisane automatycznie”) jest stylowane w `report.js`.
+- Poprawki przy okazji: pływający „+” (`#fab`) chowa się, gdy otwarte jest okno (`.sheet.on`) na telefonie; w trybie prostym (`bos-simple`, <900 px) `.app` ma jedną kolumnę, bo przy 821–899 px obszar główny miał tylko 280 px (`mod/base.js`).
+
