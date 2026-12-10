@@ -28,6 +28,7 @@
     ':focus-visible{outline:2px solid var(--ac);outline-offset:2px}input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0}',
     /* szkło */
     '#side{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}',
+    '@media(max-width:820px){html #side{background:var(--sf)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}',
     '#side .nav{border-radius:11px;padding:9px 12px}',
     /* segmented control (zakładki modułu) */
     '.seg{display:inline-flex;align-items:center;gap:3px;padding:3px;max-width:100%;min-width:0;background:var(--ctl);border-radius:12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}',

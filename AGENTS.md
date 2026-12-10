@@ -107,3 +107,4 @@ use the editor.
   - „+”: komputer = `#tbp` w pasku górnym (`#fab` ukryty), telefon = pływający `#fab` nad dolnym paskiem (`#tbp` ukryty, gdy jest `#fab`).
 - Kontrola jakości (poza repo, skrypty w katalogu roboczym): przegląd wszystkich ~96 paneli × 320/360/414/768/1024/1280 px, jasny i ciemny motyw, role Administrator/Kierownik projektu/Magazynier/Pracownik: brak przewijania poziomego, ucięć i nakładania (wyjątek: celowa nakładka „Zdjęcie” na okładce projektu).
 - Znane, odziedziczone: `tbxEnhance` nie buduje paska szukania dla tabel <6 wierszy, więc po zawężeniu filtrem pole szukania znika do wyczyszczenia filtra (chipy zostają).
+- Pasek boczny: szkło (`--glass` + blur) tylko na komputerze; na telefonie (≤820 px, szuflada) tło jest pełne `var(--sf)`, bo półprzezroczystość pokazywała szare przyciemnienie spod szuflady.
