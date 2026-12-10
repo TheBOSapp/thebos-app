@@ -90,3 +90,6 @@ W menu profilu (prawy górny róg) na dole jest „Wyloguj z…”: z aplikacji 
 
 ## Nowy wygląd (etap próbny: Faktury)
 Aplikacja dostaje spokojniejszy styl: jaśniejsze karty, przełączniki zakładek zamiast rzędu przycisków i jeden niebieski przycisk główny. W Fakturach: zakładki są pod paskiem górnym, „Wystaw fakturę” jest głównym przyciskiem, inne sposoby dodania i ustawienia są w rozwijanych menu, a nad listą są cztery kafelki z sumami. Filtry pokazują wybrane warunki jako znaczniki, które usuniesz krzyżykiem. Na telefonie „+” pływa nad dolnym paskiem. Pozostałe moduły zmienię po Twojej akceptacji tego wzoru.
+
+## Nowy wygląd w całej aplikacji
+Wszystkie panele mają ten sam układ: zakładki modułu pod paskiem górnym, jeden niebieski przycisk główny, reszta w rozwijanych menu, filtry z znacznikami do usunięcia krzyżykiem i spokojne stany puste. „Symulacje działu” i „Strategia działu” są teraz w menu „Analizy działu” w prawym górnym rogu panelu. Aplikacja pamięta, której zakładki użyłeś ostatnio w danym panelu. Na telefonie „+” (szybkie dodawanie) jest pływającym przyciskiem nad dolnym paskiem, a na komputerze w pasku górnym. Styl działa w jasnym i ciemnym motywie.

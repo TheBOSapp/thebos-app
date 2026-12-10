@@ -92,3 +92,18 @@ use the editor.
 - Moduł wzorcowy **Faktury** (`chrome()`, `bars()`, `kpis()`): zakładki modułu na górze widoku; wiersz `.ap-head` (Zakres + „Analizy działu ▾”); jeden przycisk główny + „Inne sposoby ▾” + „Ustawienia ▾” (węzły są przenoszone, więc zachowują obsługę zdarzeń); pasek `.ap-bar` (szukaj, sortuj, kierunek, eksport), „Filtry” + chipy aktywnych filtrów z ×; kafelki KPI. Tytuł strony (`.top h2`) jest tylko dla czytników ekranu, bo tytuł jest w okruszkach.
 - „+” : na komputerze w pasku górnym (`#tbp`), na telefonie pływający `#fab` nad dolnym paskiem. Nic z tego nie zmienia danych ani logiki.
 - Kolejne moduły przejmują wzorzec dopiero po akceptacji wzorca przez użytkownika.
+
+## Partia #49 (styl „Apple minimal” w całej aplikacji)
+- Wzorzec z Faktur jest teraz ogólny (`mod/apple.js`, funkcje `segs/views/chrome/primaries/filt/bars/crumbs/bnavFit/tabmem`):
+  - `.ui-vw` (przełącznik widoków) i ręcznie budowane rzędy `.btn.sm` stają się segmentami `.seg`; `html .seg{flex-wrap:nowrap}`.
+  - Zakładki modułu (pierwszy `.seg` w `#view`) są na górze widoku; wybrana zakładka jest pamiętana w `localStorage` pod `bos_apt_<panel>` (liczniki w nawiasach są pomijane), a przy wejściu do panelu przywracana raz.
+  - „Symulacje działu” i „Strategia działu” (`data-dx`, tworzone przez `dpx`) są przenoszone do menu „Analizy działu ▾” w pasku `.main>.top`. Przyciski zachowują obsługę, a „← Wróć do panelu” działa jak dotąd.
+  - `#cxbar` (zakres danych) to znacznik `details.ap-scope` w wierszu `.ap-head`.
+  - `primaries()`: w rzędzie bez przycisku głównego pierwszy „Dodaj/Nowy/Wystaw/Utwórz/…” (bez `data-*`, bez `aria-pressed`) traci klasę `g` i staje się niebieski.
+  - `filt()` + `chipsFor()`: `details` „Wyszukiwanie i filtry” → „Filtry (n z m)”, a pod nim chipy aktywnych filtrów z × (zdarzenie `change`; × reaguje na `pointerdown`, bo blur pola przebudowuje widok). `bars()` dokłada eksport i filtry do paska `.tbx` (szukaj/sortuj), gdy ten istnieje (`tbxEnhance` buduje go dopiero od 6 wierszy).
+  - Tytuł strony `.main>.top h2/.sub` jest tylko dla czytników ekranu; okruszki: ostatni element skracany do części przed „ · ”; na komputerze rodzice okruszków skracają się przed ostatnim, a przycisk Asystenta ma 44 px w zakresie 821–1100 px.
+  - Dolny pasek: etykiety do 2 linii, rozmiar czcionki dopasowywany do szerokości (`bnavFit`), pełna nazwa w `title`.
+  - `.empty` (stan pusty): ikona, tytuł, jedno zdanie; przycisk akcji pod spodem.
+  - „+”: komputer = `#tbp` w pasku górnym (`#fab` ukryty), telefon = pływający `#fab` nad dolnym paskiem (`#tbp` ukryty, gdy jest `#fab`).
+- Kontrola jakości (poza repo, skrypty w katalogu roboczym): przegląd wszystkich ~96 paneli × 320/360/414/768/1024/1280 px, jasny i ciemny motyw, role Administrator/Kierownik projektu/Magazynier/Pracownik: brak przewijania poziomego, ucięć i nakładania (wyjątek: celowa nakładka „Zdjęcie” na okładce projektu).
+- Znane, odziedziczone: `tbxEnhance` nie buduje paska szukania dla tabel <6 wierszy, więc po zawężeniu filtrem pole szukania znika do wyczyszczenia filtra (chipy zostają).
