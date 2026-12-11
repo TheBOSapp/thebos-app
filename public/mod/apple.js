@@ -135,6 +135,8 @@
   document.addEventListener('click', function (e) { document.querySelectorAll('.ap-menu[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; }); });
   function chrome() {
     var v = document.getElementById('view'); if (!v) return;
+    /* menu „Analizy działu” z innego panelu nie może zostać po przejściu dalej */
+    [].slice.call(document.querySelectorAll('.ap-dxm')).forEach(function (x) { if (x.dataset.panel !== S.panel) x.remove(); });
     /* zakładka bez atrybutu data-* dołączona obok segmentu (np. Należności) */
     v.querySelectorAll('.row').forEach(function (r) {
       if (r.children.length === 2 && r.children[0].classList.contains('seg') && r.children[1].tagName === 'BUTTON' && !r.children[1].id && !dkey(r.children[1]) && r.children[1].textContent.length < 25) {
@@ -170,7 +172,10 @@
     }
     if (dxS) {
       var top = document.querySelector('.main>.top'), m0 = menu('Analizy działu', [dxS, dxT], true);
-      if (top) top.appendChild(m0); else v.insertBefore(m0, v.firstChild);
+      m0.classList.add('ap-dxm'); m0.dataset.panel = S.panel;
+      if (window.bosDeptName && dxS.dataset.dxp) { var dn = window.bosDeptName(dxS.dataset.dxp); if (dn) m0.querySelector('summary').title = 'Symulacje i strategia: ' + dn; }
+      /* przełączanie zakładek w module (np. CRM) przerysowuje widok, ale nie pasek górny: stare menu zastępujemy, nie dokładamy */
+      if (top) { [].slice.call(top.querySelectorAll('.ap-dxm')).forEach(function (x) { x.remove(); }); top.appendChild(m0); } else v.insertBefore(m0, v.firstChild);
       if (!dxP.children.length) dxP.remove();
     }
     /* Faktury: jeden przycisk główny, reszta w menu */
@@ -226,7 +231,7 @@
         if (!ex) { var x = p.querySelector && p.querySelector('[data-xp]'); if (x) { ex = x; exw = p; } }
         if (!det && p.tagName === 'DETAILS' && p.classList.contains('ap-filters')) det = p;
       }
-      if (ex) { var sm = tbx.querySelector('small'); tbx.insertBefore(ex, sm || null); if (exw && exw !== ex && !exw.children.length) exw.remove(); }
+      if (ex) { var hs = tbx.nextElementSibling, tl = hs && (hs.matches && hs.matches('table.tb') ? hs : hs.querySelector('table.tb')); if (tl) ex._tbl = tl; var sm = tbx.querySelector('small'); tbx.insertBefore(ex, sm || null); if (exw && exw !== ex && !exw.children.length) exw.remove(); }
       if (det) { tbx.parentNode.insertBefore(det, tbx.nextSibling); if (det._apBox) det.parentNode.insertBefore(det._apBox, det.nextSibling); }
     });
   }

@@ -30,6 +30,8 @@
     if (steps.length) upd();
   }
 
+  window.bosOwnRun = run;
+
   /* ---- edycja ---- */
   function edit(id) {
     var o = list().filter(function (x) { return x.id === id; })[0] || { id: uid(), t: '', d: '', p: '', steps: [] }, isNew = !list().some(function (x) { return x.id === o.id; });

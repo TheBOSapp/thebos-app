@@ -80,6 +80,12 @@
       if (n) { var sp = document.createElement('span'); sp.className = 'sb-n'; sp.textContent = n > 99 ? '99+' : n; sp.setAttribute('aria-label', 'Alerty: ' + n); (b.querySelector('.spx') ? b.insertBefore(sp, b.querySelector('.spx')) : b.appendChild(sp)); }
       if (b.dataset.sfd) { b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') || 'false'); }
     });
+    /* liczniki przy samych modułach w sferach: ślad od sfery przez podsferę aż do miejsca, gdzie coś trzeba zrobić */
+    var inSph = {}; M.forEach(function (m) { if (m.path && m.path.length) inSph[m.p] = 1; });
+    tree.querySelectorAll('.nav[data-p]').forEach(function (b) {
+      var pid = b.dataset.p, n = by[pid]; if (!n || !inSph[pid] || b.querySelector('.sb-n')) return;
+      var sp = document.createElement('span'); sp.className = 'sb-n'; sp.textContent = n > 99 ? '99+' : n; sp.setAttribute('aria-label', 'Do zrobienia: ' + n); b.appendChild(sp);
+    });
     var on = tree.querySelector('.nav.on[data-p]'); if (on) on.setAttribute('aria-current', 'page');
 
     /* zablokowane: domyślnie ukryte, wiersz z liczbą na dole listy */

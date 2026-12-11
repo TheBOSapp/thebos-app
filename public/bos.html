@@ -2055,7 +2055,7 @@ function tableRows(tb){let R=[...tb.querySelectorAll('tr')].map(r=>[...r.childre
 const contractDoc=()=>{const C=ctx(),bl=CD.ord.map(id=>CLS.find(c=>c.id===id));return {title:'Umowa zlecenia',noX:1,blocks:[{p:`zawarta w dniu ${TODAY} pomiędzy ${C.nA}, ${C.zA} dalej ${C.rAi}, a ${C.nB}, ${C.zB} dalej ${C.rBi}.`},...bl.flatMap((c,i)=>[{h:`§${i+1}. ${c.t}`},{p:txt(c)}]),{p:'Podpisy stron:'},{t:[[C.rA,C.rB],['\n\n\n______________','\n\n\n______________']]}]}};
 const invDoc=v=>({title:'Faktura '+(v.id||''),blocks:[{p:`Typ: ${v.type}\nKontrahent: ${v.party}, NIP: ${v.nip||'brak'}\nData wystawienia: ${v.issue}\nData sprzedaży lub zakupu: ${v.sale||''}\nTermin płatności: ${v.due}\nKategoria: ${v.cat||''}`},...((v.items||[]).length?[{t:[['Towar','Kod','Ilość','Cena netto','Kategoria','Podkategoria'],...v.items.map(i=>[i.n,i.code||'',i.qty,i.price,i.cat||'',i.sub||''])]}]:[]),{p:`Netto: ${zl(v.net)}\nVAT: ${zl(v.vat)}\nBrutto: ${zl(v.gross)}`}]});
 {const o=kre;kre=function(){o();$('#xe9')&&($('#xe9').onclick=()=>exportDoc(contractDoc()))}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-xp],[data-xt]');if(!b)return;if(b.dataset.xt!==undefined){const t=b.parentElement.querySelector('textarea')||b.previousElementSibling;exportDoc(textDoc(($('#sheetc h3')||{}).textContent||'Dokument',t.value));return}const ch=b.parentElement.nextElementSibling,tb=ch&&ch.querySelector('table.tb');if(!tb)return;let h=b.parentElement.previousElementSibling;while(h&&!/^H3$/.test(h.tagName))h=h.previousElementSibling;const pt=($('.top h2')||{}).textContent||'Dane';exportDoc({title:(h?h.textContent+' ('+pt+')':pt),blocks:[{t:tableRows(tb)}]})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-xp],[data-xt]');if(!b)return;if(b.dataset.xt!==undefined){const t=b.parentElement.querySelector('textarea')||b.previousElementSibling;exportDoc(textDoc(($('#sheetc h3')||{}).textContent||'Dokument',t.value));return}const ch=b.parentElement.nextElementSibling,tb=b._tbl||(ch&&ch.querySelector('table.tb'));if(!tb)return;let h=b.parentElement.previousElementSibling;while(h&&!/^H3$/.test(h.tagName))h=h.previousElementSibling;const pt=($('.top h2')||{}).textContent||'Dane';exportDoc({title:(h?h.textContent+' ('+pt+')':pt),blocks:[{t:tableRows(tb)}]})});
 new MutationObserver(()=>{document.querySelectorAll('#view .chart,#sheetc .chart').forEach(ch=>{if(ch.dataset.xd)return;if(!ch.querySelector('table.tb'))return;ch.dataset.xd='1';ch.insertAdjacentHTML('beforebegin','<div style="text-align:right;margin:0 0 4px"><button class="btn g sm" data-xp>Eksport tabeli</button></div>')});['bp','rt','rt2'].forEach(id=>{const t=$('#sheetc #'+id);if(t&&!t.parentElement.querySelector('[data-xt]'))t.insertAdjacentHTML('afterend','<button class="btn g sm" data-xt style="margin-top:8px">Eksport (Word, PDF)</button>')})}).observe(document.body,{childList:true,subtree:true});
 /* edycja zbiorcza */
 function bulk(tb,ids,fields,apply,acts){if(!tb||!ids.length||ids.some(x=>x===undefined))return;const ch=tb.closest('.chart')||tb,bar=document.createElement('div');bar.className='dis';bar.style.cssText='display:none;gap:8px;flex-wrap:wrap;align-items:center';ch.parentNode.insertBefore(bar,ch);const rows=[...tb.querySelectorAll('tr')];rows[0].insertAdjacentHTML('afterbegin','<th><input type="checkbox" class="bka" style="width:auto" aria-label="Zaznacz wszystkie"></th>');rows.slice(1).forEach((r,i)=>r.insertAdjacentHTML('afterbegin',`<td><input type="checkbox" class="bk" data-id="${esc(ids[i])}" style="width:auto" aria-label="Zaznacz"></td>`));let cf=fields[0].k,bv='';
@@ -3268,7 +3268,7 @@ fk=n=>Math.round(n).toLocaleString('pl-PL')+' zł',AREAS=['Zmiana kosztowa','Wni
 let GTB='Role i dostęp',GR='Księgowy',GP='',AF='Wszystkie',lastP='',obs=null,busy=0;
 PANELS.splice(PANELS.findIndex(p=>p[0]==='bud')+1,0,['gov','Nadzór i uprawnienia',1]);
 {const o=PRF;PRF=function(){const L=o();return S.biz.sa?L:L.filter(p=>!p.arch)}}
-{const o=exportDoc;exportDoc=function(d){if(!can('Eksport danych','Edycja')){toast('Brak uprawnienia do eksportu danych');alog('Eksport','Odmowa eksportu',d.title);return}alog('Eksport','Eksport dokumentu',d.title);o(d)}}
+{const o=exportDoc;window.bosCanExport=()=>can('Eksport danych','Edycja');exportDoc=function(d){if(!can('Eksport danych','Edycja')){toast('Brak uprawnienia do eksportu danych');alog('Eksport','Odmowa eksportu',d.title);return}alog('Eksport','Eksport dokumentu',d.title);o(d)}}
 const ACT=/^(Nowy|Nowa|Nowe|Dodaj|Edytuj|Usuń|Utwórz|Zapisz|Złóż|Zamknij gwarancję|Wycofaj|Zawieś|Wznów|→|\+|Przyjmij|Faktura|Przypisz|Zatwierdź|Odrzuć|Akceptuj|Rozpocznij|Podjęta|Zaakceptowana|Naprawiona|Osiągnięty)/,APR=/^(Zatwierdź|Odrzuć|Akceptuj|Zaakceptowana|Podjęta)/;
 function lock(){if(busy||S.setup||!S.biz)return;const res=PM[S.panel],v=$('#view');if(!res||!v||v.querySelector('[data-deny]'))return;const p=S.panel==='prj'&&PR()[PV.p]?PR()[PV.p].name:null,lv=eff(S.role,res,p)[0];
  if(lv==='Brak'){busy=1;v.innerHTML=`<div class="empty" data-deny="1"><h3>Brak dostępu</h3>Twoja rola nie ma dostępu do zasobu: ${res}.</div>`;busy=0;return}
@@ -3564,7 +3564,8 @@ var NVPH={ph_rd1:['Projekty badawcze','R&D','Planowanie i śledzenie prac badawc
  ph_fu1:['Wysyłki i dostawy','Fulfilment','Realizacja zamówień klientów: kompletacja, wysyłka i potwierdzenia dostaw.',['Zamówienia do realizacji','Wysyłki i przewoźnicy','Potwierdzenia dostaw']],
  ph_as1:['Zgłoszenia serwisowe','After Sales','Obsługa zgłoszeń klientów po sprzedaży, naprawy i zadowolenie klienta.',['Zgłoszenia klientów','Naprawy i wymiany','Ocena obsługi']],
  ph_it1:['Systemy i licencje','IT','Rejestr systemów, licencji, kont i terminów odnowień.',['Rejestr systemów','Licencje i odnowienia','Konta i dostępy']],
- ph_it2:['Zgłoszenia IT','IT','Zgłoszenia awarii i próśb o wsparcie informatyczne.',['Zgłoszenia','Priorytety i terminy','Historia napraw']]};
+ ph_it2:['Zgłoszenia IT','IT','Zgłoszenia awarii i próśb o wsparcie informatyczne.',['Zgłoszenia','Priorytety i terminy','Historia napraw']],
+ ph_it3:['Telefony i numery','IT','Służbowe numery, karty SIM i telefony: kto ma który numer, od kiedy i ile to kosztuje.',['Numery i urządzenia','Przekazania','Koszty']]};
 var NVGEN=['inv','pay','buy','leg','fin','tsk','tms','lve','rec','onb','edoc','lrn','crm','ctr','mkt','wh','org','prc','hr'];
 var NVPATH={dash:'',inv:'Biznes → Finance',pay:'Biznes → Finance',fin:'Biznes → Finance',buy:'Biznes → Purchasing',leg:'Biznes → Legal',tsk:'Biznes → Operacje',prc:'Biznes → Operacje',tms:'Biznes → HR',lve:'Biznes → HR',rec:'Biznes → HR',onb:'Biznes → HR',edoc:'Biznes → HR',lrn:'Biznes → HR',hr:'Biznes → HR',org:'Biznes → Admin / Management',crm:'Klient → Sprzedaż',ctr:'Klient → Sprzedaż',mkt:'Klient → Marketing',wh:'Produkt → Fulfilment'};
 function nvPhHtml(id){const x=NVPH[id];if(!x)return'';const bar=w=>`<div style="height:12px;width:${w}%;border-radius:6px;background:var(--line);margin:8px 0"></div>`;
@@ -3580,7 +3581,7 @@ mnDef=function(){const n=x=>(PANELS.find(q=>q[0]===x)||[])[1]||x,g=(id,t,c)=>({i
  return[p('dash'),p('wtd'),p('cal'),p('gen'),p('prj'),
  g('s_prod','Produkt',[g('a_rd','R&D',[p('ph_rd1'),p('ph_rd2'),p('ph_rd3')]),g('a_pr','Production',[p('ph_pr1'),p('ph_pr2')]),g('a_fu','Fulfilment',[p('wh'),p('ph_fu1')])]),
  g('s_cli','Klient',[g('a_mk','Marketing',[p('mkt')]),g('a_sa','Sprzedaż',[p('crm'),p('ctr')]),g('a_as','After Sales',[p('war'),p('ph_as1')])]),
- g('s_biz','Biznes',[g('a_op','Operacje',[p('tsk'),p('prc'),p('por'),p('rej'),p('tl'),p('cen'),p('qc'),p('bud'),p('pfe')]),g('a_ad','Admin / Management',[p('org'),p('bb'),p('gov'),p('scp'),p('ctxd')]),g('a_fi','Finance',[p('fin'),p('inv'),p('pay'),p('rpt')]),g('a_le','Legal',[p('leg')]),g('a_hr','HR',[p('hr'),p('tms'),p('lve'),p('rec'),p('onb'),p('edoc'),p('lrn')]),g('a_pu','Purchasing',[p('buy')]),g('a_it','IT',[p('ph_it1'),p('ph_it2')]),g('a_in','Intelligence',[p('wyw'),p('ana'),p('kpi')])])]};
+ g('s_biz','Biznes',[g('a_op','Operacje',[p('tsk'),p('prc'),p('por'),p('rej'),p('tl'),p('cen'),p('qc'),p('bud'),p('pfe')]),g('a_ad','Admin / Management',[p('org'),p('bb'),p('gov'),p('scp'),p('ctxd')]),g('a_fi','Finance',[p('fin'),p('inv'),p('pay'),p('rpt')]),g('a_le','Legal',[p('leg')]),g('a_hr','HR',[p('hr'),p('tms'),p('lve'),p('rec'),p('onb'),p('edoc'),p('lrn')]),g('a_pu','Purchasing',[p('buy')]),g('a_it','IT',[p('ph_it1'),p('ph_it2'),p('ph_it3')]),g('a_in','Intelligence',[p('wyw'),p('ana'),p('kpi')])])]};
 {const o=renderApp;renderApp=function(){try{if(!mnMK.gen)mnMK.gen='działalność bieżąca ogólna koszty stałe overhead administracja'}catch(e){}if(S&&S.biz&&!S.setup&&S.biz.menuV!==3){S.biz.menu=null;S.biz.mnu={};S.biz.menuV=3;S.biz.snap={};save()}
  (S.biz&&S.biz.acl?Object.keys(S.biz.acl):[]).forEach(r=>{const A=S.biz.acl[r];if(Array.isArray(A)&&!A.includes('gen'))A.push('gen')});o()}}
 {const o=soon;soon=function(){if(NVPH[S.panel]){$('#view').innerHTML=nvPhHtml(S.panel);return}
@@ -4542,20 +4543,20 @@ mkt:[['Kampania marketingowa',[['b','Budżet (zł)',1000,200000,1000,20000],['k'
 prc:[['Automatyzacja procesu',[['n','Wykonań miesięcznie',10,2000,10,200],['m','Minut na wykonanie',1,240,1,30],['a','Zautomatyzowane (%)',0,100,5,40]],v=>{const h=v.n*v.m*v.a/100/60;return[['Godziny zaoszczędzone / mies.',h.toFixed(0)],['Godziny rocznie',(h*12).toFixed(0)]]}]]},
 smv={o:{}},smOut=(s,v)=>{let r;try{r=s[2](v)}catch(e){r=[['Brak danych do symulacji','—']]}return r.map(x=>`<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b>${x[2]?`<em>${x[2]}</em>`:''}</div>`).join('')};
 function smHtml(pid){return SMD[pid].map((s,i)=>{const k=pid+i,v=smv[k]=smv[k]||Object.fromEntries(s[1].map(a=>[a[0],a[5]]));return`<div style="margin:12px 0"><b>${s[0]}</b>${s[1].map(a=>`<label for="sm_${k}_${a[0]}">${a[1]}: <b id="smv_${k}_${a[0]}">${v[a[0]]}</b></label><input id="sm_${k}_${a[0]}" type="range" data-smk="${k}" data-sma="${a[0]}" data-smp="${pid}|${i}" min="${a[2]}" max="${a[3]}" step="${a[4]}" value="${v[a[0]]}" style="padding:0">`).join('')}<div class="kpis" id="smo_${k}" style="margin-top:10px">${smOut(s,v)}</div></div>`}).join('')}
-const stEd=pid=>!S.pv&&(pid==='org'?['Administrator','Prezes'].includes(S.role)||v8lv('org')==='edit':v8lv(pid)==='edit'),stOk=(o,pid)=>pid==='org'?(!o.d||o.d==='org'):o.d===pid;
+const stEd=pid=>{if(S.pv)return false;const L=window.bosDeptMods&&window.bosDeptMods(pid);if(L)return['Administrator','Prezes'].includes(S.role)||L.some(m=>v8lv(m)==='edit');return pid==='org'?['Administrator','Prezes'].includes(S.role)||v8lv('org')==='edit':v8lv(pid)==='edit'},stOk=(o,pid)=>{const d=o.d||'org';return(window.bosDeptOf?window.bosDeptOf(d):d)===pid};
 function stHtml(pid){const O=OK().map((o,i)=>({o,i})).filter(x=>stOk(x.o,pid)),ed=stEd(pid);
 return(ed?'<div class="row"><button class="btn sm" id="sgn">Nowy cel</button></div>':'')+(O.length?O.map(x=>{const o=x.o,av=o.krs.length?Math.round(o.krs.reduce((s,k)=>s+pk(k),0)/o.krs.length):0;return`<div style="margin:12px 0"><b>${esc(o.t)}</b> <span class="pill">${av}%</span>${o.krs.map((k,j)=>`<div class="dis" style="gap:10px;flex-wrap:wrap"><span style="flex:1;min-width:160px">${esc(k.t)}<br><small style="color:var(--mut)">${k.cur} z ${k.target} · ${pk(k)}%</small></span>${ed?`<button class="btn g sm" data-stm="${x.i}|${j}|-" aria-label="Zmniejsz">−</button><button class="btn g sm" data-stm="${x.i}|${j}|+" aria-label="Zwiększ">+</button>`:''}</div>`).join('')}${ed?`<div class="row" style="margin:6px 0 0"><button class="btn g sm" data-skn="${x.i}">Dodaj wynik kluczowy</button></div>`:''}</div>`}).join(''):'<div class="dis">Dział nie ma jeszcze celów strategicznych.</div>')}
 var DXV={};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dx],[data-dxb],[data-ui-tab],[data-p],[data-go]');if(!t)return;
 if(t.dataset.dx!==undefined||t.dataset.dxb!==undefined){const p=t.dataset.dxp,k=t.dataset.dx;DXV[p]=(t.dataset.dxb!==undefined||DXV[p]===k)?'':k;e.stopImmediatePropagation();e.preventDefault();renderApp();return}
 if(Object.keys(DXV).some(k=>DXV[k]))DXV={}},true);
-function dpx(pid){const v=$('#view');if(!v||S.setup||!SMD[pid]||v.querySelector('[data-dx]'))return;
+function dpx(pid){const v=$('#view');if(window.bosDeptOf)pid=window.bosDeptOf(pid);if(!v||S.setup||!SMD[pid]||v.querySelector('[data-dx]'))return;
 const m=DXV[pid]||'',bt=(k,t)=>`<button class="btn sm ${m===k?'':'g'}" data-dx="${k}" data-dxp="${pid}" data-ui-tab="dx" aria-pressed="${m===k}">${t}</button>`,h=bt('sm','Symulacje działu')+bt('st','Strategia działu');
 const r=[...v.querySelectorAll(':scope>.row')].find(x=>x.querySelector(':scope>[data-ui-tab]')),L=r&&[...r.querySelectorAll(':scope>[data-ui-tab]')].pop();
 if(L)L.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',`<div class="row">${h}</div>`);
 const R=L?r:v.firstElementChild;
 if(m){[...v.children].forEach(c=>{if(c!==R&&!(c.dataset&&c.dataset.keep))c.remove()});R.querySelectorAll(':scope>[data-ui-tab]:not([data-dx])').forEach(b=>{b.classList.add('g');b.setAttribute('aria-pressed','false')});
-v.insertAdjacentHTML('beforeend',`<div style="margin:6px 0 12px"><button class="btn g sm" data-dxb="1" data-dxp="${pid}">← Wróć do panelu</button></div><h3 class="sec" style="margin-top:0">${m==='sm'?'Symulacje działu':'Strategia działu'}</h3>`+(m==='sm'?smHtml(pid):stHtml(pid)))}
+v.insertAdjacentHTML('beforeend',`<div style="margin:6px 0 12px"><button class="btn g sm" data-dxb="1" data-dxp="${pid}">← Wróć do panelu</button></div><h3 class="sec" style="margin-top:0">${m==='sm'?'Symulacje działu':'Strategia działu'}${window.bosDeptName&&window.bosDeptName(pid)?': '+esc(window.bosDeptName(pid)):''}</h3>`+(m==='sm'?smHtml(pid):stHtml(pid)))}
 
 document.querySelectorAll('[data-smk]').forEach(r=>r.oninput=()=>{const p=r.dataset.smp.split('|'),k=r.dataset.smk,v=smv[k];v[r.dataset.sma]=+r.value;$('#smv_'+k+'_'+r.dataset.sma).textContent=r.value;$('#smo_'+k).innerHTML=smOut(SMD[p[0]][+p[1]],v)});
 const O=OK(),re=()=>{save();renderApp()};
@@ -6688,10 +6689,31 @@ tdet = function (project, id) {
   };
   const zl = n => Math.round(n).toLocaleString('pl-PL') + ' zł';
   const sum = w => [w.k, w.t, w.amt ? zl(w.amt) : '', w.from ? (w.to && w.to !== w.from ? w.from + ' – ' + w.to : w.from) : '', w.days ? w.days + ' dni rob.' : ''].filter(Boolean).map(esc).join(' · ');
-  const lvRow = l => ({ id: 'lv:' + l.id, lv: l, own: '', who: l.who, ty: 'urlop', k: l.type, from: l.from, to: l.to, days: l.days, x: l.note, d: '', st: l.st, by: l.by });
+  const lvRow = l => ({ id: 'lv:' + l.id, lv: l, own: '', who: l.who, ty: 'urlop', k: l.type, from: l.from, to: l.to, days: l.days, x: l.note, d: '', st: l.st, by: l.by, att: l.att });
   const mine = () => { const m = me(), lv = LVA(); return [...L().filter(w => w.own === key()), ...(m && lv ? lv.filter(l => l.who === m.n).map(lvRow) : [])] };
   const todo = () => { const lv = LVA(); return [...L().filter(w => w.st === 'Oczekuje'), ...(lv ? lv.filter(l => l.st === 'Oczekuje').map(lvRow) : [])] };
   const pill = s => '<span class="pill ' + (s === 'Zaakceptowany' ? 'ok' : s === 'Odrzucony' ? 'bad' : '') + '">' + esc(s) + '</span>';
+  /* załączniki do wniosków (data URL; przy większych plikach zapis przejmuje IndexedDB – mod/storage.js) */
+  const ATL = () => window.bosBigFiles ? 8e6 : 1.2e6, ATN = 5, atMB = n => n < 1e3 ? n + ' B' : n < 1e6 ? Math.round(n / 1e3) + ' KB' : (n / 1e6).toFixed(1).replace('.', ',') + ' MB';
+  const attForm = () => '<label for="wn_f">Załączniki (opcjonalnie)</label><div data-keep><input type="file" id="wn_f" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.odt,.txt"></div>' +
+    '<div id="wn_fl" style="font-size:13px;color:var(--mut)">Do ' + ATN + ' plików, każdy do ' + atMB(ATL()) + '. Np. zaświadczenie, skan, zdjęcie.</div>';
+  const attRead = () => new Promise(res => {
+    const el = document.getElementById('wn_f'), fs = el ? [...el.files] : [];
+    if (!fs.length) return res([]);
+    if (fs.length > ATN) { toast('Maksymalnie ' + ATN + ' załączników'); return res(null) }
+    const big = fs.find(f => f.size > ATL()); if (big) { toast('Plik „' + big.name + '” jest za duży (limit ' + atMB(ATL()) + ')'); return res(null) }
+    Promise.all(fs.map(f => new Promise(ok => { const r = new FileReader(); r.onload = () => ok({ n: f.name, t: f.type || '', z: f.size, u: r.result }); r.onerror = () => ok(null); r.readAsDataURL(f) })))
+      .then(a => { if (a.some(x => !x)) { toast('Nie udało się odczytać pliku'); res(null) } else res(a) });
+  });
+  const attOpen = a => {
+    try {
+      const m = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(a.u || ''); if (!m) { toast('Plik jest niedostępny na tym urządzeniu'); return }
+      const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([u8], { type: a.t || m[1] || 'application/octet-stream' })), l = document.createElement('a');
+      l.href = url; l.download = a.n || 'zalacznik'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (e) { toast('Nie udało się otworzyć pliku') }
+  };
+  const attList = w => (w.att && w.att.length) ? '<div class="mt" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + w.att.map((a, i) => '<button type="button" class="btn g sm" data-wnf="' + w.id + '|' + i + '" title="Pobierz plik" style="min-height:40px;max-width:100%;overflow:hidden;text-overflow:ellipsis">📎 ' + esc(a.n || 'plik') + ' · ' + atMB(a.z || 0) + '</button>').join('') + '</div>' : '';
   const st = document.createElement('style');
   st.textContent =
     '.wng{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:0 0 6px}' +
@@ -6705,10 +6727,11 @@ tdet = function (project, id) {
 
   const form = ty => {
     const T = TY[ty];
-    open('<h3>' + T[2] + '</h3><p style="color:var(--mut);margin:0 0 4px">Składa: <b style="color:var(--ink)">' + esc(meLabel()) + '</b></p>' + T[4].map(f => '<label for="wn_' + f[0] + '">' + f[1] + '</label>' + (f[2] === 'sel' ? '<select id="wn_' + f[0] + '">' + f[3].map(o => '<option>' + o + '</option>').join('') + '</select>' : f[2] === 'area' ? '<textarea id="wn_' + f[0] + '" rows="3"></textarea>' : '<input id="wn_' + f[0] + '" type="' + (f[2] === 'num' ? 'number' : f[2]) + '"' + (f[2] === 'num' ? ' min="0" step="1"' : '') + (f[2] === 'date' ? ' value="' + TODAY + '"' : ' autocomplete="off"') + '>')).join('') + '<div class="row" style="margin:20px 0 0"><button class="btn" id="wnk">Złóż wniosek</button><button class="btn g" id="wnc">Anuluj</button></div>');
+    open('<h3>' + T[2] + '</h3><p style="color:var(--mut);margin:0 0 4px">Składa: <b style="color:var(--ink)">' + esc(meLabel()) + '</b></p>' + T[4].map(f => '<label for="wn_' + f[0] + '">' + f[1] + '</label>' + (f[2] === 'sel' ? '<select id="wn_' + f[0] + '">' + f[3].map(o => '<option>' + o + '</option>').join('') + '</select>' : f[2] === 'area' ? '<textarea id="wn_' + f[0] + '" rows="3"></textarea>' : '<input id="wn_' + f[0] + '" type="' + (f[2] === 'num' ? 'number' : f[2]) + '"' + (f[2] === 'num' ? ' min="0" step="1"' : '') + (f[2] === 'date' ? ' value="' + TODAY + '"' : ' autocomplete="off"') + '>')).join('') + attForm() + '<div class="row" style="margin:20px 0 0"><button class="btn" id="wnk">Złóż wniosek</button><button class="btn g" id="wnc">Anuluj</button></div>');
     document.getElementById('wnc').onclick = close;
-    document.getElementById('wnk').onclick = () => {
-      const w = { id: 'w' + Date.now().toString(36), own: key(), who: meLabel(), ty, d: TODAY, st: 'Oczekuje' };
+    document.getElementById('wnk').onclick = async () => {
+      const att = await attRead(); if (att === null) return;
+      const w = { id: 'w' + Date.now().toString(36), own: key(), who: meLabel(), ty, d: TODAY, st: 'Oczekuje' }; if (att.length) w.att = att;
       for (const f of T[4]) { const v = document.getElementById('wn_' + f[0]).value.trim(); w[f[0]] = f[2] === 'num' ? (+v || 0) : v }
       if ('t' in w && !w.t) { toast('Uzupełnij pole: ' + T[4].find(f => f[0] === 't')[1]); return }
       if ('amt' in w && ty !== 'szkol' && !w.amt) { toast('Podaj kwotę'); return }
@@ -6716,7 +6739,7 @@ tdet = function (project, id) {
       if ('to' in w && (!w.to || w.to < w.from)) { toast('Data „Do” nie może być wcześniejsza niż „Od”'); return }
       if (ty !== 'urlop' && !w.x) { toast('Dodaj uzasadnienie'); return }
       const m = me(), lv = LVA();
-      if (ty === 'urlop' && m && lv) { let n = 0; for (const x = new Date(w.from + 'T12:00:00'), e = new Date(w.to + 'T12:00:00'); x <= e; x.setDate(x.getDate() + 1)) { const k = x.getDay(); if (k && k < 6) n++ } lv.unshift({ id: 'l' + Date.now().toString(36), who: m.n, from: w.from, to: w.to, type: w.k, st: 'Oczekuje', days: n, note: w.x }) }
+      if (ty === 'urlop' && m && lv) { let n = 0; for (const x = new Date(w.from + 'T12:00:00'), e = new Date(w.to + 'T12:00:00'); x <= e; x.setDate(x.getDate() + 1)) { const k = x.getDay(); if (k && k < 6) n++ } lv.unshift({ id: 'l' + Date.now().toString(36), who: m.n, from: w.from, to: w.to, type: w.k, st: 'Oczekuje', days: n, note: w.x, att: w.att }) }
       else L().unshift(w);
       W.tab = 'Moje'; save(); close(); renderApp(); toast('Wniosek złożony');
     };
@@ -6738,13 +6761,14 @@ tdet = function (project, id) {
     document.getElementById('view').innerHTML =
       '<div class="row"><button class="btn" id="wnn">Nowy wniosek</button></div>' +
       (ap ? '<div class="row">' + UI.tabs('wf', ['Moje', 'Do rozpatrzenia'], W.tab, k => k === 'Moje' ? 'Moje wnioski' : k + (n ? ' (' + n + ')' : '')) + '</div>' : '') +
-      (R.length ? R.map(w => { const T = TY[w.ty] || TY.inny, s = sum(w); return '<div class="dis wnr"><span class="pill">' + T[0] + ' ' + T[1] + '</span><div class="bd"><b>' + (s || T[2]) + '</b><div class="mt">' + (my ? '' : esc(w.who) + ' · ') + (w.d ? 'złożono ' + w.d : 'wniosek urlopowy') + (w.by ? ' · decyzja: ' + esc(w.by) : '') + '</div>' + (w.x ? '<div class="mt" style="color:var(--ink)">' + esc(w.x) + '</div>' : '') + '</div><div class="ac">' + pill(w.st) + (w.st === 'Oczekuje' ? (my ? '<button class="btn g sm" data-wnd="' + w.id + '">Wycofaj</button>' : '<button class="btn sm" data-wna="' + w.id + '">Zaakceptuj</button><button class="btn g sm" data-wnr="' + w.id + '">Odrzuć</button>') : '') + '</div></div>' }).join('')
+      (R.length ? R.map(w => { const T = TY[w.ty] || TY.inny, s = sum(w); return '<div class="dis wnr"><span class="pill">' + T[0] + ' ' + T[1] + '</span><div class="bd"><b>' + (s || T[2]) + '</b><div class="mt">' + (my ? '' : esc(w.who) + ' · ') + (w.d ? 'złożono ' + w.d : 'wniosek urlopowy') + (w.by ? ' · decyzja: ' + esc(w.by) : '') + '</div>' + (w.x ? '<div class="mt" style="color:var(--ink)">' + esc(w.x) + '</div>' : '') + attList(w) + '</div><div class="ac">' + pill(w.st) + (w.st === 'Oczekuje' ? (my ? '<button class="btn g sm" data-wnd="' + w.id + '">Wycofaj</button>' : '<button class="btn sm" data-wna="' + w.id + '">Zaakceptuj</button><button class="btn g sm" data-wnr="' + w.id + '">Odrzuć</button>') : '') + '</div></div>' }).join('')
         : '<div class="empty" style="margin-top:20px"><h3>' + (my ? 'Nie masz jeszcze wniosków' : 'Brak wniosków do rozpatrzenia') + '</h3>' + (my ? 'Wybierz rodzaj wniosku poniżej albo kliknij „Nowy wniosek”.' : 'Nowe wnioski zespołu pojawią się tutaj.') + '</div>') +
       (my ? '<h3 class="sec">Złóż nowy wniosek</h3><div class="wng">' + Object.keys(TY).map(k => '<button type="button" data-wnt="' + k + '"><span class="ic" aria-hidden="true">' + TY[k][0] + '</span><span><b>' + TY[k][2] + '</b><small>' + TY[k][3] + '</small></span></button>').join('') + '</div>' : '');
     const v = document.getElementById('view'), find = id => R.find(w => w.id === id);
     document.getElementById('wnn').onclick = pick;
     v.querySelectorAll('[data-wnt]').forEach(b => b.onclick = () => form(b.dataset.wnt));
     v.querySelectorAll('[data-wf]').forEach(b => b.onclick = () => { W.tab = b.dataset.wf; renderApp() });
+    v.querySelectorAll('[data-wnf]').forEach(b => b.onclick = () => { const [id, i] = b.dataset.wnf.split('|'), w = find(id); if (w && w.att && w.att[+i]) attOpen(w.att[+i]) });
     v.querySelectorAll('[data-wna]').forEach(b => b.onclick = () => decide(find(b.dataset.wna), 'Zaakceptowany'));
     v.querySelectorAll('[data-wnr]').forEach(b => b.onclick = () => decide(find(b.dataset.wnr), 'Odrzucony'));
     v.querySelectorAll('[data-wnd]').forEach(b => b.onclick = () => { if (!confirm('Wycofać wniosek?')) return; const w = find(b.dataset.wnd); if (!w) return; const A = w.lv ? LVA() : L(), i = A.indexOf(w.lv || w); if (i >= 0) A.splice(i, 1); save(); renderApp(); toast('Wniosek wycofany') });
@@ -7751,6 +7775,9 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/shell.js"></script>
 <script src="mod/nav.js"></script>
 <script src="mod/wtd.js"></script>
+<script src="mod/wtdue.js"></script>
+<script src="mod/trail.js"></script>
+<script src="mod/dept.js"></script>
 <script src="mod/protviz.js"></script>
 <script src="mod/live.js"></script>
 <script src="mod/confidential.js"></script>
@@ -7758,6 +7785,8 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/sub.js"></script>
 <script src="mod/work.js"></script>
 <script src="mod/perms.js"></script>
+<script src="mod/phones.js"></script>
+<script src="mod/accexp.js"></script>
 <script src="mod/apple.js"></script>
 <script src="mod/report.js"></script>
 <script src="mod/pwtools.js"></script>
