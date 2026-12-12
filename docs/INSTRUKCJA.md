@@ -132,3 +132,29 @@ Nowy moduł w IT: lista służbowych numerów z operatorem, kosztem, modelem i I
 - Dwa ostatnie to rejestr VAT w pliku CSV z podziałem na stawki 23, 8, 5 i 0%. Robocze faktury są pomijane, a okno ostrzega o brakującym NIP i niestandardowej stawce.
 - **Ważne:** to nie jest oficjalny szablon importu producenta. Przy pierwszym imporcie zmapuj kolumny w kreatorze programu albo sprawdź plik na kopii bazy. Gdy księgowa przyśle przykładowy plik importu, układ można dopasować dokładnie.
 - Naprawione: „Eksport tabeli” w tabelach z paskiem szukania nie robił nic po zmianie wyglądu.
+
+## Mój ekwipunek i Moje uprawnienia
+- W pasku bocznym w „Główne” (pod „Moje wnioski”) są dwie pozycje dla każdego pracownika.
+- **Mój ekwipunek:** narzędzia, odzież robocza, hełm i sprzęt BHP, dokumenty. Każda pozycja ma stan (Posiada, Do otrzymania, Do wymiany, Do zwrotu), rozmiar, datę, termin ważności i zdjęcie. „Odebrałem” potwierdza odbiór, „Zgłoś wymianę” informuje magazyn. Administrator, Prezes, HR, Kierownik projektu i Magazynier wybierają osobę z listy.
+- **Moje uprawnienia:** szkolenia BHP, badania lekarskie, uprawnienia (np. prace na wysokości) ze skanem. Wpis dodany przez pracownika czeka na potwierdzenie przez HR. Brak wymaganych badań lub szkolenia BHP jest oznaczony, a termin ≤30 dni trafia do czerwonego znaczka.
+
+## Samochody
+Biznes › Operacje › Samochody: rejestr pojazdów (numer rejestracyjny, VIN, przebieg, OC, AC, przegląd, serwis), kierowca z historią przekazań, koszty i alerty o terminach. Edytują Administrator, Prezes i Kierownik projektu, a Dyrektor finansowy i Księgowy mają odczyt. Walidacja: numer rejestracyjny nie może się powtórzyć, VIN ma 17 znaków (bez I, O, Q), niższy przebieg wymaga potwierdzenia.
+
+## Konta i gotówka
+- Biznes › Finance › Konta i gotówka: rachunki bankowe (numer NRB z kontrolą cyfr kontrolnych), karty firmowe (ostatnie 4 cyfry, ważność, limit, kto ją ma) i kasy gotówkowe z wpłatami i wypłatami. Salda wpisujesz ręcznie, bo aplikacja nie łączy się z bankiem.
+- **Pełny numer karty** możesz zapisać opcjonalnie. Jest szyfrowany Twoim hasłem (min. 10 znaków) na tym urządzeniu: samej aplikacji nie da się go odczytać bez hasła, a zapomnianego hasła nie da się odzyskać (zapisz numer ponownie). Po 5 błędnych hasłach jest minuta przerwy, a odsłonięty numer znika po 30 sekundach. CVV i PIN nigdy nie są zapisywane. Każde odsłonięcie jest w audycie (bez numeru).
+
+## Płatności: dane do przelewu i plik do banku
+- Przy każdej fakturze do zapłaty jest **Dane do przelewu**: odbiorca, numer rachunku (sprawdzany), kwota, tytuł, data i konto do obciążenia, każde pole z „Kopiuj” oraz „Kopiuj wszystko”. Przy podzielonej płatności (MPP) są też kwota VAT, NIP i numer faktury. Powyżej 15 000 zł aplikacja przypomina o białej liście VAT. Brakujący numer rachunku można wpisać na miejscu.
+- **Otwórz stronę banku** otwiera stronę główną wybranego banku w nowej karcie. Aplikacja niczego nie wypełnia w banku (nie ma połączenia PSD2), więc wklejasz skopiowane dane.
+- **Plik przelewów do banku:** zaznaczasz faktury i pobierasz plik tekstowy w formacie Elixir (Windows-1250) do wczytania w bankowości firmowej. Nic nie jest wysyłane ani oznaczane jako opłacone. **Plik nie był testowany z żadnym bankiem:** w banku sprawdź podgląd przed autoryzacją.
+
+## Procedury firmy: okno kroku i znacznik postępu
+- „Zrób to” przy procedurze otwiera małe okno: nazwa, pasek postępu (krok x z y i procent), opis kroku, przyciski „Przejdź dalej: <zakładka>” lub link zewnętrzny oraz „Zrobione”, „Wstecz”.
+- Po „Przejdź dalej” okno się zamyka, a na ekranie zostaje **znacznik postępu**: pastylka z kółkiem procentów i bieżącym krokiem. Dotknięcie rozwija listę kroków (✓ zrobione, bieżący, następne) i przycisk „Otwórz krok”. „Ukryj” zwija go całkiem.
+- W edytorze każdy krok ma tytuł, opis, zakładkę lub link https oraz **powtarzanie**: „Stała liczba razy” (np. Piętro 3 z 10) albo „Pytaj po każdym razie” (wybierasz „Powtórz” albo „Następny krok”). Nazwę powtórzenia ustalasz sam (Piętro, Ściana, Pomieszczenie).
+- Postęp jest zapisany na tym urządzeniu, a nie w chmurze.
+
+## Dziennik audytu
+Naprawione: wpisy z nowych modułów (eksport Optima/Symfonia, telefony, konta i karty, samochody, ekwipunek, przelewy, procedury) wcześniej się nie zapisywały. Teraz są widoczne w Audycie (zakładki Dostęp, Zmiana, Eksport, Uprawnienia).

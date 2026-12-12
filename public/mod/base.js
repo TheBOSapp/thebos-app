@@ -27,6 +27,14 @@ window.bosK = (function () {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     go: function (panel) { S.panel = panel; save(); renderApp(); },
+    /* wpis do dziennika audytu (alog z bos.html nie jest globalny, więc moduły nie mogą go wołać) */
+    audit: function (k, a, o) {
+      try {
+        var L = S.biz.audit = S.biz.audit || [], m = typeof me === 'function' ? me() : null;
+        L.unshift({ d: TODAY, t: new Date().toTimeString().slice(0, 5), w: m ? m.n + ' (' + S.role + ')' : S.role, k: k, a: a, o: o || '' });
+        if (L.length > 800) L.length = 800; save();
+      } catch (e) { }
+    },
     /* nowy panel w menu */
     panel: function (id, title, roles, view) {
       if (!PANELS.some(function (p) { return p[0] === id; })) PANELS.push([id, title, 1]);

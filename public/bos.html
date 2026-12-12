@@ -1089,7 +1089,7 @@ let S={mode:null,biz:null,role:null,panel:'fin'};
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
 const PANELS=[['dash','Pulpit',1],['wyw','Wywiad gospodarczy',1],['wtd','Chcę zrobić',1],['cal','Mój kalendarz',1],['bb','Business Builder',1],['fin','Finanse',1],['inv','Faktury',1],['pay','Płatności',1],['buy','Zakupy',1],['prj','Projekty',1],['org','Struktura organizacyjna',1],['hr','HR',1],['wh','Magazyn',1],['crm','Sprzedaż i CRM',1],['leg','Prawny',1],['lrn','Szkolenia i nauka',1],['mkt','Marketing',1],['prc','Procesy',1]];
 const ROLES={'Administrator':'all','Prezes':'all','Dyrektor finansowy':['fin','inv','pay','buy'],'Księgowy':['fin','inv','pay'],'Kierownik projektu':['prj','org','prc'],'Magazynier':['wh','buy'],'Handlowiec':['crm','mkt'],'HR':['hr','org','lrn'],'Prawnik':['leg','buy']};
-const allowedRaw=()=>{if(S.role==='Administrator')return PANELS.map(p=>p[0]);const a=(S.biz&&S.biz.acl||{})[S.role];return [...new Set(['dash','wtd','cal','mtk','wnk','lrn',...(a||(ROLES[S.role]==='all'?PANELS.map(p=>p[0]):ROLES[S.role])),...(((S.biz&&S.biz.grants)||{})[S.uid||('role:'+S.role)]||[])])]};
+const allowedRaw=()=>{if(S.role==='Administrator')return PANELS.map(p=>p[0]);const a=(S.biz&&S.biz.acl||{})[S.role];return [...new Set(['dash','wtd','cal','mtk','wnk','myeq','mylic','lrn',...(a||(ROLES[S.role]==='all'?PANELS.map(p=>p[0]):ROLES[S.role])),...(((S.biz&&S.biz.grants)||{})[S.uid||('role:'+S.role)]||[])])]};
 const allowed=()=>{const o=allowedRaw(),f=S.biz&&S.biz.modOff;return f&&f.length?o.filter(p=>!f.includes(p)):o};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
 const save=()=>{store.set(S);upl()};
@@ -1676,7 +1676,7 @@ document.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{B.c=b.dataset.c
 $('#lf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,160/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);B.logo=c.toDataURL('image/png');fin()};im.src=r.result};r.readAsDataURL(f)};
 $('#bz').onclick=()=>{const n=$('#bn5').value.trim();if(n)S.biz.name=n;save();close();renderApp()}}
 /* uprawnienia */
-function aclSheet(){const A=S.biz.acl=S.biz.acl||{},cols=PANELS.filter(p=>!['dash','wtd','cal','mtk','wnk'].includes(p[0])),cur=r=>A[r]||(ROLES[r]==='all'?cols.map(p=>p[0]):ROLES[r]);
+function aclSheet(){const A=S.biz.acl=S.biz.acl||{},cols=PANELS.filter(p=>!['dash','wtd','cal','mtk','wnk','myeq','mylic'].includes(p[0])),cur=r=>A[r]||(ROLES[r]==='all'?cols.map(p=>p[0]):ROLES[r]);
 open(`<h3>Uprawnienia do paneli</h3><p style="color:var(--mut)">Zaznacz panele dla każdego stanowiska. Prezes może zabrać panele sobie i przekazać je innym. Administrator zawsze ma wszystko i nie można mu tego odebrać.</p><div class="chart" style="border:0;padding:0"><table class="tb"><tr><th>Stanowisko</th>${cols.map(p=>`<th style="font-size:11px;white-space:normal">${p[1]}</th>`).join('')}</tr>${Object.keys(ROLES).map(r=>`<tr><td><b>${r}</b></td>${cols.map(p=>`<td><input type="checkbox" style="width:auto" data-ar="${r}|${p[0]}" ${r==='Administrator'||cur(r).includes(p[0])?'checked':''} ${r==='Administrator'?'disabled':''}></td>`).join('')}</tr>`).join('')}</table></div><button class="btn" id="ax" style="margin-top:12px">Gotowe</button>`);
 $('#sheetc').onchange=e=>{if(!e.target.dataset.ar)return;const [r,p]=e.target.dataset.ar.split('|'),l=new Set(cur(r));e.target.checked?l.add(p):l.delete(p);A[r]=[...l];save()};$('#ax').onclick=()=>{close();renderApp()}}
 /* szablony branżowe */
@@ -2301,7 +2301,7 @@ function v8find(){const F={wyw:wywp,bb:bbp,fin:finance,inv:invoices,pay:payments
 Object.keys(F).forEach(k=>{try{S.panel=k;F[k]();const T=v8tabs();if(T.length)sb[k]=[...new Set([...(sb[k]||[]),...T.map(b=>b.textContent.trim())])]}catch(e){}});
 v8dz=0;S.panel=keep;save();renderApp()}
 let v8r='';
-aclSheet=function(){const roles=[...new Set([...Object.keys(ROLES),...Object.keys(S.biz.acl||{})])].filter(r=>!['Administrator','Prezes'].includes(r)),P=S.biz.perm=S.biz.perm||{},sb=S.biz.subs||{},cols=PANELS.filter(p=>!['dash','wtd','cal','mtk','wnk'].includes(p[0]));
+aclSheet=function(){const roles=[...new Set([...Object.keys(ROLES),...Object.keys(S.biz.acl||{})])].filter(r=>!['Administrator','Prezes'].includes(r)),P=S.biz.perm=S.biz.perm||{},sb=S.biz.subs||{},cols=PANELS.filter(p=>!['dash','wtd','cal','mtk','wnk','myeq','mylic'].includes(p[0]));
 if(!roles.includes(v8r))v8r=roles[0];const r=v8r,R=P[r]=P[r]||{},g=k=>R[k]||(k.includes(':')?'':v8dflt(r,k)),
 sel=(k,sub)=>`<select data-pk="${esc(k)}" style="max-width:150px">${(sub?[['','Jak panel']]:[]).concat([['none','Brak dostępu'],['view','Tylko podgląd'],['edit','Edycja']]).map(o=>`<option value="${o[0]}" ${g(k)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
 open(`<h3>Uprawnienia do paneli i podpaneli</h3><p style="color:var(--mut)">Wybierz stanowisko, potem ustaw dla każdego panelu i podpanelu: brak dostępu, tylko podgląd albo edycja. Administrator i Prezes mają zawsze pełny dostęp.</p><label for="v8s">Stanowisko</label><select id="v8s">${roles.map(x=>`<option ${x===r?'selected':''}>${esc(x)}</option>`).join('')}</select><div style="margin-top:12px">${cols.map(p=>`<div class="dis" style="flex-wrap:wrap;gap:8px;align-items:center"><span style="flex:1;min-width:140px"><b>${p[1]}</b></span>${sel(p[0])}${(sb[p[0]]||[]).length?`<details style="width:100%"><summary style="cursor:pointer;color:var(--mut);font-size:13px">Podpanele (${sb[p[0]].length})</summary>${sb[p[0]].map(t=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span style="flex:1;font-size:13px">${esc(t)}</span>${sel(p[0]+':'+t,1)}</div>`).join('')}</details>`:''}</div>`).join('')}</div><div class="row" style="margin:16px 0 0"><button class="btn g" id="v8f">Wykryj podpanele</button><button class="btn" id="ax">Gotowe</button></div><p style="color:var(--mut);font-size:12px">Podpanele pojawiają się po otwarciu panelu albo po kliknięciu „Wykryj podpanele”.</p>`);
@@ -3565,7 +3565,9 @@ var NVPH={ph_rd1:['Projekty badawcze','R&D','Planowanie i śledzenie prac badawc
  ph_as1:['Zgłoszenia serwisowe','After Sales','Obsługa zgłoszeń klientów po sprzedaży, naprawy i zadowolenie klienta.',['Zgłoszenia klientów','Naprawy i wymiany','Ocena obsługi']],
  ph_it1:['Systemy i licencje','IT','Rejestr systemów, licencji, kont i terminów odnowień.',['Rejestr systemów','Licencje i odnowienia','Konta i dostępy']],
  ph_it2:['Zgłoszenia IT','IT','Zgłoszenia awarii i próśb o wsparcie informatyczne.',['Zgłoszenia','Priorytety i terminy','Historia napraw']],
- ph_it3:['Telefony i numery','IT','Służbowe numery, karty SIM i telefony: kto ma który numer, od kiedy i ile to kosztuje.',['Numery i urządzenia','Przekazania','Koszty']]};
+ ph_it3:['Telefony i numery','IT','Służbowe numery, karty SIM i telefony: kto ma który numer, od kiedy i ile to kosztuje.',['Numery i urządzenia','Przekazania','Koszty']],
+ ph_op1:['Samochody','Operacje','Samochody firmowe: kierowca, przebieg, terminy OC, przeglądu i serwisu oraz koszty.',['Pojazdy','Terminy','Koszty']],
+ ph_fi1:['Konta i gotówka','Finance','Rachunki bankowe, karty firmowe i kasy gotówkowe: numery, salda i limity.',['Rachunki','Karty','Kasy gotówkowe']]};
 var NVGEN=['inv','pay','buy','leg','fin','tsk','tms','lve','rec','onb','edoc','lrn','crm','ctr','mkt','wh','org','prc','hr'];
 var NVPATH={dash:'',inv:'Biznes → Finance',pay:'Biznes → Finance',fin:'Biznes → Finance',buy:'Biznes → Purchasing',leg:'Biznes → Legal',tsk:'Biznes → Operacje',prc:'Biznes → Operacje',tms:'Biznes → HR',lve:'Biznes → HR',rec:'Biznes → HR',onb:'Biznes → HR',edoc:'Biznes → HR',lrn:'Biznes → HR',hr:'Biznes → HR',org:'Biznes → Admin / Management',crm:'Klient → Sprzedaż',ctr:'Klient → Sprzedaż',mkt:'Klient → Marketing',wh:'Produkt → Fulfilment'};
 function nvPhHtml(id){const x=NVPH[id];if(!x)return'';const bar=w=>`<div style="height:12px;width:${w}%;border-radius:6px;background:var(--line);margin:8px 0"></div>`;
@@ -3581,7 +3583,7 @@ mnDef=function(){const n=x=>(PANELS.find(q=>q[0]===x)||[])[1]||x,g=(id,t,c)=>({i
  return[p('dash'),p('wtd'),p('cal'),p('gen'),p('prj'),
  g('s_prod','Produkt',[g('a_rd','R&D',[p('ph_rd1'),p('ph_rd2'),p('ph_rd3')]),g('a_pr','Production',[p('ph_pr1'),p('ph_pr2')]),g('a_fu','Fulfilment',[p('wh'),p('ph_fu1')])]),
  g('s_cli','Klient',[g('a_mk','Marketing',[p('mkt')]),g('a_sa','Sprzedaż',[p('crm'),p('ctr')]),g('a_as','After Sales',[p('war'),p('ph_as1')])]),
- g('s_biz','Biznes',[g('a_op','Operacje',[p('tsk'),p('prc'),p('por'),p('rej'),p('tl'),p('cen'),p('qc'),p('bud'),p('pfe')]),g('a_ad','Admin / Management',[p('org'),p('bb'),p('gov'),p('scp'),p('ctxd')]),g('a_fi','Finance',[p('fin'),p('inv'),p('pay'),p('rpt')]),g('a_le','Legal',[p('leg')]),g('a_hr','HR',[p('hr'),p('tms'),p('lve'),p('rec'),p('onb'),p('edoc'),p('lrn')]),g('a_pu','Purchasing',[p('buy')]),g('a_it','IT',[p('ph_it1'),p('ph_it2'),p('ph_it3')]),g('a_in','Intelligence',[p('wyw'),p('ana'),p('kpi')])])]};
+ g('s_biz','Biznes',[g('a_op','Operacje',[p('tsk'),p('prc'),p('por'),p('rej'),p('tl'),p('cen'),p('qc'),p('bud'),p('pfe'),p('ph_op1')]),g('a_ad','Admin / Management',[p('org'),p('bb'),p('gov'),p('scp'),p('ctxd')]),g('a_fi','Finance',[p('fin'),p('inv'),p('pay'),p('ph_fi1'),p('rpt')]),g('a_le','Legal',[p('leg')]),g('a_hr','HR',[p('hr'),p('tms'),p('lve'),p('rec'),p('onb'),p('edoc'),p('lrn')]),g('a_pu','Purchasing',[p('buy')]),g('a_it','IT',[p('ph_it1'),p('ph_it2'),p('ph_it3')]),g('a_in','Intelligence',[p('wyw'),p('ana'),p('kpi')])])]};
 {const o=renderApp;renderApp=function(){try{if(!mnMK.gen)mnMK.gen='działalność bieżąca ogólna koszty stałe overhead administracja'}catch(e){}if(S&&S.biz&&!S.setup&&S.biz.menuV!==3){S.biz.menu=null;S.biz.mnu={};S.biz.menuV=3;S.biz.snap={};save()}
  (S.biz&&S.biz.acl?Object.keys(S.biz.acl):[]).forEach(r=>{const A=S.biz.acl[r];if(Array.isArray(A)&&!A.includes('gen'))A.push('gen')});o()}}
 {const o=soon;soon=function(){if(NVPH[S.panel]){$('#view').innerHTML=nvPhHtml(S.panel);return}
@@ -7787,6 +7789,11 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/perms.js"></script>
 <script src="mod/phones.js"></script>
 <script src="mod/accexp.js"></script>
+<script src="mod/mine.js"></script>
+<script src="mod/fleet.js"></script>
+<script src="mod/accounts.js"></script>
+<script src="mod/transfer.js"></script>
+<script src="mod/proc.js"></script>
 <script src="mod/apple.js"></script>
 <script src="mod/report.js"></script>
 <script src="mod/pwtools.js"></script>

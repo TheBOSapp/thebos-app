@@ -25,7 +25,7 @@
   var norm = function (s) { return String(s || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, ''); };
   var pill = function (st) { var c = st === 'W użyciu' ? '#16a34a' : st === 'Zapas' ? '#0071e3' : '#dc2626'; return '<span class="pill" style="border-color:' + c + ';color:' + c + '">' + st + '</span>'; };
   var log = function (t, x) { t.log = t.log || []; t.log.unshift({ d: TODAY, w: me(), x: x }); if (t.log.length > 60) t.log.length = 60; };
-  var audit = function (a, o) { try { alog('IT', a, o); } catch (e) { } };
+  var audit = function (a, o) { K.audit('Zmiana', 'Telefony: ' + a, o); };
 
   var css = document.createElement('style');
   css.textContent = '.ph-row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card,#fff)}' +

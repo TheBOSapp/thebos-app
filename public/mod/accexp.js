@@ -119,12 +119,12 @@
     q('#xfGo').onclick = function () {
       var f = cur();
       if (f === 'cur') { close(); btn.dataset.xk = '1'; btn.click(); delete btn.dataset.xk; return; }
-      if (typeof window.bosCanExport === 'function' && !window.bosCanExport()) { try { toast('Brak uprawnienia do eksportu danych'); alog('Eksport', 'Odmowa eksportu', 'Faktury (' + (f === 'opt' ? 'Optima' : 'Symfonia') + ')'); } catch (e) { } return; }
+      if (typeof window.bosCanExport === 'function' && !window.bosCanExport()) { try { toast('Brak uprawnienia do eksportu danych'); window.bosK.audit('Eksport', 'Odmowa eksportu', 'Faktury (' + (f === 'opt' ? 'Optima' : 'Symfonia') + ')'); } catch (e) { } return; }
       var reg = q('#xfR').value, p = build(L, f, reg);
       if (!p.n) { toast('Brak faktur do eksportu'); return; }
       var d = new Date().toISOString().slice(0, 10), nm = (f === 'opt' ? 'faktury-optima-' : 'faktury-symfonia-') + d + '.csv';
       save(nm, p.csv, q('#xfE').value === '1250' ? '1250' : '8');
-      try { alog('Eksport', 'Eksport faktur (' + (f === 'opt' ? 'Optima' : 'Symfonia') + ')', p.n + ' dokumentów'); } catch (e) { }
+      try { window.bosK.audit('Eksport', 'Eksport faktur (' + (f === 'opt' ? 'Optima' : 'Symfonia') + ')', p.n + ' dokumentów'); } catch (e) { }
       toast('Pobrano ' + nm + ' (' + p.n + ')'); close();
     };
     sync();

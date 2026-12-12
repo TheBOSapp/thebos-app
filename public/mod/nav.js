@@ -35,10 +35,12 @@
     def: '<circle cx="12" cy="12" r="3.5"/>',
     it: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+    car: '<path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M3 12h18"/>',
     brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'
   };
   P.bkb = P.prj; P.eks = P.inv; P.rec = P.pay; P.onb = P.hr; P.edoc = P.inv; P.rpt = P.fin;
-  P.mtk = P.chk; P.tsk = P.chk; P.wnk = P.msg; P.wsz = P.lst; P.gen = P.act; P.tms = P.trm; P.lve = P.cal; P.ctr = P.inv; P.leg2 = P.leg;
+  P.ph_op1 = P.car; P.ph_fi1 = P.card; P.myeq = P.box; P.mylic = P.kgw; P.mtk = P.chk; P.tsk = P.chk; P.wnk = P.msg; P.wsz = P.lst; P.gen = P.act; P.tms = P.trm; P.lve = P.cal; P.ctr = P.inv; P.leg2 = P.leg;
   P.kpi = P.chart; P.ana = P.chart; P.bud = P.fin; P.cen = P.pay; P.por = P.org; P.res = P.hr; P.ofc = P.org; P.pfe = P.prj; P.war = P.kgw; P.qc = P.chk; P.tl = P.cal; P.rej = P.lst; P.gov = P.leg; P.scp = P.prj; P.ctxd = P.wyw;
   var icon = function (id) { var k = P[id] ? id : /^(ph_|pj_|gn_)/.test(id) ? 'prj' : 'def'; return ST + P[k] + '</svg>'; };
   window.bosIcons = { icon: icon, P: P };
