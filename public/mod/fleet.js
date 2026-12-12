@@ -101,19 +101,23 @@
   function whoOpts(t) {
     return '<option value="">— brak —</option>' + people().map(function (p) { return '<option value="' + esc2(p.id) + '"' + (t && t.who === p.id ? ' selected' : '') + '>' + esc2(p.n) + (p.role ? ', ' + esc2(p.role) : '') + '</option>'; }).join('') + '<option value="__other"' + (t && !t.who && t.whoN ? ' selected' : '') + '>Inna osoba (wpisz)</option>';
   }
+  function reveal(id) { var e = K.el(id), d = e && e.closest('details'); if (d) d.open = true; if (e) e.focus(); }
   function edit(id) {
     var t = id ? find(id) : null; if (id && !t) return;
     open('<h3>' + (t ? 'Edytuj pojazd' : 'Nowy pojazd') + '</h3><div data-keep>' +
       '<div class="fg"><div><label for="flP">Numer rejestracyjny</label><input id="flP" value="' + esc2(t ? t.plate : '') + '" autocapitalize="characters" autocomplete="off" placeholder="np. GD 12345"></div><div><label for="flT">Status</label><select id="flT">' + ST.map(function (s) { return '<option' + (t && t.st === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div></div>' +
       '<div class="fg"><div><label for="flM">Marka</label><input id="flM" value="' + esc2(t ? t.make : '') + '" placeholder="np. Ford"></div><div><label for="flO">Model</label><input id="flO" value="' + esc2(t ? t.model : '') + '" placeholder="np. Transit"></div></div>' +
-      '<div class="fg"><div><label for="flY">Rok produkcji</label><input id="flY" type="number" inputmode="numeric" min="1980" max="2100" value="' + esc2(t ? t.year : '') + '"></div><div><label for="flV">VIN (17 znaków)</label><input id="flV" maxlength="17" autocapitalize="characters" value="' + esc2(t ? t.vin : '') + '"></div></div>' +
-      '<div class="fg"><div><label for="flF">Paliwo</label><select id="flF"><option value="">—</option>' + FUEL.map(function (s) { return '<option' + (t && t.fuel === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div><div><label for="flW">Własność</label><select id="flW"><option value="">—</option>' + OWN.map(function (s) { return '<option' + (t && t.own === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div></div>' +
       '<label for="flK">Kierowca</label><select id="flK">' + whoOpts(t) + '</select><div id="flKNw" style="display:none"><label for="flKN">Nazwa osoby</label><input id="flKN" value="' + esc2(t ? t.whoN : '') + '"></div>' +
-      '<div class="fg"><div><label for="flD">Przebieg (km)</label><input id="flD" type="number" inputmode="numeric" min="0" value="' + esc2(t && t.odo ? t.odo : '') + '"></div><div><label for="flR">Ubezpieczyciel</label><input id="flR" value="' + esc2(t ? t.insr : '') + '"></div></div>' +
-      '<div class="fg"><div><label for="flOC">OC ważne do</label><input id="flOC" type="date" value="' + esc2(t ? t.oc : '') + '"></div><div><label for="flAC">AC ważne do</label><input id="flAC" type="date" value="' + esc2(t ? t.ac : '') + '"></div></div>' +
+      K.more('Terminy: OC, AC, przegląd, serwis', '<div class="fg"><div><label for="flOC">OC ważne do</label><input id="flOC" type="date" value="' + esc2(t ? t.oc : '') + '"></div><div><label for="flAC">AC ważne do</label><input id="flAC" type="date" value="' + esc2(t ? t.ac : '') + '"></div></div>' +
       '<div class="fg"><div><label for="flI">Przegląd techniczny do</label><input id="flI" type="date" value="' + esc2(t ? t.insp : '') + '"></div><div><label for="flSD">Następny serwis (data)</label><input id="flSD" type="date" value="' + esc2(t ? t.svcD : '') + '"></div></div>' +
-      '<label for="flSK">Następny serwis (przebieg, km)</label><input id="flSK" type="number" inputmode="numeric" min="0" value="' + esc2(t && t.svcK ? t.svcK : '') + '">' +
-      '<label for="flN">Uwagi</label><textarea id="flN" rows="2">' + esc2(t ? t.note : '') + '</textarea></div>' +
+      '<label for="flSK">Następny serwis (przebieg, km)</label><input id="flSK" type="number" inputmode="numeric" min="0" value="' + esc2(t && t.svcK ? t.svcK : '') + '">',
+        !!(t && (t.oc || t.ac || t.insp || t.svcD || t.svcK)), 'ubezpieczenie i przegląd') +
+      K.more('Dane techniczne i uwagi', '<div class="fg"><div><label for="flY">Rok produkcji</label><input id="flY" type="number" inputmode="numeric" min="1980" max="2100" value="' + esc2(t ? t.year : '') + '"></div><div><label for="flV">VIN (17 znaków)</label><input id="flV" maxlength="17" autocapitalize="characters" value="' + esc2(t ? t.vin : '') + '"></div></div>' +
+      '<div class="fg"><div><label for="flF">Paliwo</label><select id="flF"><option value="">—</option>' + FUEL.map(function (s) { return '<option' + (t && t.fuel === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div><div><label for="flW">Własność</label><select id="flW"><option value="">—</option>' + OWN.map(function (s) { return '<option' + (t && t.own === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="fg"><div><label for="flD">Przebieg (km)</label><input id="flD" type="number" inputmode="numeric" min="0" value="' + esc2(t && t.odo ? t.odo : '') + '"></div><div><label for="flR">Ubezpieczyciel</label><input id="flR" value="' + esc2(t ? t.insr : '') + '"></div></div>' +
+      '<label for="flN">Uwagi</label><textarea id="flN" rows="2">' + esc2(t ? t.note : '') + '</textarea>',
+        !!(t && (t.year || t.vin || t.fuel || t.own || t.odo || t.insr || t.note)), 'rok, VIN, paliwo, przebieg, uwagi') +
+      '</div>' +
       '<div class="row" style="margin-top:14px"><button class="btn" id="flOk">Zapisz</button><button class="btn g" id="flX">Anuluj</button>' + (t ? '<button class="btn g" id="flDel" style="margin-left:auto">Usuń z rejestru</button>' : '') + '</div>');
     var sel = K.el('flK'), shw = function () { K.el('flKNw').style.display = sel.value === '__other' ? '' : 'none'; }; sel.onchange = shw; shw();
     K.el('flX').onclick = close;
@@ -121,8 +125,8 @@
     K.el('flOk').onclick = function () {
       var plate = plateFmt(K.el('flP').value); if (plateKey(plate).length < 4) { toast('Wpisz numer rejestracyjny'); K.el('flP').focus(); return; }
       if (list().some(function (x) { return x !== t && plateKey(x.plate) === plateKey(plate); })) { toast('Pojazd z takim numerem już jest w rejestrze'); K.el('flP').focus(); return; }
-      var vin = K.el('flV').value.toUpperCase().replace(/\s/g, ''); if (vin && !/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { toast('VIN ma 17 znaków (bez liter I, O, Q) albo zostaw puste'); K.el('flV').focus(); return; }
-      var yr = K.el('flY').value; if (yr && (+yr < 1980 || +yr > new Date().getFullYear() + 1)) { toast('Sprawdź rok produkcji'); K.el('flY').focus(); return; }
+      var vin = K.el('flV').value.toUpperCase().replace(/\s/g, ''); if (vin && !/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { toast('VIN ma 17 znaków (bez liter I, O, Q) albo zostaw puste'); reveal('flV'); return; }
+      var yr = K.el('flY').value; if (yr && (+yr < 1980 || +yr > new Date().getFullYear() + 1)) { toast('Sprawdź rok produkcji'); reveal('flY'); return; }
       var w = sel.value, who = w && w !== '__other' ? w : '', whoN = w === '__other' ? K.el('flKN').value.trim() : '';
       if (w === '__other' && !whoN) { toast('Wpisz nazwę osoby'); K.el('flKN').focus(); return; }
       var odoN = K.el('flD').value === '' ? '' : Math.max(0, +K.el('flD').value);

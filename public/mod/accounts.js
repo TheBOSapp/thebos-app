@@ -1,5 +1,5 @@
 /* Konta i gotówka (Biznes › Finance, moduł ph_fi1): rachunki bankowe, karty firmowe i kasy gotówkowe.
-   Dane: S.biz.acc = [{id, kind, n, bank, iban, cur, bal, balD, open, mv:[{id,d,a,n,w}], who|whoN, last4, exp, lim, link, pan:{s,iv,c}, st, note, log[]}].
+   Dane: S.biz.bacc = [{id, kind, n, bank, iban, cur, bal, balD, open, mv:[{id,d,a,n,w}], who|whoN, last4, exp, lim, link, pan:{s,iv,c}, st, note, log[]}].
    KARTY: pełny numer NIE leży w danych jawnie. Jeśli ktoś go zapisze, jest szyfrowany w przeglądarce hasłem (PBKDF2 SHA-256 250 000 iteracji → AES-GCM 256).
    Hasła aplikacja nie zapisuje, więc nie da się go obejść zmianą kodu ani danych; zgubionego hasła nie da się odzyskać. CVV/CVC i PIN nie są przechowywane.
    Jawne zostają: ostatnie 4 cyfry, termin ważności, właściciel i limit. Nic nie jest wysyłane automatycznie. */
@@ -11,7 +11,7 @@
   var ST = ['Aktywne', 'Zablokowane', 'Zamknięte'];
   var CUR = ['PLN', 'EUR', 'USD', 'GBP', 'CHF', 'CZK'];
   var BANKS = ['PKO Bank Polski', 'Bank Pekao', 'mBank', 'ING Bank Śląski', 'Santander Bank Polska', 'Bank Millennium', 'BNP Paribas', 'Alior Bank', 'Credit Agricole', 'Bank Pocztowy', 'VeloBank', 'Inny bank'];
-  var list = function () { return S.biz.acc = S.biz.acc || []; };
+  var list = function () { return K.accList(); };
   var find = function (id) { return list().filter(function (x) { return x.id === id; })[0]; };
   var people = function () { try { return PP() || []; } catch (e) { return []; } };
   var pName = function (id) { var p = people().filter(function (x) { return x.id === id; })[0]; return p ? p.n : ''; };
@@ -152,7 +152,7 @@
       '<div class="row" style="margin-top:14px"><button class="btn" id="aeOk">Zapisz</button><button class="btn g" id="aeNo">Anuluj</button>' + (a ? '<button class="btn g" id="aeDel" style="margin-left:auto">Usuń</button>' : '') + '</div>');
     var kS = K.el('aeK'), wS = K.el('aeW'), sh = function () { var k2 = kS.value; K.el('aeR').style.display = k2 === 'Rachunek bankowy' ? '' : 'none'; K.el('aeCd').style.display = k2 === 'Karta firmowa' ? '' : 'none'; K.el('aeKs').style.display = k2 === 'Kasa gotówkowa' ? '' : 'none'; K.el('aeWn').style.display = k2 === 'Karta firmowa' && wS.value === '__o' ? '' : 'none'; };
     kS.onchange = sh; wS.onchange = sh; sh(); K.el('aeNo').onclick = close;
-    if (a) K.el('aeDel').onclick = function () { if (!confirm('Usunąć „' + a.n + '” z listy? Zapisany zaszyfrowany numer karty też zniknie.')) return; S.biz.acc = list().filter(function (x) { return x !== a; }); audit('Usunięto', a.kind + ': ' + a.n); save(); close(); view(K.el('view')); toast('Usunięto'); };
+    if (a) K.el('aeDel').onclick = function () { if (!confirm('Usunąć „' + a.n + '” z listy? Zapisany zaszyfrowany numer karty też zniknie.')) return; S.biz.bacc = list().filter(function (x) { return x !== a; }); audit('Usunięto', a.kind + ': ' + a.n); save(); close(); view(K.el('view')); toast('Usunięto'); };
     K.el('aeOk').onclick = function () {
       var k2 = kS.value, n = K.el('aeN').value.trim(); if (!n) { toast('Podaj nazwę'); K.el('aeN').focus(); return; }
       var rec = { kind: k2, n: n, bank: K.el('aeB').value.trim(), cur: K.el('aeC').value, st: K.el('aeS').value, note: K.el('aeT').value.trim() };
@@ -233,6 +233,8 @@
     K.el('spK').onclick = go; K.el('spP').onkeydown = function (e) { if (e.key === 'Enter') go(); };
   }
 
+  /* migracja przy każdym odświeżeniu: stare rekordy modułu nie mogą zostać w rozliczeniach międzyokresowych (S.biz.acc) */
+  (function () { var o = renderApp; renderApp = function () { try { K.accList(); } catch (e) { } return o.apply(this, arguments); }; })();
   K.panel(ID, 'Konta i gotówka', ['Administrator', 'Prezes', 'Dyrektor finansowy', 'Księgowy'], view);
   window.bosAccounts = { list: list, iban: iban, fmtIban: fmtIban };
 })();

@@ -18,7 +18,7 @@
   var dmy = function (d) { return d ? d.split('-').reverse().join('.') : ''; };
   var ymd = function (d) { return String(d || TODAY).replace(/-/g, ''); };
   var audit = function (a, o) { K.audit(/plik|odmowa/i.test(a) ? 'Eksport' : 'Zmiana', 'Płatności: ' + a, o); };
-  var accs = function () { return ((S.biz.acc || []).filter(function (a) { return a.kind === 'Rachunek bankowy' && a.iban && a.st !== 'Zamknięte'; })); };
+  var accs = function () { return ((window.bosK && window.bosK.accList ? window.bosK.accList() : []).filter(function (a) { return a.kind === 'Rachunek bankowy' && a.iban && a.st !== 'Zamknięte'; })); };
   var ib = function (s) { return window.bosIban ? window.bosIban.check(s) : ''; };
   var fmtIb = function (c) { return window.bosIban ? window.bosIban.fmt(c) : c; };
   var cur = function (v) { return String(v.cur || 'PLN').toUpperCase(); };

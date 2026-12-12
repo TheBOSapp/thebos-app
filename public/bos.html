@@ -6868,7 +6868,7 @@ tdet = function (project, id) {
   new MutationObserver(() => { if (q) return; q = true; Promise.resolve().then(() => { q = false; run() }) }).observe(document.body, { childList: true, subtree: true });
 }
 </script><style>
-.pwhd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:0 0 10px}
+.pwtl{display:flex;align-items:center;gap:12px;margin:6px 0 0}.pwcv{flex:none;width:48px;height:48px;border-radius:12px;overflow:hidden;display:block}.pwcv>*{width:100%!important;height:100%!important}.pwhd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:0 0 10px}
 .pwhd .pwbk{font-size:26px;line-height:1;width:36px;height:36px;border-radius:10px;background:var(--acs)}
 .pwhd h3 .pwsc{display:block;width:max-content;margin:4px 0 0}
 .pwnav{position:sticky;top:var(--pwt,0px);z-index:4;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
@@ -6938,7 +6938,7 @@ window.bosMods=q=>mods(q).map(m=>m[0]);
 function pw_choose(p){
   pid(p);const ph=p.phases||[],ts=p.tasks||[],sp=subs(p),par=p.par&&PR().find(x=>x.id===p.par);
   V().innerHTML=`<button class="pwbk" id="pwb">‹ ${par?'Wróć do: '+esc(par.name):'Wszystkie projekty'}</button>
-  <h3 class="sec" style="margin-top:6px">${esc(p.name)}</h3><p style="color:var(--mut);margin:-4px 0 8px">Co chcesz otworzyć?</p>
+  <div class="pwtl"><span class="pwcv" id="pwcv">${typeof v6cov==='function'?v6cov(p,48):''}</span><div><h3 class="sec" style="margin:0">${esc(p.name)}</h3><p style="color:var(--mut);margin:2px 0 0">Co chcesz otworzyć?</p></div></div><div style="height:8px"></div>
   ${(()=>{const l=p.pwLast;if(!l||(l.s!=='all'&&!ph.some(f=>f.id===l.s)))return'';return `<button class="pwcont" id="pwcon"><span><b>Kontynuuj: ${esc(l.s==='all'?'Cały projekt':phN(p,l.s))}</b><small>Ostatnio otwarte · ${esc(MODN(l.m))}</small></span><span aria-hidden="true" style="font-size:22px">›</span></button>`})()}
   <div class="pwch"><button class="pri" data-pws="all"><b>Cały projekt</b><small>Wszystkie fazy, zadania i dane · ${ts.length} zadań · postęp ${prog(ts)}%</small></button>
   ${(()=>{const dt=dates(p),I=ph.map(f=>phInfo(p,f,dt)),cur=I.findIndex(i=>i.st==='W toku');return ph.map((f,k)=>{const i=I[k];return `<button data-pws="${esc(f.id)}" class="${k===cur?'cur':''}"><span class="tag ${i.late?'pwsl':i.c}">${i.late?'Opóźniona':i.st}${k===cur?' · teraz':''}</span><b>${esc(f.name)}</b><small>${i.from?fd(i.from)+' – '+fd(i.to)+' · ':''}${i.L.length} zadań · postęp ${prog(i.L)}%</small>${bar(prog(i.L))}</button>`}).join('')})()}
@@ -7794,6 +7794,9 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/accounts.js"></script>
 <script src="mod/transfer.js"></script>
 <script src="mod/proc.js"></script>
+<script src="mod/afford.js"></script>
+<script src="mod/polish.js"></script>
+<script src="mod/motion.js"></script>
 <script src="mod/apple.js"></script>
 <script src="mod/report.js"></script>
 <script src="mod/pwtools.js"></script>

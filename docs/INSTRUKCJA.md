@@ -158,3 +158,11 @@ Biznes › Operacje › Samochody: rejestr pojazdów (numer rejestracyjny, VIN, 
 
 ## Dziennik audytu
 Naprawione: wpisy z nowych modułów (eksport Optima/Symfonia, telefony, konta i karty, samochody, ekwipunek, przelewy, procedury) wcześniej się nie zapisywały. Teraz są widoczne w Audycie (zakładki Dostęp, Zmiana, Eksport, Uprawnienia).
+
+## Wygląd i ruch
+- **Przyciski:** główna akcja jest wypełniona kolorem z lekkim cieniem, pozostałe mają ramkę, przełączniki widoków (pastylki) są płaskie. Klikalne karty i kafelki mają przy najechaniu ramkę, a kafelki KPI strzałkę ›.
+- **Cyfry:** kwoty i liczby mają równą szerokość cyfr, a kolumny liczbowe w tabelach są wyrównane do prawej.
+- **Ładowanie i puste listy:** zamiast kółka jest szkielet w kształcie widoku. Pusta lista mówi, co się tu pojawi, i podaje jedną akcję.
+- **Ruch:** widoki wchodzą kaskadą, lista przesuwa się na miejsce po usunięciu pozycji, cyfry w kafelkach „toczą się” do nowej wartości, okna znikają po około 0,15 s, a okładka projektu rośnie do jego nagłówka. Po włączeniu w systemie „ograniczenia ruchu” zostaje tylko krótkie wygaszanie.
+- **Formularze:** w dłuższych formularzach (np. Samochody) na wierzchu są najważniejsze pola, resztę otworzysz w sekcjach „Terminy…” i „Dane techniczne i uwagi”. Przy błędzie w ukrytym polu sekcja otwiera się sama.
+- **Konta i gotówka:** poprawka danych. Wcześniej rachunki trafiały do tablicy rozliczeń międzyokresowych. Aplikacja sama przenosi je do osobnej listy przy następnym odświeżeniu.

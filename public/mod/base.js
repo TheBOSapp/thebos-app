@@ -35,6 +35,17 @@ window.bosK = (function () {
         if (L.length > 800) L.length = 800; save();
       } catch (e) { }
     },
+    /* Rachunki, karty i kasy („Konta i gotówka”) mają własny klucz S.biz.bacc. Klucz S.biz.acc należy do rozliczeń
+       międzyokresowych (Prepayment) z bos.html. Rekordy z polem „kind”, które wcześniej trafiły do S.biz.acc, są przenoszone. */
+    accList: function () {
+      var b = S.biz; if (!b) return [];
+      if (!Array.isArray(b.bacc)) b.bacc = [];
+      if (Array.isArray(b.acc)) {
+        var mine = b.acc.filter(function (x) { return x && x.kind; });
+        if (mine.length) { b.bacc = b.bacc.concat(mine); b.acc = b.acc.filter(function (x) { return !(x && x.kind); }); try { save(); } catch (e) { } }
+      }
+      return b.bacc;
+    },
     /* nowy panel w menu */
     panel: function (id, title, roles, view) {
       if (!PANELS.some(function (p) { return p[0] === id; })) PANELS.push([id, title, 1]);
