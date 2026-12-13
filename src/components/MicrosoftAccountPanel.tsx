@@ -5,8 +5,8 @@ import { deviceId, type CloudSession } from "@/lib/useCloudSession";
 import { OrganizationManager } from "@/components/OrganizationManager";
 import { SetupGuide } from "@/components/SetupGuide";
 
-const primary = "w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50";
-const secondary = "w-full rounded-md border px-3 py-2 text-sm disabled:opacity-50";
+const primary = "w-full min-h-11 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+const secondary = "w-full min-h-11 rounded-xl border bg-background px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 
 export function MicrosoftAccountPanel(props: {
   session: CloudSession;

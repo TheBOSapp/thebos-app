@@ -26,9 +26,9 @@ import {
 import { SignInRequiredError } from "@/lib/microsoft";
 import type { CloudSession } from "@/lib/useCloudSession";
 
-const input = "w-full rounded-md border bg-background px-3 py-2 text-sm";
-const primary = "rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50";
-const secondary = "rounded-md border px-3 py-2 text-sm disabled:opacity-50";
+const input = "w-full min-h-11 rounded-xl border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const primary = "min-h-11 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+const secondary = "min-h-11 rounded-xl border bg-background px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 
 const MODE: Record<OrganizationMode, string> = { onedrive: "OneDrive", sharepoint: "SharePoint", server: "Serwer firmowy" };
 
@@ -187,7 +187,7 @@ export function OrganizationManager({ session }: { session: CloudSession }) {
         <div className="space-y-2">
           <ConfidentialBox session={session} busy={busy} run={run} />
           {profile.organizations.map((o) => (
-            <div key={o.id} className="rounded-lg border p-3 text-sm">
+            <div key={o.id} className="rounded-2xl border bg-card p-3 text-sm shadow-sm">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <b>{o.name}</b>
@@ -211,7 +211,7 @@ export function OrganizationManager({ session }: { session: CloudSession }) {
       )}
 
       {section === "create" && (
-        <div className="space-y-3 rounded-lg border p-3">
+        <div className="space-y-3 rounded-2xl border bg-card p-4 shadow-sm">
           <h4 className="font-medium">Utwórz firmę</h4>
           <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nazwa firmy" aria-label="Nazwa firmy" maxLength={80} />
           <select className={input} value={mode} onChange={(e) => setMode(e.target.value as OrganizationMode)} aria-label="Lokalizacja wspólnych danych">

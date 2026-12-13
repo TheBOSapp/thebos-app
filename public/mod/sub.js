@@ -211,7 +211,8 @@
       if (ok) { n = (S.biz.wnk || []).filter(function (w) { return w.st === 'Oczekuje' ; }).length + (Array.isArray(S.biz.lv) ? S.biz.lv.filter(function (l) { return l.st === 'Oczekuje'; }).length : 0); }
       var c = b.querySelector('.sb-n2'); if (!n) { if (c) c.remove(); return; }
       if (!c) { c = mk('span', 'sb-n'); c.classList.add('sb-n2'); b.appendChild(c); }
-      c.textContent = n; c.setAttribute('aria-label', 'Do rozpatrzenia: ' + n);
+      if (c.textContent !== String(n)) c.textContent = n;
+      var al = 'Do rozpatrzenia: ' + n; if (c.getAttribute('aria-label') !== al) c.setAttribute('aria-label', al);
     } catch (e) { }
   }
 

@@ -2,13 +2,15 @@ import { useState, type FormEvent, type ReactNode } from "react";
 
 function Screen({ children }: { children: ReactNode }) {
   return (
-    <main className="fixed inset-0 overflow-y-auto bg-background text-foreground">
-      <div className="mx-auto flex min-h-full max-w-md flex-col items-center justify-center gap-5 px-5 py-10 text-center">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcSet={`${import.meta.env.BASE_URL}icons/logo-dark.png`} />
-          <img src={`${import.meta.env.BASE_URL}icons/logo-light.png`} alt="Logo BOS" width={88} height={88} />
-        </picture>
-        {children}
+    <main className="fixed inset-0 overflow-y-auto bg-muted/40 text-foreground">
+      <div className="mx-auto flex min-h-full max-w-md flex-col items-center justify-center px-4 py-10">
+        <div className="flex w-full flex-col items-center gap-5 rounded-3xl border bg-card px-6 py-9 text-center shadow-sm sm:px-9">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcSet={`${import.meta.env.BASE_URL}icons/logo-dark.png`} />
+            <img src={`${import.meta.env.BASE_URL}icons/logo-light.png`} alt="Logo BOS" width={72} height={72} />
+          </picture>
+          {children}
+        </div>
       </div>
     </main>
   );
@@ -18,9 +20,12 @@ export function Spinner() {
   return <span aria-hidden className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent align-[-2px]" />;
 }
 
-const primary = "w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50";
-const link = "text-sm text-muted-foreground underline";
-const alert = "rounded-md bg-muted p-3 text-sm";
+const focus = "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const press = "transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+const primary = `w-full min-h-12 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:opacity-50 ${focus} ${press}`;
+const secondary = `w-full min-h-12 rounded-xl border bg-background px-4 py-3 font-semibold text-foreground hover:bg-muted disabled:opacity-50 ${focus} ${press}`;
+const link = `min-h-11 rounded-lg px-3 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground ${focus}`;
+const alert = "w-full rounded-xl border bg-muted p-3 text-left text-sm";
 
 function useAction() {
   const [busy, setBusy] = useState(false);
@@ -44,7 +49,7 @@ export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLo
   return (
     <Screen>
       <div>
-        <h1 className="text-2xl font-bold">The BOS</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">The BOS</h1>
         <p className="mt-2 text-sm text-muted-foreground">Zaloguj się kontem Microsoft, aby synchronizować dane i pracować w firmach.</p>
       </div>
       {props.invited && <p className={alert}>Masz zaproszenie do firmy. Zaloguj się, aby dołączyć.</p>}
@@ -65,7 +70,7 @@ export function ChooseModeScreen(props: { accountName: string; onOnline: () => P
   return (
     <Screen>
       <div>
-        <h1 className="text-2xl font-bold">The BOS</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">The BOS</h1>
         <p className="mt-2 text-sm text-muted-foreground">Jak chcesz dziś pracować?</p>
       </div>
       {props.invited && <p className={alert}>Masz zaproszenie do firmy. Wybierz pracę online, aby dołączyć.</p>}
@@ -73,7 +78,7 @@ export function ChooseModeScreen(props: { accountName: string; onOnline: () => P
         {busy ? <><Spinner />Łączę…</> : "Online – wybierz konto Microsoft"}
       </button>
       <p className="-mt-3 text-xs text-muted-foreground">Za każdym razem wybierasz, którego e-maila użyć. Dane synchronizują się z OneDrive.</p>
-      <button className={primary + " bg-secondary text-secondary-foreground"} onClick={() => void run(async () => { await props.onLocal(); })} disabled={busy}>
+      <button className={secondary} onClick={() => void run(async () => { await props.onLocal(); })} disabled={busy}>
         Lokalnie na tym urządzeniu
       </button>
       <p className="-mt-3 text-xs text-muted-foreground">Bez konta i bez synchronizacji. Dane zostają w tej przeglądarce.</p>
@@ -102,7 +107,7 @@ export function DevicePairingScreen(props: { accountName: string; onPair: (code:
         <input
           value={code}
           onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-          className="w-full rounded-lg border bg-background px-4 py-3 text-center text-2xl tracking-[0.35em]"
+          className={`w-full min-h-14 rounded-xl border bg-background px-4 py-3 text-center text-2xl tabular-nums tracking-[0.35em] ${focus}`}
           inputMode="numeric"
           autoComplete="one-time-code"
           placeholder="000000"

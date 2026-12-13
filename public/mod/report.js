@@ -75,9 +75,13 @@
   function can() { try { return window.bosIt && typeof allowed === 'function' && allowed().indexOf(IT()) >= 0; } catch (e) { return false; } }
   function start() {
     var c = collect('przycisk');
-    try { if (typeof close === 'function') close(); } catch (e) {}
-    try { if (S.panel !== IT()) { S.panel = IT(); save(); renderApp(); } } catch (e) { console.error('zgłoszenie', e); }
-    setTimeout(function () { try { window.bosIt.form('app', c); } catch (e) { console.error('zgłoszenie', e); } }, 80);
+    var go = function () {
+      try { if (typeof close === 'function') close(); } catch (e) {}
+      try { if (S.panel !== IT()) { S.panel = IT(); save(); renderApp(); } } catch (e) { console.error('zgłoszenie', e); }
+      setTimeout(function () { try { window.bosIt.form('app', c); } catch (e) { console.error('zgłoszenie', e); } }, 80);
+    };
+    /* zrzut robimy przed przejściem do Zgłoszeń IT, żeby uchwycić ekran z błędem */
+    if (window.bosShot) window.bosShot.capture().then(function (d) { c.shot = d; go(); }, go); else go();
   }
   window.bosBugStart = start;
   function ensure() {

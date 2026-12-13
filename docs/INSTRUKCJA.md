@@ -176,3 +176,6 @@ Po 5 błędnych hasłach logowanie blokuje się na 30 sekund, a kolejne błędy 
 ## Zgodność z prawem
 Biznes › Legal › **Zgodność z prawem**: lista kontrolna RODO, prawa pracy, BHP, KSeF i umów. Przy każdym punkcie oceniasz: Zgodne / Do poprawy / Nie dotyczy, wpisujesz, kto odpowiada, notatkę i datę następnego przeglądu. Aplikacja dodaje ostrzeżenia z Twoich danych (przeterminowane badania i szkolenia, umowy kończące się w 30 dni, faktury sprzedaży bez NIP). Zaległe przeglądy i punkty „Do poprawy” trafiają do dzwonka. **To nie jest porada prawna**: odwołania do przepisów mogą być nieaktualne, a punkty „Do weryfikacji” wymagają potwierdzenia z prawnikiem. Eksport zapisuje listę jako dokument (Word, PDF, Excel, CSV).
 
+
+## Zrzut ekranu w zgłoszeniu błędu
+Gdy klikniesz ikonę robaka w pasku górnym, aplikacja robi zrzut aktualnego ekranu i dołącza go do formularza Zgłoszeń IT razem z danymi technicznymi. Na zrzucie widać to, co jest na ekranie, w tym dane, dlatego można go odznaczyć („Dołącz zrzut ekranu”). Możesz też dodać własny obraz (np. zrzut z telefonu). Zrzut trafia tylko do zgłoszenia w danych firmy. W szczegółach zgłoszenia jest podgląd i „Pobierz zrzut”. Obrazy spoza aplikacji (np. kafelki mapy) mogą być puste, a w niektórych przeglądarkach (np. Safari) zrzut może się nie zrobić. Wtedy dodaj własny obraz.

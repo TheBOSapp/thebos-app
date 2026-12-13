@@ -4751,9 +4751,9 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const b=$('#v
 const V29A=['Administrator','Prezes','HR','Kierownik projektu'];
 function v29n(msg){toast(msg);try{if('Notification' in window&&Notification.permission==='granted')new Notification('Czas pracy',{body:msg})}catch(e){}}
 function v29t(){const b=$('#v29w');if(!b||!S.biz||S.setup)return;const w=tmzWho(),s=w&&(S.biz.ts||{})[w],c=tmzCfg();
-if(!s){b.textContent='▶ Start pracy';b.dataset.act='start';return}
-const n=Date.now(),brk=s.st==='break',wk=s.acc+(brk?0:n-s.seg),sb=brk?0:n-s.seg,left=c.shift*36e5-wk,toBr=c.after*36e5-sb,bel=brk?n-s.bAt:0;b.dataset.act='open';
-b.textContent=brk?'⏸ Przerwa '+tmzF(bel).slice(3):'⏱ '+tmzF(wk)+' · '+(left>=0?'zostało '+tmzF(left).slice(0,5):'nadgodziny +'+tmzF(-left).slice(0,5));
+const st=(t,a)=>{if(b.textContent!==t)b.textContent=t;if(b.dataset.act!==a)b.dataset.act=a};
+if(!s){st('▶ Start pracy','start');return}
+const n=Date.now(),brk=s.st==='break',wk=s.acc+(brk?0:n-s.seg),sb=brk?0:n-s.seg,left=c.shift*36e5-wk,toBr=c.after*36e5-sb,bel=brk?n-s.bAt:0;st(brk?'⏸ Przerwa '+tmzF(bel).slice(3):'⏱ '+tmzF(wk)+' · '+(left>=0?'zostało '+tmzF(left).slice(0,5):'nadgodziny +'+tmzF(-left).slice(0,5)),'open');
 let ch=false;if(!brk&&toBr<=0&&s.a1!==s.seg){s.a1=s.seg;ch=true;v29n('Czas na przerwę (przepracowano '+c.after+' h bez przerwy)')}
 if(!brk&&left<=0&&!s.a2){s.a2=1;ch=true;v29n('Koniec zmiany ('+c.shift+' h). Dalsza praca liczy się jako nadgodziny')}
 if(brk&&bel>c.blen*6e4&&s.a3!==s.bAt){s.a3=s.bAt;ch=true;v29n('Przerwa trwa dłużej niż '+c.blen+' min')}
@@ -6136,7 +6136,7 @@ tdet = function (project, id) {
 
   /* --- pamięć stanu (sortowanie trwale, wyszukiwanie tylko w sesji) --- */
   const SK = () => 'bos:tbx:' + (S.id || 'demo');
-  let SORT = null; const Q = {};
+  let SORT = null; const Q = {}, SEEN = {};
   const loadSort = () => { if (SORT) return SORT; try { SORT = JSON.parse(localStorage.getItem(SK())) || {}; } catch (e) { SORT = {}; } return SORT; };
   const saveSort = () => { try { localStorage.setItem(SK(), JSON.stringify(SORT || {})); } catch (e) { } };
 
@@ -6165,8 +6165,9 @@ tdet = function (project, id) {
       t.classList.add('rc'); hr.classList.add('rch');
       body.forEach(r => [...r.cells].forEach((c, i) => c.setAttribute('data-l', H[i])));
 
-      if (body.length < 6) return;
       const key = S.panel + '|' + H.join('/'), sv = loadSort();
+      if (body.length >= 6) SEEN[key] = 1;
+      if (body.length < 6 && !SEEN[key] && !Q[key]) return;
       const stt = { q: Q[key] || '', c: (sv[key] || {}).c ?? -1, d: (sv[key] || {}).d || 1 };
       const sortable = H.map((h, i) => [h, i]).filter(x => x[0]);
       const tbx = document.createElement('div');
@@ -7799,11 +7800,13 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/transfer.js"></script>
 <script src="mod/proc.js"></script>
 <script src="mod/afford.js"></script>
+<script src="mod/panels.js"></script>
 <script src="mod/polish.js"></script>
 <script src="mod/motion.js"></script>
 <script src="mod/notify.js"></script>
 <script src="mod/lockout.js"></script>
 <script src="mod/apple.js"></script>
+<script src="mod/shot.js"></script>
 <script src="mod/report.js"></script>
 <script src="mod/pwtools.js"></script>
 <script src="mod/f5.js"></script>
