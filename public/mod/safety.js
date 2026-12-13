@@ -18,6 +18,10 @@
     if (Date.now() - lastToast > 60000) { lastToast = Date.now(); try { toast(human(m)); } catch (e) {} }
   }
   window.addEventListener('error', function (e) { oops(e.message + (e.lineno ? ' (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ')' : '')); });
+  /* zablokowany zasób (polityka CSP w bos.html) trafia do dziennika błędów, bez wyskakującego komunikatu */
+  window.addEventListener('securitypolicyviolation', function (e) {
+    log('CSP: zablokowano ' + (e.blockedURI || 'inline') + ' (' + (e.violatedDirective || e.effectiveDirective || '') + ')');
+  });
   window.addEventListener('unhandledrejection', function (e) { oops((e.reason && e.reason.message) || e.reason || 'odrzucona obietnica'); });
 
   /* ---- migracja schematu ---- */

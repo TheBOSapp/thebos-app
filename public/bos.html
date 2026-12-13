@@ -2,6 +2,8 @@
 
 <html lang="pl">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://cdnjs.cloudflare.com; font-src 'self' data:; connect-src 'self' blob: data: https://api.met.no https://api.nbp.pl https://nominatim.openstreetmap.org https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'"/>
+<meta name="referrer" content="strict-origin-when-cross-origin"/>
 <script>try{if(window.parent!==window)document.documentElement.className+=' emb'}catch(e){}</script>
 <style>#bosBoot{display:none}.emb #splash{display:none!important}.emb #bosBoot{display:grid;position:fixed;inset:0;z-index:99999;place-items:center;background:#f5f5f7;transition:opacity .25s ease}#bosBoot.off{opacity:0;pointer-events:none}#bosBoot i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(0,113,227,.2);border-top-color:#0071e3;animation:bosbs .8s linear infinite}@keyframes bosbs{to{transform:rotate(360deg)}}@media(prefers-color-scheme:dark){.emb #bosBoot{background:#000}#bosBoot i{border-color:rgba(47,140,255,.25);border-top-color:#2f8cff}}@media(prefers-reduced-motion:reduce){#bosBoot i{animation-duration:2.4s}}</style>
 <meta charset="utf-8"/>
@@ -3567,7 +3569,8 @@ var NVPH={ph_rd1:['Projekty badawcze','R&D','Planowanie i śledzenie prac badawc
  ph_it2:['Zgłoszenia IT','IT','Zgłoszenia awarii i próśb o wsparcie informatyczne.',['Zgłoszenia','Priorytety i terminy','Historia napraw']],
  ph_it3:['Telefony i numery','IT','Służbowe numery, karty SIM i telefony: kto ma który numer, od kiedy i ile to kosztuje.',['Numery i urządzenia','Przekazania','Koszty']],
  ph_op1:['Samochody','Operacje','Samochody firmowe: kierowca, przebieg, terminy OC, przeglądu i serwisu oraz koszty.',['Pojazdy','Terminy','Koszty']],
- ph_fi1:['Konta i gotówka','Finance','Rachunki bankowe, karty firmowe i kasy gotówkowe: numery, salda i limity.',['Rachunki','Karty','Kasy gotówkowe']]};
+ ph_fi1:['Konta i gotówka','Finance','Rachunki bankowe, karty firmowe i kasy gotówkowe: numery, salda i limity.',['Rachunki','Karty','Kasy gotówkowe']],
+ ph_le1:['Zgodność z prawem','Legal','Lista kontrolna: RODO, prawo pracy, BHP, KSeF i umowy. To nie jest porada prawna.',['RODO','Prawo pracy','BHP i KSeF']]};
 var NVGEN=['inv','pay','buy','leg','fin','tsk','tms','lve','rec','onb','edoc','lrn','crm','ctr','mkt','wh','org','prc','hr'];
 var NVPATH={dash:'',inv:'Biznes → Finance',pay:'Biznes → Finance',fin:'Biznes → Finance',buy:'Biznes → Purchasing',leg:'Biznes → Legal',tsk:'Biznes → Operacje',prc:'Biznes → Operacje',tms:'Biznes → HR',lve:'Biznes → HR',rec:'Biznes → HR',onb:'Biznes → HR',edoc:'Biznes → HR',lrn:'Biznes → HR',hr:'Biznes → HR',org:'Biznes → Admin / Management',crm:'Klient → Sprzedaż',ctr:'Klient → Sprzedaż',mkt:'Klient → Marketing',wh:'Produkt → Fulfilment'};
 function nvPhHtml(id){const x=NVPH[id];if(!x)return'';const bar=w=>`<div style="height:12px;width:${w}%;border-radius:6px;background:var(--line);margin:8px 0"></div>`;
@@ -3583,7 +3586,7 @@ mnDef=function(){const n=x=>(PANELS.find(q=>q[0]===x)||[])[1]||x,g=(id,t,c)=>({i
  return[p('dash'),p('wtd'),p('cal'),p('gen'),p('prj'),
  g('s_prod','Produkt',[g('a_rd','R&D',[p('ph_rd1'),p('ph_rd2'),p('ph_rd3')]),g('a_pr','Production',[p('ph_pr1'),p('ph_pr2')]),g('a_fu','Fulfilment',[p('wh'),p('ph_fu1')])]),
  g('s_cli','Klient',[g('a_mk','Marketing',[p('mkt')]),g('a_sa','Sprzedaż',[p('crm'),p('ctr')]),g('a_as','After Sales',[p('war'),p('ph_as1')])]),
- g('s_biz','Biznes',[g('a_op','Operacje',[p('tsk'),p('prc'),p('por'),p('rej'),p('tl'),p('cen'),p('qc'),p('bud'),p('pfe'),p('ph_op1')]),g('a_ad','Admin / Management',[p('org'),p('bb'),p('gov'),p('scp'),p('ctxd')]),g('a_fi','Finance',[p('fin'),p('inv'),p('pay'),p('ph_fi1'),p('rpt')]),g('a_le','Legal',[p('leg')]),g('a_hr','HR',[p('hr'),p('tms'),p('lve'),p('rec'),p('onb'),p('edoc'),p('lrn')]),g('a_pu','Purchasing',[p('buy')]),g('a_it','IT',[p('ph_it1'),p('ph_it2'),p('ph_it3')]),g('a_in','Intelligence',[p('wyw'),p('ana'),p('kpi')])])]};
+ g('s_biz','Biznes',[g('a_op','Operacje',[p('tsk'),p('prc'),p('por'),p('rej'),p('tl'),p('cen'),p('qc'),p('bud'),p('pfe'),p('ph_op1')]),g('a_ad','Admin / Management',[p('org'),p('bb'),p('gov'),p('scp'),p('ctxd')]),g('a_fi','Finance',[p('fin'),p('inv'),p('pay'),p('ph_fi1'),p('rpt')]),g('a_le','Legal',[p('leg'),p('ph_le1')]),g('a_hr','HR',[p('hr'),p('tms'),p('lve'),p('rec'),p('onb'),p('edoc'),p('lrn')]),g('a_pu','Purchasing',[p('buy')]),g('a_it','IT',[p('ph_it1'),p('ph_it2'),p('ph_it3')]),g('a_in','Intelligence',[p('wyw'),p('ana'),p('kpi')])])]};
 {const o=renderApp;renderApp=function(){try{if(!mnMK.gen)mnMK.gen='działalność bieżąca ogólna koszty stałe overhead administracja'}catch(e){}if(S&&S.biz&&!S.setup&&S.biz.menuV!==3){S.biz.menu=null;S.biz.mnu={};S.biz.menuV=3;S.biz.snap={};save()}
  (S.biz&&S.biz.acl?Object.keys(S.biz.acl):[]).forEach(r=>{const A=S.biz.acl[r];if(Array.isArray(A)&&!A.includes('gen'))A.push('gen')});o()}}
 {const o=soon;soon=function(){if(NVPH[S.panel]){$('#view').innerHTML=nvPhHtml(S.panel);return}
@@ -7792,11 +7795,14 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/mine.js"></script>
 <script src="mod/fleet.js"></script>
 <script src="mod/accounts.js"></script>
+<script src="mod/legal.js"></script>
 <script src="mod/transfer.js"></script>
 <script src="mod/proc.js"></script>
 <script src="mod/afford.js"></script>
 <script src="mod/polish.js"></script>
 <script src="mod/motion.js"></script>
+<script src="mod/notify.js"></script>
+<script src="mod/lockout.js"></script>
 <script src="mod/apple.js"></script>
 <script src="mod/report.js"></script>
 <script src="mod/pwtools.js"></script>

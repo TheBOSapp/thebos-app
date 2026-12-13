@@ -166,3 +166,13 @@ Naprawione: wpisy z nowych modułów (eksport Optima/Symfonia, telefony, konta i
 - **Ruch:** widoki wchodzą kaskadą, lista przesuwa się na miejsce po usunięciu pozycji, cyfry w kafelkach „toczą się” do nowej wartości, okna znikają po około 0,15 s, a okładka projektu rośnie do jego nagłówka. Po włączeniu w systemie „ograniczenia ruchu” zostaje tylko krótkie wygaszanie.
 - **Formularze:** w dłuższych formularzach (np. Samochody) na wierzchu są najważniejsze pola, resztę otworzysz w sekcjach „Terminy…” i „Dane techniczne i uwagi”. Przy błędzie w ukrytym polu sekcja otwiera się sama.
 - **Konta i gotówka:** poprawka danych. Wcześniej rachunki trafiały do tablicy rozliczeń międzyokresowych. Aplikacja sama przenosi je do osobnej listy przy następnym odświeżeniu.
+
+## Powiadomienia
+Dzwonek › „Powiadomienia systemowe” → **Włącz** (przeglądarka zapyta o zgodę). Aplikacja pokaże na telefonie lub komputerze najwyżej 3 najważniejsze alerty dziennie (każdy raz) i podsumowanie. **Tylko pilne** ogranicza do pilnych, **Nie w nocy** wycisza godziny 22–7, **Wyślij próbne** sprawdza, czy system pokazuje powiadomienia. Powiadomienia działają, gdy aplikacja jest otwarta lub działa w tle (zainstalowana jako aplikacja). Przy całkiem zamkniętej aplikacji nie przyjdą: to wymaga serwera. Treść to tylko tytuły alertów, bez kwot.
+
+## Bezpieczeństwo logowania
+Po 5 błędnych hasłach logowanie blokuje się na 30 sekund, a kolejne błędy wydłużają blokadę (najwyżej 15 minut). Dotyczy konta aplikacji i logowania do organizacji. Szczegóły i zalecenia dla organizacji: `docs/BEZPIECZENSTWO.md`.
+
+## Zgodność z prawem
+Biznes › Legal › **Zgodność z prawem**: lista kontrolna RODO, prawa pracy, BHP, KSeF i umów. Przy każdym punkcie oceniasz: Zgodne / Do poprawy / Nie dotyczy, wpisujesz, kto odpowiada, notatkę i datę następnego przeglądu. Aplikacja dodaje ostrzeżenia z Twoich danych (przeterminowane badania i szkolenia, umowy kończące się w 30 dni, faktury sprzedaży bez NIP). Zaległe przeglądy i punkty „Do poprawy” trafiają do dzwonka. **To nie jest porada prawna**: odwołania do przepisów mogą być nieaktualne, a punkty „Do weryfikacji” wymagają potwierdzenia z prawnikiem. Eksport zapisuje listę jako dokument (Word, PDF, Excel, CSV).
+

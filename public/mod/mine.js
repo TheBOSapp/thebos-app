@@ -46,7 +46,7 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.mn-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin:8px 0 16px}' +
+    '.mn-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));margin:8px 0 16px}' +
     '.mn-c{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card,var(--sf,#fff));min-width:0}' +
     '.mn-ph{flex:none;width:68px;height:68px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mut);padding:0;cursor:pointer}' +
     '.mn-ph img{width:100%;height:100%;object-fit:cover;display:block}.mn-ph svg{width:28px;height:28px}' +

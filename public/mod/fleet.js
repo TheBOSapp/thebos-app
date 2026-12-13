@@ -43,7 +43,7 @@
   var costIn = function (v, p) { return (v.cost || []).filter(function (c) { return String(c.d || '').indexOf(p) === 0; }).reduce(function (s, c) { return s + (+c.a || 0); }, 0); };
 
   var css = document.createElement('style');
-  css.textContent = '.fl-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));margin:10px 0}' +
+  css.textContent = '.fl-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));margin:10px 0}' +
     '.fl-c{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card,var(--sf,#fff));min-width:0}' +
     '.fl-p{display:inline-block;font:700 17px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1px;border:2px solid var(--ink);border-radius:8px;padding:6px 10px}' +
     '.fl-t{font-weight:600;margin-top:8px;overflow-wrap:anywhere}.fl-m{font-size:13px;color:var(--mut);margin-top:3px;line-height:1.4}' +

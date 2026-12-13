@@ -62,7 +62,7 @@
   window.bosCardCrypto = { encrypt: encrypt, decrypt: decrypt };
 
   var css = document.createElement('style');
-  css.textContent = '.ac-h{font:700 15px/1.3 system-ui;margin:16px 0 4px;color:var(--mut)}.ac-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));margin:6px 0 14px}' +
+  css.textContent = '.ac-h{font:700 15px/1.3 system-ui;margin:16px 0 4px;color:var(--mut)}.ac-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));margin:6px 0 14px}' +
     '.ac-c{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card,var(--sf,#fff));min-width:0}' +
     '.ac-n{font-weight:700;font-size:16px;overflow-wrap:anywhere}.ac-m{font-size:13px;color:var(--mut);margin-top:4px;line-height:1.45;overflow-wrap:anywhere}' +
     '.ac-v{font:600 17px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px;margin-top:6px;overflow-wrap:anywhere}.ac-b{font-weight:700;font-size:20px;margin-top:6px}' +
