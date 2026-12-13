@@ -243,13 +243,14 @@
     if (!t || iv.querySelector('.ap-kpis') || typeof INV !== 'function') return;
     var all = INV(), L = all.filter(function (v) { return !v.draft; }), dr = all.length - L.length;
     var sum = function (a) { return a.reduce(function (z, v) { return z + (+v.gross || 0); }, 0); };
+    var left = function (a) { return a.reduce(function (z, v) { return z + Math.max(0, (+v.gross || 0) - (v.part || []).reduce(function (q, x) { return q + (+x.amt || 0); }, 0)); }, 0); };
     var sa = L.filter(function (v) { return v.type === 'sprzedażowa'; }), za = L.filter(function (v) { return v.type === 'zakupowa'; });
     var un = L.filter(function (v) { return v.st !== 'opłacona'; });
     var F = ['faktura', 'faktury', 'faktur'];
     var tile = function (a, b, c) { return '<div class="kpi"><span>' + a + '</span><b>' + b + '</b><em>' + c + '</em></div>'; };
     var k = document.createElement('div'); k.className = 'kpis ap-kpis';
     k.innerHTML = tile('Sprzedaż brutto', zl(sum(sa)), pl(sa.length, F)) + tile('Zakupy brutto', zl(sum(za)), pl(za.length, F)) +
-      tile('Do rozliczenia', zl(sum(un)), pl(un.length, ['niezapłacona', 'niezapłacone', 'niezapłaconych'])) +
+      tile('Do opłacenia', zl(left(un)), pl(un.length, ['faktura', 'faktury', 'faktur']) + (un.some(function (v) { return (v.part || []).length; }) ? ' (po wpłatach częściowych)' : '')) +
       tile('Wszystkie faktury', String(all.length), dr ? 'w tym ' + pl(dr, ['robocza', 'robocze', 'roboczych']) : 'w widoku');
     iv.insertBefore(k, t);
   }
