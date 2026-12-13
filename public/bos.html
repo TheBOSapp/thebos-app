@@ -2,7 +2,7 @@
 
 <html lang="pl">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://cdnjs.cloudflare.com; font-src 'self' data:; connect-src 'self' blob: data: https://api.met.no https://api.nbp.pl https://nominatim.openstreetmap.org https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://cdnjs.cloudflare.com; font-src 'self' data:; connect-src 'self' blob: data: https://api.met.no https://api.nbp.pl https://nominatim.openstreetmap.org https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'"/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <script>try{if(window.parent!==window)document.documentElement.className+=' emb'}catch(e){}</script>
 <style>#bosBoot{display:none}.emb #splash{display:none!important}.emb #bosBoot{display:grid;position:fixed;inset:0;z-index:99999;place-items:center;background:#f5f5f7;transition:opacity .25s ease}#bosBoot.off{opacity:0;pointer-events:none}#bosBoot i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(0,113,227,.2);border-top-color:#0071e3;animation:bosbs .8s linear infinite}@keyframes bosbs{to{transform:rotate(360deg)}}@media(prefers-color-scheme:dark){.emb #bosBoot{background:#000}#bosBoot i{border-color:rgba(47,140,255,.25);border-top-color:#2f8cff}}@media(prefers-reduced-motion:reduce){#bosBoot i{animation-duration:2.4s}}</style>
@@ -779,7 +779,9 @@ input:focus,select:focus{outline:2px solid var(--ac);border-color:transparent}
 .kpi em{font-style:normal;font-size:12px;color:var(--mut)}
 .sec{margin:34px 0 12px;font-size:19px}
 .chart{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:18px;overflow-x:auto}
-.chart svg{width:100%;min-width:520px;height:auto;display:block}
+.chart svg:not(.leaflet-zoom-animated):not(.leaflet-attribution-flag){width:100%;min-width:520px;height:auto;display:block}
+.leaflet-container{isolation:isolate}
+.chart .leaflet-container .leaflet-attribution-flag{width:1em;height:.6669em;min-width:0;display:inline!important}
 .leg{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:8px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .empty{border:1px dashed var(--line);border-radius:20px;padding:44px 24px;text-align:center;color:var(--mut)}
 .empty h3{color:var(--ink);margin-bottom:6px}
@@ -4583,7 +4585,7 @@ return vw==='map'?`<div class="chart"><div id="wvm" role="application" aria-labe
 :`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px">${L.map(w=>{const s=st(w);return`<button class="card" data-wp="${w.id}" style="text-align:left;font:inherit;color:inherit;cursor:pointer"><b>${esc(w.n)}</b><br><small style="color:var(--mut)">${esc(w.city||'Wszystkie lokalizacje')}</small><div style="margin-top:10px">${s.n} pozycji · ${zl(s.v)}</div><div class="${s.low?'bad':''}" style="font-size:13px;margin-top:4px">${s.low?s.low+' poniżej minimum':'Stany w normie'}</div></button>`}).join('')}</div>`};
 $('#view').innerHTML=`<div class="row">${UI.search('wq','Szukaj magazynu lub towaru','',{ac:'wsg'})}${UI.view(vw).replace('</span>',`<button class="btn sm ${vw==='map'?'':'g'}" data-uv="map" aria-pressed="${vw==='map'}">Mapa</button></span>`)}<button class="btn g sm" id="wa">Dodaj magazyn</button></div><div id="wlist">${lst('')}</div>`;
 const wmap=()=>{const box=$('#wvm');if(!box||typeof L==='undefined')return;try{window.WVM&&window.WVM.remove()}catch(e){}
-const map=window.WVM=L.map(box,{zoomSnap:.5,minZoom:3,attributionControl:true}).setView([52,19.4],6);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const map=window.WVM=L.map(box,{zoomSnap:.5,minZoom:3,attributionControl:true}).setView([52,19.4],6);try{map.attributionControl.setPrefix(false)}catch(e){}L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 const pts=[],nt=$('#wvn'),add=w=>{const m=L.circleMarker([w.lat,w.lng],{radius:9,color:'#fff',weight:2,fillColor:'#0071e3',fillOpacity:1}).addTo(map);m.bindTooltip(esc(w.n),{permanent:true,direction:'top',offset:[0,-8]});m.bindPopup('<b>'+esc(w.n)+'</b><br>'+esc(w.a||w.city||'')+'<br><button class="btn sm" data-wo="'+w.id+'" style="margin-top:6px">Otwórz magazyn</button>');pts.push([w.lat,w.lng]);if(pts.length===1)map.setView(pts[0],10);else map.fitBounds(pts,{padding:[40,40],maxZoom:12})};
 W.filter(w=>typeof w.lat==='number'&&typeof w.lng==='number').forEach(add);
 const miss=W.filter(w=>!(typeof w.lat==='number'&&typeof w.lng==='number')&&(w.a||w.city));

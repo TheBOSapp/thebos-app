@@ -44,7 +44,7 @@
     '.main>.top{border:0!important;margin:0 0 6px!important;padding:0!important;min-height:0;justify-content:flex-end!important;gap:8px}',
     '@media(min-width:821px){#fab{display:none!important}#tbar .tbp{display:inline-flex!important;align-items:center;justify-content:center;min-width:40px}}',
     '@media(max-width:820px){html body.bos-tbp #fab{display:block!important;box-shadow:0 8px 24px rgba(0,113,227,.35)}body:has(#fab) #tbar .tbp{display:none!important}}',
-    '@media(max-width:820px){html body.bos-tbp:has(.sheet.on) #fab,html body:has(.sheet.on) .fab{display:none!important}}',
+    '@media(max-width:820px){html body.bos-tbp:has(.sheet.on) #fab,html body:has(.sheet.on) .fab,html body:has(.side.on) #fab,html body:has(.side.on) .fab{display:none!important}}',
     /* partia 1: znaczek powiadomień, zdjęcie profilu, ramka wyszukiwarki menu, miejsce pod plusem */
     "#tbar .tbn{top:1px;right:-2px;box-sizing:border-box;line-height:18px}",
     "#tbar .avb,.avh .avb{display:flex!important;align-items:center;justify-content:center;font-size:0;line-height:0}#tbar .avb>svg,#tbar .avb>img,.avh .avb>svg,.avh .avb>img{display:block;flex:none;margin:0}",

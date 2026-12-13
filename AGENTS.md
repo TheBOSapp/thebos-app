@@ -169,3 +169,10 @@ use the editor.
 - Ponaglenia: `letter()` w collect.js oraz `v12rem` (Należności) podają wartość brutto, wpłaconą kwotę, datę ostatniej wpłaty i kwotę pozostałą, a przy wpłatach częściowych zmieniają treść na „nie zostały opłacone w całości” i dochodzą tylko pozostałej części. Należności i wiekowanie liczą kwoty pozostałe (`v12rm`).
 - Dane demo miały `st:'zapłacona'` (nieobsługiwany status, faktura liczyła się jako nieopłacona); zmieniono na `'opłacona'`.
 - Wpłaty zaksięgowane przy pełnej zapłacie księgują całą kwotę brutto naraz (wpłaty częściowe nie mają osobnych zapisów); faktury zakupowe nie mają wpłat częściowych w tym oknie.
+
+## Partia #58: naprawa mapy (Magazyn › Mapa)
+- Przyczyna: reguła `.chart svg{width:100%;min-width:520px;height:auto}` w bos.html dotyczyła też maleńkiej flagi Ukrainy w domyślnym opisie autorów Leaflet (`svg.leaflet-attribution-flag`, 12×8 px). Flaga miała 520×346 px i zasłaniała mapę niebiesko-żółtymi pasami, a przy otwartym menu leżała nad panelem bocznym. Reguła `.chart svg` wyklucza teraz `.leaflet-zoom-animated` i `.leaflet-attribution-flag` (ten sam problem mógł psuć nakładki wektorowe Leaflet).
+- `wmap`: `map.attributionControl.setPrefix(false)` (zostaje „© OpenStreetMap”, bez flagi i linku do Leaflet). `.leaflet-container{isolation:isolate}`, żeby wewnętrzne z-index Leaflet nie wychodziły ponad menu i okna.
+- CSP: dodano `https://*.basemaps.cartocdn.com` do `img-src`, bo `realMap()` próbuje najpierw kafelków Carto (wcześniej blokowane i następował powrót do ESRI/OSM).
+- Przycisk „+” na telefonie znika też przy otwartym menu bocznym (`apple.js`), żeby nie świecił ponad przyciemnieniem.
+- Test: kafelki są mockowane i Leaflet ładowany z lokalnej kopii (`npm pack leaflet@1.9.4`), bo sieć w testach blokuje cdnjs. Prawdziwych kafelków OSM nie sprawdzałem.
