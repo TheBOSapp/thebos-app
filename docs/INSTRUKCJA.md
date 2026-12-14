@@ -194,3 +194,6 @@ W module Samochody przełącznik „Pojazdy / Koszty” pokazuje koszty wszystki
 
 ## Faktury, Towary i statystyki, Należności
 To trzy osobne moduły w dziale Finance, każdy z własnym uprawnieniem. Faktury edytujesz bez przycisku „Edytuj”: otwórz fakturę i zmień pola, a zapis zatwierdź przyciskiem „Zapisz”. Filtr KSeF (wszystkie, tylko KSeF, bez KSeF) jest w „Filtry”.
+
+## Płynne przejścia
+Przy przejściu do innego modułu stary ekran łagodnie przenika w nowy (ok. 0,3 s), zamiast przebudowywać się na oczach. Lewe menu zachowuje swoje przewinięcie. Jeśli w systemie włączono „ogranicz ruch”, zostaje tylko krótkie przenikanie bez przesuwania.
