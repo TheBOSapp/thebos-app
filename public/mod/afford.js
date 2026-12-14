@@ -34,6 +34,12 @@
     'details.ap-scope>summary b{color:var(--acp)}',
     '@media(hover:hover){details.ap-scope>summary:hover,details.ap-filters>summary:hover,.ap-menu>summary:hover{background:var(--acs)!important;border-color:var(--bdr-h)}}',
     'details.ap-scope>summary:active,details.ap-filters>summary:active,.ap-menu>summary:active{transform:scale(.97)}',
+    /* IT-009: wszystko, co się rozwija po kliknięciu, ma strzałkę (obraca się po otwarciu) */
+    'details.ap-filters>summary::after,details.ap-scope>summary::after{content:"";flex:none;width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7;transition:transform .15s}',
+    'details.ap-filters[open]>summary::after,details.ap-scope[open]>summary::after,.ap-menu[open]>summary::after{transform:translateY(2px) rotate(-135deg)}',
+    'details:not(.ap-menu):not(.ap-filters):not(.ap-scope):not(.pd-more)>summary[style*="display:flex"]::after{content:"";flex:none;width:7px;height:7px;margin-left:auto;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7;transition:transform .15s}',
+    'details[open]:not(.ap-menu):not(.ap-filters):not(.ap-scope):not(.pd-more)>summary[style*="display:flex"]::after{transform:translateY(2px) rotate(-135deg)}',
+    '@media(prefers-reduced-motion:reduce){details.ap-filters>summary::after,details.ap-scope>summary::after{transition:none}}',
     /* plakietki i etykiety: płaskie, nie wyglądają na przyciski */
     '.pill{box-shadow:none;border:0;cursor:inherit}',
     /* linki w treści */

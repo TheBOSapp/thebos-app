@@ -122,9 +122,13 @@
   function drawer() {
     var s = K.el('side'); if (!s || s.dataset.sbd) return; s.dataset.sbd = '1';
     var bd = K.el('sbBd'); if (!bd) { bd = document.createElement('div'); bd.id = 'sbBd'; bd.onclick = closeDrawer; document.body.appendChild(bd); }
+    /* fokus wraca do przycisku menu tylko przy ZAMKNIĘCIU szuflady (wcześniej każda zmiana klasy #side,
+       np. przy pisaniu w wyszukiwarce na komputerze, przerzucała fokus na „trzy paski”) */
+    var wasOn = false;
     new MutationObserver(function () {
       var on = s.classList.contains('on') && phone(); bd.style.display = on ? 'block' : 'none';
-      if (on) { var q = K.el('sbq'); if (q && window.matchMedia('(hover:hover) and (pointer:fine)').matches) setTimeout(function () { q.focus(); }, 50); } else if (document.activeElement && s.contains(document.activeElement)) { var h = K.el('tbm'); if (h) h.focus(); }
+      var closing = wasOn && !on; wasOn = on;
+      if (on) { var q = K.el('sbq'); if (q && window.matchMedia('(hover:hover) and (pointer:fine)').matches) setTimeout(function () { q.focus(); }, 50); } else if (closing && document.activeElement && s.contains(document.activeElement)) { var h = K.el('tbm'); if (h) h.focus(); }
     }).observe(s, { attributes: true, attributeFilter: ['class'] });
     var x0 = 0, y0 = 0;
     s.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });

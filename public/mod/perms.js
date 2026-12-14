@@ -15,7 +15,7 @@
   }
   function uniq(a) { var s = {}; return a.filter(function (x) { return ids[x] && !s[x] && (s[x] = 1); }); }
   var common = ['tsk', 'tms', 'lve', 'gen', 'wsz', 'ph_it2'];
-  var fin = ['fin', 'inv', 'pay', 'ctr', 'rpt', 'trm', 'kgw', 'wnd', 'eks'];
+  var fin = ['fin', 'inv', 'ivt', 'ivr', 'pay', 'ctr', 'rpt', 'trm', 'kgw', 'wnd', 'eks'];
   var KP = (ROLES['Kierownik projektu'] || []).filter(function (x) { return !/^(pj|gn)_a_(hr|le|fi|in)$/.test(x); });
   var next = {
     'Pracownik': common.concat(['prj', 'bud', 'lrn', 'ph_pr3', 'ph_pr4', 'pfe'], areas(['pr'])),

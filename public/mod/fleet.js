@@ -69,16 +69,102 @@
     exportDoc({ title: 'Samochody - ' + TODAY, blocks: [{ h: 'Pojazdy firmowe' }, { p: (S.biz.name || '') + ', ' + TODAY + '. Pojazdów: ' + L.length + '.' }, { t: t }] });
   }
 
+  /* ---- Koszty wszystkich pojazdów: filtr wg rodzaju / pojazdu / okresu, podsumowanie i eksport (zgłoszenie IT-003) ---- */
+  var VM = 'veh';
+  var C = { t: '', v: '', p: 'all', d1: '', d2: '' };
+  function segHtml() {
+    return '<div class="row" data-keep style="margin:0 0 12px" role="group" aria-label="Widok">' +
+      '<button type="button" class="btn sm ' + (VM === 'veh' ? '' : 'g') + '" data-flv="veh" aria-pressed="' + (VM === 'veh') + '">Pojazdy</button>' +
+      '<button type="button" class="btn sm ' + (VM === 'cost' ? '' : 'g') + '" data-flv="cost" aria-pressed="' + (VM === 'cost') + '">Koszty</button></div>';
+  }
+  function bindSeg(v) {
+    v.querySelectorAll('[data-flv]').forEach(function (b) { b.onclick = function () { VM = b.dataset.flv; view(v); }; });
+  }
+  function period() {
+    var y = TODAY.slice(0, 4), m = TODAY.slice(0, 7);
+    if (C.p === 'month') return [m + '-01', m + '-31'];
+    if (C.p === 'prev') { var d = new Date(TODAY + 'T12:00:00'); d.setDate(1); d.setMonth(d.getMonth() - 1); var pm = d.toISOString().slice(0, 7); return [pm + '-01', pm + '-31']; }
+    if (C.p === 'year') return [y + '-01-01', y + '-12-31'];
+    if (C.p === 'custom') return [C.d1, C.d2];
+    return ['', ''];
+  }
+  function costRows() {
+    var pr = period(), out = [];
+    list().forEach(function (v) { (v.cost || []).forEach(function (c) { out.push({ v: v, c: c }); }); });
+    return out.filter(function (o) {
+      return (!C.t || o.c.t === C.t) && (!C.v || o.v.id === C.v) && (!pr[0] || String(o.c.d) >= pr[0]) && (!pr[1] || String(o.c.d) <= pr[1]);
+    }).sort(function (a, b) { return a.c.d < b.c.d ? 1 : a.c.d > b.c.d ? -1 : 0; });
+  }
+  function byType(R) {
+    var m = {}; R.forEach(function (o) { var k = o.c.t || 'Inne'; m[k] = m[k] || { n: 0, s: 0 }; m[k].n++; m[k].s += +o.c.a || 0; });
+    return Object.keys(m).map(function (k) { return { t: k, n: m[k].n, s: m[k].s }; }).sort(function (a, b) { return b.s - a.s; });
+  }
+  function filterText() {
+    var pr = period(), pl = { all: 'cały okres', month: 'bieżący miesiąc', prev: 'poprzedni miesiąc', year: 'bieżący rok', custom: (pr[0] ? 'od ' + fd(pr[0]) : '') + (pr[1] ? ' do ' + fd(pr[1]) : '') || 'własny okres' }[C.p];
+    var vv = C.v ? (find(C.v) || {}).plate : '';
+    return 'Rodzaj: ' + (C.t || 'wszystkie') + '. Pojazd: ' + (vv || 'wszystkie') + '. Okres: ' + pl + '.';
+  }
+  function exportCosts() {
+    var R = costRows(), sum = R.reduce(function (s, o) { return s + (+o.c.a || 0); }, 0), T = byType(R);
+    var t = [['Data', 'Pojazd', 'Rodzaj', 'Kwota brutto (zł)', 'Przebieg (km)', 'Opis']].concat(R.map(function (o) { return [fd(o.c.d), o.v.plate, o.c.t || '', Math.round((+o.c.a || 0) * 100) / 100, o.c.km === '' || o.c.km == null ? '' : o.c.km, o.c.n || '']; }));
+    t.push(['', '', 'Razem', Math.round(sum * 100) / 100, '', '']);
+    var blocks = [{ h: 'Koszty pojazdów' }, { p: (S.biz.name || '') + ', ' + TODAY + '. ' + filterText() + ' Wpisów: ' + R.length + ', razem: ' + zl(sum) + '.' }, { t: t }];
+    if (T.length > 1) blocks.push({ h: 'Podsumowanie według rodzaju' }, { t: [['Rodzaj', 'Liczba wpisów', 'Kwota (zł)']].concat(T.map(function (x) { return [x.t, x.n, Math.round(x.s * 100) / 100]; })) });
+    try { K.audit('Eksport', 'Samochody: koszty (' + R.length + ' wpisów)', 'koszty pojazdów'); } catch (e) { }
+    exportDoc({ title: 'Samochody - koszty - ' + TODAY, blocks: blocks });
+  }
+  function pickVeh() {
+    var L = rows().filter(active);
+    if (!L.length) { toast('Najpierw dodaj pojazd'); return; }
+    if (L.length === 1) { cost(L[0].id); return; }
+    open('<h3>Dodaj koszt</h3><div data-keep><label for="ckV">Pojazd</label><select id="ckV">' + L.map(function (x) { return '<option value="' + x.id + '"' + (C.v === x.id ? ' selected' : '') + '>' + esc2(x.plate + ' ' + [x.make, x.model].filter(Boolean).join(' ')) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="row" style="margin-top:14px"><button class="btn" id="ckVo">Dalej</button><button class="btn g" id="ckVx">Anuluj</button></div>');
+    K.el('ckVx').onclick = close; K.el('ckVo').onclick = function () { var id = K.el('ckV').value; close(); cost(id); };
+  }
+  function costs(v) {
+    var R = costRows(), sum = R.reduce(function (s, o) { return s + (+o.c.a || 0); }, 0), T = byType(R), ed = canEdit();
+    var fuel = R.filter(function (o) { return o.c.t === 'Paliwo'; }).reduce(function (s, o) { return s + (+o.c.a || 0); }, 0);
+    var opt = function (arr, cur, all) { return '<option value="">' + all + '</option>' + arr.map(function (x) { return '<option value="' + esc2(x[0]) + '"' + (cur === x[0] ? ' selected' : '') + '>' + esc2(x[1]) + '</option>'; }).join(''); };
+    v.innerHTML = segHtml() +
+      '<div class="kpis fl-k"><div class="kpi"><span>Koszty (wybrane)</span><b>' + zl(sum) + '</b><em>' + R.length + ' wpisów</em></div>' +
+      '<div class="kpi"><span>Średnio na wpis</span><b>' + zl(R.length ? sum / R.length : 0) + '</b></div>' +
+      (C.t ? '' : '<div class="kpi"><span>w tym paliwo</span><b>' + zl(fuel) + '</b></div>') +
+      '<div class="kpi"><span>Pojazdów w zestawieniu</span><b>' + new Set(R.map(function (o) { return o.v.id; })).size + '</b></div></div>' +
+      '<div class="fg" data-keep style="margin:12px 0"><div><label for="fcT">Rodzaj kosztu</label><select id="fcT">' + opt(CT.map(function (c) { return [c, c]; }), C.t, 'Wszystkie rodzaje') + '</select></div>' +
+      '<div><label for="fcV">Pojazd</label><select id="fcV">' + opt(list().map(function (x) { return [x.id, x.plate + ' ' + [x.make, x.model].filter(Boolean).join(' ')]; }), C.v, 'Wszystkie pojazdy') + '</select></div>' +
+      '<div><label for="fcP">Okres</label><select id="fcP">' + [['all', 'Cały okres'], ['month', 'Bieżący miesiąc'], ['prev', 'Poprzedni miesiąc'], ['year', 'Bieżący rok'], ['custom', 'Własny zakres dat']].map(function (x) { return '<option value="' + x[0] + '"' + (C.p === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
+      (C.p === 'custom' ? '<div><label for="fcD1">Od</label><input id="fcD1" type="date" value="' + esc2(C.d1) + '"></div><div><label for="fcD2">Do</label><input id="fcD2" type="date" value="' + esc2(C.d2) + '"></div>' : '') + '</div>' +
+      '<div class="row" style="margin:0 0 12px" data-keep>' + (ed ? '<button class="btn" id="fcA" type="button">Dodaj koszt</button>' : '') + '<button class="btn g" id="fcE" type="button"' + (R.length ? '' : ' disabled') + '>Eksport kosztów</button>' + ((C.t || C.v || C.p !== 'all') ? '<button class="btn g" id="fcR" type="button">Wyczyść filtry</button>' : '') + '</div>' +
+      (!C.t && T.length > 1 ? '<h3 class="sec">Według rodzaju</h3><div class="chart" style="overflow-x:auto"><table class="tb"><tr><th>Rodzaj</th><th>Wpisów</th><th>Kwota</th><th>Udział</th></tr>' +
+        T.map(function (x) { return '<tr><td><button type="button" class="btn g sm" data-fct="' + esc2(x.t) + '" title="Pokaż tylko ten rodzaj">' + esc2(x.t) + '</button></td><td>' + x.n + '</td><td>' + zl(x.s) + '</td><td>' + (sum ? Math.round(x.s / sum * 100) : 0) + '%</td></tr>'; }).join('') + '</table></div>' : '') +
+      '<h3 class="sec">Lista kosztów</h3>' +
+      (R.length ? '<div class="chart" style="overflow-x:auto"><table class="tb"><tr><th>Data</th><th>Pojazd</th><th>Rodzaj</th><th>Kwota brutto</th><th>Przebieg</th><th>Opis</th></tr>' +
+        R.slice(0, 300).map(function (o) { return '<tr><td>' + fd(o.c.d) + '</td><td>' + esc2(o.v.plate) + '</td><td>' + esc2(o.c.t || '') + '</td><td>' + zl(o.c.a) + '</td><td>' + (o.c.km === '' || o.c.km == null ? '—' : km(o.c.km)) + '</td><td>' + esc2(o.c.n || '') + '</td></tr>'; }).join('') + '</table></div>' + (R.length > 300 ? '<p style="color:var(--mut);font-size:13px">Pokazano 300 najnowszych z ' + R.length + '. Eksport zawiera wszystkie.</p>' : '')
+        : '<div class="empty"><h3>Brak kosztów</h3>' + (list().some(function (x) { return (x.cost || []).length; }) ? 'Zmień filtry (rodzaj, pojazd lub okres).' : 'Dodaj pierwszy koszt pojazdu: paliwo, serwis, opony, ubezpieczenie.') + '</div>');
+    bindSeg(v);
+    K.el('fcT').onchange = function () { C.t = K.el('fcT').value; costs(v); };
+    K.el('fcV').onchange = function () { C.v = K.el('fcV').value; costs(v); };
+    K.el('fcP').onchange = function () { C.p = K.el('fcP').value; costs(v); };
+    if (K.el('fcD1')) K.el('fcD1').onchange = function () { C.d1 = K.el('fcD1').value; costs(v); };
+    if (K.el('fcD2')) K.el('fcD2').onchange = function () { C.d2 = K.el('fcD2').value; costs(v); };
+    if (K.el('fcA')) K.el('fcA').onclick = pickVeh;
+    if (K.el('fcE')) K.el('fcE').onclick = exportCosts;
+    if (K.el('fcR')) K.el('fcR').onclick = function () { C = { t: '', v: '', p: 'all', d1: '', d2: '' }; costs(v); };
+    v.querySelectorAll('[data-fct]').forEach(function (b) { b.onclick = function () { C.t = b.dataset.fct; costs(v); }; });
+  }
+
   function view(v) {
+    if (VM === 'cost') { costs(v); return; }
     var all = list(), L = rows(), ed = canEdit();
     var act = all.filter(active), soon = 0, over = 0;
     act.forEach(function (x) { dl(x).forEach(function (d) { if (d[2] === 'bad') over++; else if (d[2] === 'warn') soon++; }); });
     var mon = costIn({ cost: act.reduce(function (a, x) { return a.concat(x.cost || []); }, []) }, TODAY.slice(0, 7));
-    v.innerHTML = '<div class="kpis fl-k"><div class="kpi"><span>Pojazdy</span><b>' + act.length + '</b></div><div class="kpi"><span>Terminy w 30 dni</span><b' + (soon ? ' style="color:var(--warn)"' : '') + '>' + soon + '</b></div><div class="kpi"><span>Po terminie</span><b' + (over ? ' style="color:var(--bad)"' : '') + '>' + over + '</b></div><div class="kpi"><span>Koszty w tym miesiącu</span><b>' + zl(mon) + '</b></div></div>' +
+    v.innerHTML = segHtml() + '<div class="kpis fl-k"><div class="kpi"><span>Pojazdy</span><b>' + act.length + '</b></div><div class="kpi"><span>Terminy w 30 dni</span><b' + (soon ? ' style="color:var(--warn)"' : '') + '>' + soon + '</b></div><div class="kpi"><span>Po terminie</span><b' + (over ? ' style="color:var(--bad)"' : '') + '>' + over + '</b></div><div class="kpi"><span>Koszty w tym miesiącu</span><b>' + zl(mon) + '</b></div></div>' +
       '<div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap" data-keep><input id="flQ" type="search" placeholder="Szukaj: numer, model, kierowca…" aria-label="Szukaj pojazdu" value="' + esc2(F.q) + '" style="flex:1;min-width:200px">' +
       '<select id="flS" aria-label="Status" style="max-width:170px"><option value="">Wszystkie</option>' + ST.map(function (s) { return '<option' + (F.st === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
       (ed ? '<button class="btn" id="flA">Dodaj pojazd</button>' : '') + '<button class="btn g" id="flE">Eksport</button></div>' +
       (L.length ? '<div class="fl-g">' + L.map(card).join('') + '</div>' : '<div class="empty"><h3>' + (all.length ? 'Brak wyników' : 'Brak pojazdów') + '</h3>' + (all.length ? 'Zmień szukaną frazę lub status.' : (ed ? 'Dodaj pierwszy samochód firmowy: numer rejestracyjny, kierowca i terminy OC oraz przeglądu.' : 'Pojazdy dodaje Administrator, Prezes lub Kierownik projektu.')) + '</div>');
+    bindSeg(v);
     var q = K.el('flQ'); if (q) q.oninput = function () { F.q = q.value; var pos = q.selectionStart; view(v); var n = K.el('flQ'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } };
     K.el('flS').onchange = function () { F.st = K.el('flS').value; view(v); };
     if (K.el('flA')) K.el('flA').onclick = function () { edit(''); };

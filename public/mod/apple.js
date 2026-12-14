@@ -63,6 +63,7 @@
     '.ui-vw.seg{display:inline-flex;flex:0 0 auto;max-width:100%}',
     '.bnav button{min-width:0;padding-left:2px;padding-right:2px}.bnav button span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.1}',
     '.ap-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.ap-head>.sp{flex:1}',
+    'html body #view>.ap-first{margin-top:0!important}',
     '.ap-bar{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}.ap-bar input[type=search]{flex:1 1 200px;min-width:0}.ap-bar .sel,.ap-bar select{flex:0 1 190px;min-width:0}.ap-bar small{flex:1 1 100%;color:var(--mut)}',
     'details.ap-filters{margin:0 0 10px!important}details.ap-filters>summary{display:inline-flex!important;align-items:center;gap:6px;min-height:36px;padding:6px 14px!important;border-radius:999px;background:var(--ctl);font-weight:500!important;font-size:14px;color:var(--ink);cursor:pointer;list-style:none}details.ap-filters>summary::-webkit-details-marker{display:none}details.ap-filters[open]>summary{margin-bottom:12px}',
     '.ap-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.ap-chips:empty{display:none}.ap-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:30px;padding:3px 6px 3px 12px;border-radius:999px;background:var(--acs);color:var(--ac);font-size:13px;font-weight:500}.ap-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.ap-chip button{flex:none;width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:16px;line-height:1;cursor:pointer}.ap-chip button:hover{background:rgba(0,113,227,.16)}',
@@ -193,6 +194,20 @@
       var cfg = ['ksCfg', 'ivSet', 'ivNum'].map(function (i) { return document.getElementById(i); }).filter(Boolean);
       if (cfg.length) { var m = menu('Ustawienia', cfg, true); m.style.marginLeft = 'auto'; ks.appendChild(m); }
     }
+    layout(v, tr);
+  }
+  /* Jedna kolejność na górze KAŻDEGO panelu (zgłoszenie IT-010): zakładki modułu → „Samouczek” (informacja) → „Zakres”.
+     Wcześniej informacja bywała na górze, na dole albo pod bannerami, a odstęp od paska z gwiazdką i „Demo” był różny. */
+  function layout(v, tr) {
+    if (S.panel === 'dash' || document.body.classList.contains('bos-simple')) return;
+    var want = [tr, v.querySelector(':scope>#tut'), v.querySelector(':scope>.ap-head')].filter(Boolean);
+    if (!want.length) return;
+    [].slice.call(v.querySelectorAll(':scope>.ap-first')).forEach(function (x) { if (x !== want[0]) x.classList.remove('ap-first'); });
+    want[0].classList.add('ap-first');
+    var kids = [].slice.call(v.children).filter(function (x) { return x.id !== 'bosSc' && x.id !== 'bosXs' && x.getBoundingClientRect; });
+    var ok = want.every(function (x, i) { return kids[i] === x; });
+    if (ok) return;
+    for (var i = want.length - 1; i >= 0; i--) v.insertBefore(want[i], v.firstChild);
   }
   function chipsFor(det, box) {
     var out = [];

@@ -174,7 +174,7 @@
     order = order.concat(grp);
     if (k) order.push(k); if (team) order.push(team); if (sc) order.push(sc);
     if (!field && today) order.push(today);
-    var seen = [].slice.call(v.children).filter(function (x) { return order.indexOf(x) < 0 && !(x.tagName === 'P' && /Wskazówka/.test(x.textContent)); });
+    var seen = [].slice.call(v.children).filter(function (x) { return order.indexOf(x) < 0 && !x.classList.contains('dg-tip') && !(x.tagName === 'P' && /Wskazówka/.test(x.textContent)); });
     order = order.concat(seen);
     var tip = v.querySelector('.dg-tip');
     [].slice.call(v.children).forEach(function (x) { if (x.tagName === 'P' && /Wskazówka: naciśnij/.test(x.textContent)) x.remove(); });
@@ -189,10 +189,36 @@
     if (tip) v.appendChild(tip);
   }
 
+  /* Pulpit składają kolejne warstwy (skróty, „Dziś na budowie”, zespół), które dochodzą po kilkudziesięciu ms.
+     Do czasu ułożenia widok jest ukryty (visibility), żeby po F5 i wejściu na Pulpit nie mignął surowy, „stary” układ.
+     Odkrywamy po 100 ms ciszy w #view, najpóźniej po 900 ms. */
+  var cvT = null, cvQ = null, cvMo = null, cvRaf = 0;
+  var cvCss = document.createElement('style'); cvCss.textContent = 'html body.dg-cv #view{visibility:hidden}'; document.head.appendChild(cvCss);
+  function uncover() {
+    document.body.classList.remove('dg-cv');
+    if (cvMo) { cvMo.disconnect(); cvMo = null; }
+    clearTimeout(cvT); clearTimeout(cvQ); cancelAnimationFrame(cvRaf);
+  }
+  function settle() { clearTimeout(cvQ); cvQ = setTimeout(uncover, 100); }
+  function cover() {
+    var v = K.el('view');
+    if (!v || S.setup || !S.biz || S.panel !== 'dash' || document.body.classList.contains('bos-simple')) { uncover(); return; }
+    if (cvMo) cvMo.disconnect();
+    clearTimeout(cvT); cancelAnimationFrame(cvRaf);
+    document.body.classList.add('dg-cv');
+    cvMo = new MutationObserver(function () {
+      cancelAnimationFrame(cvRaf);
+      cvRaf = requestAnimationFrame(function () { try { organize(); } catch (e) {} settle(); });
+    });
+    cvMo.observe(v, { childList: true });
+    settle(); cvT = setTimeout(uncover, 900);
+  }
+
   var o = renderApp;
   renderApp = function () {
     var r = o.apply(this, arguments);
     try { organize(); } catch (e) { if (window.console) console.warn('dash', e); }
+    try { cover(); } catch (e) { uncover(); }
     [350, 1200].forEach(function (t) { setTimeout(function () { try { organize(); } catch (e) {} }, t); });
     return r;
   };

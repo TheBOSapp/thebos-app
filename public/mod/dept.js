@@ -11,7 +11,7 @@
   var N = function (n, d) { return (+n).toFixed(d || 0).replace('.', ','); };
 
   /* z których symulacji modułów składa się dział */
-  var FROM = { finance: ['fin', 'inv', 'pay'], purchasing: ['buy'], hr: ['hr', 'lrn'], legal: ['leg'], marketing: ['mkt'], sprzedaz: ['crm'], fulfilment: ['wh'], operacje: ['prc'], admin_management: ['org'] };
+  var FROM = { finance: ['fin', 'inv', 'ivt', 'ivr', 'pay'], purchasing: ['buy'], hr: ['hr', 'lrn'], legal: ['leg'], marketing: ['mkt'], sprzedaz: ['crm'], fulfilment: ['wh'], operacje: ['prc'], admin_management: ['org'] };
 
   /* nowe symulacje dla działów, które ich nie miały: [tytuł, [[klucz, etykieta, min, max, krok, domyślna]], v => [[nazwa, wartość, uwaga?]]] */
   var NEW = {

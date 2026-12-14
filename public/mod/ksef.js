@@ -136,10 +136,9 @@
     if (!K.el('ksF') && K.el('ia')) {
       var cur = IF.ks || '', n = INV().filter(isKs).length, all = INV().length;
       var seg = document.createElement('div'); seg.id = 'ksF'; seg.className = 'row'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Pokaż faktury');
-      seg.innerHTML = [['', 'Wszystkie (' + all + ')'], ['tak', 'Tylko KSeF (' + n + ')'], ['nie', 'Bez KSeF (' + (all - n) + ')']].map(function (x) { return '<button type="button" class="btn sm ' + (cur === x[0] ? '' : 'g') + '" aria-pressed="' + (cur === x[0]) + '" data-kf="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
-        '<button type="button" class="btn g sm" id="ksCfg" style="margin-left:auto">Ustawienia KSeF</button>';
+      /* filtr „Wszystkie / Tylko KSeF / Bez KSeF” jest teraz w Filtrach (pole „KSeF”), tu zostają tylko ustawienia (IT-006) */
+      seg.innerHTML = '<button type="button" class="btn g sm" id="ksCfg" style="margin-left:auto">Ustawienia KSeF</button>';
       row.insertAdjacentElement('afterend', seg);
-      seg.querySelectorAll('[data-kf]').forEach(function (x) { x.onclick = function () { IF.ks = x.dataset.kf; fak(); }; });
       K.el('ksCfg').onclick = settings;
     }
     var tb = document.querySelector('#iv table.tb');

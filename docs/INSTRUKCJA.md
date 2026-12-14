@@ -182,3 +182,15 @@ Gdy klikniesz ikonę robaka w pasku górnym, aplikacja robi zrzut aktualnego ekr
 
 ## Wpłaty od klientów (faktury sprzedażowe)
 Faktura sprzedażowa czekająca na zapłatę ma status **Do opłacenia**. Gdy klient zapłacił, kliknij **Wpłata** przy fakturze (w Faktury albo w Należności), wpisz kwotę (domyślnie cała pozostała), datę i sposób. Wpłata niższa niż kwota faktury daje status **Częściowo opłacona: X z Y** i na liście oraz w należnościach liczy się tylko pozostała kwota. Wpłata równa lub wyższa zamyka fakturę (nadwyżka zapisuje się jako nadpłata). Błędną wpłatę cofniesz w tym samym oknie przyciskiem „Cofnij”. Pisma i przypomnienia dla klienta (Windykacja oraz „Przypomnienie” w Należności) pokazują wartość brutto, wpłaconą kwotę i kwotę pozostałą do zapłaty. Nic nie jest wysyłane automatycznie, a treść kopiujesz lub otwierasz w poczcie.
+
+## Pulpit działu
+W menu każdego działu (np. IT, HR, Finance) pierwszą pozycją jest „Pulpit <dział>”. Pokazuje najważniejsze liczby z modułów działu (np. w IT liczbę numerów telefonów i otwartych zgłoszeń, w HR zespół i urlopy do akceptacji, w Finance faktury do opłacenia i zaległe), listę „Wymaga uwagi”, projekty działu z postępem i skróty do modułów. Dotknięcie liczby otwiera odpowiedni moduł. Widzisz tylko liczby z modułów, do których masz dostęp. Projekt trafia na pulpit działu, gdy w jego ustawieniach wybierzesz obszar tego działu. R&D i Production nie mają jeszcze własnych danych, więc pokazują tylko projekty.
+
+## Analizy działu
+„Analizy działu” (Symulacje i Strategia) otwierają się w osobnym oknie z przełącznikiem Symulacje / Strategia, a nie w rogu widoku. Dotyczy każdego modułu, który ma to menu.
+
+## Samochody: koszty
+W module Samochody przełącznik „Pojazdy / Koszty” pokazuje koszty wszystkich pojazdów. Możesz filtrować po rodzaju (np. tylko paliwo albo naprawy), po pojeździe i po okresie, zobaczyć sumy według rodzaju i wyeksportować dokładnie to, co widzisz (Word, PDF, Excel, CSV).
+
+## Faktury, Towary i statystyki, Należności
+To trzy osobne moduły w dziale Finance, każdy z własnym uprawnieniem. Faktury edytujesz bez przycisku „Edytuj”: otwórz fakturę i zmień pola, a zapis zatwierdź przyciskiem „Zapisz”. Filtr KSeF (wszystkie, tylko KSeF, bez KSeF) jest w „Filtry”.

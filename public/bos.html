@@ -1093,7 +1093,9 @@ let S={mode:null,biz:null,role:null,panel:'fin'};
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
 const PANELS=[['dash','Pulpit',1],['wyw','Wywiad gospodarczy',1],['wtd','Chcę zrobić',1],['cal','Mój kalendarz',1],['bb','Business Builder',1],['fin','Finanse',1],['inv','Faktury',1],['pay','Płatności',1],['buy','Zakupy',1],['prj','Projekty',1],['org','Struktura organizacyjna',1],['hr','HR',1],['wh','Magazyn',1],['crm','Sprzedaż i CRM',1],['leg','Prawny',1],['lrn','Szkolenia i nauka',1],['mkt','Marketing',1],['prc','Procesy',1]];
 const ROLES={'Administrator':'all','Prezes':'all','Dyrektor finansowy':['fin','inv','pay','buy'],'Księgowy':['fin','inv','pay'],'Kierownik projektu':['prj','org','prc'],'Magazynier':['wh','buy'],'Handlowiec':['crm','mkt'],'HR':['hr','org','lrn'],'Prawnik':['leg','buy']};
-const allowedRaw=()=>{if(S.role==='Administrator')return PANELS.map(p=>p[0]);const a=(S.biz&&S.biz.acl||{})[S.role];return [...new Set(['dash','wtd','cal','mtk','wnk','myeq','mylic','lrn',...(a||(ROLES[S.role]==='all'?PANELS.map(p=>p[0]):ROLES[S.role])),...(((S.biz&&S.biz.grants)||{})[S.uid||('role:'+S.role)]||[])])]};
+const ivMir=l=>l&&l.includes('inv')&&!l.includes('ivt')&&!l.includes('ivr')?[...l,'ivt','ivr']:l;
+const ddMir=l=>typeof window.bosDdMir==='function'?window.bosDdMir(l):l;
+const allowedRaw=()=>{if(S.role==='Administrator')return PANELS.map(p=>p[0]);const a=ivMir((S.biz&&S.biz.acl||{})[S.role]);return ddMir([...new Set(['dash','wtd','cal','mtk','wnk','myeq','mylic','lrn',...(a||(ROLES[S.role]==='all'?PANELS.map(p=>p[0]):ROLES[S.role])),...(ivMir(((S.biz&&S.biz.grants)||{})[S.uid||('role:'+S.role)])||[])])])};
 const allowed=()=>{const o=allowedRaw(),f=S.biz&&S.biz.modOff;return f&&f.length?o.filter(p=>!f.includes(p)):o};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
 const save=()=>{store.set(S);upl()};
@@ -1842,7 +1844,7 @@ const rg=(x,a,b)=>(!a||x>=a)&&(!b||x<=b);return rg(+v.gross,f.amin?+f.amin:0,f.a
 function invoices(){const L=INV(),W=WH();
 $('#view').innerHTML=`<div class="row"><button class="btn sm ${IT2==='Faktury'?'':'g'}" data-it="Faktury">Faktury</button><button class="btn sm ${IT2==='Towary'?'':'g'}" data-it="Towary">Towary i statystyki</button></div><div id="iv"></div>`;document.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{IT2=b.dataset.it;invoices()});IT2==='Towary'?tow():fak()}
 function fak(){const L=INV(),W=WH(),R=L.map((v,i)=>({v,i})).filter(o=>invFilter(o.v)),I=(k,l,t)=>`<div><label>${l}</label><input data-f="${k}" type="${t||'text'}" value="${esc(IF[k]||'')}"></div>`,Sel=(k,l,o)=>`<div><label>${l}</label><select data-f="${k}"><option value="">Wszystkie</option>${o.map(x=>`<option value="${x[0]}" ${IF[k]===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>`;
-$('#iv').innerHTML=`<div class="row"><button class="btn sm" id="ia">Dodaj fakturę</button><button class="btn g sm" id="iu">Wgraj zdjęcie lub PDF</button><button class="btn g sm" id="ip">Wklej tekst faktury</button><input type="file" id="ifile" accept="image/*,application/pdf" hidden></div><details style="margin-bottom:14px" ${Object.values(IF).some(Boolean)?'open':''}><summary style="cursor:pointer;font-weight:600;padding:6px 0">Wyszukiwanie i filtry (${R.length} z ${L.length})</summary><div class="fg">${I('q','Szukaj w każdym polu')}${Sel('type','Typ',[['zakupowa','zakupowa'],['sprzedażowa','sprzedażowa']])}${Sel('st','Status',[['robocza','Robocza'],['zatwierdzona','Zatwierdzona'],['nieopłacona','Do opłacenia (także częściowo)'],['częściowo','Częściowo opłacona'],['opłacona','Opłacona']])}${I('party','Kontrahent')}${I('nip','NIP')}${I('cat','Kategoria lub podkategoria')}${I('item','Towar lub kod')}${Sel('wh','Magazyn',W.map(w=>[w.id,w.n]))}${I('amin','Brutto od','number')}${I('amax','Brutto do','number')}${I('i1','Wystawiona od','date')}${I('i2','Wystawiona do','date')}${I('s1','Sprzedaż lub zakup od','date')}${I('s2','Sprzedaż lub zakup do','date')}${I('d1','Termin od','date')}${I('d2','Termin do','date')}</div><div class="row" style="margin-top:10px"><button class="btn g sm" id="fc">Wyczyść filtry</button></div></details>`+(R.length?`<div class="chart"><table class="tb"><tr><th>Numer</th><th>Kontrahent</th><th>Typ</th><th>Kategoria</th><th>Brutto</th><th>Sprzedaż lub zakup</th><th>Termin</th><th>Status</th><th></th></tr>${R.map(o=>{const v=o.v;return `<tr><td>${esc(v.id)}</td><td>${esc(v.party)}</td><td>${v.type}</td><td>${esc(v.cat||'\u2014')}</td><td>${zl(v.gross)}</td><td>${v.sale||'\u2014'}</td><td class="${!v.draft&&v.st!=='opłacona'&&v.due<TODAY?'bad':''}">${v.due||'\u2014'}</td><td><span class="pill">${stl(v)}</span></td><td><button class="btn g sm" data-ie="${o.i}">${v.draft?'Edytuj':'Otwórz'}</button></td></tr>`}).join('')}</table></div>`:`<div class="empty"><h3>${L.length?'Brak faktur dla tych filtrów':'Brak faktur'}</h3>${L.length?'Zmień lub wyczyść filtry.':'Dodaj fakturę ręcznie, wgraj plik albo wklej jej tekst.'}</div>`);
+$('#iv').innerHTML=`<div class="row"><button class="btn sm" id="ia">Dodaj fakturę</button><button class="btn g sm" id="iu">Wgraj zdjęcie lub PDF</button><button class="btn g sm" id="ip">Wklej tekst faktury</button><input type="file" id="ifile" accept="image/*,application/pdf" hidden></div><details style="margin-bottom:14px" ${Object.values(IF).some(Boolean)?'open':''}><summary style="cursor:pointer;font-weight:600;padding:6px 0">Wyszukiwanie i filtry (${R.length} z ${L.length})</summary><div class="fg">${I('q','Szukaj w każdym polu')}${Sel('type','Typ',[['zakupowa','zakupowa'],['sprzedażowa','sprzedażowa']])}${Sel('st','Status',[['robocza','Robocza'],['zatwierdzona','Zatwierdzona'],['nieopłacona','Do opłacenia (także częściowo)'],['częściowo','Częściowo opłacona'],['opłacona','Opłacona']])}${Sel('ks','KSeF',[['tak','Tylko faktury KSeF'],['nie','Bez KSeF']])}${I('party','Kontrahent')}${I('nip','NIP')}${I('cat','Kategoria lub podkategoria')}${I('item','Towar lub kod')}${Sel('wh','Magazyn',W.map(w=>[w.id,w.n]))}${I('amin','Brutto od','number')}${I('amax','Brutto do','number')}${I('i1','Wystawiona od','date')}${I('i2','Wystawiona do','date')}${I('s1','Sprzedaż lub zakup od','date')}${I('s2','Sprzedaż lub zakup do','date')}${I('d1','Termin od','date')}${I('d2','Termin do','date')}</div><div class="row" style="margin-top:10px"><button class="btn g sm" id="fc">Wyczyść filtry</button></div></details>`+(R.length?`<div class="chart"><table class="tb"><tr><th>Numer</th><th>Kontrahent</th><th>Typ</th><th>Kategoria</th><th>Brutto</th><th>Sprzedaż lub zakup</th><th>Termin</th><th>Status</th><th></th></tr>${R.map(o=>{const v=o.v;return `<tr><td>${esc(v.id)}</td><td>${esc(v.party)}</td><td>${v.type}</td><td>${esc(v.cat||'\u2014')}</td><td>${zl(v.gross)}</td><td>${v.sale||'\u2014'}</td><td class="${!v.draft&&v.st!=='opłacona'&&v.due<TODAY?'bad':''}">${v.due||'\u2014'}</td><td><span class="pill">${stl(v)}</span></td><td><button class="btn g sm" data-ie="${o.i}">${v.draft?'Edytuj':'Otwórz'}</button></td></tr>`}).join('')}</table></div>`:`<div class="empty"><h3>${L.length?'Brak faktur dla tych filtrów':'Brak faktur'}</h3>${L.length?'Zmień lub wyczyść filtry.':'Dodaj fakturę ręcznie, wgraj plik albo wklej jej tekst.'}</div>`);
 $('#ia').onclick=manual;$('#ip').onclick=pasteInv;$('#iu').onclick=()=>$('#ifile').click();$('#ifile').onchange=e=>{const f=e.target.files[0];f&&invUpload(f)};
 $('#iv').onchange=e=>{const k=e.target.dataset.f;if(k){IF[k]=e.target.value;fak()}};$('#fc').onclick=()=>{IF={};fak()};document.querySelectorAll('[data-ie]').forEach(b=>b.onclick=()=>invForm(JSON.parse(JSON.stringify(INV()[b.dataset.ie])),+b.dataset.ie))}
 function tow(){const W=WH(),inc=IF.dr,A=INV().filter(v=>v.type==='zakupowa'&&(inc||!v.draft)),G={},wh={},cat={};A.forEach(v=>(v.items||[]).forEach(it=>{const k=(it.code||'')+'|'+it.n.toLowerCase(),g=G[k]=G[k]||{n:it.n,code:it.code,cat:it.cat,sub:it.sub,q:0,val:0,fv:new Set(),w:{},last:''};g.q+=+it.qty||0;g.val+=(+it.qty||0)*(+it.price||0);g.fv.add(v.id);g.w[it.wh]=(g.w[it.wh]||0)+(+it.qty||0);if((v.sale||'')>g.last)g.last=v.sale||'';const w=wh[it.wh||'']=wh[it.wh||'']||{q:0,val:0};w.q+=+it.qty||0;w.val+=(+it.qty||0)*(+it.price||0);const c=cat[(it.cat||'Bez kategorii')+' / '+(it.sub||'-')]=cat[(it.cat||'Bez kategorii')+' / '+(it.sub||'-')]||{q:0,val:0};c.q+=+it.qty||0;c.val+=(+it.qty||0)*(+it.price||0)}));
@@ -3385,20 +3387,20 @@ window.mnV22=function(){const t=$('#mntree'),bar=$('#mnbar');if(S.setup||!t||!ba
 {
 const st=document.createElement('style');st.textContent='.rxro{pointer-events:none;-webkit-appearance:none;appearance:none;border-color:transparent!important;background:transparent!important;color:var(--ink)!important;opacity:1!important}input[type=checkbox].rxro,input[type=radio].rxro{-webkit-appearance:auto;appearance:auto;opacity:.65!important}.rxhide{display:none!important}';document.head.appendChild(st);
 const EXC=['bb','wyw','wtd','dash'],NEWT=/^(Nowy|Nowa|Nowe|Dodaj|Utwórz|Złóż|Wniosek|Szukaj|Eksport|Ustawienia|Uprawnienia|Kopia|Edytuj|Przyjęcie|Faktura do|Zaloguj|Hasło|Importuj|Wgraj)/i,SAVE=/^(Zapisz|Zatwierdź zmiany)/;
-let EM=0,LP=null;
+let EM=1,LP=null; /* IT-008: edycja zawsze włączona, bez przycisku „Edytuj” */
 const able=e=>{if(e.tagName==='BUTTON')return['mv','q','r'].includes(e.dataset.a);if(['button','submit','file','hidden','search','range'].includes(e.type))return false;if(e.closest('[data-keep]'))return false;return!!e.closest('.dis,tr,.tk,.col,.chart,.card')};
-function rxbtn(n){const b=$('#emt');if(!b)return;b.style.display=n&&!EXC.includes(S.panel)?'':'none';b.textContent=EM?'Zakończ edycję':'Edytuj';b.className='btn sm '+(EM?'':'g');b.setAttribute('aria-pressed',String(!!EM));b.title=EM?'Wyłącz edycję danych na tym ekranie':'Włącz edycję danych na tym ekranie'}
+function rxbtn(n){const b=$('#emt');if(!b)return;b.style.display='none';b.textContent=EM?'Zakończ edycję':'Edytuj';b.className='btn sm '+(EM?'':'g');b.setAttribute('aria-pressed',String(!!EM));b.title=EM?'Wyłącz edycję danych na tym ekranie':'Włącz edycję danych na tym ekranie'}
 function rxlock(){const v=$('#view');if(!v)return;let n=0;if(EXC.includes(S.panel)){rxbtn(0);return}
  v.querySelectorAll('input,select,textarea,button[data-a]').forEach(e=>{if(!able(e))return;n++;const btnEl=e.tagName==='BUTTON';
   if(!EM&&!e.dataset.rx){e.dataset.rx='1';if(btnEl)e.classList.add('rxhide');else{e.disabled=true;e.classList.add('rxro')}}
   else if(EM&&e.dataset.rx){delete e.dataset.rx;if(btnEl)e.classList.remove('rxhide');else{e.disabled=false;e.classList.remove('rxro')}}});rxbtn(n)}
 let obs=null;
-{const o=renderApp;renderApp=function(){o();if(S.setup)return;if(S.panel!==LP){EM=0;LP=S.panel}
+{const o=renderApp;renderApp=function(){o();if(S.setup)return;if(S.panel!==LP){EM=1;LP=S.panel}
  const top=$('.top');if(top&&!$('#emt')){const w=document.createElement('div'),pill=top.querySelector('.pill');w.style.cssText='display:flex;gap:8px;align-items:center';w.innerHTML='<button class="btn sm g" id="emt" style="display:none"></button>';if(pill)w.appendChild(pill);top.appendChild(w);$('#emt').onclick=()=>{EM=EM?0:1;rxlock();if(EM)toast('Tryb edycji: zmiany zapisują się od razu po wprowadzeniu')}}
  rxlock();if(obs)obs.disconnect();const v=$('#view');if(v){obs=new MutationObserver(()=>rxlock());obs.observe(v,{childList:true,subtree:true})}}}
 /* okna szczegółów: najpierw podgląd, potem „Edytuj” */
 const seen=new WeakSet();
-function rxsheet(){const c=$('#sheetc');if(!c)return;const h=c.firstElementChild;if(!h||seen.has(h))return;seen.add(h);
+function rxsheet(){return;const c=$('#sheetc');if(!c)return;const h=c.firstElementChild;if(!h||seen.has(h))return;seen.add(h);
  const title=((c.querySelector('h3')||{}).textContent||'').trim(),bs=[...c.querySelectorAll('button')],del=bs.some(b=>/^Usuń/.test(b.textContent.trim())),sv=bs.filter(b=>SAVE.test(b.textContent.trim())),
  F=[...c.querySelectorAll('input,select,textarea')].filter(e=>!['button','submit','file','hidden'].includes(e.type));
  if(!del||!sv.length||!F.length||NEWT.test(title))return;
@@ -4564,9 +4566,11 @@ if(L)L.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',`
 const R=L?r:v.firstElementChild;
 if(m){[...v.children].forEach(c=>{if(c!==R&&!(c.dataset&&c.dataset.keep))c.remove()});R.querySelectorAll(':scope>[data-ui-tab]:not([data-dx])').forEach(b=>{b.classList.add('g');b.setAttribute('aria-pressed','false')});
 v.insertAdjacentHTML('beforeend',`<div style="margin:6px 0 12px"><button class="btn g sm" data-dxb="1" data-dxp="${pid}">← Wróć do panelu</button></div><h3 class="sec" style="margin-top:0">${m==='sm'?'Symulacje działu':'Strategia działu'}${window.bosDeptName&&window.bosDeptName(pid)?': '+esc(window.bosDeptName(pid)):''}</h3>`+(m==='sm'?smHtml(pid):stHtml(pid)))}
-
+dxBind(pid)}
+/* wiązanie suwaków i celów (osobna funkcja: okno analiz działu w mod/dxwin.js też z niej korzysta) */
+function dxBind(pid){
 document.querySelectorAll('[data-smk]').forEach(r=>r.oninput=()=>{const p=r.dataset.smp.split('|'),k=r.dataset.smk,v=smv[k];v[r.dataset.sma]=+r.value;$('#smv_'+k+'_'+r.dataset.sma).textContent=r.value;$('#smo_'+k).innerHTML=smOut(SMD[p[0]][+p[1]],v)});
-const O=OK(),re=()=>{save();renderApp()};
+const O=OK(),re=()=>{save();(window.bosDxRe||renderApp)()};
 document.querySelectorAll('[data-stm]').forEach(b=>b.onclick=()=>{const p=b.dataset.stm.split('|'),k=O[+p[0]].krs[+p[1]],st=Math.max(1,Math.round(k.target/10));k.cur=Math.max(0,k.cur+(p[2]==='+'?1:-1)*(k.inv?-1:1)*st);re()});
 if($('#sgn'))$('#sgn').onclick=()=>{open(`<h3>Nowy cel działu</h3><label for="gt">Cel</label><input id="gt"><label for="gk">Pierwszy wynik kluczowy</label><input id="gk"><label for="gv">Wartość docelowa</label><input id="gv" type="number" value="100"><div class="row" style="margin:20px 0 0"><button class="btn" id="gs">Dodaj</button><button class="btn g" id="gx">Anuluj</button></div>`);$('#gx').onclick=close;$('#gs').onclick=()=>{const t=$('#gt').value.trim(),k=$('#gk').value.trim(),n=+$('#gv').value;if(!t||!k||!(n>0)){toast('Uzupełnij cel, wynik i wartość większą od zera');return}O.push({t,d:pid,krs:[{t:k,cur:0,target:n,inv:false}]});close();re()}};
 document.querySelectorAll('[data-skn]').forEach(b=>b.onclick=()=>{const g=O[+b.dataset.skn];open(`<h3>Nowy wynik kluczowy</h3><p style="color:var(--mut)">${esc(g.t)}</p><label for="kt">Wynik kluczowy</label><input id="kt"><label for="kv">Wartość docelowa</label><input id="kv" type="number" value="100"><div class="row" style="margin:20px 0 0"><button class="btn" id="ks">Dodaj</button><button class="btn g" id="kx">Anuluj</button></div>`);$('#kx').onclick=close;$('#ks').onclick=()=>{const t=$('#kt').value.trim(),n=+$('#kv').value;if(!t||!(n>0)){toast('Uzupełnij wynik i wartość większą od zera');return}g.krs.push({t,cur:0,target:n,inv:false});close();re()}})}
@@ -7705,7 +7709,6 @@ function tidy(){
     if(!document.getElementById('bosToday'))today(v);
   }
   if(S.panel==='prj'){
-    const t=document.getElementById('tut');if(t&&t.parentElement===v&&v.lastElementChild!==t)v.appendChild(t);
     const d=v.querySelector(':scope>div>[data-dx], :scope>.row>[data-dx]');
     if(d&&!v.querySelector('[data-dxb]')){const r=d.parentElement;if(r.parentElement===v&&!r.querySelector('[data-ui-tab]:not([data-dx])')&&!r.dataset.bosMoved){r.dataset.bosMoved=1;v.appendChild(r)}}
   }
@@ -7786,12 +7789,15 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/wtdue.js"></script>
 <script src="mod/trail.js"></script>
 <script src="mod/dept.js"></script>
+<script src="mod/dxwin.js"></script>
+<script src="mod/deptdash.js"></script>
 <script src="mod/protviz.js"></script>
 <script src="mod/live.js"></script>
 <script src="mod/confidential.js"></script>
 <script src="mod/dash.js"></script>
 <script src="mod/sub.js"></script>
 <script src="mod/work.js"></script>
+<script src="mod/invsplit.js"></script>
 <script src="mod/perms.js"></script>
 <script src="mod/phones.js"></script>
 <script src="mod/accexp.js"></script>
