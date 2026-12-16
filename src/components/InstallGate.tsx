@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { captureInvite } from "@/lib/cloudCore";
+import { captureInvite, readInvite } from "@/lib/cloudCore";
 import { setupPwa } from "@/lib/pwa";
 
 // Used by the GitHub Pages build only: in a normal browser tab it shows the install screen,
@@ -24,26 +24,58 @@ function detectPlatform(): Platform {
   return /Android/.test(ua) ? "android" : "desktop";
 }
 
-const STEPS: Record<Platform, string[]> = {
+interface Step {
+  title: string;
+  hint?: string;
+}
+
+/** Three steps per system, in plain words. */
+const STEPS: Record<Platform, Step[]> = {
   ios: [
-    "Otwórz tę stronę w Safari.",
-    "Stuknij przycisk „Udostępnij” (kwadrat ze strzałką w górę).",
-    "Wybierz „Do ekranu początkowego”, potem „Dodaj”.",
-    "Uruchom The BOS z ikony na ekranie.",
+    { title: "Otwórz tę stronę w Safari", hint: "Jeśli link otworzył się w Messengerze lub WhatsAppie, stuknij ikonę kompasu albo „Otwórz w Safari”." },
+    { title: "Stuknij „Udostępnij” i wybierz „Do ekranu początkowego”", hint: "„Udostępnij” to kwadrat ze strzałką w górę, na dole ekranu." },
+    { title: "Stuknij „Dodaj”, a potem uruchom The BOS z ikony", hint: "Ikona pojawi się na ekranie telefonu." },
   ],
   android: [
-    "Otwórz tę stronę w Chrome.",
-    "Otwórz menu ⋮ w prawym górnym rogu.",
-    "Wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.",
-    "Uruchom The BOS z ikony na ekranie.",
+    { title: "Stuknij „Zainstaluj aplikację” poniżej", hint: "Jeśli przycisku nie ma: menu ⋮ w prawym górnym rogu → „Zainstaluj aplikację”." },
+    { title: "Potwierdź w okienku „Zainstaluj”" },
+    { title: "Uruchom The BOS z ikony na ekranie", hint: "Gdy ikony nie widać, poszukaj jej na liście aplikacji." },
   ],
   desktop: [
-    "Otwórz tę stronę w Chrome lub Edge.",
-    "Kliknij ikonę instalacji w pasku adresu albo w menu wybierz „Zainstaluj”.",
-    "Na Macu w Safari: „Plik → Dodaj do Docka”.",
-    "Uruchom The BOS z ikony na pulpicie, w menu Start lub w Docku.",
+    { title: "Kliknij ikonę instalacji w pasku adresu", hint: "W menu przeglądarki: „Zainstaluj”. Na Macu w Safari: „Plik → Dodaj do Docka”." },
+    { title: "Potwierdź „Zainstaluj”" },
+    { title: "Uruchom The BOS z pulpitu lub menu Start" },
   ],
 };
+
+function ShareGlyph() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" className="inline-block align-text-bottom" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" />
+    </svg>
+  );
+}
+
+function StepList({ platform }: { platform: Platform }) {
+  return (
+    <ol className="w-full space-y-3 text-left" aria-label="Instalacja w trzech krokach">
+      {STEPS[platform].map((step, index) => (
+        <li key={step.title} className="flex items-start gap-3 rounded-2xl border bg-card p-3 text-card-foreground">
+          <span aria-hidden="true" className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
+            {index + 1}
+          </span>
+          <span className="min-w-0">
+            <span className="block text-base font-semibold leading-snug">
+              {step.title}
+              {platform === "ios" && index === 1 && <> <ShareGlyph /></>}
+            </span>
+            {step.hint && <span className="mt-1 block text-sm text-muted-foreground">{step.hint}</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 // The browser may fire this before React mounts, so it is captured as soon as the module loads.
 let savedPrompt: InstallEvent | null = null;
@@ -90,10 +122,16 @@ export function InstallGate({ children }: { children: ReactNode }) {
 function InstallScreen() {
   const [platform] = useState(detectPlatform);
   const [prompt, setPrompt] = useState(savedPrompt);
-  const [help, setHelp] = useState(false);
   const [done, setDone] = useState(false);
   const [invite] = useState(captureInvite);
   const [copied, setCopied] = useState(false);
+  const inviteName = (() => {
+    try {
+      return invite ? readInvite(invite).organization.name : "";
+    } catch {
+      return "";
+    }
+  })();
 
   // The install screen follows the system theme.
   useEffect(() => {
@@ -119,7 +157,7 @@ function InstallScreen() {
   }, []);
 
   async function install() {
-    if (!prompt) return setHelp(true);
+    if (!prompt) return;
     await prompt.prompt();
     const { outcome } = await prompt.userChoice;
     savedPrompt = null; // a prompt can be used only once
@@ -137,35 +175,31 @@ function InstallScreen() {
         </picture>
         <h1 className="text-2xl font-bold">The BOS</h1>
         {invite && (
-          // On iPhone the installed app does not share storage with the browser, so the code can be carried over.
-          <div className="w-full space-y-2 rounded-xl border bg-card p-4 text-sm text-card-foreground">
-            <p>Masz zaproszenie do firmy. Skopiuj kod, a po instalacji i zalogowaniu wklej go w „Dołącz do firmy”.</p>
+          // On iPhone the installed app does not share storage with the browser, so the invitation can be carried over.
+          <div className="w-full space-y-2 rounded-2xl border bg-card p-4 text-left text-sm text-card-foreground">
+            <p className="font-semibold">{inviteName ? `Zaproszenie do firmy „${inviteName}”` : "Masz zaproszenie do firmy"}</p>
+            <p className="text-muted-foreground">Zainstaluj aplikację według kroków poniżej. Po jej uruchomieniu z ikony zaproszenie wklejasz jednym stuknięciem.</p>
             <button
-              className="w-full rounded-lg border px-3 py-2"
-              onClick={() => void navigator.clipboard.writeText(invite).then(() => setCopied(true))}
+              className="min-h-12 w-full rounded-xl border px-3 py-2 font-medium"
+              onClick={() => void navigator.clipboard.writeText(invite).then(() => setCopied(true), () => setCopied(false))}
             >
-              {copied ? "Skopiowano" : "Kopiuj kod zaproszenia"}
+              {copied ? "Skopiowano zaproszenie" : "Skopiuj zaproszenie"}
             </button>
           </div>
         )}
         {done ? (
           <>
-            <p role="status">Zainstalowano. Dodaj ikonę na ekran, zamknij tę kartę i uruchom The BOS z ikony.</p>
+            <p role="status" className="text-base">Zainstalowano. Zamknij tę kartę i uruchom The BOS z ikony na ekranie.</p>
             <IconHelp platform={platform} />
           </>
         ) : (
           <>
-            <p className="text-muted-foreground">Aby korzystać z aplikacji, najpierw zainstaluj ją na tym urządzeniu.</p>
-            <button onClick={() => void install()} className="w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground">
-              Zainstaluj i dodaj ikonę
-            </button>
-            <IconHelp platform={platform} />
-            {help && !prompt && platform !== "ios" && (
-              <ol className="w-full list-decimal space-y-2 rounded-xl border bg-card py-4 pl-9 pr-4 text-left text-sm text-card-foreground">
-                {STEPS[platform].map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
+            <p className="text-muted-foreground">Aby korzystać z aplikacji, zainstaluj ją na telefonie. To trwa minutę.</p>
+            <StepList platform={platform} />
+            {prompt && (
+              <button onClick={() => void install()} className="min-h-14 w-full rounded-2xl bg-primary px-4 py-4 text-lg font-semibold text-primary-foreground">
+                Zainstaluj aplikację
+              </button>
             )}
             <p className="text-xs text-muted-foreground">Już zainstalowana? Uruchom ją z ikony The BOS.</p>
           </>

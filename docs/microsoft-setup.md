@@ -42,6 +42,7 @@ Potrzebny jest katalog Microsoft Entra (ma go każda firma z Microsoft 365; pryw
 - Pracownicy z innej organizacji niż ta, w której zarejestrowano aplikację, też mogą potrzebować zgody swojego administratora (aplikacja bez weryfikacji wydawcy).
 - Administrator może zatwierdzić aplikację linkiem:
   `https://login.microsoftonline.com/organizations/adminconsent?client_id=TWÓJ_CLIENT_ID&redirect_uri=https://thebosapp.github.io/thebos-app/`
+- Gotowe linki z wiadomością dla informatyka generuje sama aplikacja: panel konta › Organizacja › „Dla informatyka: jednorazowa zgoda administratora” (wariant OneDrive i SharePoint). Linki używają adresu głównego aplikacji jako `redirect_uri`, więc musi on być dodany jako adres SPA (krok 5 powyżej). Po zatwierdzeniu administrator wraca na ekran „Zgoda została zatwierdzona”.
 
 ## B. Pierwsze logowanie i nowe urządzenie
 

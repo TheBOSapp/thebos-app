@@ -4,6 +4,7 @@ import { confirmationCode } from "@/lib/forget";
 import { deviceId, type CloudSession } from "@/lib/useCloudSession";
 import { OrganizationManager } from "@/components/OrganizationManager";
 import { SetupGuide } from "@/components/SetupGuide";
+import { LockSettings } from "@/components/AccessScreens";
 
 const primary = "w-full min-h-11 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 const secondary = "w-full min-h-11 rounded-xl border bg-background px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
@@ -15,6 +16,7 @@ export function MicrosoftAccountPanel(props: {
   install: (() => void) | null;
   onUpdate: (() => void) | null;
   onBack?: () => void;
+  onLockNow?: () => void;
 }) {
   const { session } = props;
   const { account, profile } = session;
@@ -166,6 +168,8 @@ export function MicrosoftAccountPanel(props: {
           <button onClick={() => void run(session.signOut)} className={`${secondary} mt-4`} disabled={busy}>Wyloguj</button>
         </>
       )}
+
+      <LockSettings signedIn={!!account} onLockNow={() => { props.onClose(); props.onLockNow?.(); }} />
 
       <section className="mt-4 space-y-2 border-t pt-4 text-sm">
         <button className={secondary} onClick={() => setGuide(true)}>Poradnik: firma i pracownicy</button>

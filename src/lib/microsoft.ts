@@ -59,10 +59,15 @@ function microsoftClient(): Promise<PublicClientApplication> {
   return clientPromise;
 }
 
+let cameBackFromMicrosoft = false;
+/** True when this page load finished a real sign-in at Microsoft (not just found a remembered account). */
+export const cameFromMicrosoft = () => cameBackFromMicrosoft;
+
 /** Call once at start: finishes a sign-in redirect and returns the signed-in account. */
 export async function completeMicrosoftLogin(): Promise<AccountInfo | null> {
   const client = await microsoftClient();
   const result = await client.handleRedirectPromise();
+  cameBackFromMicrosoft = !!result;
   const account = result?.account ?? client.getActiveAccount() ?? client.getAllAccounts()[0] ?? null;
   if (account) client.setActiveAccount(account);
   return account;
@@ -78,10 +83,26 @@ const markReturn = () => {
   }
 };
 
-export async function loginMicrosoft(): Promise<void> {
+/** With the e-mail from an invitation Microsoft already knows who is signing in; without it the person picks the account. */
+export async function loginMicrosoft(hint?: string): Promise<void> {
   const client = await microsoftClient();
   markReturn();
-  await client.loginRedirect({ scopes: LOGIN_SCOPES, prompt: "select_account" });
+  await client.loginRedirect({ scopes: LOGIN_SCOPES, ...(hint ? { loginHint: hint } : { prompt: "select_account" }) });
+}
+
+/** Set before the password is asked again: coming back from there may remove the PIN of a forgetful person. */
+export const LOCK_RESET_FLAG = "__bos_lock_reset";
+
+/** Asks for the Microsoft password again (proof of identity). */
+export async function reauthenticate(account: AccountInfo): Promise<void> {
+  const client = await microsoftClient();
+  markReturn();
+  try {
+    sessionStorage.setItem(LOCK_RESET_FLAG, "1");
+  } catch {
+    /* ignored */
+  }
+  await client.loginRedirect({ scopes: LOGIN_SCOPES, account, prompt: "login" });
 }
 
 export async function logoutMicrosoft(account: AccountInfo): Promise<void> {

@@ -6,6 +6,7 @@ import { isDataKey, readDocs } from "@/lib/bosData";
 import {
   captureInvite,
   clearInvite,
+  decodeOrganizationInvite,
   isTrusted,
   LOCAL_WORKSPACE_ID,
   newDevice,
@@ -15,17 +16,22 @@ import {
   type UserProfile,
   type Workspace,
 } from "@/lib/cloudCore";
-import { confidentialStore, createConfidentialFolder, deleteAppData, openProfile, pairNewDevice, recordFileName, recordStore, updateProfile } from "@/lib/cloudStore";
+import { confidentialStore, createConfidentialFolder, deleteAppData, openProfile, pairNewDevice, recordFileName, recordStore, updateProfile, verifyCompanyAccess } from "@/lib/cloudStore";
+import { isConsentError } from "@/lib/consent";
+import { removeLock } from "@/lib/appLock";
 import { createBlobs } from "@/lib/blobs";
 import { deleteDatabases, wipeStorage } from "@/lib/forget";
 import { idbStore, OWNER_KEY, storageOwner, switchStorage, type KeyValue } from "@/lib/localVault";
 import {
   authorize,
+  cameFromMicrosoft,
   completeMicrosoftLogin,
   GraphError,
+  LOCK_RESET_FLAG,
   loginMicrosoft,
   logoutMicrosoft,
   MICROSOFT_CLIENT_ID,
+  reauthenticate,
   RETURN_FLAG,
   SignInRequiredError,
 } from "@/lib/microsoft";
@@ -36,6 +42,8 @@ export type View =
   | { kind: "loading" }
   | { kind: "login"; error?: string }
   | { kind: "choose"; who: AccountInfo | null }
+  | { kind: "invite" }
+  | { kind: "consent" }
   | { kind: "pair" }
   | { kind: "blocked"; message: string }
   | { kind: "app" };
@@ -44,6 +52,25 @@ const DEVICE_KEY = "__bos_device";
 const LOCAL_FLAG = "__bos_local";
 /** The choice "online or on this device only" is asked each time the app is opened (and kept while the tab lives, e.g. after an update). */
 const CHOICE = "__bos_choice";
+/** "Remember me on this phone": start straight in online mode instead of asking every time (the PIN lock guards the screen). */
+const AUTO = "__bos_auto";
+/** "Cofnij" asks the question once more, even when the phone is remembered. */
+const ASK = "__bos_ask";
+export const autoOnline = (): boolean => {
+  try {
+    return localStorage.getItem(AUTO) === "online";
+  } catch {
+    return false;
+  }
+};
+export function setAutoOnline(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(AUTO, "online");
+    else localStorage.removeItem(AUTO);
+  } catch {
+    /* ignored */
+  }
+}
 const profileKey = (account: AccountInfo) => `__bos_profile:${account.homeAccountId}`;
 const activeKey = (account: AccountInfo) => `__bos_active:${account.homeAccountId}`;
 const settingsKey = (account: AccountInfo) => `__bos_settings:${account.homeAccountId}`;
@@ -313,7 +340,17 @@ export function useCloudSession() {
       who = await completeMicrosoftLogin();
     } catch (error) {
       console.error(error);
+      if (isConsentError(error)) return setView({ kind: "consent" });
       return setView({ kind: "login", error: `Logowanie nie powiodło się: ${message(error)}` });
+    }
+    try {
+      // The forgotten PIN is removed only after the Microsoft password was typed again just now.
+      if (sessionStorage.getItem(LOCK_RESET_FLAG) === "1") {
+        sessionStorage.removeItem(LOCK_RESET_FLAG);
+        if (who && cameFromMicrosoft()) removeLock();
+      }
+    } catch {
+      /* ignored */
     }
     let returning = false;
     try {
@@ -330,7 +367,15 @@ export function useCloudSession() {
         return null;
       }
     })();
-    if (who && choice === "online") return openAccount(who);
+    const waiting = !!captureInvite(); // an invitation: the person wants to join, so no question about the mode
+    let ask = false;
+    try {
+      ask = sessionStorage.getItem(ASK) === "1";
+    } catch {
+      /* ignored */
+    }
+    if (who && (choice === "online" || waiting || (autoOnline() && !ask))) return openAccount(who);
+    if (!who && waiting) return setView({ kind: "invite" });
     if (choice === "local") return show(null, LOCAL);
     // Every start asks. Nothing of an account stays visible until the person chooses.
     await switchStorage(localStorage, vault(), LOCAL_WORKSPACE_ID);
@@ -478,10 +523,25 @@ export function useCloudSession() {
       localStorage.removeItem(LOCAL_FLAG);
       await loginMicrosoft();
     },
+    /** From an invitation: Microsoft is told which e-mail to expect, so the person only types the password. */
+    loginForInvite: async (hint?: string) => {
+      localStorage.removeItem(LOCAL_FLAG);
+      try {
+        sessionStorage.setItem(CHOICE, "online");
+      } catch {
+        /* ignored */
+      }
+      await loginMicrosoft(hint);
+    },
+    /** Forgotten PIN: ask for the Microsoft password again; coming back removes the PIN. */
+    resetLockViaMicrosoft: async () => {
+      if (accountRef.current) await reauthenticate(accountRef.current);
+    },
     /** "Online": continues with the account already signed in on this device, or goes to Microsoft. */
     chooseOnline: async () => {
       try {
         sessionStorage.setItem(CHOICE, "online");
+        sessionStorage.removeItem(ASK);
       } catch {
         /* ignored */
       }
@@ -503,6 +563,7 @@ export function useCloudSession() {
         try {
           sessionStorage.removeItem(CHOICE);
           sessionStorage.removeItem(RETURN_FLAG);
+          sessionStorage.setItem(ASK, "1");
         } catch {
           /* ignored */
         }
@@ -536,12 +597,41 @@ export function useCloudSession() {
         if (!isTrusted(next, deviceId())) return lock(who);
         remember(who, next);
       }),
+    /** Joins the company of an invitation and opens it. Throws a readable message when the folder is not shared yet. */
+    joinInvite: async (code: string): Promise<string> => {
+      const who = accountRef.current;
+      if (!who) throw new Error("Najpierw zaloguj się kontem firmowym.");
+      const organization = decodeOrganizationInvite(code);
+      if (!navigator.onLine) throw new Error("Dołączenie wymaga internetu.");
+      const known = (profile ?? cachedProfile(who))?.organizations.some((o) => o.id === organization.id);
+      if (!known) {
+        await verifyCompanyAccess(who, organization);
+        const trusted = await exclusive(async () => {
+          const next = await updateProfile(who, (p) => ({ ...p, organizations: [...p.organizations.filter((o) => o.id !== organization.id), organization] }));
+          if (!isTrusted(next, deviceId())) {
+            await lock(who);
+            return false;
+          }
+          remember(who, next);
+          return true;
+        });
+        if (!trusted) throw new Error("To urządzenie wymaga najpierw kodu zatwierdzenia.");
+      }
+      await exclusive(() => show(who, organizationWorkspace(who.homeAccountId, organization)));
+      return organization.name;
+    },
     switchWorkspace: (next: Workspace) => exclusive(() => show(accountRef.current, next)),
     /** Reopens the app view so that waiting changes from the cloud can be written in. */
     loadIncoming: () => exclusive(() => show(accountRef.current, workspaceRef.current)),
     dismissInvite: () => {
       clearInvite();
       setInvite("");
+    },
+    /** "Nie mam tego zaproszenia": forgets it and starts normally (the question about the mode). */
+    skipInvite: () => {
+      clearInvite();
+      setInvite("");
+      window.location.reload();
     },
     signOut: () =>
       exclusive(async () => {

@@ -1,5 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ConsentReturnGate } from "@/components/AccessScreens";
 import { BosShell } from "@/components/BosShell";
+
+function Home() {
+  return (
+    <ConsentReturnGate>
+      <BosShell />
+    </ConsentReturnGate>
+  );
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -12,6 +21,6 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: BosShell,
+  component: Home,
 });
 

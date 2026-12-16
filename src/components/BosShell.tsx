@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { setupPwa } from "@/lib/pwa";
-import { useCloudSession, type SyncStatus } from "@/lib/useCloudSession";
+import { setAutoOnline, useCloudSession, type SyncStatus } from "@/lib/useCloudSession";
+import { useAppLock } from "@/lib/useAppLock";
+import { deleteDatabases, wipeStorage } from "@/lib/forget";
+import { ConsentNeededScreen, InviteWelcomeScreen, JoinInviteScreen, LockScreen, PasteInvite } from "@/components/AccessScreens";
 import { BlockedScreen, ChooseModeScreen, DevicePairingScreen, LoadingScreen, MicrosoftLoginScreen, SplashScreen } from "@/components/MicrosoftAuthScreens";
 import { MicrosoftAccountPanel } from "@/components/MicrosoftAccountPanel";
 
@@ -18,6 +21,7 @@ const STATUS: Record<SyncStatus, [label: string, color: string]> = {
 
 export function BosShell() {
   const session = useCloudSession();
+  const lock = useAppLock();
   const [update, setUpdate] = useState<(() => void) | null>(null);
   const [installEvt, setInstallEvt] = useState<InstallEvent | null>(null);
   const [installed, setInstalled] = useState(false);
@@ -87,21 +91,33 @@ export function BosShell() {
     };
   }, []);
 
-  // An invitation opens the account panel by itself.
-  useEffect(() => {
-    if (session.invite && session.view.kind === "app") setOpen(true);
-  }, [session.invite, session.view.kind]);
+  // A pending invitation shows its own "join the company" screen once the person is signed in.
+  const joining = !!session.invite && session.view.kind === "app" && !!account;
 
   const accountName = account?.username || account?.name || "";
 
+  const wipeLocal = async () => {
+    wipeStorage(localStorage, false);
+    try {
+      sessionStorage.clear();
+    } catch {
+      /* ignored */
+    }
+    await deleteDatabases(["the-bos", "bos-ver"]);
+    window.location.reload();
+  };
+
   return (
-    <div className="fixed inset-0 bg-background">
+    <>
+    <div className="fixed inset-0 bg-background" inert={lock.locked}>
       {splash && <SplashScreen onDone={enter} />}
       {/* The frame leaves the page whenever stored data is swapped or updated. */}
       {session.mounted && view.kind === "app" && (
         <iframe ref={session.frame} src={`${import.meta.env.BASE_URL}bos.html`} title="The BOS" className="h-full w-full border-0" />
       )}
       {(view.kind === "loading" || (view.kind === "app" && !session.mounted)) && <LoadingScreen />}
+      {view.kind === "invite" && <InviteWelcomeScreen code={session.invite} onLogin={session.loginForInvite} onSkip={session.skipInvite} />}
+      {view.kind === "consent" && <ConsentNeededScreen onBack={() => void back()} />}
       {view.kind === "login" && (
         <MicrosoftLoginScreen onLogin={session.login} onLocal={() => session.useLocally()} onBack={() => void back()} error={view.error} invited={!!session.invite} />
       )}
@@ -111,6 +127,7 @@ export function BosShell() {
           onOnline={session.chooseOnline}
           onLocal={() => session.useLocally()}
           invited={!!session.invite}
+          extra={<PasteInvite />}
         />
       )}
       {view.kind === "pair" && <DevicePairingScreen accountName={accountName} onPair={session.pair} onLogout={session.signOut} />}
@@ -152,6 +169,31 @@ export function BosShell() {
         </button>
       )}
 
+      {joining && (
+        <div className="fixed inset-0 z-[60]">
+          <JoinInviteScreen
+            code={session.invite}
+            accountName={accountName}
+            onJoin={session.joinInvite}
+            onSignInAgain={(scopes) => session.signInAgain(scopes)}
+            onDone={(remember) => {
+              setAutoOnline(remember);
+              session.dismissInvite();
+            }}
+            onLater={session.dismissInvite}
+          />
+        </div>
+      )}
+
+      {view.kind === "app" && session.status === "signin" && !joining && (
+        <div role="status" className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl border bg-card p-3 text-sm text-card-foreground shadow-lg">
+          <span className="flex-1">Logowanie wygasło. Pracujesz dalej, a zmiany wyślą się po zalogowaniu.</span>
+          <button className="min-h-11 rounded-xl bg-primary px-4 font-semibold text-primary-foreground" onClick={() => void session.signInAgain().catch((e: Error) => window.alert(e.message))}>
+            Zaloguj
+          </button>
+        </div>
+      )}
+
       {open && view.kind === "app" && (
         <MicrosoftAccountPanel
           session={session}
@@ -160,8 +202,11 @@ export function BosShell() {
           installed={installed}
           onUpdate={update}
           onBack={() => void back()}
+          onLockNow={lock.lockNow}
         />
       )}
     </div>
+    {lock.locked && <LockScreen accountName={accountName} onUnlock={lock.unlock} onForgot={session.resetLockViaMicrosoft} onWipeLocal={wipeLocal} />}
+    </>
   );
 }

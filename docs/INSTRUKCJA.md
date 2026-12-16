@@ -197,3 +197,13 @@ To trzy osobne moduły w dziale Finance, każdy z własnym uprawnieniem. Faktury
 
 ## Płynne przejścia
 Przy przejściu do innego modułu stary ekran łagodnie przenika w nowy (ok. 0,3 s), zamiast przebudowywać się na oczach. Lewe menu zachowuje swoje przewinięcie. Jeśli w systemie włączono „ogranicz ruch”, zostaje tylko krótkie przenikanie bez przesuwania.
+
+## Proste logowanie i dostęp
+- **Zaproszenie pracownika.** W panelu konta (Organizacja) wpisz e-mail pracownika, dotknij „Udostępnij zaproszenie” (wiadomość z linkiem) albo „Pokaż kod QR”. Pracownik otwiera link, widzi jeden duży przycisk „Zaloguj firmowym adresem” i po zalogowaniu trafia do firmy. Folder firmy w OneDrive lub SharePoint nadal musisz mu udostępnić.
+- **iPhone po instalacji aplikacji.** Zainstalowana aplikacja nie widzi linku otwartego w Safari. Na ekranie startowym dotknij „Skopiuj zaproszenie” i wklej je w aplikacji przez „Mam zaproszenie do firmy”.
+- **Zgoda administratora (dla informatyka).** W panelu firmy rozwiń „Dla informatyka: jednorazowa zgoda administratora”, wyślij gotową wiadomość. Po jednym zatwierdzeniu pracownicy nie zobaczą komunikatu „Potrzebna zgoda administratora”. Adres główny aplikacji musi być zarejestrowany jako adres przekierowania (SPA) w rejestracji aplikacji w Entra ID, zob. `docs/microsoft-setup.md`.
+- **Blokada PIN-em.** W panelu konta › „Blokada aplikacji (PIN)” ustaw PIN 4–8 cyfr i czas autoblokady, opcjonalnie odcisk palca lub twarz. PIN tylko zasłania ekran, nie szyfruje danych. Po 5 błędach aplikacja wprowadza coraz dłuższe przerwy. Zapomniany PIN usuwasz po ponownym logowaniu hasłem Microsoft.
+- **„Pamiętaj mnie na tym telefonie”.** Aplikacja otwiera się od razu online, bez pytania „online czy lokalnie”. Włącz razem z PIN-em. Logowanie Microsoft wygasa po ok. 24 godzinach; wtedy pokaże się baner „Zaloguj”, a do tego czasu aplikacja działa na danych zapisanych na telefonie.
+- **Instalacja w 3 krokach.** Ekran instalacji pokazuje trzy duże kroki dla iPhone’a, Androida i komputera.
+- **Tryb prosty (dla pracownika słabo ogarniającego telefon).** Na pulpicie są trzy duże przyciski: Rozpocznij / Zakończ pracę, Moje zadania i Dodaj zdjęcie. Urlop, usterki, materiały i raport dnia są pod „Więcej opcji”. „Pełna aplikacja” wyłącza tryb prosty.
+

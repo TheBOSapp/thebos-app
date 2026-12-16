@@ -167,19 +167,46 @@ export function normalizeServerUrl(value: string): string {
   return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
 }
 
-export function encodeOrganizationInvite(organization: Organization): string {
+/** Extra data an invitation may carry: the e-mail the person is expected to sign in with and who invited them. */
+export interface InviteMeta {
+  hint?: string | undefined;
+  by?: string | undefined;
+}
+
+const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,120}\.[^\s@<>"']{2,24}$/;
+
+export function cleanEmail(value: string | undefined): string {
+  const email = (value ?? "").trim().toLowerCase();
+  return EMAIL.test(email) ? email : "";
+}
+
+export function encodeOrganizationInvite(organization: Organization, meta: InviteMeta = {}): string {
   const { role: _role, ...shared } = organization;
-  return textToBase64Url(JSON.stringify({ version: 1, organization: shared }));
+  const extra: Record<string, string> = {};
+  const hint = cleanEmail(meta.hint);
+  if (hint) extra["hint"] = hint;
+  // eslint-disable-next-line no-control-regex
+  const by = (meta.by ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 80);
+  if (by) extra["by"] = by;
+  return textToBase64Url(JSON.stringify({ version: 1, organization: shared, ...extra }));
+}
+
+export interface ParsedInvite {
+  organization: Organization;
+  /** The e-mail the invitation was written for, or "". */
+  hint: string;
+  /** Who sent it, or "". */
+  by: string;
 }
 
 /** Accepts the bare code or the whole invitation link. The joining person is always a member. */
-export function decodeOrganizationInvite(input: string): Organization {
+export function readInvite(input: string): ParsedInvite {
   try {
     let token = input.trim();
     const marker = token.indexOf("#invite=");
     if (marker >= 0) token = decodeURIComponent(token.slice(marker + "#invite=".length));
     token = token.replace(/\s+/g, "");
-    const parsed = JSON.parse(base64UrlToText(token)) as { version?: number; organization?: Record<string, unknown> };
+    const parsed = JSON.parse(base64UrlToText(token)) as { version?: number; organization?: Record<string, unknown>; hint?: unknown; by?: unknown };
     const raw = parsed.organization;
     if (parsed.version !== 1 || !raw) throw new Error("invalid");
     const organization = { ...raw, role: "member" } as unknown as Organization;
@@ -191,10 +218,16 @@ export function decodeOrganizationInvite(input: string): Organization {
       out.folderId = organization.folderId!;
       if (isText(organization.siteId)) out.siteId = organization.siteId;
     }
-    return out;
+    // eslint-disable-next-line no-control-regex
+    const by = typeof parsed.by === "string" ? parsed.by.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 80) : "";
+    return { organization: out, hint: cleanEmail(typeof parsed.hint === "string" ? parsed.hint : ""), by };
   } catch {
     throw new Error("Kod firmy jest nieprawidłowy lub uszkodzony.");
   }
+}
+
+export function decodeOrganizationInvite(input: string): Organization {
+  return readInvite(input).organization;
 }
 
 export function appUrl(): string {
@@ -219,6 +252,13 @@ export function captureInvite(): string {
   } catch {
     return "";
   }
+}
+
+/** Pasted text (the whole link or just the code) becomes the pending invitation. Throws a readable message when it is not one. */
+export function rememberInvite(text: string): ParsedInvite {
+  const parsed = readInvite(text);
+  localStorage.setItem(INVITE_KEY, text.trim());
+  return parsed;
 }
 
 export function clearInvite(): void {

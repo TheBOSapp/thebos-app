@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { listBusinesses, readDocs } from "@/lib/bosData";
 import {
+  cleanEmail,
   decodeOrganizationInvite,
   encodeOrganizationInvite,
   normalizeServerUrl,
@@ -23,7 +24,10 @@ import {
   verifyCompanyAccess,
   type DriveItem,
 } from "@/lib/cloudStore";
+import { adminConsentUrl, consentMessage } from "@/lib/consent";
 import { SignInRequiredError } from "@/lib/microsoft";
+import { loadQr } from "@/lib/qrSvg";
+import { copyText, shareText } from "@/lib/share";
 import type { CloudSession } from "@/lib/useCloudSession";
 
 const input = "w-full min-h-11 rounded-xl border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -200,9 +204,10 @@ export function OrganizationManager({ session }: { session: CloudSession }) {
               {o.role === "owner" && (
                 <button className={`${secondary} mt-2 w-full`} onClick={() => setInvite(invite === o.id ? "" : o.id)}>Kod i link zaproszenia</button>
               )}
-              {invite === o.id && <InviteBox organization={o} />}
+              {invite === o.id && <InviteBox organization={o} by={account.name || account.username || ""} />}
             </div>
           ))}
+          {profile.organizations.some((o) => o.role === "owner") && <ConsentBox company={profile.organizations.find((o) => o.role === "owner")?.name ?? ""} />}
           <div className="grid grid-cols-2 gap-2">
             <button className={primary} onClick={() => setSection("create")}>Utwórz firmę</button>
             <button className={secondary} onClick={() => setSection("join")}>Dołącz do firmy</button>
@@ -358,25 +363,134 @@ function ConfidentialBox({ session, busy, run }: { session: CloudSession; busy: 
   );
 }
 
-function InviteBox({ organization }: { organization: Organization }) {
-  const [copied, setCopied] = useState("");
-  const token = encodeOrganizationInvite(organization);
-  const link = organizationInviteLink(token);
-  const copy = (what: string, value: string) =>
-    navigator.clipboard.writeText(value).then(
-      () => setCopied(`Skopiowano ${what}.`),
-      () => setCopied("Nie udało się skopiować — zaznacz tekst ręcznie."),
-    );
+function QrView({ text }: { text: string }) {
+  const [svg, setSvg] = useState("");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setSvg("");
+    void loadQr().then((make) => {
+      if (!alive) return;
+      if (!make) return setFailed(true);
+      try {
+        setSvg(make(text, 320));
+      } catch {
+        setFailed(true);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [text]);
+  if (failed) return <p className="text-xs text-muted-foreground">Nie udało się narysować kodu QR. Użyj przycisku „Udostępnij”.</p>;
+  if (!svg) return <p className="text-xs text-muted-foreground">Rysuję kod QR…</p>;
   return (
-    <div className="mt-3 space-y-2 rounded-md bg-muted p-2">
-      <p className="text-xs">Przekaż pracownikowi kod albo link. Sam kod nie daje dostępu do plików — nadajesz go osobno w Microsoft 365.</p>
-      <textarea readOnly className="min-h-20 w-full rounded-md border bg-background p-2 text-xs" value={token} aria-label="Kod zaproszenia" onFocus={(e) => e.target.select()} />
-      <input readOnly className="w-full rounded-md border bg-background p-2 text-xs" value={link} aria-label="Link zaproszenia" onFocus={(e) => e.target.select()} />
-      <div className="flex gap-2">
-        <button className={secondary} onClick={() => void copy("kod", token)}>Kopiuj kod</button>
-        <button className={secondary} onClick={() => void copy("link", link)}>Kopiuj link</button>
+    <div
+      role="img"
+      aria-label="Kod QR zaproszenia"
+      className="mx-auto w-fit max-w-full rounded-xl bg-white p-2 [&>svg]:h-auto [&>svg]:max-w-full"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
+}
+
+export function inviteMessage(company: string, link: string, email: string, by: string): string {
+  return [
+    `Cześć! ${by ? `${by} zaprasza` : "Zapraszam"} Cię do firmy „${company}” w aplikacji The BOS.`,
+    "",
+    "1. Otwórz ten link na telefonie:",
+    link,
+    "2. Zainstaluj aplikację (na ekranie są 3 proste kroki).",
+    `3. Zaloguj się ${email ? `adresem ${email}` : "swoim adresem firmowym"} i stuknij „Dołącz do firmy”.`,
+    "",
+    "Gdyby coś nie działało, napisz.",
+  ].join("\n");
+}
+
+export function InviteBox({ organization, by }: { organization: Organization; by: string }) {
+  const [email, setEmail] = useState("");
+  const [qr, setQr] = useState(false);
+  const [note, setNote] = useState("");
+  const hint = cleanEmail(email);
+  const token = encodeOrganizationInvite(organization, { hint, by });
+  const link = organizationInviteLink(token);
+  const message = inviteMessage(organization.name, link, hint, by);
+  const mail = `mailto:${hint}?subject=${encodeURIComponent(`Zaproszenie do firmy ${organization.name} w The BOS`)}&body=${encodeURIComponent(message)}`;
+  const say = (text: string) => setNote(text);
+  return (
+    <div className="mt-3 space-y-3 rounded-xl bg-muted p-3">
+      <label className="block text-xs">
+        E-mail pracownika (zalecane)
+        <input
+          className={`${input} mt-1`}
+          type="email"
+          inputMode="email"
+          autoComplete="off"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="anna@twojafirma.pl"
+        />
+        <span className="mt-1 block text-muted-foreground">
+          {email && !hint ? "To nie wygląda na poprawny adres." : "Pracownik zobaczy ten adres już wpisany przy logowaniu."}
+        </span>
+      </label>
+      <button
+        className={`${primary} w-full`}
+        onClick={() => void shareText(`Zaproszenie do firmy ${organization.name}`, message).then((r) => say(r === "copied" ? "Skopiowano wiadomość z linkiem. Wklej ją w SMS-ie, komunikatorze lub mailu." : r === "failed" ? "Nie udało się skopiować. Zaznacz link poniżej ręcznie." : ""))}
+      >
+        Udostępnij zaproszenie
+      </button>
+      <div className="grid grid-cols-2 gap-2">
+        <button className={secondary} onClick={() => void copyText(link).then((ok) => say(ok ? "Skopiowano link." : "Nie udało się skopiować — zaznacz tekst ręcznie."))}>Kopiuj link</button>
+        <button className={secondary} onClick={() => setQr((v) => !v)} aria-expanded={qr}>{qr ? "Ukryj kod QR" : "Pokaż kod QR"}</button>
       </div>
-      {copied && <p className="text-xs">{copied}</p>}
+      {hint && (
+        <a className={`${secondary} flex w-full items-center justify-center`} href={mail}>
+          Napisz e-mail do {hint}
+        </a>
+      )}
+      {qr && (
+        <div className="space-y-1">
+          <QrView text={link} />
+          <p className="text-center text-xs text-muted-foreground">Pracownik skanuje go aparatem telefonu. Kod jest gęsty, więc pokaż go na dużym ekranie.</p>
+        </div>
+      )}
+      <p className="rounded-lg border border-amber-500/60 p-2 text-xs">
+        Pamiętaj: udostępnij też folder firmy w OneDrive/SharePoint temu adresowi (z prawem edycji). Samo zaproszenie nie daje dostępu do plików.
+      </p>
+      <details className="text-xs">
+        <summary className="min-h-11 cursor-pointer py-3">Sam kod (gdyby link nie działał)</summary>
+        <textarea readOnly className="min-h-20 w-full rounded-md border bg-background p-2 text-xs" value={token} aria-label="Kod zaproszenia" onFocus={(e) => e.target.select()} />
+        <button className={`${secondary} mt-2 w-full`} onClick={() => void copyText(token).then((ok) => say(ok ? "Skopiowano kod." : "Nie udało się skopiować — zaznacz tekst ręcznie."))}>Kopiuj kod</button>
+      </details>
+      {note && <p role="status" className="text-xs">{note}</p>}
     </div>
+  );
+}
+
+/** For the owner: one link the company's IT person opens once, so employees never meet "administrator approval required". */
+export function ConsentBox({ company }: { company: string }) {
+  const links = { onedrive: adminConsentUrl(), sharepoint: adminConsentUrl({ sharePoint: true }) };
+  const [note, setNote] = useState("");
+  if (!links.onedrive) return null;
+  const text = consentMessage(links, company);
+  return (
+    <details className="rounded-2xl border bg-card p-3 text-sm shadow-sm">
+      <summary className="min-h-11 cursor-pointer py-3 font-medium">Dla informatyka: jednorazowa zgoda administratora</summary>
+      <p className="text-xs text-muted-foreground">
+        Gdy w firmie pracownicy widzą „Potrzebna zgoda administratora”, wyślij informatykowi tę wiadomość. Po jego zatwierdzeniu (raz dla całej firmy) nikt już o to nie zapyta.
+      </p>
+      <button
+        className={`${primary} mt-2 w-full`}
+        onClick={() => void shareText("Zgoda dla aplikacji The BOS", text).then((r) => setNote(r === "copied" ? "Skopiowano wiadomość dla informatyka." : r === "failed" ? "Nie udało się skopiować. Skopiuj linki poniżej." : ""))}
+      >
+        Wyślij wiadomość do informatyka
+      </button>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <button className={secondary} onClick={() => void copyText(links.onedrive).then((ok) => setNote(ok ? "Skopiowano link (OneDrive)." : "Nie udało się skopiować."))}>Kopiuj link: OneDrive</button>
+        <button className={secondary} onClick={() => void copyText(links.sharepoint).then((ok) => setNote(ok ? "Skopiowano link (SharePoint)." : "Nie udało się skopiować."))}>Kopiuj link: SharePoint</button>
+      </div>
+      {note && <p role="status" className="mt-2 text-xs">{note}</p>}
+    </details>
   );
 }

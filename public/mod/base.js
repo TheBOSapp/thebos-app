@@ -66,7 +66,7 @@ window.bosK = (function () {
     '.bos-x{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bos-x .btn{min-height:52px;white-space:normal}',
     'body.bos-simple #side{display:none!important}',
     'body.bos-simple .app{grid-template-columns:minmax(0,1fr)!important}',
-    'body.bos-simple.bos-dash #view>*:not(#bosToday):not(#bosXs):not(#bosOut){display:none!important}',
+    'body.bos-simple.bos-dash #view>*:not(#bosToday):not(#bosXs):not(#bosOut):not(#bosBig){display:none!important}',
     'body.bos-simple .bos-today .bos-big,body.bos-simple .bos-x .btn{min-height:92px;font-size:18px}',
     '#bosOut{position:static;display:inline-flex;align-items:center;margin:0 0 12px;min-height:40px;padding:0 14px}',
     '#bosBack{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;min-height:52px;padding:0 22px;box-shadow:0 4px 16px #0005}',

@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 
-function Screen({ children }: { children: ReactNode }) {
+export function Screen({ children }: { children: ReactNode }) {
   return (
     <main className="fixed inset-0 overflow-y-auto bg-muted/40 text-foreground">
       <div className="mx-auto flex min-h-full max-w-md flex-col items-center justify-center px-4 py-10">
@@ -20,14 +20,14 @@ export function Spinner() {
   return <span aria-hidden className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent align-[-2px]" />;
 }
 
-const focus = "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-const press = "transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
-const primary = `w-full min-h-12 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:opacity-50 ${focus} ${press}`;
-const secondary = `w-full min-h-12 rounded-xl border bg-background px-4 py-3 font-semibold text-foreground hover:bg-muted disabled:opacity-50 ${focus} ${press}`;
-const link = `min-h-11 rounded-lg px-3 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground ${focus}`;
-const alert = "w-full rounded-xl border bg-muted p-3 text-left text-sm";
+export const focus = "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+export const press = "transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+export const primary = `w-full min-h-12 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:opacity-50 ${focus} ${press}`;
+export const secondary = `w-full min-h-12 rounded-xl border bg-background px-4 py-3 font-semibold text-foreground hover:bg-muted disabled:opacity-50 ${focus} ${press}`;
+export const link = `min-h-11 rounded-lg px-3 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground ${focus}`;
+export const alert = "w-full rounded-xl border bg-muted p-3 text-left text-sm";
 
-function useAction() {
+export function useAction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function run(action: () => Promise<unknown>) {
@@ -65,7 +65,7 @@ export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLo
 }
 
 /** Shown every time the app is opened: work online with the account, or only on this device. */
-export function ChooseModeScreen(props: { accountName: string; onOnline: () => Promise<void>; onLocal: () => unknown; invited: boolean }) {
+export function ChooseModeScreen(props: { accountName: string; onOnline: () => Promise<void>; onLocal: () => unknown; invited: boolean; extra?: ReactNode }) {
   const { busy, error, run } = useAction();
   return (
     <Screen>
@@ -82,6 +82,7 @@ export function ChooseModeScreen(props: { accountName: string; onOnline: () => P
         Lokalnie na tym urządzeniu
       </button>
       <p className="-mt-3 text-xs text-muted-foreground">Bez konta i bez synchronizacji. Dane zostają w tej przeglądarce.</p>
+      {props.extra}
       {error && <p role="alert" className={alert}>{error}</p>}
     </Screen>
   );
