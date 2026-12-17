@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { GuideButton } from "@/components/SetupGuide";
 
 export function Screen({ children }: { children: ReactNode }) {
   return (
@@ -58,6 +59,7 @@ export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLo
       </button>
       <button className={link} onClick={() => void props.onLocal()}>Używaj lokalnie bez konta</button>
       <p className="text-xs text-muted-foreground">Tryb lokalny nie synchronizuje danych i nie obsługuje wspólnych firm.</p>
+      <GuideButton initial="konto">Pierwszy raz? Instrukcja krok po kroku</GuideButton>
       {props.onBack && <button className={link} onClick={props.onBack}>‹ Cofnij</button>}
       {(error || props.error) && <p role="alert" className={alert}>{error || props.error}</p>}
     </Screen>
@@ -83,6 +85,7 @@ export function ChooseModeScreen(props: { accountName: string; onOnline: () => P
       </button>
       <p className="-mt-3 text-xs text-muted-foreground">Bez konta i bez synchronizacji. Dane zostają w tej przeglądarce.</p>
       {props.extra}
+      <GuideButton initial="logowanie">Instrukcja krok po kroku</GuideButton>
       {error && <p role="alert" className={alert}>{error}</p>}
     </Screen>
   );

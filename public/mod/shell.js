@@ -4,14 +4,24 @@
   var embedded = false; try { embedded = window.parent !== window; } catch (e) {}
   var parentUpd = function () { try { return window.parent.__bosUpdate || null; } catch (e) { return null; } };
 
-  if (embedded && typeof startScreen === 'function') {
-    var os = startScreen;
-    startScreen = function () {
-      os.apply(this, arguments);
-      var st = K.el('start'); if (!st || K.el('bosBackCh')) return;
+  if (embedded) {
+    /* „Cofnij do wyboru: online / lokalnie” ma być widoczne na każdym ekranie startowym (Demo, Stwórz konto, Zaloguj się,
+       lista firm), także po „Wstecz”, które przebudowuje ekran bez wywołania startScreen(). Dlatego pilnuje go obserwator
+       samego #start (tylko jego dzieci i klasa „off”, bez poddrzewa). */
+    var addBack = function () {
+      var st = K.el('start');
+      if (!st || st.classList.contains('off') || K.el('bosBackCh')) return;
+      if (st.querySelector('#bn')) return; /* formularz „Nowy biznes” ma własne „Wstecz” */
       st.insertAdjacentHTML('beforeend', '<button type="button" class="btn g" id="bosBackCh" style="margin-top:18px">‹ Cofnij do wyboru: online / lokalnie</button>');
       K.el('bosBackCh').onclick = function () { window.parent.postMessage({ type: 'bos-back' }, location.origin); };
     };
+    var stEl = K.el('start');
+    if (stEl) new MutationObserver(addBack).observe(stEl, { childList: true, attributes: true, attributeFilter: ['class'] });
+    if (typeof startScreen === 'function') {
+      var os = startScreen;
+      startScreen = function () { var r = os.apply(this, arguments); addBack(); return r; };
+    }
+    addBack();
   }
 
   if (embedded) {

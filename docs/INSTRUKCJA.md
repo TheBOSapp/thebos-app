@@ -214,3 +214,15 @@ Przy przejściu do innego modułu stary ekran łagodnie przenika w nowy (ok. 0,3
 - **Konto aplikacji powiązane z Microsoft.** Aplikacja ma własne konta lokalne (lista organizacji należy do konta). Po założeniu firmy lub dołączeniu z tytułem powstaje takie konto z Twoim adresem Microsoft (bez hasła, nie da się go użyć do logowania ręcznego). Przy następnych wejściach, gdy jesteś zalogowany w Microsoft, aplikacja sama wchodzi na to konto i otwiera ostatnią firmę.
 - **Co dalej z folderem.** Folder firmy (OneDrive, SharePoint) udostępniasz pracownikom sam; aplikacja niczego nie wysyła automatycznie.
 
+
+## Przycisk „Cofnij do wyboru” na ekranie startowym
+„‹ Cofnij do wyboru: online / lokalnie” jest widoczny na każdym ekranie startu aplikacji: na wyborze Demo / Stwórz konto / Zaloguj się, po „Wróć” z Dema, w „Stwórz konto”, „Zaloguj się” i na liście firm. Nie ma go tylko w formularzu „Nowy biznes”, który ma własne „Wstecz”.
+
+## Powiadomienia w Demo i w prawdziwej firmie
+Dzwonek, liczniki w menu i powiadomienia systemowe dotyczą wyłącznie prawdziwej firmy. W Demo na początku jest pusto: w oknie dzwonka dotknij **Pokaż przykładowe powiadomienia**, jeśli chcesz je przetestować. Przykłady widać do wyjścia z Dema.
+
+## Liczba powiadomień przy ikonie (jak w komunikatorach)
+Zainstaluj aplikację na ekranie telefonu, otwórz dzwonek i dotknij **Włącz**. **iPhone** (iOS 16.4 i nowszy) pokazuje liczbę przy ikonie po instalacji i zgodzie na powiadomienia. **Android** nie pokazuje liczby, tylko kropkę. Aplikacja nie ma serwera, więc liczba odświeża się, gdy jest otwarta lub działa w tle. W Demo liczby nie ma.
+
+## Instrukcja krok po kroku (OneDrive, SharePoint, serwer)
+Dla osób, które słabo znają komputer: **Instrukcja krok po kroku** w kreatorze firmy, na ekranie instalacji, na ekranie logowania i w panelu konta. Obejmuje: konto Microsoft, instalację na iPhonie, Androidzie i komputerze, pierwsze logowanie, OneDrive (zakładanie firmy, udostępnianie folderu, dołączanie), zaproszenie linkiem i kodem QR, dane poufne, SharePoint, serwer firmowy (z gotową wiadomością do informatyka), dysk sieciowy, zgodę administratora i listę najczęstszych kłopotów. Ta sama treść jest w pliku `docs/PODLACZENIE-KROK-PO-KROKU.md`. Kroki w Microsoft, Apple i Google opisano według ich dokumentacji, nazwy przycisków mogą się nieco różnić.

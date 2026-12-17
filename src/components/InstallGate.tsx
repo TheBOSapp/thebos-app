@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { captureInvite, readInvite } from "@/lib/cloudCore";
 import { setupPwa } from "@/lib/pwa";
+import { GuideButton } from "@/components/SetupGuide";
 
 // Used by the GitHub Pages build only: in a normal browser tab it shows the install screen,
 // the app itself opens only when started from the installed icon.
@@ -202,6 +203,7 @@ function InstallScreen() {
               </button>
             )}
             <p className="text-xs text-muted-foreground">Już zainstalowana? Uruchom ją z ikony The BOS.</p>
+            <GuideButton initial="instalacja">Instrukcja krok po kroku, dla początkujących</GuideButton>
           </>
         )}
       </div>

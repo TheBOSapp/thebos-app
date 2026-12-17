@@ -52,11 +52,27 @@
   function alerts() {
     try { return v15alerts(false); } catch (e) { return []; }
   }
+  /* Liczba przy ikonie zainstalowanej aplikacji. Tylko dla prawdziwej firmy: demo jej nie dotyka (przykładowe alerty nie mogą
+     trafić na ikonę), a ekran startowy bez wczytanej firmy zostawia ostatnią wartość zamiast zerować. */
+  var lastBadge = -1;
   function badge() {
     try {
+      if (!navigator.setAppBadge || typeof S === 'undefined' || !S.biz || S.mode === 'demo' || S.setup) return;
       var n = alerts().length;
-      if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n).catch(function () { }); else navigator.clearAppBadge().catch(function () { }); }
+      if (n === lastBadge) return;
+      lastBadge = n;
+      if (n) navigator.setAppBadge(n).catch(function () { lastBadge = -1; }); else navigator.clearAppBadge().catch(function () { lastBadge = -1; });
     } catch (e) { }
+  }
+  /* co faktycznie zobaczy użytkownik przy ikonie (iPhone: liczba po zgodzie na powiadomienia; Android: tylko kropka) */
+  function iconNote() {
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), droid = /Android/.test(ua);
+    var inst = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (droid) return 'Android nie pokazuje liczby przy ikonie aplikacji internetowej, tylko kropkę, gdy przyjdzie powiadomienie. Liczba jest widoczna w dzwonku.';
+    if (!navigator.setAppBadge) return 'Ta przeglądarka nie pokazuje liczby przy ikonie aplikacji. Liczba jest widoczna w dzwonku.';
+    if (!inst) return 'Liczba przy ikonie pojawi się po zainstalowaniu aplikacji na ekranie głównym.';
+    if (ios && perm() !== 'granted') return 'Na iPhonie liczba przy ikonie pojawi się dopiero po zgodzie na powiadomienia (przycisk powyżej).';
+    return 'Liczba przy ikonie aplikacji: ' + (lastBadge > 0 ? lastBadge : 'brak nowych') + '. Odświeża się, gdy aplikacja jest otwarta lub działa w tle.';
   }
 
   function tick(force) {
@@ -94,6 +110,7 @@
       var A = alerts(), m = sent(), key = who() + '|' + today(); A.forEach(function (a) { m[key + '|' + a.k] = today(); }); saveSent(m);
       show('Powiadomienia włączone', A.length ? 'Masz ' + A.length + ' aktywnych powiadomień. Nowe pojawią się tutaj.' : 'Nowe terminy i alerty pojawią się tutaj.', 'bos-on', '');
       try { K.audit('Zmiana', 'Włączono powiadomienia systemowe', 'to urządzenie'); } catch (e) { }
+      lastBadge = -1; badge();
       cb('granted');
     };
     try {
@@ -114,7 +131,8 @@
       '<label class="chk" data-keep><input type="checkbox" id="ntQ"' + (c.quiet ? ' checked' : '') + '> Nie w nocy (22:00 do 7:00)</label>' +
       '<div class="row" style="margin:0"><button class="btn g sm" id="ntTest" type="button">Wyślij próbne</button><button class="btn g sm" id="ntOff" type="button">Wyłącz</button></div>' +
       '<span style="color:var(--mut);font-size:12px">Każdy alert przychodzi raz dziennie. Gdy aplikacja jest zamknięta, powiadomienia nie przyjdą.</span></div>';
-    return '<div id="ntRow" data-keep style="margin:14px 0 0">' + h + '</div>';
+    var note = p === 'unsupported' ? '' : '<div data-keep style="color:var(--mut);font-size:12px;margin:6px 2px 0">' + iconNote() + '</div>';
+    return '<div id="ntRow" data-keep style="margin:14px 0 0">' + h + note + '</div>';
   }
   function wire() {
     var q = function (s) { return document.querySelector(s); };

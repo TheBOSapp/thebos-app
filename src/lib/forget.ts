@@ -9,6 +9,13 @@ const isMicrosoftKey = (key: string) => key.startsWith("msal.") || key.includes(
 /** Removes company data and remembered account data. Microsoft's own sign-in cache is kept when `keepMicrosoft` (logout clears it itself). */
 export function wipeStorage(storage: Storage, keepMicrosoft: boolean): number {
   let removed = 0;
+  // the number on the app icon would otherwise keep describing a company that is no longer on this device
+  try {
+    const nav = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { clearAppBadge?: () => Promise<void> });
+    void nav?.clearAppBadge?.().catch(() => undefined);
+  } catch {
+    /* no badge support */
+  }
   for (const key of storageKeys(storage)) {
     if (isMicrosoftKey(key) ? keepMicrosoft : !(isWorkspaceKey(key) || isAppKey(key))) continue;
     storage.removeItem(key);

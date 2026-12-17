@@ -37,6 +37,8 @@ import { SignInRequiredError } from "@/lib/microsoft";
 import type { CloudSession, WizardMode } from "@/lib/useCloudSession";
 import { alert, focus, link, press, primary, secondary, Screen, Spinner } from "@/components/MicrosoftAuthScreens";
 import { TitlePicker } from "@/components/TitlePicker";
+import { GuideButton } from "@/components/SetupGuide";
+import { guideForPlace } from "@/lib/setupGuide";
 
 const input = `w-full min-h-12 rounded-xl border bg-background px-3 py-2 text-base ${focus}`;
 const card = `w-full rounded-2xl border bg-card p-4 text-left shadow-sm ${focus} ${press}`;
@@ -104,6 +106,7 @@ export function CompanyWizard({ session, mode, onClose }: { session: CloudSessio
           <span className="mt-1 block text-sm text-muted-foreground">Firma już działa. Mam zaproszenie albo dostęp do jej folderu.</span>
         </button>
         <button className={link} onClick={session.declineWizard}>Na razie pracuję sam, na koncie osobistym</button>
+        <GuideButton initial="wybor">Nie wiem, co wybrać: instrukcja krok po kroku</GuideButton>
       </Screen>
     );
   }
@@ -231,6 +234,7 @@ function PlaceStep({ session, intent, onPlace, onClose }: { session: CloudSessio
       back={onClose}
       backLabel="Wstecz"
     >
+      <GuideButton initial={joining && way === "invite" ? "onedrive-dolaczam" : guideForPlace(kind, joining)}>Nie wiem, jak to zrobić: instrukcja krok po kroku</GuideButton>
       {joining && (
         <div role="tablist" aria-label="Sposób dołączenia" className="flex w-full gap-1 rounded-xl border bg-muted p-1">
           {([["invite", "Mam zaproszenie"], ["place", "Połącz miejsce danych"]] as const).map(([id, text]) => (

@@ -172,7 +172,7 @@ export function MicrosoftAccountPanel(props: {
       <LockSettings signedIn={!!account} onLockNow={() => { props.onClose(); props.onLockNow?.(); }} />
 
       <section className="mt-4 space-y-2 border-t pt-4 text-sm">
-        <button className={secondary} onClick={() => setGuide(true)}>Poradnik: firma i pracownicy</button>
+        <button className={secondary} onClick={() => setGuide(true)}>Instrukcja krok po kroku</button>
         {guide && <SetupGuide onClose={() => setGuide(false)} />}
         {props.onUpdate ? (
           <button onClick={props.onUpdate} className={primary}>Zainstaluj aktualizację</button>
