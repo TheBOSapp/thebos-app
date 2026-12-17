@@ -7,16 +7,20 @@ import {
   captureInvite,
   clearInvite,
   decodeOrganizationInvite,
+  cleanTitle,
   isTrusted,
   LOCAL_WORKSPACE_ID,
+  newCompanyHandoff,
   newDevice,
+  type Organization,
   organizationWorkspace,
   personalWorkspace,
+  rememberHandoff,
   type TrustedDevice,
   type UserProfile,
   type Workspace,
 } from "@/lib/cloudCore";
-import { confidentialStore, createConfidentialFolder, deleteAppData, openProfile, pairNewDevice, recordFileName, recordStore, updateProfile, verifyCompanyAccess } from "@/lib/cloudStore";
+import { confidentialStore, createConfidentialFolder, deleteAppData, openProfile, pairNewDevice, recordFileName, recordStore, updateProfile, verifyCompanyAccess, writeCompanyMarker } from "@/lib/cloudStore";
 import { isConsentError } from "@/lib/consent";
 import { removeLock } from "@/lib/appLock";
 import { createBlobs } from "@/lib/blobs";
@@ -71,6 +75,10 @@ export function setAutoOnline(on: boolean): void {
     /* ignored */
   }
 }
+/** "I work alone for now": the first-run question about a company is not asked again for this account. */
+const noWizardKey = (account: AccountInfo) => `__bos_nowiz:${account.homeAccountId}`;
+const markerKey = (organization: Organization) => `__bos_marker:${organization.id}`;
+export type WizardMode = "start" | "create" | "join";
 const profileKey = (account: AccountInfo) => `__bos_profile:${account.homeAccountId}`;
 const activeKey = (account: AccountInfo) => `__bos_active:${account.homeAccountId}`;
 const settingsKey = (account: AccountInfo) => `__bos_settings:${account.homeAccountId}`;
@@ -146,6 +154,7 @@ export function useCloudSession() {
   const [incoming, setIncoming] = useState(0);
   const [invite, setInvite] = useState("");
   const [confidential, setConfidential] = useState<ConfidentialState | null>(null);
+  const [wizard, setWizard] = useState<WizardMode | null>(null);
 
   const frame = useRef<HTMLIFrameElement>(null);
   const accountRef = useRef<AccountInfo | null>(null);
@@ -280,6 +289,7 @@ export function useCloudSession() {
     if (who) {
       localStorage.setItem(activeKey(who), ws.organization?.id ?? "");
       await synchronise(who, ws).catch(report);
+      void backfillMarker(who, ws.organization);
     } else {
       setPending(0);
       setStatus("local");
@@ -288,6 +298,17 @@ export function useCloudSession() {
     hide((await confidentialState(vault(), ws.id)) ?? null);
     setView({ kind: "app" });
     setMounted(true);
+  };
+
+  /** Companies made before the marker existed get one the next time the owner opens them (once per device). */
+  const backfillMarker = async (who: AccountInfo, organization: Organization | null) => {
+    if (!organization || organization.role !== "owner" || organization.mode === "server" || !navigator.onLine) return;
+    try {
+      if (localStorage.getItem(markerKey(organization))) return;
+      if (await writeCompanyMarker(who, organization)) localStorage.setItem(markerKey(organization), "1");
+    } catch {
+      /* ignored: the marker only makes joining by folder easier */
+    }
   };
 
   /** This device lost its approval: hide the account's data and ask for a code again. */
@@ -307,6 +328,15 @@ export function useCloudSession() {
     if (settings) void updateProfile(who, (p) => ({ ...p, settings })).catch(console.warn);
     const wanted = next.organizations.find((o) => o.id === localStorage.getItem(activeKey(who)));
     await show(who, wanted ? organizationWorkspace(who.homeAccountId, wanted) : personalWorkspace(who.homeAccountId));
+    // First time with no company at all: the first question is about the company and where its data lives.
+    try {
+      if (!next.organizations.length && !captureInvite() && !localStorage.getItem(noWizardKey(who)) && sessionStorage.getItem("__bos_wiz") !== "1") {
+        sessionStorage.setItem("__bos_wiz", "1"); // once per opening of the app
+        setWizard("start");
+      }
+    } catch {
+      /* ignored */
+    }
   };
 
   const openAccount = async (who: AccountInfo) => {
@@ -483,6 +513,30 @@ export function useCloudSession() {
     };
   }, []);
 
+  const joinOrganization = async (organization: Organization, title = ""): Promise<string> => {
+    const who = accountRef.current;
+    if (!who) throw new Error("Najpierw zaloguj się kontem firmowym.");
+    if (!navigator.onLine) throw new Error("Dołączenie wymaga internetu.");
+    const mine: Organization = { ...organization, role: "member", ...(cleanTitle(title) ? { title: cleanTitle(title) } : {}) };
+    const known = (profile ?? cachedProfile(who))?.organizations.some((o) => o.id === mine.id);
+    if (!known) {
+      await verifyCompanyAccess(who, mine);
+      const trusted = await exclusive(async () => {
+        const next = await updateProfile(who, (p) => ({ ...p, organizations: [...p.organizations.filter((o) => o.id !== mine.id), mine] }));
+        if (!isTrusted(next, deviceId())) {
+          await lock(who);
+          return false;
+        }
+        remember(who, next);
+        return true;
+      });
+      if (!trusted) throw new Error("To urządzenie wymaga najpierw kodu zatwierdzenia.");
+    }
+    rememberHandoff(newCompanyHandoff("join", mine.title ?? "", { name: who.name, email: who.username, company: mine.name }));
+    await exclusive(() => show(who, organizationWorkspace(who.homeAccountId, mine)));
+    return mine.name;
+  };
+
   return {
     configured: !!MICROSOFT_CLIENT_ID,
     view, account, profile, workspace, mounted, status, problem, scopes, pending, incoming, invite, frame,
@@ -597,28 +651,23 @@ export function useCloudSession() {
         if (!isTrusted(next, deviceId())) return lock(who);
         remember(who, next);
       }),
-    /** Joins the company of an invitation and opens it. Throws a readable message when the folder is not shared yet. */
-    joinInvite: async (code: string): Promise<string> => {
+    /** Joins a company (from an invitation or found in a folder) and opens it. Throws a readable message when the folder is not shared yet. */
+    joinOrganization,
+    /** From an invitation code or link; `title` is optional. */
+    joinInvite: (code: string, title = ""): Promise<string> => joinOrganization(decodeOrganizationInvite(code), title),
+    /** The wizard that asks where the company's data is kept (see CompanyWizard). */
+    wizard,
+    openWizard: (mode: WizardMode) => setWizard(mode),
+    closeWizard: () => setWizard(null),
+    /** "Na razie pracuję sam": the first-run question is not asked again. */
+    declineWizard: () => {
       const who = accountRef.current;
-      if (!who) throw new Error("Najpierw zaloguj się kontem firmowym.");
-      const organization = decodeOrganizationInvite(code);
-      if (!navigator.onLine) throw new Error("Dołączenie wymaga internetu.");
-      const known = (profile ?? cachedProfile(who))?.organizations.some((o) => o.id === organization.id);
-      if (!known) {
-        await verifyCompanyAccess(who, organization);
-        const trusted = await exclusive(async () => {
-          const next = await updateProfile(who, (p) => ({ ...p, organizations: [...p.organizations.filter((o) => o.id !== organization.id), organization] }));
-          if (!isTrusted(next, deviceId())) {
-            await lock(who);
-            return false;
-          }
-          remember(who, next);
-          return true;
-        });
-        if (!trusted) throw new Error("To urządzenie wymaga najpierw kodu zatwierdzenia.");
+      try {
+        if (who) localStorage.setItem(noWizardKey(who), "1");
+      } catch {
+        /* ignored */
       }
-      await exclusive(() => show(who, organizationWorkspace(who.homeAccountId, organization)));
-      return organization.name;
+      setWizard(null);
     },
     switchWorkspace: (next: Workspace) => exclusive(() => show(accountRef.current, next)),
     /** Reopens the app view so that waiting changes from the cloud can be written in. */

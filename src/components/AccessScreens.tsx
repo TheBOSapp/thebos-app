@@ -15,11 +15,12 @@ import {
   validPin,
 } from "@/lib/appLock";
 import { autoOnline, setAutoOnline } from "@/lib/useCloudSession";
-import { appUrl, readInvite, rememberInvite, type ParsedInvite } from "@/lib/cloudCore";
+import { appUrl, readInvite, rememberInvite, titleOf, titleProblem, type ParsedInvite, type TitleChoice } from "@/lib/cloudCore";
 import { adminConsentUrl, consentMessage, readConsentReturn, type ConsentReturn } from "@/lib/consent";
 import { GraphError, SignInRequiredError } from "@/lib/microsoft";
 import { copyText, shareText } from "@/lib/share";
 import { alert, focus, link, press, primary, secondary, Screen, Spinner, useAction } from "@/components/MicrosoftAuthScreens";
+import { TitlePicker } from "@/components/TitlePicker";
 
 const big = `w-full min-h-14 rounded-2xl bg-primary px-4 py-4 text-lg font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:opacity-50 ${focus} ${press}`;
 
@@ -79,7 +80,7 @@ export function InviteWelcomeScreen(props: { code: string; onLogin: (hint?: stri
 export function JoinInviteScreen(props: {
   code: string;
   accountName: string;
-  onJoin: (code: string) => Promise<string>;
+  onJoin: (code: string, title?: string) => Promise<string>;
   onSignInAgain: (scopes: string[]) => Promise<void>;
   /** `remember`: start straight in online mode next time. */
   onDone: (remember: boolean) => void;
@@ -92,11 +93,15 @@ export function JoinInviteScreen(props: {
   const [remember, setRemember] = useState(true);
   const [pin, setPinStage] = useState(false);
   const [copied, setCopied] = useState("");
+  const [title, setTitle] = useState<TitleChoice>({ kind: "pozniej" });
+  const [titleErr, setTitleErr] = useState("");
 
   async function join() {
+    const problem = titleProblem(title);
+    if (problem) return setTitleErr(problem);
     setStep("working");
     try {
-      await props.onJoin(props.code);
+      await props.onJoin(props.code, titleOf(title));
       setStep("done");
     } catch (error) {
       if (error instanceof SignInRequiredError) {
@@ -141,6 +146,13 @@ export function JoinInviteScreen(props: {
           {organization.mode === "server" && organization.serverUrl && (
             <p className={alert}>Dane tej firmy są na serwerze <b>{new URL(organization.serverUrl).host}</b>.</p>
           )}
+          <details className="w-full rounded-xl border bg-card p-3 text-left text-sm">
+            <summary className={`min-h-11 cursor-pointer py-2 font-medium ${focus}`}>Twój tytuł w firmie (nieobowiązkowo)</summary>
+            <div className="mt-2">
+              <TitlePicker value={title} onChange={(c) => { setTitle(c); setTitleErr(""); }} />
+            </div>
+          </details>
+          {titleErr && <p role="alert" className={alert}>{titleErr}</p>}
           <button className={big} onClick={() => void join()}>Dołącz do firmy</button>
           <p className="-mt-2 text-xs text-muted-foreground">Dołączaj tylko do firm, które znasz.</p>
           <button className={link} onClick={props.onLater}>Nie teraz</button>

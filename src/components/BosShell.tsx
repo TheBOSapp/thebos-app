@@ -6,6 +6,7 @@ import { deleteDatabases, wipeStorage } from "@/lib/forget";
 import { ConsentNeededScreen, InviteWelcomeScreen, JoinInviteScreen, LockScreen, PasteInvite } from "@/components/AccessScreens";
 import { BlockedScreen, ChooseModeScreen, DevicePairingScreen, LoadingScreen, MicrosoftLoginScreen, SplashScreen } from "@/components/MicrosoftAuthScreens";
 import { MicrosoftAccountPanel } from "@/components/MicrosoftAccountPanel";
+import { CompanyWizard } from "@/components/CompanyWizard";
 
 // Shared by the Lovable route (src/routes/index.tsx) and the GitHub Pages build (pages/main.tsx).
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -58,7 +59,10 @@ export function BosShell() {
       const type = (e.data as { type?: string } | null)?.type;
       if (type === "bos-back") void back();
       else if (type === "bos-account") setOpen(true);
-      else if (type === "bos-signout") void session.signOut().catch((err: Error) => window.alert(err.message));
+      else if (type === "bos-company") {
+        const wanted = (e.data as { mode?: string }).mode;
+        session.openWizard(wanted === "join" ? "join" : "create");
+      } else if (type === "bos-signout") void session.signOut().catch((err: Error) => window.alert(err.message));
       else if (type === "bos-hello") {
         setHosted(true);
         post();
@@ -68,6 +72,9 @@ export function BosShell() {
     return () => window.removeEventListener("message", onMessage);
   });
   useEffect(post, [session.status, session.pending, session.mounted, account, session.workspace.name]);
+  useEffect(() => {
+    if (session.wizard) setOpen(false); // the account panel gives way to the company wizard
+  }, [session.wizard]);
   useEffect(() => {
     if (view.kind !== "app") setHosted(false);
     setLate(false);
@@ -191,6 +198,12 @@ export function BosShell() {
           <button className="min-h-11 rounded-xl bg-primary px-4 font-semibold text-primary-foreground" onClick={() => void session.signInAgain().catch((e: Error) => window.alert(e.message))}>
             Zaloguj
           </button>
+        </div>
+      )}
+
+      {session.wizard && view.kind === "app" && account && !joining && (
+        <div className="fixed inset-0 z-[65] bg-background">
+          <CompanyWizard session={session} mode={session.wizard} onClose={session.closeWizard} />
         </div>
       )}
 

@@ -54,11 +54,11 @@ Potrzebny jest katalog Microsoft Entra (ma go każda firma z Microsoft 365; pryw
 
 ## C. Właściciel firmy
 
-1. Panel konta → **Utwórz firmę** → nazwa → miejsce danych:
+1. Panel konta → **Utwórz firmę**. Krok 1: miejsce danych (aplikacja je od razu sprawdza), krok 2: nazwa i Twój tytuł (Prezes, Właściciel, Inne albo „Na razie nie”):
    - **Folder OneDrive:** wybierz folder nadrzędny albo wklej link udostępniania;
    - **Witryna SharePoint:** wyszukaj witrynę i bibliotekę dokumentów;
    - **Serwer firmowy:** adres HTTPS API (patrz `company-server.md`).
-2. **Dane na start:** pusta firma albo kopia firmy, którą masz w bieżącej przestrzeni.
+2. **Dane na start:** pusta firma albo kopia firmy, którą masz w bieżącej przestrzeni. W folderze firmy powstaje plik `.bos-company.json` (id i nazwa), dzięki któremu pracownik może później połączyć udostępniony folder lub bibliotekę SharePoint i znaleźć firmę.
 3. Nadaj dostęp pracownikom:
    - OneDrive: onedrive.com → folder **The BOS - nazwa - …** → **Udostępnij** → e-maile pracowników → **Może edytować** → Wyślij;
    - SharePoint: otwórz witrynę → ⚙ **Uprawnienia witryny** → **Dodaj członków** (z prawem edycji).
@@ -67,7 +67,7 @@ Potrzebny jest katalog Microsoft Entra (ma go każda firma z Microsoft 365; pryw
 ## D. Pracownik
 
 1. Otwórz link zaproszenia (albo https://thebosapp.github.io/thebos-app/), zainstaluj aplikację i zaloguj się swoim kontem Microsoft. Na iPhonie najpierw naciśnij **Kopiuj kod zaproszenia** na ekranie instalacji.
-2. Panel konta → **Dołącz do firmy** → wklej kod lub link → **Dołącz**. Jeśli pojawi się **Nadaj dostęp**, naciśnij, wyraź zgodę i powtórz.
+2. Panel konta → **Dołącz do firmy** → wklej kod lub link → **Dołącz**. Albo zakładka **Połącz miejsce danych**: link do udostępnionego folderu OneDrive, biblioteka SharePoint albo adres serwera. Tytuł jest opcjonalny. Jeśli pojawi się **Nadaj dostęp**, naciśnij, wyraź zgodę i powtórz.
 3. **Aktywna przestrzeń** przełącza między **Konto osobiste** a firmami. Na ekranie startowym BOS po naciśnięciu „The BOS” widać **Firmy w tej przestrzeni**.
 4. **Opuść firmę** usuwa ją z Twojej listy (pliki firmy zostają).
 

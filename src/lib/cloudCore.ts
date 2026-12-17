@@ -11,6 +11,8 @@ export interface Organization {
   folderId?: string;
   siteId?: string;
   serverUrl?: string;
+  /** The person's own title in this company (e.g. "Właściciel"). Kept only in their own profile; never travels in an invitation. */
+  title?: string;
 }
 
 export interface TrustedDevice {
@@ -267,4 +269,112 @@ export function clearInvite(): void {
 
 export function sanitizeFolderName(name: string): string {
   return name.replace(/["*:<>?/\\|#%]/g, " ").replace(/\s+/g, " ").trim().replace(/\.+$/, "").slice(0, 80) || "Firma";
+}
+
+/* ---- the person's title in a company ---- */
+
+export type TitleKind = "prezes" | "wlasciciel" | "inne" | "pozniej";
+export interface TitleChoice {
+  kind: TitleKind;
+  /** Only for "inne". */
+  text?: string;
+}
+
+export const TITLE_OPTIONS: { kind: TitleKind; label: string; hint: string }[] = [
+  { kind: "prezes", label: "Prezes", hint: "np. spółka z o.o. lub S.A." },
+  { kind: "wlasciciel", label: "Właściciel", hint: "np. jednoosobowa działalność" },
+  { kind: "inne", label: "Inne", hint: "wpisz własny tytuł" },
+  { kind: "pozniej", label: "Na razie nie", hint: "tylko konto administratora; swoje konto osobowe dodasz później w Zespole" },
+];
+
+// eslint-disable-next-line no-control-regex
+const CONTROL = /[\u0000-\u001f\u007f]/g;
+
+export function cleanTitle(value: string | undefined): string {
+  return (value ?? "").replace(CONTROL, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+}
+
+/** The text to store as the person's title, or "" when they chose not to add one. */
+export function titleOf(choice: TitleChoice): string {
+  if (choice.kind === "prezes") return "Prezes";
+  if (choice.kind === "wlasciciel") return "Właściciel";
+  if (choice.kind === "inne") return cleanTitle(choice.text);
+  return "";
+}
+
+/** A readable message when the choice cannot be used, otherwise null. */
+export function titleProblem(choice: TitleChoice): string | null {
+  if (choice.kind === "inne" && !cleanTitle(choice.text)) return "Wpisz swój tytuł albo wybierz „Na razie nie”.";
+  return null;
+}
+
+/* ---- finding a company in a folder ---- */
+
+/** Written once into the company folder, so that someone who only has access to the folder can recognise the company. */
+export const COMPANY_MARKER = ".bos-company.json";
+
+export interface CompanyMarker {
+  version: 1;
+  id: string;
+  name: string;
+  createdAt: string;
+}
+
+export function companyMarker(organization: Pick<Organization, "id" | "name">, now = Date.now()): CompanyMarker {
+  return { version: 1, id: organization.id, name: organization.name, createdAt: new Date(now).toISOString() };
+}
+
+export function readMarker(value: unknown): { id: string; name: string } | null {
+  const v = value as Partial<CompanyMarker> | null;
+  if (!v || typeof v !== "object" || v.version !== 1 || !isText(v.id) || !isText(v.name)) return null;
+  return { id: v.id.slice(0, 80), name: v.name.slice(0, 120) };
+}
+
+/** "The BOS - Nazwa firmy - 1a2b3c4d": the folder made by older versions has no marker, but the name still says who it is. */
+export function parseCompanyFolderName(folder: string): { name: string; id: string } | null {
+  const m = /^The BOS - (.+) - ([0-9a-f]{8})$/i.exec(folder.trim());
+  if (!m || /^POUFNE - /.test(m[1]!)) return null;
+  return { name: m[1]!, id: m[2]!.toLowerCase() };
+}
+
+/** A stable id for a company that lives on a server and has no folder marker: the same address always gives the same id. */
+export function serverCompanyId(serverUrl: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < serverUrl.length; i++) hash = Math.imul(hash ^ serverUrl.charCodeAt(i), 0x01000193) >>> 0;
+  return `srv-${hash.toString(16).padStart(8, "0")}`;
+}
+
+/* ---- hand-off from the wizard to bos.html ---- */
+
+/** sessionStorage key shared with public/mod/newco.js: what the person said about themselves while creating or joining a company. */
+export const NEWCO_KEY = "__bos_newco";
+
+export interface NewCompanyHandoff {
+  kind: "create" | "join";
+  title: string;
+  /** The person's name (from the Microsoft account). */
+  name: string;
+  email: string;
+  /** The company's name, suggested as the name of the first business. */
+  company: string;
+  at: number;
+}
+
+export function newCompanyHandoff(
+  kind: "create" | "join",
+  title: string,
+  who: { name?: string | undefined; email?: string | undefined; company?: string | undefined },
+  now = Date.now(),
+): NewCompanyHandoff {
+  return { kind, title: cleanTitle(title), name: cleanTitle(who.name), email: cleanEmail(who.email), company: cleanTitle(who.company), at: now };
+}
+
+export function rememberHandoff(handoff: NewCompanyHandoff): void {
+  try {
+    // A new company always hands over (the app suggests its name); joining only when there is a title to add.
+    if (handoff.kind === "create" || handoff.title) sessionStorage.setItem(NEWCO_KEY, JSON.stringify(handoff));
+    else sessionStorage.removeItem(NEWCO_KEY);
+  } catch {
+    /* ignored */
+  }
 }

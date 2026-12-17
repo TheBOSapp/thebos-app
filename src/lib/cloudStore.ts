@@ -3,9 +3,14 @@
 import type { AccountInfo } from "@azure/msal-browser";
 import {
   applyPairing,
+  COMPANY_MARKER,
+  companyMarker,
   createProfile,
   isTrusted,
   normalizeProfile,
+  normalizeServerUrl,
+  parseCompanyFolderName,
+  readMarker,
   sanitizeFolderName,
   textToBase64Url,
   type Organization,
@@ -364,4 +369,71 @@ export async function deleteAppData(account: AccountInfo): Promise<number> {
     if (response.ok || response.status === 404) removed++;
   }
   return removed;
+}
+
+/* ---- recognising a company from its folder (the wizard: "connect the place first, then pick the company") ---- */
+
+/** Writes the marker file into a company folder. Existing marker is kept. Never throws: a missing marker only makes joining by folder less convenient. */
+export async function writeCompanyMarker(account: AccountInfo, organization: Organization): Promise<boolean> {
+  if (organization.mode === "server" || !organization.driveId || !organization.folderId) return false;
+  try {
+    await graphRequest(
+      account,
+      `/drives/${enc(organization.driveId)}/items/${enc(organization.folderId)}:/${enc(COMPANY_MARKER)}:/content?@microsoft.graph.conflictBehavior=fail`,
+      jsonInit("PUT", companyMarker(organization)),
+      SHARED_SCOPES,
+    );
+    return true;
+  } catch (error) {
+    return isStatus(error, 409); // 409 = already there
+  }
+}
+
+export async function readCompanyMarker(account: AccountInfo, driveId: string, folderId: string): Promise<{ id: string; name: string } | null> {
+  try {
+    const item = await graphJson<DriveItem>(account, `/drives/${enc(driveId)}/items/${enc(folderId)}:/${enc(COMPANY_MARKER)}`, {}, SHARED_SCOPES);
+    return readMarker(await download(account, item, SHARED_SCOPES));
+  } catch (error) {
+    if (isStatus(error, 404) || error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+
+export interface FoundCompany {
+  driveId: string;
+  folderId: string;
+  /** From the marker; for folders made by older versions the 8 characters from the folder name. */
+  id: string;
+  name: string;
+  /** False when the id and name were guessed from the folder name. */
+  marked: boolean;
+}
+
+/** Looks at one folder: is it a company folder itself (with a marker or a recognisable name)? */
+export async function companyInFolder(account: AccountInfo, driveId: string, folder: Pick<DriveItem, "id" | "name">): Promise<FoundCompany | null> {
+  const marker = await readCompanyMarker(account, driveId, folder.id);
+  if (marker) return { driveId, folderId: folder.id, id: marker.id, name: marker.name, marked: true };
+  const parsed = parseCompanyFolderName(folder.name);
+  return parsed ? { driveId, folderId: folder.id, id: parsed.id, name: parsed.name, marked: false } : null;
+}
+
+/** The folder itself, or the company folders inside it ("The BOS - …"). */
+export async function findCompanies(account: AccountInfo, driveId: string, parent: Pick<DriveItem, "id" | "name">): Promise<FoundCompany[]> {
+  const itself = await companyInFolder(account, driveId, parent);
+  if (itself) return [itself];
+  const page = await graphJson<{ value: DriveItem[] }>(account, `/drives/${enc(driveId)}/items/${enc(parent.id)}/children?$top=200`, {}, SHARED_SCOPES);
+  const found: FoundCompany[] = [];
+  for (const item of page.value) {
+    if (!item.folder || !item.name.startsWith("The BOS - ") || item.name.startsWith("The BOS - POUFNE - ")) continue;
+    const company = await companyInFolder(account, driveId, item).catch(() => null);
+    if (company) found.push(company);
+  }
+  return found;
+}
+
+/** Checks that the company server answers and lets this account in. Throws a readable message otherwise. */
+export async function checkServer(account: AccountInfo, url: string): Promise<string> {
+  const clean = normalizeServerUrl(url);
+  await serverStore(account, clean).list();
+  return clean;
 }
