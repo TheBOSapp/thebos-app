@@ -49,11 +49,10 @@ export function OrganizationManager({ session }: { session: CloudSession }) {
   }
 
   async function leave(organization: Organization) {
-    if (!window.confirm(`Usunąć firmę „${organization.name}” ze swojej listy? Pliki firmy pozostaną na miejscu.`)) return;
-    await run(async () => {
-      if (session.workspace.organization?.id === organization.id) await session.switchWorkspace(personalWorkspace(account.homeAccountId));
-      await session.saveProfile((p) => ({ ...p, organizations: p.organizations.filter((o) => o.id !== organization.id) }));
-    });
+    const open = session.workspace.organization?.id === organization.id;
+    const unsent = open && session.pending > 0 ? ` Niewysłane zmiany (${session.pending}) zostaną najpierw wysłane.` : "";
+    if (!window.confirm(`Usunąć firmę „${organization.name}” ze swojej listy i z tego urządzenia? Jej dane zostają u właściciela i u innych osób, a Ty możesz wrócić z nowym zaproszeniem.${unsent}`)) return;
+    await run(() => session.leaveOrganization(organization));
   }
 
   function switchTo(id: string) {
@@ -85,7 +84,7 @@ export function OrganizationManager({ session }: { session: CloudSession }) {
                   <p className="text-xs text-muted-foreground">{o.title || (o.role === "owner" ? "Właściciel" : "Pracownik")} · {MODE[o.mode]}{o.role === "owner" ? " · zarządzasz firmą" : ""}</p>
                 </div>
                 <button className="text-xs text-muted-foreground underline" onClick={() => void leave(o)} disabled={busy}>
-                  {o.role === "owner" ? "Usuń z listy" : "Opuść firmę"}
+                  {o.role === "owner" ? "Usuń z mojej listy" : "Opuść firmę"}
                 </button>
               </div>
               {o.role === "owner" && (

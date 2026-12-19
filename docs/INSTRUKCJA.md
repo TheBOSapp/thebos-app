@@ -43,7 +43,10 @@ Usunięcie wykonuje się od razu, a przez 10 sekund widać pasek **Cofnij**.
 - Przycisk znika, jeśli moduł Zgłoszenia IT jest wyłączony lub niedostępny dla Twojej roli.
 
 ## Konto na tym urządzeniu
-Panel konta pokazuje, jakie konto Microsoft jest zapamiętane. **Usuń konto z tego urządzenia** wylogowuje i kasuje je oraz kopie danych na tym urządzeniu (trzeba przepisać kod). Dane w OneDrive / SharePoint zostają.
+Panel konta pokazuje, jakie konto Microsoft jest zapamiętane. **Usuń konto** (potrzebny internet) kasuje Twój profil w OneDrive (listę firm i zatwierdzone urządzenia) oraz wszystko, co aplikacja zapamiętała na tym urządzeniu; trzeba przepisać kod z okna. Po ponownym zalogowaniu lista organizacji jest pusta. **Firmy nie są usuwane**: ich dane zostają w OneDrive / SharePoint i inni dalej z nich korzystają. Jeśli jesteś właścicielem firmy, która ma zniknąć, najpierw usuń organizację (następny rozdział).
+
+## Usuwanie organizacji
+Tylko właściciel firmy (online) albo administrator (lokalnie): menu profilu → **Administracja firmy** → **Usuń organizację…**. To osobna czynność od „Usuń konto”. W oknie zobaczysz, co zniknie (lokalnie: dane z tego urządzenia; OneDrive / SharePoint: foldery firmy, także poufny, dla wszystkich osób; serwer: aplikacja nie ma tam uprawnień, więc tylko usuwa firmę z Twojej listy, dane musi skasować administrator serwera). Wybierasz: **Pobierz wszystkie dane i usuń** (najpierw zapisze się plik z kopią, dopiero potem drugi przycisk usuwa) albo **Usuń bez pobierania**. Na koniec wpisujesz nazwę firmy. Foldery z OneDrive trafiają do kosza Microsoft, skąd administrator może je jeszcze przywrócić, ale tylko przez ograniczony czas; liczyć na to nie należy. Pozostali pracownicy po następnej synchronizacji zobaczą komunikat, że firma została usunięta, i będą mogli usunąć ją z listy. **Opuść / usuń z mojej listy** w „Organizacje” działa inaczej: tylko Ty przestajesz widzieć firmę, jej dane zostają.
 
 ## Zaproszenie pracownika
 HR lub Struktura organizacyjna → **Zaproś pracownika**. W demo zaproszenia nie działają.
@@ -85,7 +88,7 @@ Zmiany zapisują się na urządzeniu i wysyłają po powrocie sieci. Przy konfli
 - Przy logowaniu online zawsze wybierasz, którego e-maila Microsoft użyć.
 
 ## Wylogowanie i usuwanie konta
-W menu profilu (prawy górny róg) na dole jest „Wyloguj z…”: z aplikacji (konto Microsoft, wracasz do wyboru lokalnie/online), z organizacji (wybór firmy), z konta aplikacji (ekran logowania). „Usuń to konto aplikacji…” kasuje konto z urządzenia. W „Konto i synchronizacja” → „Usuń konto z tego urządzenia” możesz zaznaczyć też usunięcie danych aplikacji z OneDrive. Zgody dla aplikacji cofniesz na stronie konta Microsoft (linki są w oknie).
+W menu profilu (prawy górny róg) na dole jest „Wyloguj z…”: z aplikacji (konto Microsoft, wracasz do wyboru lokalnie/online), z organizacji (wybór firmy), z konta aplikacji (ekran logowania). „Usuń konto…” kasuje konto z urządzenia (firm nie usuwa; do tego służy „Usuń organizację…”). W „Konto i synchronizacja” → „Usuń konto” kasuje też profil w OneDrive. Zgody dla aplikacji cofniesz na stronie konta Microsoft (linki są w oknie).
 
 ## Inne zmiany
 - PDF z eksportu ma zaznaczalny tekst.

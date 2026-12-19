@@ -25,8 +25,8 @@ export function MicrosoftAccountPanel(props: {
   const [error, setError] = useState<string | null>(null);
   const [guide, setGuide] = useState(false);
   const [forgetting, setForgetting] = useState<string | null>(null);
-  const [alsoCloud, setAlsoCloud] = useState(false);
   const [typed, setTyped] = useState("");
+  const owned = (profile?.organizations ?? []).filter((o) => o.role === "owner");
   const pairing = profile?.devicePairingCode ?? null;
   const remaining = pairing ? Math.max(0, Date.parse(pairing.expiresAt) - now) : 0;
 
@@ -131,34 +131,38 @@ export function MicrosoftAccountPanel(props: {
           </section>
 
           <section className="mt-4 space-y-2 border-t pt-4 text-sm">
-            <h3 className="font-semibold">Konto zapamiętane na tym urządzeniu</h3>
+            <h3 className="font-semibold">Usuń konto</h3>
             <p className="text-xs text-muted-foreground">
-              Zapisane tu jest: konto <b className="break-all">{account.username || account.name}</b>, jego profil, kopie danych firm i pamięć logowania.
-              Dzięki temu aplikacja działa bez ponownego logowania.
+              Konto <b className="break-all">{account.username || account.name}</b> przestaje istnieć w The BOS: znika Twój profil w OneDrive (lista firm i zatwierdzone urządzenia) i wszystkie kopie na tym urządzeniu.
+              Po ponownym zalogowaniu tym adresem aplikacja zaczyna od zera i nie pokaże dawnych firm.
             </p>
             {forgetting === null ? (
               <button className={`${secondary} border-destructive text-destructive`} disabled={busy} onClick={() => { setForgetting(confirmationCode()); setTyped(""); }}>
-                Usuń konto z tego urządzenia
+                Usuń konto…
               </button>
             ) : (
-              <div className="space-y-2 rounded-md border border-destructive p-3" role="alertdialog" aria-label="Usuwanie konta z urządzenia">
+              <div className="space-y-2 rounded-md border border-destructive p-3" role="alertdialog" aria-label="Usuwanie konta">
                 <p className="text-xs">
-                  Zostaniesz wylogowany, a z tego urządzenia zniknie konto i wszystkie kopie danych, <b>także to, czego jeszcze nie wysłano{session.pending > 0 ? ` (zmiany do wysłania: ${session.pending})` : ""}</b>.
-                  Tego nie da się cofnąć na tym urządzeniu. Dane w OneDrive / SharePoint zostają, chyba że zaznaczysz ich usunięcie poniżej. Żeby wrócić, trzeba zalogować się od nowa (i wpisać kod z innego urządzenia).
+                  Zostaniesz wylogowany, a z tego urządzenia i z Twojego OneDrive zniknie konto, jego profil i kopie danych, <b>także to, czego jeszcze nie wysłano{session.pending > 0 ? ` (zmiany do wysłania: ${session.pending})` : ""}</b>.
+                  Tego nie da się cofnąć. Wymaga internetu.
                 </p>
-                <label className="flex items-start gap-2 text-xs">
-                  <input type="checkbox" checked={alsoCloud} onChange={(e) => setAlsoCloud(e.target.checked)} className="mt-0.5" />
-                  <span>Usuń też dane aplikacji z mojego OneDrive (folder Aplikacje → The BOS). Wspólne firmy w cudzych lub współdzielonych folderach zostają. Po tym logowanie tym samym e-mailem zaczyna od zera.</span>
-                </label>
+                <p className="rounded-md bg-muted p-2 text-xs">
+                  <b>To nie usuwa firm.</b>{" "}
+                  {owned.length > 0 ? (
+                    <>Jesteś właścicielem: <b>{owned.map((o) => o.name).join(", ")}</b>. Ich dane zostają w folderach OneDrive / SharePoint, a inni dalej z nich korzystają. Jeśli firma ma zniknąć, usuń ją najpierw w aplikacji: Administracja firmy → „Usuń organizację…”.</>
+                  ) : (
+                    <>Dane firm, w których pracujesz, zostają u ich właścicieli. Usuwa się tylko Twoje konto.</>
+                  )}
+                </p>
                 <p className="text-xs text-muted-foreground">
-                  Zgody dla aplikacji cofniesz sam na stronie Microsoft: <a className="underline" href="https://account.live.com/consent/Manage" target="_blank" rel="noopener noreferrer">konto prywatne</a> lub <a className="underline" href="https://myaccount.microsoft.com/applications" target="_blank" rel="noopener noreferrer">konto służbowe</a>. Aplikacja nie ma własnego serwera, więc nie przechowuje nic poza tym urządzeniem i Twoim OneDrive.
+                  Zgody dla aplikacji cofniesz sam na stronie Microsoft: <a className="underline" href="https://account.live.com/consent/Manage" target="_blank" rel="noopener noreferrer">konto prywatne</a> lub <a className="underline" href="https://myaccount.microsoft.com/applications" target="_blank" rel="noopener noreferrer">konto firmowe</a>. Samo konto Microsoft zostaje.
                 </p>
                 <label className="block text-xs" htmlFor="forget-code">Aby potwierdzić, przepisz kod: <b className="text-base tracking-widest">{forgetting}</b></label>
                 <input id="forget-code" inputMode="numeric" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value.replace(/\D/g, "").slice(0, 6))} className="w-full rounded-md border bg-background px-3 py-2 text-base tracking-widest" />
                 <div className="flex gap-2">
                   <button className={secondary} onClick={() => setForgetting(null)} disabled={busy}>Anuluj</button>
-                  <button className="w-full rounded-md bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground disabled:opacity-50" disabled={busy || typed !== forgetting} onClick={() => void run(() => session.forgetAccount(alsoCloud))}>
-                    Usuń na zawsze
+                  <button className="w-full rounded-md bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground disabled:opacity-50" disabled={busy || typed !== forgetting} onClick={() => void run(() => session.deleteAccount())}>
+                    Usuń konto na zawsze
                   </button>
                 </div>
               </div>

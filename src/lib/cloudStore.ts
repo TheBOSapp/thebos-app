@@ -367,8 +367,14 @@ export async function deleteAppData(account: AccountInfo): Promise<number> {
   let removed = 0;
   const children = await graphJson<{ value: DriveItem[] }>(account, "/me/drive/special/approot/children?$top=999", {}, LOGIN_SCOPES);
   for (const item of children.value) {
-    const response = await graphRequest(account, `/me/drive/items/${item.id}`, { method: "DELETE" }, LOGIN_SCOPES);
-    if (response.ok || response.status === 404) removed++;
+    try {
+      await graphRequest(account, `/me/drive/items/${item.id}`, { method: "DELETE" }, LOGIN_SCOPES);
+      removed++;
+    } catch (error) {
+      if (isStatus(error, 404)) continue; // already gone
+      // A profile that stays behind would bring the old companies back at the next sign-in, so a failure must stop the deletion.
+      throw new Error(`Nie udało się usunąć „${item.name}” z OneDrive. Konto nie zostało usunięte z tego urządzenia, spróbuj ponownie.`);
+    }
   }
   return removed;
 }

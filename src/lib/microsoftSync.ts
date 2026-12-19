@@ -33,7 +33,7 @@ export interface SyncResult {
   newerSchema: number;
 }
 
-const baseKey = (workspaceId: string) => `base:${workspaceId}`;
+export const baseKey = (workspaceId: string) => `base:${workspaceId}`;
 
 /** The record in the company folder that says where the confidential folder is. */
 export const CONFIDENTIAL_KEY = "cfg/confidential";
@@ -43,7 +43,7 @@ export interface ConfidentialState {
   /** The confidential parts have already been removed from this device. */
   scrubbed?: boolean;
 }
-const stateKey = (workspaceId: string) => `confidential:${workspaceId}`;
+export const stateKey = (workspaceId: string) => `confidential:${workspaceId}`;
 export const confidentialState = (vault: KeyValue, workspaceId: string) => vault.get<ConfidentialState>(stateKey(workspaceId));
 
 export interface Confidential {

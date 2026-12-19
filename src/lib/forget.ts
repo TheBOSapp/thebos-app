@@ -1,4 +1,4 @@
-// "Usuń konto z tego urządzenia": removes everything that was stored here about a Microsoft account.
+// "Usuń konto" (device side): removes everything that was stored here about a Microsoft account. Companies are not touched (see orgDelete.ts).
 // Data in OneDrive / SharePoint is never touched, only the copies and the remembered sign-in on this device.
 import { isWorkspaceKey, storageKeys } from "@/lib/bosData";
 

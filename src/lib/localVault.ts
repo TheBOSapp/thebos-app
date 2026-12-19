@@ -7,6 +7,8 @@ import { LOCAL_WORKSPACE_ID } from "@/lib/cloudCore";
 export interface KeyValue {
   get<T>(key: string): Promise<T | undefined>;
   set(key: string, value: unknown): Promise<void>;
+  delete(key: string): Promise<void>;
+  keys(): Promise<string[]>;
 }
 
 export const OWNER_KEY = "__bos_ws";
@@ -37,6 +39,8 @@ export function idbStore(): KeyValue {
   return {
     get: <T>(key: string) => run<T | undefined>("readonly", (s) => s.get(key)),
     set: async (key, value) => void (await run("readwrite", (s) => s.put(value, key))),
+    delete: async (key) => void (await run("readwrite", (s) => s.delete(key))),
+    keys: async () => (await run<IDBValidKey[]>("readonly", (s) => s.getAllKeys())).map(String),
   };
 }
 
@@ -45,6 +49,8 @@ export function memoryStore(): KeyValue {
   return {
     get: async <T>(key: string) => structuredClone(map.get(key)) as T | undefined,
     set: async (key, value) => void map.set(key, structuredClone(value)),
+    delete: async (key) => void map.delete(key),
+    keys: async () => Array.from(map.keys()),
   };
 }
 
@@ -52,7 +58,7 @@ export function storageOwner(storage: Storage): string {
   return storage.getItem(OWNER_KEY) ?? LOCAL_WORKSPACE_ID;
 }
 
-const stashKey = (id: string) => `stash:${id}`;
+export const stashKey = (id: string) => `stash:${id}`;
 
 const clearWorkspaceKeys = (storage: Storage) => {
   for (const key of storageKeys(storage)) if (isWorkspaceKey(key)) storage.removeItem(key);

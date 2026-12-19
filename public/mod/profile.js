@@ -181,6 +181,8 @@
       ])
     ];
     var admin = [old.bs, old.acl, old.bosRo, old.mmo, old.mne, old.mna, old.v11a, old.v11d, old.bk, old.arl, old.rdm2, old.tutb, old.navtg].concat(leftovers).filter(Boolean);
+    /* „Usuń organizację” jest osobną czynnością (mod/orgdel.js); pozycja chowa się, gdy nie wolno (np. online bez roli właściciela) */
+    if (S.mode === 'own' && K.boss()) { var delRow = row('Usuń organizację…', function () { closeMenu(); if (window.bosOrg) window.bosOrg.open(); }, 'bosOrgDel', function (b) { b.setAttribute('data-dlg', '1'); }); delRow.hidden = !(window.bosOrg && window.bosOrg.allowed()); admin.push(delRow); }
     if (admin.length) {
       var det = document.createElement('details'); det.className = 'bos-adm'; det.innerHTML = '<summary>Administracja firmy</summary>'; admin.forEach(function (e) { det.appendChild(asItem(e)); });
       sections.push(det);
@@ -195,7 +197,7 @@
     outs.push(row('Wyloguj z organizacji (wybór firmy)', function () { try { window.bosF5 && window.bosF5.clear(); } catch (e) {} startScreen(); }));
     if (S.acct) {
       outs.push(row('Wyloguj z konta aplikacji', function () { try { window.bosF5 && window.bosF5.clear(); homeScr(); if (typeof loginScr === 'function') loginScr(); } catch (e) {} }));
-      outs.push(row('Usuń to konto aplikacji…', delAcct));
+      outs.push(row('Usuń konto…', function () { closeMenu(); delAcct(); }, null, function (b) { b.setAttribute('data-dlg', '1'); }));
     }
     if (old.pvb) sess.push(asItem(old.pvb));
     if (demo && old.chg) sess.push(row('Zmień stanowisko (demo)', function () { old.chg.click(); })); else if (old.chg) hold.appendChild(old.chg);
@@ -217,8 +219,8 @@
 
   function delAcct() {
     var a = ACC.get().list.find(function (x) { return x.id === S.acct; }); if (!a) return;
-    open('<h3>Usunąć konto aplikacji?</h3><p>Konto <b>' + esc(a.email || a.name || '') + '</b> zniknie z tego urządzenia razem z hasłem i powiązaniami z firmami. Firmy, w których jesteś tylko pracownikiem, zostają u właściciela.</p><p style="margin-top:8px">Aby potwierdzić, wpisz <b>USUŃ</b>:</p><input id="dat" autocomplete="off" data-keep><div class="row" style="margin-top:10px"><button class="btn" id="dan">Anuluj</button><button class="btn danger" id="day" disabled>Usuń konto</button></div>');
-    K.el('dan').onclick = function () { close(); };
+    open('<h3>Usunąć konto?</h3><p>Konto <b>' + esc(a.email || a.name || '') + '</b> zniknie z tego urządzenia razem z hasłem, listą firm i zdjęciem profilu. Po ponownym założeniu konta tym adresem lista firm będzie pusta.</p><p style="margin-top:8px"><b>To nie usuwa firm.</b> Ich dane zostają na tym urządzeniu. Żeby firma zniknęła, użyj „Usuń organizację…” w sekcji Administracja firmy.</p><p style="margin-top:8px">Aby potwierdzić, wpisz <b>USUŃ</b>:</p><input id="dat" autocomplete="off" data-keep><div class="row" style="margin-top:10px"><button class="btn" id="dan">Anuluj</button><button class="btn danger" id="day" disabled>Usuń konto</button></div>');
+    K.el('dan').onclick = function () { close(); }; K.el('day').setAttribute('data-dlg', '1');
     K.el('dat').oninput = function () { K.el('day').disabled = K.el('dat').value.trim().toUpperCase() !== 'USUŃ'; };
     K.el('day').onclick = function () {
       var all = ACC.get();
@@ -226,8 +228,10 @@
       var L = lget();
       (function unlink(o) { if (!o || typeof o !== 'object') return; if (o.acct === a.id) delete o.acct; Object.keys(o).forEach(function (k) { unlink(o[k]); }); })(L);
       try { localStorage.setItem(LK, JSON.stringify(L)); } catch (e) {}
-      try { window.bosF5 && window.bosF5.clear(); } catch (e) {}
-      close(); toast('Konto aplikacji usunięte'); homeScr();
+      /* nic po koncie nie może zostać w pamięci: zdjęcia profilu i zapamiętany wybór */
+      try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('bosav|' + a.id + '|') === 0) localStorage.removeItem(k); }); } catch (e) {}
+      try { window.bosF5 && window.bosF5.clear(); sessionStorage.removeItem('bos_f5'); } catch (e) {}
+      close(); toast('Konto usunięte'); homeScr();
     };
   }
 

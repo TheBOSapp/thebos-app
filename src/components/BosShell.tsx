@@ -8,6 +8,7 @@ import { ConsentNeededScreen, InviteWelcomeScreen, JoinInviteScreen, LockScreen,
 import { BlockedScreen, ChooseModeScreen, DevicePairingScreen, LoadingScreen, MicrosoftLoginScreen, SplashScreen } from "@/components/MicrosoftAuthScreens";
 import { MicrosoftAccountPanel } from "@/components/MicrosoftAccountPanel";
 import { CompanyWizard } from "@/components/CompanyWizard";
+import { MissingOrganizationNotice, RemovedNotice } from "@/components/OrganizationRemoval";
 
 // Shared by the Lovable route (src/routes/index.tsx) and the GitHub Pages build (pages/main.tsx).
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -55,7 +56,7 @@ export function BosShell() {
   const label = ind.label;
   const post = () => {
     const w = session.frame.current?.contentWindow;
-    if (w) w.postMessage({ type: "bos-status", status: session.status, label, ind, schema: session.schema, pending: session.pending, signedIn: !!account, account: account ? account.username || account.name || "" : "", workspace: account ? session.workspace.name : "" }, window.location.origin);
+    if (w) w.postMessage({ type: "bos-status", status: session.status, label, ind, schema: session.schema, pending: session.pending, signedIn: !!account, account: account ? account.username || account.name || "" : "", workspace: account ? session.workspace.name : "", org: account && session.workspace.organization ? { id: session.workspace.organization.id, name: session.workspace.organization.name, role: session.workspace.organization.role, mode: session.workspace.organization.mode } : null }, window.location.origin);
   };
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -67,6 +68,20 @@ export function BosShell() {
         const wanted = (e.data as { mode?: string }).mode;
         session.openWizard(wanted === "join" ? "join" : "create");
       } else if (type === "bos-signout") void session.signOut().catch((err: Error) => window.alert(err.message));
+      else if (type === "bos-delete-org") {
+        // "Usuń organizację" from the app's administration menu. The app has already asked for the company name and made the
+        // download (if wanted); the shell re-checks that this is the open company and that this person owns it.
+        const frameWindow = session.frame.current?.contentWindow;
+        const wanted = (e.data as { id?: string }).id;
+        void (async () => {
+          try {
+            if (!wanted || wanted !== session.workspace.organization?.id) throw new Error("To nie jest aktualnie otwarta firma.");
+            await session.deleteOrganization();
+          } catch (error) {
+            frameWindow?.postMessage({ type: "bos-delete-org-result", ok: false, message: error instanceof Error ? error.message : "Nie udało się usunąć organizacji." }, window.location.origin);
+          }
+        })();
+      }
       else if (type === "bos-hello") {
         setHosted(true);
         post();
@@ -75,7 +90,7 @@ export function BosShell() {
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   });
-  useEffect(post, [ind.color, ind.label, session.schema, session.pending, session.mounted, account, session.workspace.name]);
+  useEffect(post, [ind.color, ind.label, session.schema, session.pending, session.mounted, account, session.workspace.name, session.workspace.organization?.id, session.workspace.organization?.role]);
   useEffect(() => {
     if (session.wizard) setOpen(false); // the account panel gives way to the company wizard
   }, [session.wizard]);
@@ -204,6 +219,9 @@ export function BosShell() {
           </button>
         </div>
       )}
+
+      {view.kind === "app" && !joining && <MissingOrganizationNotice session={session} />}
+      {view.kind === "app" && <RemovedNotice session={session} />}
 
       {session.wizard && view.kind === "app" && account && !joining && (
         <div className="fixed inset-0 z-[65] bg-background">

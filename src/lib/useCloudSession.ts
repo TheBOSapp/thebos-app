@@ -25,6 +25,7 @@ import { isConsentError } from "@/lib/consent";
 import { removeLock } from "@/lib/appLock";
 import { createBlobs } from "@/lib/blobs";
 import { deleteDatabases, wipeStorage } from "@/lib/forget";
+import { deleteCompanyInCloud, forgetWorkspace, isCompanyGone, mayDeleteOrganization, withoutOrganization, type CloudDeletion } from "@/lib/orgDelete";
 import { idbStore, OWNER_KEY, storageOwner, switchStorage, type KeyValue } from "@/lib/localVault";
 import {
   authorize,
@@ -80,6 +81,13 @@ export function setAutoOnline(on: boolean): void {
 const noWizardKey = (account: AccountInfo) => `__bos_nowiz:${account.homeAccountId}`;
 const markerKey = (organization: Organization) => `__bos_marker:${organization.id}`;
 export type WizardMode = "start" | "create" | "join";
+/** What the person is told after a company left this account (the app view was closed, so a message in it would vanish). */
+export interface RemovedNotice {
+  name: string;
+  /** "deleted": removed for everybody; "left": only taken off this person's list and this device. */
+  kind: "deleted" | "left";
+  cloud?: CloudDeletion;
+}
 const profileKey = (account: AccountInfo) => `__bos_profile:${account.homeAccountId}`;
 const activeKey = (account: AccountInfo) => `__bos_active:${account.homeAccountId}`;
 const settingsKey = (account: AccountInfo) => `__bos_settings:${account.homeAccountId}`;
@@ -158,6 +166,9 @@ export function useCloudSession() {
   const [invite, setInvite] = useState("");
   const [confidential, setConfidential] = useState<ConfidentialState | null>(null);
   const [wizard, setWizard] = useState<WizardMode | null>(null);
+  /** The open company's folder does not exist any more (deleted by its owner). Nothing is removed until the person agrees. */
+  const [missing, setMissing] = useState<Organization | null>(null);
+  const [removed, setRemoved] = useState<RemovedNotice | null>(null);
 
   const frame = useRef<HTMLIFrameElement>(null);
   const accountRef = useRef<AccountInfo | null>(null);
@@ -166,6 +177,8 @@ export function useCloudSession() {
   const viewRef = useRef<View["kind"]>("loading");
   const vaultRef = useRef<KeyValue | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  /** The person chose to keep a company whose folder is gone for now: do not ask again until the workspace changes. */
+  const keptGone = useRef<string | null>(null);
   viewRef.current = view.kind;
 
   const vault = () => (vaultRef.current ??= idbStore());
@@ -225,6 +238,8 @@ export function useCloudSession() {
 
   const report = (error: unknown) => {
     console.error(error);
+    const organization = workspaceRef.current.organization;
+    if (organization && organization.mode !== "server" && isCompanyGone(error) && keptGone.current !== organization.id) setMissing(organization);
     if (error instanceof SignInRequiredError) {
       setScopes(error.scopes);
       setStatus("signin");
@@ -267,10 +282,10 @@ export function useCloudSession() {
   };
 
   /** Must run inside `exclusive`. */
-  const show = async (who: AccountInfo | null, ws: Workspace) => {
+  const show = async (who: AccountInfo | null, ws: Workspace, options: { skipSync?: boolean } = {}) => {
     await closeApp();
     const current = workspaceRef.current;
-    if (who && current.id !== ws.id && current.id !== LOCAL_WORKSPACE_ID && storageOwner(localStorage) === current.id) {
+    if (!options.skipSync && who && current.id !== ws.id && current.id !== LOCAL_WORKSPACE_ID && storageOwner(localStorage) === current.id) {
       await synchronise(who, current).catch(console.warn); // unsent changes stay parked with that workspace
     }
     try {
@@ -290,6 +305,8 @@ export function useCloudSession() {
     setWorkspace(ws);
     setIncoming(0);
     setSchema(null);
+    setMissing(null);
+    keptGone.current = null;
     setProblem(null);
     if (who) {
       localStorage.setItem(activeKey(who), ws.organization?.id ?? "");
@@ -439,7 +456,20 @@ export function useCloudSession() {
           const settings = mergeSettings(who, next);
           if (settings) remember(who, await updateProfile(who, (p) => ({ ...p, settings })));
           const org = workspaceRef.current.organization;
-          if (org && !next.organizations.some((o) => o.id === org.id)) return await show(who, personalWorkspace(who.homeAccountId));
+          if (org && !next.organizations.some((o) => o.id === org.id)) {
+            // The company was taken off this account's list on another device. What waits here is sent first; the device copy is
+            // dropped only when that worked (or the company does not exist any more), so no work is lost and nothing is left behind.
+            const ws = workspaceRef.current;
+            let discard = true;
+            try {
+              await synchronise(who, ws);
+            } catch (error) {
+              discard = isCompanyGone(error);
+            }
+            await show(who, personalWorkspace(who.homeAccountId), { skipSync: true });
+            if (discard) await forgetWorkspace(vault(), localStorage, ws.id).catch(console.warn);
+            return;
+          }
           await synchronise(who, workspaceRef.current);
         } catch (error) {
           report(error);
@@ -517,6 +547,34 @@ export function useCloudSession() {
       window.removeEventListener("storage", onInvite);
     };
   }, []);
+
+  /**
+   * Takes a company off this account: from the person's list in OneDrive and from this device (parked copy, sync baseline,
+   * confidential state, and the photos no other company uses). The company's own folders are not touched here.
+   * Must run inside `exclusive`.
+   */
+  const detach = async (who: AccountInfo, organization: Organization, options: { skipSync?: boolean } = {}) => {
+    const ws = organizationWorkspace(who.homeAccountId, organization);
+    const next = await updateProfile(who, (p) => (p.organizations.some((o) => o.id === organization.id) ? withoutOrganization(p, organization.id) : null));
+    if (!isTrusted(next, deviceId())) {
+      await lock(who);
+      throw new Error("To urządzenie wymaga najpierw kodu zatwierdzenia.");
+    }
+    remember(who, next);
+    if (workspaceRef.current.organization?.id === organization.id) {
+      await show(who, personalWorkspace(who.homeAccountId), options.skipSync ? { skipSync: true } : {});
+    }
+    await forgetWorkspace(vault(), localStorage, ws.id);
+    try {
+      localStorage.removeItem(markerKey(organization));
+      if (localStorage.getItem(activeKey(who)) === organization.id) localStorage.setItem(activeKey(who), "");
+      // An invitation to the same company waiting in this browser would bring it straight back.
+      const waiting = captureInvite();
+      if (waiting && decodeOrganizationInvite(waiting).id === organization.id) clearInvite();
+    } catch {
+      /* the list and the device copy are already clean; these are only leftovers of convenience */
+    }
+  };
 
   const joinOrganization = async (organization: Organization, title = ""): Promise<string> => {
     const who = accountRef.current;
@@ -674,6 +732,56 @@ export function useCloudSession() {
       }
       setWizard(null);
     },
+    /** "Opuść firmę" / "Usuń z listy": only this person forgets the company. Its folders and everybody else's access stay. */
+    leaveOrganization: (organization: Organization) =>
+      exclusive(async () => {
+        const who = accountRef.current!;
+        if (!navigator.onLine) throw new Error("Ta operacja wymaga internetu.");
+        const ws = workspaceRef.current;
+        if (ws.organization?.id === organization.id) {
+          try {
+            await synchronise(who, ws); // what this device still holds is sent first
+          } catch (error) {
+            if (!isCompanyGone(error)) throw new Error(`Nie udało się wysłać zmian z tego urządzenia, więc firma zostaje na liście. ${message(error)}`);
+          }
+        }
+        await detach(who, organization, { skipSync: true });
+        setRemoved({ name: organization.name, kind: "left" });
+      }),
+    /** The company's folder is gone (its owner deleted it): take it off the list and off this device. */
+    dropMissing: () =>
+      exclusive(async () => {
+        const who = accountRef.current!;
+        const organization = missing;
+        if (!organization) return;
+        if (!navigator.onLine) throw new Error("Ta operacja wymaga internetu.");
+        await detach(who, organization, { skipSync: true });
+        setMissing(null);
+        setRemoved({ name: organization.name, kind: "left" });
+      }),
+    keepMissing: () => {
+      keptGone.current = missing?.id ?? null;
+      setMissing(null);
+    },
+    /** The notice about a company that left the account. */
+    removed,
+    dismissRemoved: () => setRemoved(null),
+    missing,
+    /**
+     * "Usuń organizację": removes the company for everybody. Only its owner; the folders (also the confidential one) go to the
+     * Microsoft recycle bin. The person's own list and this device are cleaned afterwards. Nothing is removed when the cloud step fails.
+     */
+    deleteOrganization: () =>
+      exclusive(async () => {
+        const who = accountRef.current;
+        const organization = workspaceRef.current.organization;
+        if (!who || !organization) throw new Error("Otwórz firmę, którą chcesz usunąć.");
+        if (!mayDeleteOrganization(organization)) throw new Error("Organizację może usunąć tylko jej właściciel.");
+        if (!navigator.onLine) throw new Error("Usunięcie organizacji wymaga internetu.");
+        const cloud = await deleteCompanyInCloud(who, organization);
+        await detach(who, organization, { skipSync: true });
+        setRemoved({ name: organization.name, kind: "deleted", cloud });
+      }),
     switchWorkspace: (next: Workspace) => exclusive(() => show(accountRef.current, next)),
     /** Reopens the app view so that waiting changes from the cloud can be written in. */
     loadIncoming: () => exclusive(() => show(accountRef.current, workspaceRef.current)),
@@ -709,14 +817,16 @@ export function useCloudSession() {
         setView({ kind: "loading" });
         await logoutMicrosoft(who);
       }),
-    /** Irreversibly removes this account and every local copy (with `alsoCloud` also the app folder in OneDrive) of its data from this device (the cloud is untouched). */
-    forgetAccount: (alsoCloud = false) =>
+    /**
+     * "Usuń konto": the person leaves. Their profile (the list of companies, approved devices) and the app's own OneDrive folder are
+     * deleted first, then every copy on this device, then Microsoft sign-out. Companies are NOT deleted (that is "Usuń organizację").
+     * Signing in again with the same e-mail starts from nothing: no old company can show up. Fails, and changes nothing here, when the cloud step fails.
+     */
+    deleteAccount: () =>
       exclusive(async () => {
         const who = accountRef.current!;
-        if (alsoCloud) {
-          if (!navigator.onLine) throw new Error("Usunięcie danych z OneDrive wymaga internetu.");
-          await deleteAppData(who);
-        }
+        if (!navigator.onLine) throw new Error("Usunięcie konta wymaga internetu: lista firm jest zapisana w Twoim OneDrive i też musi zniknąć.");
+        await deleteAppData(who);
         await closeApp();
         wipeStorage(localStorage, true);
         try {
