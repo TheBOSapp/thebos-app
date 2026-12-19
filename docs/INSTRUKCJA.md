@@ -3,7 +3,7 @@
 ## Pierwsze kroki
 1. Otwórz aplikację i wybierz: **Zaloguj się kontem Microsoft** (dane synchronizują się z Twoim OneDrive/SharePoint) albo **Lokalnie na tym urządzeniu**.
 2. Na Pulpicie zobaczysz „Pierwsze kroki”: dane firmy, pierwszy projekt, pierwsza faktura, kopia zapasowa.
-3. Przycisk **‹ Cofnij** wraca do wyboru online/lokalnie.
+3. Przycisk **‹ Cofnij** wraca do wyboru online/lokalnie. Działa tak samo za każdym razem (także po Demo, „Stwórz konto”, „Zaloguj się” i „Mam zaproszenie”).
 
 ## Faktury i KSeF
 - Numeracja jest automatyczna. W ustawieniach faktur można ustawić wzorzec i osobne serie (np. FS dla zaliczkowych).
@@ -203,7 +203,7 @@ Przy przejściu do innego modułu stary ekran łagodnie przenika w nowy (ok. 0,3
 
 ## Proste logowanie i dostęp
 - **Zaproszenie pracownika.** W panelu konta (Organizacja) wpisz e-mail pracownika, dotknij „Udostępnij zaproszenie” (wiadomość z linkiem) albo „Pokaż kod QR”. Pracownik otwiera link, widzi jeden duży przycisk „Zaloguj firmowym adresem” i po zalogowaniu trafia do firmy. Folder firmy w OneDrive lub SharePoint nadal musisz mu udostępnić.
-- **iPhone po instalacji aplikacji.** Zainstalowana aplikacja nie widzi linku otwartego w Safari. Na ekranie startowym dotknij „Skopiuj zaproszenie” i wklej je w aplikacji przez „Mam zaproszenie do firmy”.
+- **iPhone po instalacji aplikacji.** Zainstalowana aplikacja nie widzi linku otwartego w Safari. Na ekranie startowym dotknij „Skopiuj zaproszenie”, a w aplikacji wybierz kafelek „Mam zaproszenie do firmy”: otworzy się osobny ekran z polem na link lub kod. Na górze jest „‹ Cofnij”, który zawsze wraca do wyboru online/lokalnie. Z zaproszenia można tylko dołączyć do istniejącej firmy; założenie nowej organizacji jest w tym czasie zablokowane.
 - **Zgoda administratora (dla informatyka).** W panelu firmy rozwiń „Dla informatyka: jednorazowa zgoda administratora”, wyślij gotową wiadomość. Po jednym zatwierdzeniu pracownicy nie zobaczą komunikatu „Potrzebna zgoda administratora”. Adres główny aplikacji musi być zarejestrowany jako adres przekierowania (SPA) w rejestracji aplikacji w Entra ID, zob. `docs/microsoft-setup.md`.
 - **Blokada PIN-em.** W panelu konta › „Blokada aplikacji (PIN)” ustaw PIN 4–8 cyfr i czas autoblokady, opcjonalnie odcisk palca lub twarz. PIN tylko zasłania ekran, nie szyfruje danych. Po 5 błędach aplikacja wprowadza coraz dłuższe przerwy. Zapomniany PIN usuwasz po ponownym logowaniu hasłem Microsoft.
 - **„Pamiętaj mnie na tym telefonie”.** Aplikacja otwiera się od razu online, bez pytania „online czy lokalnie”. Włącz razem z PIN-em. Logowanie Microsoft wygasa po ok. 24 godzinach; wtedy pokaże się baner „Zaloguj”, a do tego czasu aplikacja działa na danych zapisanych na telefonie.

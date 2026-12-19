@@ -42,6 +42,7 @@ import {
 } from "@/lib/microsoft";
 import { CONFIDENTIAL_KEY, confidentialState, pendingCount, syncWorkspace, type ConfidentialState } from "@/lib/microsoftSync";
 import { APP_SCHEMA, type SchemaNotice } from "@/lib/schemaVersion";
+import { askAboutCompany, mayOpenWizard, type WizardKind } from "@/lib/entryFlow";
 
 export type SyncStatus = "local" | "offline" | "syncing" | "synced" | "signin" | "error";
 export type View =
@@ -60,8 +61,6 @@ const LOCAL_FLAG = "__bos_local";
 const CHOICE = "__bos_choice";
 /** "Remember me on this phone": start straight in online mode instead of asking every time (the PIN lock guards the screen). */
 const AUTO = "__bos_auto";
-/** "Cofnij" asks the question once more, even when the phone is remembered. */
-const ASK = "__bos_ask";
 export const autoOnline = (): boolean => {
   try {
     return localStorage.getItem(AUTO) === "online";
@@ -77,10 +76,8 @@ export function setAutoOnline(on: boolean): void {
     /* ignored */
   }
 }
-/** "I work alone for now": the first-run question about a company is not asked again for this account. */
-const noWizardKey = (account: AccountInfo) => `__bos_nowiz:${account.homeAccountId}`;
 const markerKey = (organization: Organization) => `__bos_marker:${organization.id}`;
-export type WizardMode = "start" | "create" | "join";
+export type WizardMode = WizardKind;
 /** What the person is told after a company left this account (the app view was closed, so a message in it would vanish). */
 export interface RemovedNotice {
   name: string;
@@ -350,15 +347,10 @@ export function useCloudSession() {
     if (settings) void updateProfile(who, (p) => ({ ...p, settings })).catch(console.warn);
     const wanted = next.organizations.find((o) => o.id === localStorage.getItem(activeKey(who)));
     await show(who, wanted ? organizationWorkspace(who.homeAccountId, wanted) : personalWorkspace(who.homeAccountId));
-    // First time with no company at all: the first question is about the company and where its data lives.
-    try {
-      if (!next.organizations.length && !captureInvite() && !localStorage.getItem(noWizardKey(who)) && sessionStorage.getItem("__bos_wiz") !== "1") {
-        sessionStorage.setItem("__bos_wiz", "1"); // once per opening of the app
-        setWizard("start");
-      }
-    } catch {
-      /* ignored */
-    }
+    // No company at all (and no invitation on the way): the question about a company is asked on every entry. It is worked out from
+    // the data, not from a remembered "already asked" flag, so it cannot get stuck; the personal account's start screen keeps
+    // "Utwórz firmę" / "Dołącz do firmy" buttons for good, and the invitation flow never offers to create one.
+    if (askAboutCompany(next.organizations.length, !!captureInvite())) setWizard("start");
   };
 
   const openAccount = async (who: AccountInfo) => {
@@ -379,6 +371,15 @@ export function useCloudSession() {
     }
     if (!isTrusted(next, deviceId())) return lock(who);
     await enter(who, next);
+  };
+
+  /** The "online or only on this device" question. Nothing of an account stays visible until the person chooses. Must run inside `exclusive`. */
+  const toChoice = async (who: AccountInfo | null) => {
+    await switchStorage(localStorage, vault(), LOCAL_WORKSPACE_ID);
+    workspaceRef.current = LOCAL;
+    setWorkspace(LOCAL);
+    chosen.current = who;
+    setView({ kind: "choose", who });
   };
 
   const start = async () => {
@@ -420,19 +421,11 @@ export function useCloudSession() {
       }
     })();
     const waiting = !!captureInvite(); // an invitation: the person wants to join, so no question about the mode
-    let ask = false;
-    try {
-      ask = sessionStorage.getItem(ASK) === "1";
-    } catch {
-      /* ignored */
-    }
-    if (who && (choice === "online" || waiting || (autoOnline() && !ask))) return openAccount(who);
+    if (who && (choice === "online" || waiting || autoOnline())) return openAccount(who);
     if (!who && waiting) return setView({ kind: "invite" });
     if (choice === "local") return show(null, LOCAL);
     // Every start asks. Nothing of an account stays visible until the person chooses.
-    await switchStorage(localStorage, vault(), LOCAL_WORKSPACE_ID);
-    chosen.current = who;
-    setView({ kind: "choose", who });
+    await toChoice(who);
   };
 
   const started = useRef(false);
@@ -537,6 +530,10 @@ export function useCloudSession() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
+
+  useEffect(() => {
+    if (wizard && !mayOpenWizard(wizard, !!invite)) setWizard(null); // an invitation arrived while the "create" question was open
+  }, [invite, wizard]);
 
   useEffect(() => {
     const onInvite = () => setInvite(captureInvite());
@@ -658,7 +655,6 @@ export function useCloudSession() {
     chooseOnline: async () => {
       try {
         sessionStorage.setItem(CHOICE, "online");
-        sessionStorage.removeItem(ASK);
       } catch {
         /* ignored */
       }
@@ -674,24 +670,36 @@ export function useCloudSession() {
       }
       return exclusive(() => show(null, LOCAL));
     },
-    /** "Cofnij": saves what waits, closes the app and returns to the online / local choice. */
+    /**
+     * "Cofnij": saves what waits, closes the app and shows the online / local question again. It works the same way every time:
+     * no reload and no remembered flag, so it does not depend on how the app was entered before.
+     */
     backToChoice: () =>
       exclusive(async () => {
         try {
           sessionStorage.removeItem(CHOICE);
           sessionStorage.removeItem(RETURN_FLAG);
-          sessionStorage.setItem(ASK, "1");
         } catch {
           /* ignored */
         }
-        const who = accountRef.current;
+        const who = accountRef.current ?? chosen.current;
         try {
           await closeApp();
-          if (who && navigator.onLine) await synchronise(who, workspaceRef.current).catch(console.warn);
+          if (accountRef.current && navigator.onLine) await synchronise(accountRef.current, workspaceRef.current).catch(console.warn);
         } catch (error) {
           console.warn(error);
         }
-        window.location.reload();
+        accountRef.current = null;
+        setAccount(null);
+        setProfile(null);
+        setWizard(null);
+        setMissing(null);
+        setSchema(null);
+        setProblem(null);
+        setPending(0);
+        setIncoming(0);
+        setStatus("local");
+        await toChoice(who);
       }),
     /** Goes to Microsoft to sign in again or to grant the missing permission. */
     signInAgain: async (needed?: string[]) => {
@@ -720,18 +728,14 @@ export function useCloudSession() {
     joinInvite: (code: string, title = ""): Promise<string> => joinOrganization(decodeOrganizationInvite(code), title),
     /** The wizard that asks where the company's data is kept (see CompanyWizard). */
     wizard,
-    openWizard: (mode: WizardMode) => setWizard(mode),
-    closeWizard: () => setWizard(null),
-    /** "Na razie pracuję sam": the first-run question is not asked again. */
-    declineWizard: () => {
-      const who = accountRef.current;
-      try {
-        if (who) localStorage.setItem(noWizardKey(who), "1");
-      } catch {
-        /* ignored */
-      }
-      setWizard(null);
+    /** A person who comes from an employee's invitation may only join: creating a new company is blocked until the invitation is dealt with. */
+    openWizard: (mode: WizardMode) => {
+      if (!mayOpenWizard(mode, !!captureInvite())) return;
+      setWizard(mode);
     },
+    closeWizard: () => setWizard(null),
+    /** "Na razie pracuję sam": closes the question for now. It comes back on the next entry while there is no company. */
+    declineWizard: () => setWizard(null),
     /** "Opuść firmę" / "Usuń z listy": only this person forgets the company. Its folders and everybody else's access stay. */
     leaveOrganization: (organization: Organization) =>
       exclusive(async () => {
@@ -789,11 +793,18 @@ export function useCloudSession() {
       clearInvite();
       setInvite("");
     },
-    /** "Nie mam tego zaproszenia": forgets it and starts normally (the question about the mode). */
+    /** "Cofnij" from an invitation: forgets it and shows the question about the mode. No reload. */
     skipInvite: () => {
       clearInvite();
       setInvite("");
-      window.location.reload();
+      return exclusive(async () => {
+        const who = accountRef.current;
+        if (who && viewRef.current === "app") {
+          // Already signed in (the "join" overlay): the person simply stays in the open app.
+          return;
+        }
+        await toChoice(who ?? chosen.current);
+      });
     },
     signOut: () =>
       exclusive(async () => {

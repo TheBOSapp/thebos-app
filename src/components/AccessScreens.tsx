@@ -19,7 +19,7 @@ import { appUrl, readInvite, rememberInvite, titleOf, titleProblem, type ParsedI
 import { adminConsentUrl, consentMessage, readConsentReturn, type ConsentReturn } from "@/lib/consent";
 import { GraphError, SignInRequiredError } from "@/lib/microsoft";
 import { copyText, shareText } from "@/lib/share";
-import { alert, focus, link, press, primary, secondary, Screen, Spinner, useAction } from "@/components/MicrosoftAuthScreens";
+import { alert, BackButton, focus, link, press, primary, secondary, Screen, Spinner, useAction } from "@/components/MicrosoftAuthScreens";
 import { TitlePicker } from "@/components/TitlePicker";
 
 const big = `w-full min-h-14 rounded-2xl bg-primary px-4 py-4 text-lg font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:opacity-50 ${focus} ${press}`;
@@ -39,6 +39,7 @@ export function InviteWelcomeScreen(props: { code: string; onLogin: (hint?: stri
   const invite = useMemo(() => parse(props.code), [props.code]);
   return (
     <Screen>
+      <BackButton onClick={props.onSkip} />
       {invite ? (
         <>
           <div>
@@ -69,7 +70,6 @@ export function InviteWelcomeScreen(props: { code: string; onLogin: (hint?: stri
           <p className={alert}>Link został przycięty albo skopiowany tylko częściowo. Poproś o nowy link.</p>
         </>
       )}
-      <button className={link} onClick={props.onSkip}>Nie dołączam teraz</button>
       {(error || props.error) && <p role="alert" className={alert}>{error || props.error}</p>}
     </Screen>
   );
@@ -223,16 +223,19 @@ export function JoinInviteScreen(props: {
   );
 }
 
-// ---- 3. paste an invitation (an installed iPhone app does not share storage with Safari) ----
+// ---- 3. "Mam zaproszenie do firmy": a full screen of its own (an installed iPhone app does not share storage with Safari, so the link is pasted) ----
 
-export function PasteInvite() {
-  const [open, setOpen] = useState(false);
+/**
+ * Only joining an existing company is possible here: there is no way to create a new organization from this screen,
+ * and none is offered after it either while the invitation is waiting (the session blocks it).
+ */
+export function InviteEntryScreen(props: { onBack: () => void }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   function use() {
     try {
       rememberInvite(value);
-      window.location.reload();
+      window.location.reload(); // the invitation is picked up exactly like one opened from a link
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Nie rozpoznano zaproszenia.");
     }
@@ -245,23 +248,30 @@ export function PasteInvite() {
       setError("Nie mogę odczytać schowka. Przytrzymaj pole poniżej i wybierz „Wklej”.");
     }
   }
-  if (!open) return <button className={link} onClick={() => setOpen(true)}>Mam zaproszenie do firmy</button>;
   return (
-    <div className="w-full space-y-2 rounded-xl border p-3 text-left">
-      <p className="text-sm font-medium">Wklej zaproszenie</p>
+    <Screen>
+      <BackButton onClick={props.onBack} />
+      <div className="w-full">
+        <h1 className="text-2xl font-semibold tracking-tight">Mam zaproszenie do firmy</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Wklej link albo kod, który dostałeś od swojej firmy. Zaproszenie służy tylko do dołączenia do firmy, która już działa.</p>
+      </div>
       <textarea
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => {
+          setValue(e.target.value);
+          setError("");
+        }}
         aria-label="Zaproszenie do firmy"
         placeholder="Wklej tu link lub kod zaproszenia"
-        className={`min-h-20 w-full rounded-lg border bg-background p-2 text-sm ${focus}`}
+        className={`min-h-28 w-full rounded-xl border bg-background p-3 text-sm ${focus}`}
       />
-      <div className="flex gap-2">
+      <div className="flex w-full gap-2">
         <button className={secondary} onClick={() => void paste()}>Wklej ze schowka</button>
         <button className={primary} onClick={use} disabled={!value.trim()}>Dalej</button>
       </div>
-      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
-    </div>
+      {error && <p role="alert" className={alert}>{error}</p>}
+      <p className="text-xs text-muted-foreground">Nie masz zaproszenia? Wróć i wybierz pracę online albo lokalnie.</p>
+    </Screen>
   );
 }
 
@@ -273,6 +283,7 @@ export function ConsentNeededScreen(props: { onBack: () => void }) {
   const text = consentMessage(links);
   return (
     <Screen>
+      <BackButton onClick={props.onBack} />
       <h1 className="text-2xl font-semibold">Firma musi jednorazowo zatwierdzić aplikację</h1>
       <p className={alert}>
         Logowanie zatrzymało się, bo administrator Microsoft 365 w Twojej firmie musi raz zatwierdzić The BOS. To nie jest Twój błąd i nic się nie zepsuło.
@@ -289,7 +300,6 @@ export function ConsentNeededScreen(props: { onBack: () => void }) {
       </button>
       {note && <p role="status" className="text-xs text-muted-foreground">{note}</p>}
       <button className={secondary} onClick={() => window.location.reload()}>Zaloguj się ponownie</button>
-      <button className={link} onClick={props.onBack}>Wróć</button>
     </Screen>
   );
 }

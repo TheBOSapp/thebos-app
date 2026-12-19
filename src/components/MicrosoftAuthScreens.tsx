@@ -28,6 +28,15 @@ export const secondary = `w-full min-h-12 rounded-xl border bg-background px-4 p
 export const link = `min-h-11 rounded-lg px-3 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground ${focus}`;
 export const alert = "w-full rounded-xl border bg-muted p-3 text-left text-sm";
 
+/** "‹ Cofnij": the same wording, place (top left) and look on every screen that can be left. */
+export function BackButton(props: { onClick: () => void; label?: string }) {
+  return (
+    <button type="button" onClick={props.onClick} className={`-ml-3 self-start ${link}`} aria-label="Cofnij">
+      ‹ {props.label ?? "Cofnij"}
+    </button>
+  );
+}
+
 export function useAction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +58,7 @@ export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLo
   const { busy, error, run } = useAction();
   return (
     <Screen>
+      {props.onBack && <BackButton onClick={props.onBack} />}
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">The BOS</h1>
         <p className="mt-2 text-sm text-muted-foreground">Zaloguj się kontem Microsoft, aby synchronizować dane i pracować w firmach.</p>
@@ -60,14 +70,13 @@ export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLo
       <button className={link} onClick={() => void props.onLocal()}>Używaj lokalnie bez konta</button>
       <p className="text-xs text-muted-foreground">Tryb lokalny nie synchronizuje danych i nie obsługuje wspólnych firm.</p>
       <GuideButton initial="konto">Pierwszy raz? Instrukcja krok po kroku</GuideButton>
-      {props.onBack && <button className={link} onClick={props.onBack}>‹ Cofnij</button>}
       {(error || props.error) && <p role="alert" className={alert}>{error || props.error}</p>}
     </Screen>
   );
 }
 
 /** Shown every time the app is opened: work online with the account, or only on this device. */
-export function ChooseModeScreen(props: { accountName: string; onOnline: () => Promise<void>; onLocal: () => unknown; invited: boolean; extra?: ReactNode }) {
+export function ChooseModeScreen(props: { accountName: string; onOnline: () => Promise<void>; onLocal: () => unknown; onInvite: () => void; invited: boolean }) {
   const { busy, error, run } = useAction();
   return (
     <Screen>
@@ -84,7 +93,10 @@ export function ChooseModeScreen(props: { accountName: string; onOnline: () => P
         Lokalnie na tym urządzeniu
       </button>
       <p className="-mt-3 text-xs text-muted-foreground">Bez konta i bez synchronizacji. Dane zostają w tej przeglądarce.</p>
-      {props.extra}
+      <button className={secondary} onClick={props.onInvite} disabled={busy}>
+        Mam zaproszenie do firmy
+      </button>
+      <p className="-mt-3 text-xs text-muted-foreground">Dołączysz do firmy, która już działa. Wkleisz link albo kod od firmy.</p>
       <GuideButton initial="logowanie">Instrukcja krok po kroku</GuideButton>
       {error && <p role="alert" className={alert}>{error}</p>}
     </Screen>

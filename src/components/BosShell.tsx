@@ -4,7 +4,7 @@ import { setAutoOnline, useCloudSession } from "@/lib/useCloudSession";
 import { INDICATOR_DOT, syncIndicator } from "@/lib/syncIndicator";
 import { useAppLock } from "@/lib/useAppLock";
 import { deleteDatabases, wipeStorage } from "@/lib/forget";
-import { ConsentNeededScreen, InviteWelcomeScreen, JoinInviteScreen, LockScreen, PasteInvite } from "@/components/AccessScreens";
+import { ConsentNeededScreen, InviteEntryScreen, InviteWelcomeScreen, JoinInviteScreen, LockScreen } from "@/components/AccessScreens";
 import { BlockedScreen, ChooseModeScreen, DevicePairingScreen, LoadingScreen, MicrosoftLoginScreen, SplashScreen } from "@/components/MicrosoftAuthScreens";
 import { MicrosoftAccountPanel } from "@/components/MicrosoftAccountPanel";
 import { CompanyWizard } from "@/components/CompanyWizard";
@@ -40,7 +40,10 @@ export function BosShell() {
   const [hosted, setHosted] = useState(false);
   const [late, setLate] = useState(false);
   const [open, setOpen] = useState(false);
+  // "Mam zaproszenie do firmy" is a screen of its own on top of the online / local question; "Cofnij" simply closes it.
+  const [entering, setEntering] = useState(false);
   const { view, account } = session;
+  useEffect(() => setEntering(false), [view.kind]);
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   useEffect(() => {
     const on = () => setOnline(true);
@@ -147,15 +150,16 @@ export function BosShell() {
       {view.kind === "login" && (
         <MicrosoftLoginScreen onLogin={session.login} onLocal={() => session.useLocally()} onBack={() => void back()} error={view.error} invited={!!session.invite} />
       )}
-      {view.kind === "choose" && (
+      {view.kind === "choose" && !entering && (
         <ChooseModeScreen
           accountName={view.who?.username || view.who?.name || ""}
           onOnline={session.chooseOnline}
           onLocal={() => session.useLocally()}
+          onInvite={() => setEntering(true)}
           invited={!!session.invite}
-          extra={<PasteInvite />}
         />
       )}
+      {view.kind === "choose" && entering && <InviteEntryScreen onBack={() => setEntering(false)} />}
       {view.kind === "pair" && <DevicePairingScreen accountName={accountName} onPair={session.pair} onLogout={session.signOut} />}
       {view.kind === "blocked" && (
         <BlockedScreen
