@@ -84,9 +84,15 @@
     if (!biz || typeof biz !== 'object') return biz;
     var v = +biz.ver || 0;
     for (; v < STEPS.length; v++) STEPS[v](biz);
-    biz.ver = STEPS.length;
+    /* dane z NOWSZEJ aplikacji zachowują swoją wersję: stara aplikacja nie może jej obniżyć, bo nowsza uznałaby je za nieprzemigrowane */
+    biz.ver = Math.max(+biz.ver || 0, STEPS.length);
     return biz;
   }
+  /* ok = ta sama wersja, older = dane starsze (zostaną przemigrowane), newer = dane z nowszej aplikacji: nie zmieniać, nie nadpisywać */
+  function check(biz) {
+    var ver = biz && typeof biz === 'object' ? +biz.ver || 0 : 0;
+    return { status: ver > STEPS.length ? 'newer' : ver < STEPS.length ? 'older' : 'ok', ver: ver, app: STEPS.length };
+  }
 
-  return { r2: r2, parseMt940: parseMt940, interest: interest, remaining: remaining, measure: measure, csvCell: csvCell, invoiceCsv: invoiceCsv, migrate: migrate, SCHEMA: STEPS.length };
+  return { r2: r2, parseMt940: parseMt940, interest: interest, remaining: remaining, measure: measure, csvCell: csvCell, invoiceCsv: invoiceCsv, migrate: migrate, check: check, SCHEMA: STEPS.length };
 });

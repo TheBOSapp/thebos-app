@@ -7,7 +7,7 @@ The BOS nie dostarcza serwera. Jeśli firma ma własny, musi udostępnić pod ad
 | `GET {url}/records` | `200 {"records":[{"name":"x.json","eTag":"1","record":{…}}]}` |
 | `PUT {url}/records/{name}` z `If-None-Match: *` (nowy) albo `If-Match: {eTag}` (zmiana), treść: `record` | `200 {"eTag":"2"}`; gdy warunek niespełniony: `412` |
 
-`record` to `{"key": string, "value": string | null, "changedAt": string}`.
+`record` to `{"key": string, "value": string | null, "changedAt": string, "schemaVersion"?: number}`. `schemaVersion` to wersja schematu danych aplikacji, która zapisała rekord; serwer ma przechowywać rekord w całości (także pola, których nie zna), bo starsza aplikacja po jego odczytaniu nie nadpisze rekordu zapisanego przez nowszą (patrz „Wersja schematu danych” w `AGENTS.md`).
 
 Wymagania:
 

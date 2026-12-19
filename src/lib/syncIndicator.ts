@@ -22,13 +22,15 @@ const GREEN: Indicator = { color: "green", label: "Synchronizacja działa", deta
 const RED: Indicator = { color: "red", label: "Brak internetu", detail: "Pracujesz dalej, zmiany czekają na tym urządzeniu i wyślą się po powrocie sieci." };
 const YELLOW_ERROR: Indicator = { color: "yellow", label: "Błąd synchronizacji", detail: "Aplikacja działa, a zmiany zapisują się na tym urządzeniu. Otwórz konto, aby zobaczyć powód." };
 const YELLOW_SIGNIN: Indicator = { color: "yellow", label: "Błąd synchronizacji: zaloguj ponownie", detail: "Logowanie wygasło. Aplikacja działa, a zmiany wyślą się po zalogowaniu." };
+const YELLOW_UPDATE: Indicator = { color: "yellow", label: "Wymagana aktualizacja aplikacji", detail: "Ktoś zapisał dane w nowszej wersji aplikacji. Zainstaluj aktualizację: do tego czasu te dane nie są nadpisywane ani zmieniane z tego urządzenia." };
 const GREY: Indicator = { color: "grey", label: "Tryb offline", detail: "Dane są tylko na tym urządzeniu i nigdzie się nie wysyłają." };
 
-export function syncIndicator(input: { status: SyncStatus; signedIn: boolean; online: boolean }): Indicator {
+export function syncIndicator(input: { status: SyncStatus; signedIn: boolean; online: boolean; updateNeeded?: boolean }): Indicator {
   if (!input.signedIn || input.status === "local") return GREY;
   if (!input.online || input.status === "offline") return RED;
   if (input.status === "signin") return YELLOW_SIGNIN;
   if (input.status === "error") return YELLOW_ERROR;
+  if (input.updateNeeded) return YELLOW_UPDATE;
   return GREEN; // synced and syncing look the same on purpose
 }
 

@@ -34,6 +34,8 @@ export interface DataRecord {
   key: string;
   value: string | null;
   changedAt: string;
+  /** Data version of the app that wrote the record (src/lib/schemaVersion.ts). Missing in files written before it existed. */
+  schemaVersion?: number | undefined;
 }
 
 export interface RemoteEntry {

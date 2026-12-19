@@ -94,6 +94,8 @@
       box.querySelectorAll('[data-rs]').forEach(function (b) {
         b.onclick = function () {
           var x = a.filter(function (y) { return String(y.t) === b.dataset.rs; })[0]; if (!x) return;
+          var chk; try { chk = Lg.check(JSON.parse(x.json)); } catch (e) { chk = null; }
+          if (chk && chk.status === 'newer') { alert('Ta wersja pochodzi z nowszej wersji aplikacji (wersja danych ' + chk.ver + ', ta aplikacja rozumie ' + chk.app + '). Zaktualizuj aplikację, aby ją przywrócić. Nic nie zostało zmienione.'); return; }
           if (!confirm('Przywrócić dane z ' + new Date(x.t).toLocaleString('pl-PL') + '? Obecny stan zostanie zapisany jako wersja, więc można wrócić.')) return;
           snap('przed przywróceniem', true).then(function () {
             try { S.biz = Lg.migrate(JSON.parse(x.json)); save(); renderApp(); toast('Przywrócono wersję'); } catch (e) { toast('Nie udało się przywrócić wersji'); }

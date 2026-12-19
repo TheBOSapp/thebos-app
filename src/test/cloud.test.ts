@@ -16,6 +16,7 @@ import { recordFileName, type DataRecord, type RecordStore } from "@/lib/cloudSt
 import { memoryStore, OWNER_KEY, switchStorage } from "@/lib/localVault";
 import { merge3, type Conflict } from "@/lib/merge";
 import { syncWorkspace } from "@/lib/microsoftSync";
+import { APP_SCHEMA, schemaOf } from "@/lib/schemaVersion";
 
 const first = newDevice("a", "A");
 const second = newDevice("b", "B");
@@ -251,5 +252,103 @@ describe("confidential folder", () => {
     await t.run(memoryStore(), true).catch(() => (failed = true));
     expect(failed).toBe(true);
     expect(biz().cash).toBe(500);
+  });
+});
+
+describe("wersja schematu danych (dwie osoby na różnych wersjach aplikacji)", () => {
+  beforeEach(() => localStorage.clear());
+
+  const cloudWithFiles = () => {
+    const files = new Map<string, { record: DataRecord; version: number }>();
+    const store: RecordStore = {
+      list: async () => [...files].map(([name, f]) => ({ name, eTag: String(f.version), read: async () => f.record })),
+      write: async (name, record, previous) => {
+        const old = files.get(name);
+        if ((old ? String(old.version) : null) !== (previous?.eTag ?? null)) throw new Error("conflict");
+        const version = (old?.version ?? 0) + 1;
+        files.set(name, { record, version });
+        return { eTag: String(version) };
+      },
+    };
+    return { store, files };
+  };
+  const biz = (name: string, ver?: number) => JSON.stringify([{ id: 7, mode: "own", role: "Prezes", biz: { name, ...(ver === undefined ? {} : { ver }) } }]);
+  const run = (store: RecordStore, vault: ReturnType<typeof memoryStore>) =>
+    syncWorkspace({ store, storage: localStorage, vault, workspaceId: "w", mayApply: () => true });
+
+  it("podpisuje każdy zapisany rekord wersją schematu tej aplikacji", async () => {
+    const { store, files } = cloudWithFiles();
+    localStorage.setItem(OWNER_KEY, "w");
+    localStorage.setItem("awlist", biz("Firma"));
+    const result = await run(store, memoryStore());
+    expect(result.newer).toBe(0);
+    const record = files.get(recordFileName("biz/7"))!.record;
+    expect(record.schemaVersion).toBe(APP_SCHEMA);
+  });
+
+  it("rekord z nowszą wersją nie jest wczytywany ani nadpisywany, a osoba jest o tym informowana", async () => {
+    const { store, files } = cloudWithFiles();
+    const vault = memoryStore();
+    localStorage.setItem(OWNER_KEY, "w");
+    // ktoś na nowszej aplikacji zapisał firmę z nowym polem
+    const newerValue = JSON.stringify({ biz: { name: "Firma z przyszłości", nowePole: "ważne" }, id: 7, setup: false });
+    files.set(recordFileName("biz/7"), { record: { key: "biz/7", value: newerValue, changedAt: "2026-12-18T00:00:00Z", schemaVersion: APP_SCHEMA + 1 }, version: 1 });
+    // ta aplikacja ma własną, starszą kopię i zmienia ją
+    localStorage.setItem("awlist", biz("Moja zmiana"));
+    const result = await run(store, vault);
+    expect(result.newer).toBe(1);
+    expect(result.newerSchema).toBe(APP_SCHEMA + 1);
+    expect(files.get(recordFileName("biz/7"))!.record.value).toBe(newerValue); // chmura nietknięta
+    expect(files.get(recordFileName("biz/7"))!.version).toBe(1); // nic nie zapisano
+    expect(localStorage.getItem("awlist")).toContain("Moja zmiana"); // nic nie wczytano
+    expect(result.pending).toBe(1); // zmiana z tego urządzenia czeka na aktualizację aplikacji
+  });
+
+  it("rozpoznaje nowszą wersję także po biz.ver wewnątrz firmy (bez podpisu rekordu)", async () => {
+    const { store, files } = cloudWithFiles();
+    localStorage.setItem(OWNER_KEY, "w");
+    const value = JSON.stringify({ biz: { name: "X", ver: APP_SCHEMA + 2 }, id: 7, setup: false });
+    files.set(recordFileName("biz/7"), { record: { key: "biz/7", value, changedAt: "2026-12-18T00:00:00Z" }, version: 1 });
+    localStorage.setItem("awlist", "[]");
+    const result = await run(store, memoryStore());
+    expect(result.newer).toBe(1);
+    expect(result.newerSchema).toBe(APP_SCHEMA + 2);
+    expect(localStorage.getItem("awlist")).toBe("[]");
+  });
+
+  it("nie wysyła lokalnej kopii, która pochodzi z nowszej wersji (np. po cofnięciu aplikacji)", async () => {
+    const { store, files } = cloudWithFiles();
+    localStorage.setItem(OWNER_KEY, "w");
+    localStorage.setItem("awlist", biz("Z nowszej", APP_SCHEMA + 1));
+    const result = await run(store, memoryStore());
+    expect(result.newer).toBe(1);
+    expect(files.size).toBe(0);
+  });
+
+  it("stare rekordy (bez podpisu albo ze starszą wersją) działają jak dotąd i dostają podpis przy zapisie", async () => {
+    const { store, files } = cloudWithFiles();
+    const vault = memoryStore();
+    localStorage.setItem(OWNER_KEY, "w");
+    const old = JSON.stringify({ biz: { name: "Stara" }, id: 7, setup: false });
+    files.set(recordFileName("biz/7"), { record: { key: "biz/7", value: old, changedAt: "2026-01-01T00:00:00Z", schemaVersion: APP_SCHEMA - 1 }, version: 1 });
+    localStorage.setItem("awlist", "[]");
+    const first = await run(store, vault);
+    expect(first.newer).toBe(0);
+    expect(first.applied).toBe(1);
+    expect(localStorage.getItem("awlist")).toContain("Stara");
+    // zmiana tutaj → zapis z nowym podpisem
+    localStorage.setItem("awlist", biz("Stara po zmianie"));
+    await run(store, vault);
+    expect(files.get(recordFileName("biz/7"))!.record.schemaVersion).toBe(APP_SCHEMA);
+  });
+});
+
+describe("schemaOf", () => {
+  it("bierze większą z wartości: podpis rekordu albo biz.ver", () => {
+    expect(schemaOf("biz/1", JSON.stringify({ biz: { ver: 3 } }), 2)).toBe(3);
+    expect(schemaOf("biz/1", JSON.stringify({ biz: { ver: 1 } }), 5)).toBe(5);
+    expect(schemaOf("acc/1", "{}", undefined)).toBe(0);
+    expect(schemaOf("biz/1", "nie json", undefined)).toBe(0);
+    expect(schemaOf("biz/1", null, 4)).toBe(4);
   });
 });

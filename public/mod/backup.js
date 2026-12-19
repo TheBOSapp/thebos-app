@@ -15,9 +15,12 @@
       var o;
       try { o = JSON.parse(r.result); if (!o || typeof o.name !== 'string' || !Array.isArray(o.rev)) throw 0; }
       catch (e) { toast('To nie jest plik kopii The BOS'); return; }
+      /* kopia zapisana przez NOWSZĄ aplikację: starsza nie zna jej pól i po wczytaniu mogłaby je zgubić */
+      var chk = window.bosLogic.check(o);
+      if (chk.status === 'newer') { alert('Ta kopia pochodzi z nowszej wersji aplikacji (wersja danych ' + chk.ver + ', ta aplikacja rozumie ' + chk.app + '). Zaktualizuj aplikację i wczytaj kopię ponownie. Nic nie zostało zmienione.'); return; }
       if (!confirm('Wczytać kopię firmy „' + o.name + '”? Zastąpi wszystkie dane firmy „' + S.biz.name + '”.')) return;
       saveFile('przed_przywroceniem_' + fileName(), JSON.stringify(S.biz));
-      S.biz = Object.assign(JSON.parse(JSON.stringify(EMPTY)), o);
+      S.biz = window.bosLogic.migrate(Object.assign(JSON.parse(JSON.stringify(EMPTY)), o));
       save(); close(); renderApp(); toast('Kopia wczytana. Poprzedni stan został pobrany jako plik.');
     };
     r.readAsText(file);

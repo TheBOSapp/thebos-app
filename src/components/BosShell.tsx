@@ -51,11 +51,11 @@ export function BosShell() {
       window.removeEventListener("offline", off);
     };
   }, []);
-  const ind = syncIndicator({ status: session.status, signedIn: !!account, online });
+  const ind = syncIndicator({ status: session.status, signedIn: !!account, online, updateNeeded: !!session.schema });
   const label = ind.label;
   const post = () => {
     const w = session.frame.current?.contentWindow;
-    if (w) w.postMessage({ type: "bos-status", status: session.status, label, ind, pending: session.pending, signedIn: !!account, account: account ? account.username || account.name || "" : "", workspace: account ? session.workspace.name : "" }, window.location.origin);
+    if (w) w.postMessage({ type: "bos-status", status: session.status, label, ind, schema: session.schema, pending: session.pending, signedIn: !!account, account: account ? account.username || account.name || "" : "", workspace: account ? session.workspace.name : "" }, window.location.origin);
   };
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -75,7 +75,7 @@ export function BosShell() {
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   });
-  useEffect(post, [ind.color, ind.label, session.pending, session.mounted, account, session.workspace.name]);
+  useEffect(post, [ind.color, ind.label, session.schema, session.pending, session.mounted, account, session.workspace.name]);
   useEffect(() => {
     if (session.wizard) setOpen(false); // the account panel gives way to the company wizard
   }, [session.wizard]);

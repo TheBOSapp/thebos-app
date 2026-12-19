@@ -40,6 +40,7 @@ import {
   SignInRequiredError,
 } from "@/lib/microsoft";
 import { CONFIDENTIAL_KEY, confidentialState, pendingCount, syncWorkspace, type ConfidentialState } from "@/lib/microsoftSync";
+import { APP_SCHEMA, type SchemaNotice } from "@/lib/schemaVersion";
 
 export type SyncStatus = "local" | "offline" | "syncing" | "synced" | "signin" | "error";
 export type View =
@@ -152,6 +153,8 @@ export function useCloudSession() {
   const [scopes, setScopes] = useState<string[] | null>(null);
   const [pending, setPending] = useState(0);
   const [incoming, setIncoming] = useState(0);
+  /** Set while the cloud holds data from a newer version of the app that this one leaves untouched. */
+  const [schema, setSchema] = useState<SchemaNotice | null>(null);
   const [invite, setInvite] = useState("");
   const [confidential, setConfidential] = useState<ConfidentialState | null>(null);
   const [wizard, setWizard] = useState<WizardMode | null>(null);
@@ -251,6 +254,7 @@ export function useCloudSession() {
     const state = await confidentialState(vault(), ws.id);
     setConfidential(state ?? null);
     setIncoming(result.incoming);
+    setSchema(result.newer > 0 ? { records: result.newer, remote: result.newerSchema, app: APP_SCHEMA } : null);
     setPending(result.pending);
     if ((result.applied > 0 || result.conflicts > 0) && frame.current) {
       // Changes from other people appear in the open app straight away.
@@ -285,6 +289,7 @@ export function useCloudSession() {
     workspaceRef.current = ws;
     setWorkspace(ws);
     setIncoming(0);
+    setSchema(null);
     setProblem(null);
     if (who) {
       localStorage.setItem(activeKey(who), ws.organization?.id ?? "");
@@ -539,7 +544,7 @@ export function useCloudSession() {
 
   return {
     configured: !!MICROSOFT_CLIENT_ID,
-    view, account, profile, workspace, mounted, status, problem, scopes, pending, incoming, invite, frame,
+    view, account, profile, workspace, mounted, status, problem, scopes, pending, incoming, schema, invite, frame,
     refresh,
     confidential,
     /** Owner only: moves finances and personnel records into a folder shared separately. */

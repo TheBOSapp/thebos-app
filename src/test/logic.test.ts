@@ -1,3 +1,4 @@
+import { APP_SCHEMA } from "@/lib/schemaVersion";
 import { describe, expect, it } from "vitest";
 import source from "../../public/mod/logic.js?raw";
 
@@ -10,6 +11,7 @@ type Logic = {
   invoiceCsv: (l: Record<string, unknown>[]) => string;
   migrate: (b: Record<string, unknown>) => Record<string, unknown>;
   SCHEMA: number;
+  check: (b: Record<string, unknown> | null) => { status: "ok" | "older" | "newer"; ver: number; app: number };
 };
 
 const mod: { exports: unknown } = { exports: {} };
@@ -83,3 +85,20 @@ describe("migracje", () => {
     expect(b.acl["Handlowiec"]).toEqual(["crm"]);
   });
 });
+
+describe("wersja schematu", () => {
+  it("APP_SCHEMA w powłoce (src/lib/schemaVersion.ts) równa się liczbie migracji w mod/logic.js", () => {
+    expect(APP_SCHEMA).toBe(L.SCHEMA);
+  });
+  it("migracja nigdy nie obniża wersji danych z nowszej aplikacji", () => {
+    const b = L.migrate({ ver: L.SCHEMA + 3, nowePole: { a: 1 } }) as { ver: number; nowePole: unknown };
+    expect(b.ver).toBe(L.SCHEMA + 3);
+    expect(b.nowePole).toEqual({ a: 1 });
+  });
+  it("check rozróżnia dane starsze, aktualne i nowsze", () => {
+    expect(L.check({ ver: L.SCHEMA }).status).toBe("ok");
+    expect(L.check({}).status).toBe("older");
+    expect(L.check({ ver: L.SCHEMA + 1 })).toEqual({ status: "newer", ver: L.SCHEMA + 1, app: L.SCHEMA });
+  });
+});
+

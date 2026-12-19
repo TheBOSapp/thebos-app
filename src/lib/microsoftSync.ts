@@ -6,12 +6,15 @@ import { readDocs, scrubConfidential, writeDoc, type Split } from "@/lib/bosData
 import { isConflict, recordFileName, type ConfidentialFolder, type RecordStore, type RemoteEntry } from "@/lib/cloudStore";
 import { storageOwner, type KeyValue } from "@/lib/localVault";
 import { canonical, merge3, type Conflict } from "@/lib/merge";
+import { APP_SCHEMA, isNewerThanApp, schemaOf } from "@/lib/schemaVersion";
 
 export interface BaseEntry {
   value: string | null;
   name: string;
   eTag: string;
   id?: string | undefined;
+  /** `schemaVersion` of the record as last seen in the cloud. */
+  schemaVersion?: number | undefined;
 }
 export type Base = Record<string, BaseEntry>;
 
@@ -24,6 +27,10 @@ export interface SyncResult {
   pending: number;
   /** Fields changed at the same moment by two people: this device's value was kept and the person is told. */
   conflicts: number;
+  /** Records left alone because they (or the local copy) come from a newer version of the app. */
+  newer: number;
+  /** The highest data version among them (0 when none). */
+  newerSchema: number;
 }
 
 const baseKey = (workspaceId: string) => `base:${workspaceId}`;
@@ -179,14 +186,14 @@ export async function syncWorkspace(options: {
     const record = await entry.read();
     // A file under another name for the same key (e.g. an OneDrive conflict copy) is ignored.
     if (!record || recordFileName(record.key) !== entry.name) continue;
-    remote.set(record.key, { value: record.value, name: entry.name, eTag: entry.eTag, id: entry.id });
+    remote.set(record.key, { value: record.value, name: entry.name, eTag: entry.eTag, id: entry.id, schemaVersion: record.schemaVersion });
   }
   // Files removed by hand in OneDrive are sent again rather than deleting data here.
   for (const id of Object.keys(base)) if (!remote.has(id)) delete base[id];
 
   assertOwner();
   const local = readDocs(storage, split);
-  const result: SyncResult = { applied: 0, incoming: waiting, pending: 0, conflicts: 0 };
+  const result: SyncResult = { applied: 0, incoming: waiting, pending: 0, conflicts: 0, newer: 0, newerSchema: 0 };
   let failure: unknown = null;
   // Photos first, so that no record ever points at a photo that has not arrived.
   try {
@@ -219,6 +226,13 @@ export async function syncWorkspace(options: {
       if (r) base[id] = r;
       continue;
     }
+    // Data from a newer version of the app: neither applied here nor overwritten from here (and reported, so that nothing is lost silently).
+    const version = Math.max(r ? schemaOf(id, r.value, r.schemaVersion) : 0, here !== null ? schemaOf(id, here) : 0);
+    if (isNewerThanApp(version)) {
+      result.newer++;
+      result.newerSchema = Math.max(result.newerSchema, version);
+      continue;
+    }
     // The first meeting with a confidential record: the folder's version wins over a device that never saw it.
     const changedHere = here !== was && !(id.startsWith("sec/") && was === null && !!r);
     const changedThere = !!r && there !== was;
@@ -233,8 +247,8 @@ export async function syncWorkspace(options: {
       let next = r;
       if (merged !== there || !r) {
         const name = r?.name ?? recordFileName(id);
-        const written = await placeOf(id).store.write(name, { key: id, value: merged, changedAt: new Date().toISOString() }, r ? { eTag: r.eTag, id: r.id } : null);
-        next = { value: merged, name, eTag: written.eTag, id: written.id };
+        const written = await placeOf(id).store.write(name, { key: id, value: merged, changedAt: new Date().toISOString(), schemaVersion: APP_SCHEMA }, r ? { eTag: r.eTag, id: r.id } : null);
+        next = { value: merged, name, eTag: written.eTag, id: written.id, schemaVersion: APP_SCHEMA };
       }
       if (found.length) {
         noteConflicts(storage, id, found);
