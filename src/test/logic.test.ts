@@ -64,4 +64,22 @@ describe("migracje", () => {
     const again = JSON.stringify(L.migrate(b));
     expect(again).toBe(JSON.stringify(b));
   });
+  it("Sprzedaż i CRM: kto miał CRM, dostaje też Sprzedaż (raz), reszta bez zmian", () => {
+    const b = L.migrate({
+      acl: { Handlowiec: ["crm", "mkt"], Księgowy: ["fin", "inv"] },
+      grants: { "role:Prawnik": ["leg"], u7: ["crm"] },
+      modOff: ["crm", "wh"],
+    }) as { acl: Record<string, string[]>; grants: Record<string, string[]>; modOff: string[] };
+    expect(b.acl["Handlowiec"]).toEqual(["crm", "mkt", "sal"]);
+    expect(b.acl["Księgowy"]).toEqual(["fin", "inv"]);
+    expect(b.grants["u7"]).toEqual(["crm", "sal"]);
+    expect(b.grants["role:Prawnik"]).toEqual(["leg"]);
+    expect(b.modOff).toEqual(["crm", "wh", "sal"]);
+    const again = JSON.stringify(L.migrate(b));
+    expect(again).toBe(JSON.stringify(b));
+  });
+  it("nie dubluje Sprzedaży, gdy administrator już rozdzielił uprawnienia", () => {
+    const b = L.migrate({ ver: 4, acl: { Handlowiec: ["crm"] } }) as { acl: Record<string, string[]> };
+    expect(b.acl["Handlowiec"]).toEqual(["crm"]);
+  });
 });

@@ -22,7 +22,7 @@
     'Magazynier': common.concat(['wh', 'buy', 'res', 'trm', 'ph_fu1', 'ph_pr3'], areas(['fu'])),
     'Księgowy': common.concat(fin, areas(['fi', 'pu'])),
     'Dyrektor finansowy': common.concat(fin, ['buy', 'rnt', 'ana', 'por'], areas(['fi', 'pu', 'ad', 'le'])),
-    'Handlowiec': common.concat(['crm', 'mkt', 'ctr', 'ph_as1'], areas(['mk', 'sa', 'as'])),
+    'Handlowiec': common.concat(['sal', 'crm', 'mkt', 'ctr', 'ph_as1'], areas(['mk', 'sa', 'as'])),
     'HR': common.concat(['hr', 'org', 'lrn', 'rec', 'onb', 'edoc', 'trm', 'ph_pr4'], areas(['hr'])),
     'Prawnik': common.concat(['leg', 'buy', 'ctr', 'trm', 'kgw', 'wnd', 'bkb'], areas(['le'])),
     'Kierownik projektu': KP.concat(['wh', 'buy', 'res', 'ctr', 'bkb'])

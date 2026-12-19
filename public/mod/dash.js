@@ -9,7 +9,7 @@
   var DAYS = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
   var MON = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
   /* karta → panel */
-  var KP = [[/gotówk|wynik operac/i, 'fin'], [/lejek|sprzeda/i, 'crm'], [/przeterminowane należ/i, 'wnd'], [/ponad budżet/i, 'rnt'],
+  var KP = [[/gotówk|wynik operac/i, 'fin'], [/lejek|sprzeda/i, 'sal'], [/przeterminowane należ/i, 'wnd'], [/ponad budżet/i, 'rnt'],
     [/poniżej minimum|zapas/i, 'wh'], [/dostaw|zamówienia w drodze/i, 'buy'], [/zadania/i, 'mtk']];
   /* skrót → ikona */
   var SI = [[/brygady/i, 'hr'], [/urlop|wniosek/i, 'cal'], [/termin/i, 'trm'], [/rentown/i, 'rnt'], [/kaucj|gwaranc/i, 'kgw'], [/windyk/i, 'wnd'],

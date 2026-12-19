@@ -14,7 +14,7 @@
     ['a_pr', 'Production', 'Produkt', ['ph_pr1', 'ph_pr2', 'ph_pr3', 'ph_pr4']],
     ['a_fu', 'Fulfilment', 'Produkt', ['wh', 'res', 'ofc', 'ph_fu1']],
     ['a_mk', 'Marketing', 'Klient', ['mkt']],
-    ['a_sa', 'Sprzedaż', 'Klient', ['crm', 'ctr']],
+    ['a_sa', 'Sprzedaż', 'Klient', ['sal', 'crm', 'ctr']],
     ['a_as', 'After Sales', 'Klient', ['war', 'ph_as1']],
     ['a_op', 'Operacje', 'Biznes', ['tsk', 'prc', 'por', 'rej', 'tl', 'cen', 'qc', 'bud', 'pfe', 'ph_op1']],
     ['a_ad', 'Admin / Management', 'Biznes', ['org', 'bb', 'gov', 'scp', 'ctxd']],
@@ -132,9 +132,9 @@
     var d = arr('deals'), val = d.reduce(function (s, x) { return s + num(x.val); }, 0), w = d.reduce(function (s, x) { return s + num(x.val) * num(x.prob) / 100; }, 0);
     var ct = arr('contracts'), act = ct.filter(function (c) { return c.st === 'Aktywna'; });
     return {
-      k: [['Szanse sprzedaży', String(d.length), 'w lejku', 'crm', ''],
-        ['Wartość lejka', zl(val), 'bez ważenia', 'crm', ''],
-        ['Wartość ważona', zl(w), 'wg prawdopodobieństwa', 'crm', ''],
+      k: [['Szanse sprzedaży', String(d.length), 'w lejku', 'sal', ''],
+        ['Wartość lejka', zl(val), 'bez ważenia', 'sal', ''],
+        ['Wartość ważona', zl(w), 'wg prawdopodobieństwa', 'sal', ''],
         ['Kontrahenci', String(arr('cli').length), act.length + ' ' + pl(act.length, 'aktywna umowa', 'aktywne umowy', 'aktywnych umów'), 'ctr', '']],
       a: ct.filter(function (c) { return c.end && diff(c.end) <= 30 && diff(c.end) >= 0; }).slice(0, 4).map(function (c) { return ['Umowa kończy się ' + fd(c.end) + ': ' + (c.t || c.party), 'ctr', 'warn']; })
     };

@@ -72,7 +72,13 @@
   var STEPS = [
     function (b) { b.audit = b.audit || []; b.rev = b.rev || []; },
     function (b) { (b.inv || []).forEach(function (v) { if (v.part && !Array.isArray(v.part)) v.part = []; }); },
-    function (b) { b.invNum = b.invNum || undefined; }
+    function (b) { b.invNum = b.invNum || undefined; },
+    /* Sprzedaż i CRM to od teraz dwa moduły: kto miał `crm` (uprawnienia roli, nadane osobie, wyłączone moduły), dostaje też `sal`, żeby nikt nie stracił dostępu; dalej ustawia się je osobno */
+    function (b) {
+      function add(l) { if (Array.isArray(l) && l.indexOf('crm') >= 0 && l.indexOf('sal') < 0) l.push('sal'); }
+      [b.acl, b.grants].forEach(function (m) { if (m && typeof m === 'object') Object.keys(m).forEach(function (k) { add(m[k]); }); });
+      add(b.modOff);
+    }
   ];
   function migrate(biz) {
     if (!biz || typeof biz !== 'object') return biz;

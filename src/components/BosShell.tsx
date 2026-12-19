@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { setupPwa } from "@/lib/pwa";
-import { setAutoOnline, useCloudSession, type SyncStatus } from "@/lib/useCloudSession";
+import { setAutoOnline, useCloudSession } from "@/lib/useCloudSession";
+import { INDICATOR_DOT, syncIndicator } from "@/lib/syncIndicator";
 import { useAppLock } from "@/lib/useAppLock";
 import { deleteDatabases, wipeStorage } from "@/lib/forget";
 import { ConsentNeededScreen, InviteWelcomeScreen, JoinInviteScreen, LockScreen, PasteInvite } from "@/components/AccessScreens";
@@ -10,15 +11,6 @@ import { CompanyWizard } from "@/components/CompanyWizard";
 
 // Shared by the Lovable route (src/routes/index.tsx) and the GitHub Pages build (pages/main.tsx).
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
-
-const STATUS: Record<SyncStatus, [label: string, color: string]> = {
-  local: ["Tylko na tym urządzeniu", "bg-muted-foreground"],
-  offline: ["Offline — zmiany czekają", "bg-amber-500"],
-  syncing: ["Synchronizuję…", "bg-sky-500"],
-  synced: ["Zsynchronizowano", "bg-emerald-500"],
-  signin: ["Zaloguj ponownie", "bg-amber-500"],
-  error: ["Błąd synchronizacji", "bg-destructive"],
-};
 
 export function BosShell() {
   const session = useCloudSession();
@@ -48,10 +40,22 @@ export function BosShell() {
   const [late, setLate] = useState(false);
   const [open, setOpen] = useState(false);
   const { view, account } = session;
-  const [label, color] = STATUS[session.status];
+  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
+  const ind = syncIndicator({ status: session.status, signedIn: !!account, online });
+  const label = ind.label;
   const post = () => {
     const w = session.frame.current?.contentWindow;
-    if (w) w.postMessage({ type: "bos-status", status: session.status, label, pending: session.pending, signedIn: !!account, account: account ? account.username || account.name || "" : "", workspace: account ? session.workspace.name : "" }, window.location.origin);
+    if (w) w.postMessage({ type: "bos-status", status: session.status, label, ind, pending: session.pending, signedIn: !!account, account: account ? account.username || account.name || "" : "", workspace: account ? session.workspace.name : "" }, window.location.origin);
   };
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -71,7 +75,7 @@ export function BosShell() {
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   });
-  useEffect(post, [session.status, session.pending, session.mounted, account, session.workspace.name]);
+  useEffect(post, [ind.color, ind.label, session.pending, session.mounted, account, session.workspace.name]);
   useEffect(() => {
     if (session.wizard) setOpen(false); // the account panel gives way to the company wizard
   }, [session.wizard]);
@@ -171,7 +175,7 @@ export function BosShell() {
           aria-label="Konto, firmy i synchronizacja"
           className="fixed right-3 top-3 z-40 flex max-w-[60vw] items-center gap-2 rounded-full border bg-card/95 px-3 py-1.5 text-xs text-card-foreground shadow-md backdrop-blur"
         >
-          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${color}`} />
+          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${INDICATOR_DOT[ind.color]}`} />
           <span className="truncate">{label}</span>
         </button>
       )}
