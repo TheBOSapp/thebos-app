@@ -429,7 +429,7 @@ function Details({ session, intent, place, onBack, onClose }: { session: CloudSe
         await writeCompanyMarker(account, organization); // lets colleagues join by connecting this folder
         setProgress("Zapisuję firmę na Twoim koncie…");
         await session.saveProfile((p) => ({ ...p, organizations: [...p.organizations, organization] }));
-        rememberHandoff(newCompanyHandoff("create", text, { name: account.name, email: account.username, company: organization.name }));
+        rememberHandoff(newCompanyHandoff("create", text, { name: account.name, email: account.username, company: organization.name, org: organization.id }));
         setProgress("Otwieram firmę…");
         await session.switchWorkspace(organizationWorkspace(account.homeAccountId, organization));
       }

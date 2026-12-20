@@ -1,5 +1,24 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { biometricAvailable, checkPin, hasLock, lockConfig, lockWait, removeLock, setLockMinutes, setPin, validPin } from "@/lib/appLock";
+import {
+  adoptLegacyLock,
+  biometricAvailable,
+  checkSecret,
+  hasLegacyLock,
+  hasLock,
+  LOCAL_SLOT,
+  lockConfig,
+  lockWait,
+  recentlyUnlocked,
+  removeAccountLocks,
+  removeLock,
+  setLockMinutes,
+  setSecret,
+  siblingSlot,
+  slotId,
+  slotsOf,
+  validPassword,
+  validPin,
+} from "@/lib/appLock";
 import { cleanEmail, decodeOrganizationInvite, encodeOrganizationInvite, readInvite, type Organization } from "@/lib/cloudCore";
 import { adminConsentUrl, consentMessage, isConsentError, readConsentReturn } from "@/lib/consent";
 
@@ -64,44 +83,107 @@ describe("administrator consent link", () => {
 });
 
 describe("screen lock", () => {
+  const ADMIN = slotId("Jan.Kowalski@Firma.pl", "admin");
+  const USER = slotId("jan.kowalski@firma.pl", "user");
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
   });
-  it("accepts only 4 to 8 digits", () => {
+  it("accepts a PIN of 4 to 8 digits or a password of at least 6 characters", () => {
     expect(["1234", "12345678", "000000"].every(validPin)).toBe(true);
     expect(["123", "123456789", "12a4", "", " 1234"].some(validPin)).toBe(false);
+    expect(["tajne-haslo", "123456", "a b c d"].every(validPassword)).toBe(true);
+    expect(["short", " spacja-z-przodu", "spacja-z-tylu ", ""].some(validPassword)).toBe(false);
+  });
+  it("the slot belongs to the e-mail whatever its letter case, and to one role", () => {
+    expect(slotId(" Jan.Kowalski@Firma.pl ", "user")).toBe(USER);
+    expect(siblingSlot(USER)).toBe(ADMIN);
+    expect(siblingSlot(ADMIN)).toBe(USER);
   });
   it("opens with the right PIN and never stores the PIN itself", async () => {
-    await setPin("2468");
-    expect(hasLock()).toBe(true);
-    expect(JSON.stringify(lockConfig())).not.toContain("2468");
-    expect((await checkPin("0000")).ok).toBe(false);
-    expect(await checkPin("2468")).toEqual({ ok: true });
+    await setSecret(USER, "2468", "pin");
+    expect(hasLock(USER)).toBe(true);
+    expect(JSON.stringify(lockConfig(USER))).not.toContain("2468");
+    expect((await checkSecret(USER, "0000")).ok).toBe(false);
+    expect(await checkSecret(USER, "2468")).toEqual({ ok: true });
   });
-  it("pauses after five wrong tries, longer each time, and the right PIN waits too", async () => {
-    await setPin("2468");
+  it("works with a password too, and refuses a weak one", async () => {
+    await expect(setSecret(USER, "abc", "pass")).rejects.toThrow(/6 znaków/);
+    await setSecret(USER, "dlugie hasło 1", "pass");
+    expect(lockConfig(USER)).toMatchObject({ kind: "pass", len: 0 });
+    expect((await checkSecret(USER, "dlugie haslo 1")).ok).toBe(false);
+    expect(await checkSecret(USER, "dlugie hasło 1")).toEqual({ ok: true });
+  });
+  it("pauses after five wrong tries, longer each time, and the right secret waits too", async () => {
+    await setSecret(USER, "2468", "pin");
     const now = 1_000_000;
-    let last = await checkPin("1111", now);
-    for (let i = 0; i < 3; i++) last = await checkPin("1111", now);
+    let last = await checkSecret(USER, "1111", now);
+    for (let i = 0; i < 3; i++) last = await checkSecret(USER, "1111", now);
     expect(last).toEqual({ ok: false, wait: 0, left: 1 });
-    last = await checkPin("1111", now);
+    last = await checkSecret(USER, "1111", now);
     expect(last).toEqual({ ok: false, wait: 30, left: 0 });
-    expect(lockWait(now + 10_000)).toBe(20);
-    expect(await checkPin("2468", now + 10_000)).toEqual({ ok: false, wait: 20, left: 0 });
-    expect((await checkPin("1111", now + 31_000)).ok).toBe(false);
-    expect(lockWait(now + 31_000)).toBe(60);
-    expect(await checkPin("2468", now + 100_000)).toEqual({ ok: true });
-    expect(lockWait(now + 100_000)).toBe(0);
+    expect(lockWait(USER, now + 10_000)).toBe(20);
+    expect(await checkSecret(USER, "2468", now + 10_000)).toEqual({ ok: false, wait: 20, left: 0 });
+    expect((await checkSecret(USER, "1111", now + 31_000)).ok).toBe(false);
+    expect(lockWait(USER, now + 31_000)).toBe(60);
+    expect(await checkSecret(USER, "2468", now + 100_000)).toEqual({ ok: true });
+    expect(lockWait(USER, now + 100_000)).toBe(0);
   });
-  it("keeps the chosen time and can be removed", async () => {
-    await setPin("2468", 15);
-    expect(lockConfig()?.minutes).toBe(15);
-    setLockMinutes(-1);
-    expect(lockConfig()?.minutes).toBe(-1);
-    removeLock();
-    expect(hasLock()).toBe(false);
-    expect(await checkPin("anything")).toEqual({ ok: true });
+  it("keeps two roles of one person apart: different secrets, separate counters", async () => {
+    await setSecret(USER, "2468", "pin");
+    await expect(setSecret(ADMIN, "2468", "pin")).rejects.toThrow(/drugiej roli/);
+    await setSecret(ADMIN, "13579", "pin");
+    expect((await checkSecret(ADMIN, "2468")).ok).toBe(false);
+    expect((await checkSecret(USER, "13579")).ok).toBe(false);
+    expect(lockConfig(ADMIN)?.fails).toBe(1);
+    expect(lockConfig(USER)?.fails).toBe(1);
+    expect(await checkSecret(ADMIN, "13579")).toEqual({ ok: true });
+    expect(lockConfig(USER)?.fails).toBe(1);
+    expect(slotsOf("JAN.KOWALSKI@firma.pl").sort()).toEqual([ADMIN, USER].sort());
+  });
+  it("another person on the same phone has their own slot", async () => {
+    await setSecret(USER, "2468", "pin");
+    const other = slotId("ewa@firma.pl", "user");
+    expect(hasLock(other)).toBe(false);
+    await setSecret(other, "2468", "pin"); // the same secret is fine for a different account
+    expect(hasLock(other)).toBe(true);
+  });
+  it("keeps the chosen time and can be removed; 'forgot' removes every secret of the account", async () => {
+    await setSecret(USER, "2468", "pin", 15);
+    expect(lockConfig(USER)?.minutes).toBe(15);
+    setLockMinutes(USER, -1);
+    expect(lockConfig(USER)?.minutes).toBe(-1);
+    removeLock(USER);
+    expect(hasLock(USER)).toBe(false);
+    expect(await checkSecret(USER, "anything")).toEqual({ ok: true });
+    await setSecret(USER, "2468", "pin");
+    await setSecret(ADMIN, "13579", "pin");
+    await setSecret(slotId("ewa@firma.pl", "user"), "1111", "pin");
+    removeAccountLocks("Jan.Kowalski@firma.pl");
+    expect(hasLock(USER) || hasLock(ADMIN)).toBe(false);
+    expect(hasLock(slotId("ewa@firma.pl", "user"))).toBe(true);
+  });
+  it("remembers the unlocked slot for a minute in this tab", async () => {
+    await setSecret(USER, "2468", "pin");
+    expect(recentlyUnlocked()).toBe(USER);
+    expect(recentlyUnlocked(Date.now() + 61_000)).toBe("");
+    removeLock(USER);
+    expect(recentlyUnlocked()).toBe("");
+  });
+  it("turns the old device-wide PIN into the secret of the first slot, once", async () => {
+    const legacy = { v: 1, salt: "c2FsdA", hash: "aGFzaA", iter: 150000, len: 6, minutes: 15, fails: 3, until: 0 };
+    localStorage.setItem("__bos_lock", JSON.stringify(legacy));
+    expect(hasLegacyLock()).toBe(true);
+    expect(adoptLegacyLock(USER)).toBe(true);
+    expect(hasLegacyLock()).toBe(false);
+    expect(lockConfig(USER)).toMatchObject({ kind: "pin", len: 6, minutes: 15, fails: 0, hash: "aGFzaA" });
+    expect(adoptLegacyLock(ADMIN)).toBe(false);
+    expect(hasLock(ADMIN)).toBe(false);
+  });
+  it("local work has its own optional slot", async () => {
+    expect(hasLock(LOCAL_SLOT)).toBe(false);
+    await setSecret(LOCAL_SLOT, "2468", "pin");
+    expect(hasLock(LOCAL_SLOT)).toBe(true);
   });
   it("does not claim a fingerprint where the browser has none", async () => {
     expect(await biometricAvailable()).toBe(false);

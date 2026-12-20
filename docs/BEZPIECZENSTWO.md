@@ -15,10 +15,12 @@ Stan na 13.12.2026. To opis tego, co aplikacja robi i czego nie może zrobić. N
    - **Ograniczenie:** CSP jest w tagu meta, więc działa tylko dla `bos.html`, a nie dla powłoki React. Zawiera `'unsafe-inline'` w skryptach i stylach, bo aplikacja ma dużo kodu w jednym pliku. To osłabia ochronę przed XSS, ale wciąż blokuje ładowanie obcych skryptów i wysyłanie danych na obce hosty. `frame-ancestors` nie działa w meta.
    - Naruszenia CSP trafiają bez powiadomień do IT › Błędy aplikacji (wpis „CSP: zablokowano …”).
 2. **`referrer`: `strict-origin-when-cross-origin`**, żeby adres z ewentualnymi parametrami nie wychodził do obcych hostów.
-3. **Hamulec logowania** (`mod/lockout.js`): po 5 błędnych próbach logowania na konto aplikacji lub do organizacji blokada na 30 s, a każda kolejna nieudana próba podwaja czas (najwyżej 15 minut). Blokada wygasa po 24 godzinach bez prób i zeruje się po udanym logowaniu.
+3. **Hamulec logowania** (`mod/lockout.js`, tylko praca lokalna z kontami aplikacji): po 5 błędnych próbach logowania na konto aplikacji lub do organizacji blokada na 30 s, a każda kolejna nieudana próba podwaja czas (najwyżej 15 minut). Blokada wygasa po 24 godzinach bez prób i zeruje się po udanym logowaniu.
    - **Ograniczenie:** to hamulec w interfejsie. Chroni przed zgadywaniem hasła w aplikacji, ale nie przed kimś, kto czyta dane przeglądarki bezpośrednio. Chmura jest chroniona kontem Microsoft.
-4. **Karty firmowe**: pełny numer jest opcjonalny i szyfrowany Twoim hasłem (AES-GCM, klucz z PBKDF2 250 000 iteracji, klucza nie zapisujemy). CVV i PIN nie są zapisywane.
-5. **Powiadomienia systemowe** są lokalne (patrz INSTRUKCJA.md) i nie zawierają danych z faktur ani kwot, tylko tytuły alertów.
+4. **Blokada aplikacji: PIN lub hasło** (`src/lib/appLock.ts`, `src/components/AccessGate.tsx`): online obowiązkowa, osobna dla każdej roli (administrator i pracownik tego samego e-maila mają różne sekrety, aplikacja nie pozwoli ustawić tego samego). Zapisywany jest tylko skrót (PBKDF2-SHA256, 150 000 iteracji, losowa sól) na tym urządzeniu; po 5 błędach rosnące przerwy 30 s, 60 s… (najwyżej 15 minut). Zapomniany PIN usuwa dopiero ponowne logowanie hasłem Microsoft.
+   - **Ograniczenie:** blokada zasłania ekran (`inert` i nakładka), nie szyfruje danych w przeglądarce. Role w aplikacji to ustawienia widoku. Prawdziwą granicą dostępu do danych firmy jest udostępnienie folderu OneDrive / SharePoint.
+5. **Karty firmowe**: pełny numer jest opcjonalny i szyfrowany Twoim hasłem (AES-GCM, klucz z PBKDF2 250 000 iteracji, klucza nie zapisujemy). CVV i PIN nie są zapisywane.
+6. **Powiadomienia systemowe** są lokalne (patrz INSTRUKCJA.md) i nie zawierają danych z faktur ani kwot, tylko tytuły alertów.
 
 ## Czego nie da się zrobić na GitHub Pages
 

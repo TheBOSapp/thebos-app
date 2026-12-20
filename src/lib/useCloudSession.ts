@@ -25,7 +25,7 @@ import {
 } from "@/lib/cloudCore";
 import { confidentialStore, createConfidentialFolder, deleteAppData, openProfile, pairNewDevice, recordFileName, recordStore, updateProfile, verifyCompanyAccess, writeCompanyMarker } from "@/lib/cloudStore";
 import { isConsentError } from "@/lib/consent";
-import { removeLock } from "@/lib/appLock";
+import { removeAccountLocks } from "@/lib/appLock";
 import { createBlobs } from "@/lib/blobs";
 import { deleteDatabases, wipeStorage } from "@/lib/forget";
 import { deleteCompanyInCloud, forgetWorkspace, isCompanyGone, mayDeleteOrganization, withoutOrganization, type CloudDeletion } from "@/lib/orgDelete";
@@ -403,7 +403,7 @@ export function useCloudSession() {
       // The forgotten PIN is removed only after the Microsoft password was typed again just now.
       if (sessionStorage.getItem(LOCK_RESET_FLAG) === "1") {
         sessionStorage.removeItem(LOCK_RESET_FLAG);
-        if (who && cameFromMicrosoft()) removeLock();
+        if (who && cameFromMicrosoft()) removeAccountLocks(who.username);
       }
     } catch {
       /* ignored */
@@ -595,7 +595,7 @@ export function useCloudSession() {
       });
       if (!trusted) throw new Error("To urządzenie wymaga najpierw kodu zatwierdzenia.");
     }
-    rememberHandoff(newCompanyHandoff("join", mine.title ?? "", { name: displayName || who.name, email: who.username, company: mine.name }));
+    rememberHandoff(newCompanyHandoff("join", mine.title ?? "", { name: displayName || who.name, email: who.username, company: mine.name, org: mine.id }));
     await exclusive(() => show(who, organizationWorkspace(who.homeAccountId, mine)));
     return mine.name;
   };

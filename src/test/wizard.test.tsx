@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Organization } from "@/lib/cloudCore";
-import { NEWCO_KEY } from "@/lib/cloudCore";
+import { clearHandoff, peekHandoff } from "@/lib/cloudCore";
 
 const store = vi.hoisted(() => ({
   checkServer: vi.fn(async (_a: unknown, url: string) => url.replace(/\/+$/, "")),
@@ -46,6 +46,7 @@ beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
   sessionStorage.clear();
+  clearHandoff();
   localStorage.clear();
 });
 
@@ -91,7 +92,7 @@ describe("creating a company", () => {
     const saved = change({ organizations: [] }).organizations[0]!;
     expect(saved).toMatchObject({ name: "Kowalski Studio", mode: "onedrive", role: "owner", driveId: "drive-1", folderId: "folder-1", title: "Właściciel" });
     expect(session.switchWorkspace).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(sessionStorage.getItem(NEWCO_KEY)!)).toMatchObject({ kind: "create", title: "Właściciel", name: "Jan Kowalski", email: "jan@firma.pl" });
+    expect(peekHandoff(saved.id)).toMatchObject({ kind: "create", title: "Właściciel", name: "Jan Kowalski", email: "jan@firma.pl" });
   });
 
   it("'Na razie nie' creates the company without any title", async () => {
@@ -105,8 +106,9 @@ describe("creating a company", () => {
     click(/Utwórz firmę/);
     await waitFor(() => expect(session.switchWorkspace).toHaveBeenCalled());
     const change = session.saveProfile.mock.calls[0]![0] as unknown as (p: { organizations: Organization[] }) => { organizations: Organization[] };
-    expect(change({ organizations: [] }).organizations[0]).not.toHaveProperty("title");
-    expect(JSON.parse(sessionStorage.getItem(NEWCO_KEY)!).title).toBe("");
+    const created = change({ organizations: [] }).organizations[0]!;
+    expect(created).not.toHaveProperty("title");
+    expect(peekHandoff(created.id)?.title).toBe("");
   });
 
   it("'Inne' asks for the text and keeps it", async () => {

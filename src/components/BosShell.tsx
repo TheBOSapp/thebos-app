@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { beforeUpdate } from "@/lib/beforeUpdate";
 import { setupPwa } from "@/lib/pwa";
 import { setAutoOnline, useCloudSession } from "@/lib/useCloudSession";
 import { INDICATOR_DOT, syncIndicator } from "@/lib/syncIndicator";
-import { useAppLock } from "@/lib/useAppLock";
+import { parseAccess, useAccessGate } from "@/lib/useAccessGate";
+import { LOCAL_SLOT, ROLE_LABEL } from "@/lib/appLock";
+import { clearHandoff, peekHandoff } from "@/lib/cloudCore";
 import { deleteDatabases, wipeStorage } from "@/lib/forget";
-import { ConsentNeededScreen, InviteEntryScreen, InviteWelcomeScreen, JoinInviteScreen, LockScreen } from "@/components/AccessScreens";
+import { ConsentNeededScreen, InviteEntryScreen, InviteWelcomeScreen, JoinInviteScreen } from "@/components/AccessScreens";
+import { AccessGate, LocalLockScreen } from "@/components/AccessGate";
 import { BlockedScreen, ChooseModeScreen, DevicePairingScreen, LoadingScreen, MicrosoftLoginScreen, SplashScreen } from "@/components/MicrosoftAuthScreens";
 import { MicrosoftAccountPanel } from "@/components/MicrosoftAccountPanel";
 import { CompanyWizard } from "@/components/CompanyWizard";
@@ -16,7 +19,6 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 
 export function BosShell() {
   const session = useCloudSession();
-  const lock = useAppLock();
   const [update, setUpdate] = useState<(() => void) | null>(null);
   const [installEvt, setInstallEvt] = useState<InstallEvent | null>(null);
   const [installed, setInstalled] = useState(false);
@@ -46,6 +48,10 @@ export function BosShell() {
   // The invitation box of this company opens at once when the app asks for it ("Zaproś osobę").
   const [inviteOrg, setInviteOrg] = useState("");
   const { view, account } = session;
+  const accountName = account?.username || account?.name || "";
+  // Signed in, nothing opens before the PIN or password of one of this person's roles; the app then gets "bos-enter".
+  const gate = useAccessGate(accountName);
+  const entered = useRef("");
   useEffect(() => setEntering(false), [view.kind]);
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   useEffect(() => {
@@ -94,14 +100,26 @@ export function BosShell() {
           }
         })();
       }
+      else if (type === "bos-access") {
+        const info = parseAccess(e.data);
+        if (info) gate.onAccess(info);
+      } else if (type === "bos-role") gate.requestSwitch();
+      else if (type === "bos-welcome-done") clearHandoff();
       else if (type === "bos-hello") {
         setHosted(true);
+        entered.current = ""; // a freshly loaded app has not been told which role to open
         post();
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   });
+  useEffect(() => {
+    const frame = session.frame.current?.contentWindow;
+    if (!gate.role || !gate.access || !frame || entered.current === gate.role) return;
+    entered.current = gate.role;
+    frame.postMessage({ type: "bos-enter", mode: gate.role, welcome: peekHandoff(session.workspace.organization?.id ?? "") }, window.location.origin);
+  }, [gate.role, gate.announced]);
   useEffect(post, [ind.color, ind.label, session.schema, session.pending, session.mounted, account, session.workspace.name, session.workspace.organization?.id, session.workspace.organization?.role]);
   useEffect(() => {
     if (session.wizard) setOpen(false); // the account panel gives way to the company wizard
@@ -142,8 +160,6 @@ export function BosShell() {
   // A pending invitation shows its own "join the company" screen once the person is signed in.
   const joining = !!session.invite && session.view.kind === "app" && !!account;
 
-  const accountName = account?.username || account?.name || "";
-
   const wipeLocal = async () => {
     wipeStorage(localStorage, false);
     try {
@@ -157,7 +173,7 @@ export function BosShell() {
 
   return (
     <>
-    <div className="fixed inset-0 bg-background" inert={lock.locked}>
+    <div className="fixed inset-0 bg-background" inert={gate.locked}>
       {splash && <SplashScreen onDone={enter} />}
       {/* The frame leaves the page whenever stored data is swapped or updated. */}
       {session.mounted && view.kind === "app" && (
@@ -265,11 +281,25 @@ export function BosShell() {
           installed={installed}
           onUpdate={update}
           onBack={() => void back()}
-          onLockNow={lock.lockNow}
+          onLockNow={gate.lockNow}
+          lockSlot={gate.slot}
+          lockRole={gate.access?.dual && gate.role ? ROLE_LABEL[gate.role] : undefined}
         />
       )}
     </div>
-    {lock.locked && <LockScreen accountName={accountName} onUnlock={lock.unlock} onForgot={session.resetLockViaMicrosoft} onWipeLocal={wipeLocal} />}
+    {gate.screen === "online" && gate.access && (
+      <AccessGate
+        access={gate.access}
+        preferred={gate.lastRole}
+        switching={gate.switching}
+        accountName={accountName}
+        onUnlock={(role) => gate.unlock(role)}
+        onCancelSwitch={gate.cancelSwitch}
+        onForgot={session.resetLockViaMicrosoft}
+        onWipeLocal={wipeLocal}
+      />
+    )}
+    {gate.screen === "local" && <LocalLockScreen slot={LOCAL_SLOT} onUnlock={() => gate.unlock()} onWipeLocal={wipeLocal} />}
     </>
   );
 }

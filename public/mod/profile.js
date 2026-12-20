@@ -199,6 +199,8 @@
       outs.push(row('Wyloguj z konta aplikacji', function () { try { window.bosF5 && window.bosF5.clear(); homeScr(); if (typeof loginScr === 'function') loginScr(); } catch (e) {} }));
       outs.push(row('Usuń konto…', function () { closeMenu(); delAcct(); }, null, function (b) { b.setAttribute('data-dlg', '1'); }));
     }
+    /* pracownik i administrator w jednej osobie: zmiana roli wymaga PIN-u lub hasła tej drugiej roli (pyta powłoka) */
+    if (window.bosOnline && window.bosOnline.dual()) sess.push(row('Zmień rolę: administrator / pracownik', function () { closeMenu(); window.bosOnline.switchRole(); }));
     if (old.pvb) sess.push(asItem(old.pvb));
     if (demo && old.chg) sess.push(row('Zmień stanowisko (demo)', function () { old.chg.click(); })); else if (old.chg) hold.appendChild(old.chg);
     if (multi && old.home) sess.push(row('Zmień firmę', function () { old.home.click(); })); else if (old.home) hold.appendChild(old.home);

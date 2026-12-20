@@ -417,9 +417,11 @@ export function serverCompanyId(serverUrl: string): string {
 
 /* ---- hand-off from the wizard to bos.html ---- */
 
-/** sessionStorage key shared with public/mod/newco.js: what the person said about themselves while creating or joining a company. */
-export const NEWCO_KEY = "__bos_newco";
-
+/**
+ * What the person said about themselves while creating or joining a company. It lives only in the memory of the page
+ * (nothing is written to the browser): the shell sends it to the app together with "bos-enter" and forgets it when the app
+ * says it was used ("bos-welcome-done"). Reloading the page before the first business exists loses it; nothing else depends on it.
+ */
 export interface NewCompanyHandoff {
   kind: "create" | "join";
   title: string;
@@ -428,24 +430,30 @@ export interface NewCompanyHandoff {
   email: string;
   /** The company's name, suggested as the name of the first business. */
   company: string;
-  at: number;
+  /** The organization this belongs to: it is handed over only when that organization is the open one. */
+  org: string;
 }
 
 export function newCompanyHandoff(
   kind: "create" | "join",
   title: string,
-  who: { name?: string | undefined; email?: string | undefined; company?: string | undefined },
-  now = Date.now(),
+  who: { name?: string | undefined; email?: string | undefined; company?: string | undefined; org?: string | undefined },
 ): NewCompanyHandoff {
-  return { kind, title: cleanTitle(title), name: cleanTitle(who.name), email: cleanEmail(who.email), company: cleanTitle(who.company), at: now };
+  return { kind, title: cleanTitle(title), name: cleanTitle(who.name), email: cleanEmail(who.email), company: cleanTitle(who.company), org: who.org ?? "" };
 }
 
+let pendingHandoff: NewCompanyHandoff | null = null;
+
 export function rememberHandoff(handoff: NewCompanyHandoff): void {
-  try {
-    // A new company always hands over (the app suggests its name); joining only when there is a title to add.
-    if (handoff.kind === "create" || handoff.title) sessionStorage.setItem(NEWCO_KEY, JSON.stringify(handoff));
-    else sessionStorage.removeItem(NEWCO_KEY);
-  } catch {
-    /* ignored */
-  }
+  // A new company always hands over (the app suggests its name); joining only when there is a title to add.
+  pendingHandoff = handoff.kind === "create" || handoff.title ? handoff : null;
+}
+
+/** The hand-off for the open organization, or null. */
+export function peekHandoff(org: string): NewCompanyHandoff | null {
+  return pendingHandoff && pendingHandoff.org === org ? pendingHandoff : null;
+}
+
+export function clearHandoff(): void {
+  pendingHandoff = null;
 }

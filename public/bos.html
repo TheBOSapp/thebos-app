@@ -2318,13 +2318,13 @@ S.biz.acl=S.biz.acl||{};S.biz.acl[r]=cols.filter(p=>(R[p[0]]||v8dflt(r,p[0]))!==
 $('#v8f').onclick=()=>{toast('Wykrywam podpanele…');v8find();aclSheet()};$('#ax').onclick=()=>{close();renderApp()}};
 
 /* ---- v10: zespół i dostęp (HR → Dostęp) ---- */
-function v9access(){const P=PP(),adm=v8adm(),A=ACC.get().list,R=[...new Set([...Object.keys(ROLES).filter(r=>r!=='Administrator'),...P.map(p=>p.acc).filter(Boolean)])];
-$('#hv').innerHTML=`<p style="color:var(--mut)">Kto ma jaką rolę w aplikacji i czy ma już konto. Role i uprawnienia zmienia Administrator lub Prezes.</p>`+(P.length?`<div class="chart" style="overflow-x:auto"><table class="tb"><tr><th>Osoba</th><th>Rola w aplikacji</th><th>Konto</th><th></th></tr>${P.map(p=>{const a=A.find(x=>x.id===p.acct);return `<tr><td><b>${esc(p.n)}</b><br><small style="color:var(--mut)">${esc(p.role||'')}</small></td><td><select data-pa9="${p.id}" ${adm?'':'disabled'}>${R.map(r=>`<option ${p.acc===r?'selected':''}>${esc(r)}</option>`).join('')}</select></td><td>${a?esc(a.name):'<span class="pill">Brak konta</span>'}</td><td style="white-space:nowrap">${adm?`<button class="btn g sm" data-pi9="${p.id}">Uprawnienia indywidualne</button> `:''}<button class="btn g sm" data-pc9="${p.id}">Kopiuj zaproszenie</button>${adm&&a?` <button class="btn g sm" data-pu9="${p.id}">Odłącz konto</button>`:''}</td></tr>`}).join('')}</table></div>`:'<div class="empty"><h3>Brak pracowników</h3>Dodaj osoby przyciskiem „Dodaj pracownika”.</div>')}
+function v9access(){const onl=!!(window.bosOnline&&window.bosOnline.on()),P=PP(),adm=v8adm(),A=ACC.get().list,R=[...new Set([...Object.keys(ROLES).filter(r=>r!=='Administrator'),...P.map(p=>p.acc).filter(Boolean)])];
+$('#hv').innerHTML=`<p style="color:var(--mut)">Kto ma jaką rolę w aplikacji i czy ma już konto. Role i uprawnienia zmienia Administrator lub Prezes.</p>`+(P.length?`<div class="chart" style="overflow-x:auto"><table class="tb"><tr><th>Osoba</th><th>Rola w aplikacji</th><th>${onl?'Konto Microsoft':'Konto'}</th><th></th></tr>${P.map(p=>{const a=A.find(x=>x.id===p.acct);return `<tr><td><b>${esc(p.n)}</b><br><small style="color:var(--mut)">${esc(p.role||'')}</small></td><td><select data-pa9="${p.id}" ${adm?'':'disabled'}>${R.map(r=>`<option ${p.acc===r?'selected':''}>${esc(r)}</option>`).join('')}</select></td><td>${onl?(p.email?esc(p.email)+(p.inv?' <span class="pill">zaproszony</span>':''):'<span class="pill">Brak e-maila</span>'):a?esc(a.name):'<span class="pill">Brak konta</span>'}</td><td style="white-space:nowrap">${adm?`<button class="btn g sm" data-pi9="${p.id}">Uprawnienia indywidualne</button> `:''}<button class="btn g sm" data-pc9="${p.id}">${onl?'Zaproś':'Kopiuj zaproszenie'}</button>${adm&&a&&!onl?` <button class="btn g sm" data-pu9="${p.id}">Odłącz konto</button>`:''}</td></tr>`}).join('')}</table></div>`:'<div class="empty"><h3>Brak pracowników</h3>Dodaj osoby przyciskiem „Dodaj pracownika”.</div>')}
 {const o=hrp;hrp=function(){const w=HV==='Dostęp';if(w)HV='Zespół';o();if(w)HV='Dostęp';const r=$('#view>.row'),ea=$('#ea');if(!r||!ea)return;
 const b=document.createElement('button');b.className='btn sm '+(w?'':'g');b.textContent='Dostęp';b.onclick=()=>{HV='Dostęp';hrp()};r.insertBefore(b,ea);
 if(w){r.querySelectorAll('[data-hv]').forEach(x=>x.classList.add('g'));v9access()}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pi9],[data-pc9],[data-pu9]');if(!b||!$('#hv'))return;const id=b.dataset.pi9||b.dataset.pc9||b.dataset.pu9,p=PE().find(x=>x.id===id);if(!p)return;
-if(b.dataset.pc9){const t=`Cześć ${p.n}! W aplikacji The BOS wybierz „Jestem pracownikiem”, potem „Stwórz konto” (lub „Zaloguj się”), następnie „Dołącz do firmy” i wybierz swoją pozycję w firmie „${S.biz.name}”.`;try{navigator.clipboard.writeText(t).then(()=>toast('Zaproszenie skopiowane'),()=>toast('Nie udało się skopiować'))}catch(x){toast('Nie udało się skopiować')}return}
+if(b.dataset.pc9){if(window.bosOnline&&window.bosOnline.on()){window.parent.postMessage({type:'bos-invite'},location.origin);return}const t=`Cześć ${p.n}! W aplikacji The BOS wybierz „Jestem pracownikiem”, potem „Stwórz konto” (lub „Zaloguj się”), następnie „Dołącz do firmy” i wybierz swoją pozycję w firmie „${S.biz.name}”.`;try{navigator.clipboard.writeText(t).then(()=>toast('Zaproszenie skopiowane'),()=>toast('Nie udało się skopiować'))}catch(x){toast('Nie udało się skopiować')}return}
 if(!v8adm())return;
 if(b.dataset.pu9){const A=ACC.get(),a=A.list.find(x=>x.id===p.acct);if(a)a.memb=a.memb.filter(m=>m.bid!==S.id);ACC.set(A);delete p.acct;save();hrp();toast('Konto odłączone');return}
 const nm='Indyw.: '+p.n,ac=S.biz.acl=S.biz.acl||{},pm=S.biz.perm=S.biz.perm||{},base=p.acc;
@@ -4914,7 +4914,7 @@ document.querySelectorAll('[data-al]').forEach(i=>i.onchange=()=>{const p=P[+i.d
 document.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{delete P[+b.dataset.ad].acct;save();accEdit()});
 document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{const p=P[+b.dataset.ap];open(`<h3>Hasło: ${esc(p.n)}</h3><label for="pw1">Nowe hasło (min. 4 znaki)</label><input id="pw1" type="text" autocomplete="off" value="${rnd(8)}"><p style="color:var(--mut);font-size:13px">Przekaż je pracownikowi. Później zobaczysz tylko, że jest ustawione.</p><div class="row" style="margin:16px 0 0"><button class="btn" id="pw_ok">Zapisz</button><button class="btn g" id="pw_x">Anuluj</button></div>`);$('#pw_x').onclick=accEdit;
 $('#pw_ok').onclick=async()=>{const v=$('#pw1').value;if(v.length<4){toast('Minimum 4 znaki');return}p.salt=rnd(10);p.pwh=await pwh(v,p.salt);save();accEdit();toast('Hasło ustawione')}})}
-{const o=renderApp;renderApp=function(){o();if(S.setup||S.pv||!['Administrator','Prezes'].includes(S.role)||S.mode==='demo'||$('#mac'))return;const a=$('#mmo')||$('#mne')||$('#bs');if(a){a.insertAdjacentHTML('afterend','<button class="nav" id="mac">Dostęp do organizacji</button>');$('#mac').onclick=accEdit}}}
+{const o=renderApp;renderApp=function(){o();if(S.setup||S.pv||!['Administrator','Prezes'].includes(S.role)||S.mode==='demo'||$('#mac')||(window.bosOnline&&window.bosOnline.on()))return;const a=$('#mmo')||$('#mne')||$('#bs');if(a){a.insertAdjacentHTML('afterend','<button class="nav" id="mac">Dostęp do organizacji</button>');$('#mac').onclick=accEdit}}}
 
 /* ---- v32: logowanie: dopełnienie (demo meblowe, loginy na żądanie, limit prób, sesja konta, lista organizacji, hasło konta, instrukcja dla pracownika) ---- */
 
@@ -7787,8 +7787,8 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/invite.js"></script>
 <script src="mod/profile.js"></script>
 <script src="mod/sidebar.js"></script>
+<script src="mod/online.js"></script>
 <script src="mod/shell.js"></script>
-<script src="mod/newco.js"></script>
 <script src="mod/nav.js"></script>
 <script src="mod/wtd.js"></script>
 <script src="mod/wtdue.js"></script>

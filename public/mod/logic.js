@@ -94,5 +94,31 @@
     return { status: ver > STEPS.length ? 'newer' : ver < STEPS.length ? 'older' : 'ok', ver: ver, app: STEPS.length };
   }
 
-  return { r2: r2, parseMt940: parseMt940, interest: interest, remaining: remaining, measure: measure, csvCell: csvCell, invoiceCsv: invoiceCsv, migrate: migrate, check: check, SCHEMA: STEPS.length };
+  /* Dostęp online: kim jest osoba zalogowana w Microsoft w otwartej firmie. Tożsamość to e-mail (login), a rola wynika z Zespołu,
+     więc nie ma osobnego „konta aplikacji”:
+     - osoba z uprawnieniami Administrator lub Prezes ma jedną rolę, „admin”;
+     - właściciel organizacji (albo własnej firmy) bez osoby w Zespole też ma jedną rolę, „admin”;
+     - właściciel, który ma w Zespole osobę z niższymi uprawnieniami (pracownik + administrator), ma DWIE role: „admin” i „user”
+       (każda ma własny PIN lub hasło odblokowujące, patrz src/lib/appLock.ts);
+     - członek firmy ma jedną rolę, „user” (osoba z Zespołu; gdy jej nie ma, aplikacja dopisze ją jako Pracownika). */
+  var ADMIN_ACC = ['Administrator', 'Prezes'];
+  function personByEmail(people, email) {
+    var e = String(email || '').trim().toLowerCase();
+    if (!e || !Array.isArray(people)) return null;
+    for (var i = 0; i < people.length; i++) if (people[i] && String(people[i].email || '').trim().toLowerCase() === e) return people[i];
+    return null;
+  }
+  function onlineAccess(email, owner, people) {
+    var person = personByEmail(people, email);
+    var adminPerson = !!person && ADMIN_ACC.indexOf(person.acc) >= 0;
+    var modes = adminPerson ? ['admin'] : owner ? (person ? ['admin', 'user'] : ['admin']) : ['user'];
+    return { person: person, modes: modes, dual: modes.length > 1 };
+  }
+  /* rola w aplikacji (klucz w uprawnieniach) dla wybranego trybu */
+  function onlineRole(mode, person) {
+    if (mode === 'admin') return person && ADMIN_ACC.indexOf(person.acc) >= 0 ? person.acc : 'Administrator';
+    return (person && person.acc) || 'Pracownik';
+  }
+
+  return { onlineAccess: onlineAccess, onlineRole: onlineRole, personByEmail: personByEmail, r2: r2, parseMt940: parseMt940, interest: interest, remaining: remaining, measure: measure, csvCell: csvCell, invoiceCsv: invoiceCsv, migrate: migrate, check: check, SCHEMA: STEPS.length };
 });

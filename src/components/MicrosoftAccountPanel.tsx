@@ -4,7 +4,7 @@ import { confirmationCode } from "@/lib/forget";
 import { deviceId, type CloudSession } from "@/lib/useCloudSession";
 import { OrganizationManager } from "@/components/OrganizationManager";
 import { SetupGuide } from "@/components/SetupGuide";
-import { LockSettings } from "@/components/AccessScreens";
+import { LockSettings } from "@/components/AccessGate";
 
 const primary = "w-full min-h-11 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 const secondary = "w-full min-h-11 rounded-xl border bg-background px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
@@ -17,6 +17,9 @@ export function MicrosoftAccountPanel(props: {
   onUpdate: (() => void) | null;
   onBack?: () => void;
   onLockNow?: () => void;
+  /** The lock of the open role (signed in) or of work on this device only; null until a role is unlocked. */
+  lockSlot?: string | null;
+  lockRole?: string | undefined;
   /** Id of the company whose invitation box opens at once. */
   openInvite?: string;
 }) {
@@ -175,7 +178,7 @@ export function MicrosoftAccountPanel(props: {
         </>
       )}
 
-      <LockSettings signedIn={!!account} onLockNow={() => { props.onClose(); props.onLockNow?.(); }} />
+      <LockSettings slot={props.lockSlot ?? null} roleLabel={props.lockRole} signedIn={!!account} onLockNow={() => { props.onClose(); props.onLockNow?.(); }} />
 
       <section className="mt-4 space-y-2 border-t pt-4 text-sm">
         <button className={secondary} onClick={() => setGuide(true)}>Instrukcja krok po kroku</button>

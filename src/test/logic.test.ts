@@ -12,6 +12,8 @@ type Logic = {
   migrate: (b: Record<string, unknown>) => Record<string, unknown>;
   SCHEMA: number;
   check: (b: Record<string, unknown> | null) => { status: "ok" | "older" | "newer"; ver: number; app: number };
+  onlineAccess: (email: string, owner: boolean, people: { email?: string; acc?: string }[]) => { person: { email?: string; acc?: string } | null; modes: string[]; dual: boolean };
+  onlineRole: (mode: "admin" | "user", person: { acc?: string } | null) => string;
 };
 
 const mod: { exports: unknown } = { exports: {} };
@@ -102,3 +104,39 @@ describe("wersja schematu", () => {
   });
 });
 
+describe("dostęp online: rola z e-maila Microsoft i osoby w Zespole", () => {
+  const people = [
+    { n: "Jan Szef", email: "Szef@firma.pl", acc: "Prezes" },
+    { n: "Ewa Kier", email: "ewa@firma.pl", acc: "Kierownik projektu" },
+    { n: "Adam Admin", email: "adam@firma.pl", acc: "Administrator" },
+  ];
+  it("osoba z Zespołu z uprawnieniami Administrator lub Prezes ma jedną rolę, także gdy jest właścicielem", () => {
+    expect(L.onlineAccess("szef@FIRMA.pl", true, people)).toMatchObject({ modes: ["admin"], dual: false });
+    expect(L.onlineAccess("adam@firma.pl", false, people)).toMatchObject({ modes: ["admin"], dual: false });
+  });
+  it("właściciel bez osoby w Zespole jest administratorem (jedna rola)", () => {
+    expect(L.onlineAccess("nowy@firma.pl", true, people)).toEqual({ person: null, modes: ["admin"], dual: false });
+    expect(L.onlineAccess("nowy@firma.pl", true, [])).toEqual({ person: null, modes: ["admin"], dual: false });
+  });
+  it("właściciel, który jest też pracownikiem z niższymi uprawnieniami, ma dwie role", () => {
+    const r = L.onlineAccess("EWA@firma.pl", true, people);
+    expect(r.modes).toEqual(["admin", "user"]);
+    expect(r.dual).toBe(true);
+    expect(r.person?.acc).toBe("Kierownik projektu");
+  });
+  it("członek firmy ma jedną rolę: pracownik (także gdy nie ma go jeszcze w Zespole)", () => {
+    expect(L.onlineAccess("ewa@firma.pl", false, people)).toMatchObject({ modes: ["user"], dual: false });
+    expect(L.onlineAccess("obcy@x.pl", false, people)).toEqual({ person: null, modes: ["user"], dual: false });
+  });
+  it("pusty e-mail albo brak listy nie daje roli administratora komuś, kto nie jest właścicielem", () => {
+    expect(L.onlineAccess("", false, people).modes).toEqual(["user"]);
+    expect(L.onlineAccess("ewa@firma.pl", false, undefined as never).modes).toEqual(["user"]);
+  });
+  it("rola w aplikacji: administrator ma pełny dostęp, pracownik to jego uprawnienie z Zespołu", () => {
+    expect(L.onlineRole("admin", null)).toBe("Administrator");
+    expect(L.onlineRole("admin", { acc: "Kierownik projektu" })).toBe("Administrator");
+    expect(L.onlineRole("admin", { acc: "Prezes" })).toBe("Prezes");
+    expect(L.onlineRole("user", { acc: "Magazynier" })).toBe("Magazynier");
+    expect(L.onlineRole("user", null)).toBe("Pracownik");
+  });
+});

@@ -102,9 +102,12 @@ Przy pierwszym logowaniu aplikacja przenosi Cię na stronę Microsoft. To tak ma
 3. **Jeśli Microsoft zapyta, czy zostać zalogowanym, wybierz Tak (tylko na własnym telefonie lub komputerze).**
 4. **Microsoft pokaże listę uprawnień. Dotknij Akceptuję.** Aplikacja prosi o dostęp do plików w Twoim OneDrive, żeby zapisywać tam dane firmy. Aplikacja nie ma własnego serwera: dane trafiają wyłącznie do OneDrive, SharePointa lub serwera Twojej firmy.
 5. **Wrócisz do aplikacji, już zalogowany.** Jeśli zamiast tego zobaczysz napis „Potrzebna zgoda administratora”, przejdź do części „Informatyk: zgoda administratora”.
+6. **Ustaw swój PIN lub hasło do aplikacji.** Aplikacja poprosi o to tylko raz na tym urządzeniu: wymyśl PIN (4 do 8 cyfr) albo hasło (min. 6 znaków) i wpisz je dwa razy. Potem przy każdym wejściu odblokowujesz nim aplikację. To nie jest hasło do Microsoft i nie wysyłamy go nigdzie.
 
 **Warto wiedzieć:**
 
+- Jeśli jesteś jednocześnie właścicielem firmy i jej pracownikiem, aplikacja zapyta, jak wchodzisz (administrator czy pracownik). Każda rola ma osobny PIN lub hasło.
+- Jeśli zapomnisz PIN-u, dotknij **Nie pamiętam PIN-u ani hasła** i zaloguj się ponownie hasłem Microsoft. Dane firmy zostają, ustawisz tylko nowy PIN.
 - Jeśli aplikacja pokaże przycisk **Nadaj dostęp**, naciśnij go i zaakceptuj uprawnienia na stronie Microsoft. Po powrocie powtórz to, co robiłeś.
 - Zalogowanie wygasa po około dobie. Wtedy aplikacja nadal działa na danych zapisanych w telefonie, a u góry pokaże przycisk **Zaloguj**.
 

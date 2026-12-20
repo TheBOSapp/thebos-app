@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   cleanTitle,
   companyMarker,
-  NEWCO_KEY,
+  clearHandoff,
+  peekHandoff,
   newCompanyHandoff,
   normalizeProfile,
   parseCompanyFolderName,
@@ -68,18 +69,27 @@ describe("recognising a company from its folder", () => {
 });
 
 describe("hand-off to the app", () => {
-  beforeEach(() => sessionStorage.clear());
-  const who = { name: "Jan Kowalski", email: " JAN@Firma.pl ", company: "Kowalski Studio" };
+  beforeEach(() => clearHandoff());
+  const who = { name: "Jan Kowalski", email: " JAN@Firma.pl ", company: "Kowalski Studio", org: "org-1" };
   it("a new company always hands over, so the app can suggest its name", () => {
-    rememberHandoff(newCompanyHandoff("create", "", who, 1000));
-    expect(JSON.parse(sessionStorage.getItem(NEWCO_KEY)!)).toEqual({ kind: "create", title: "", name: "Jan Kowalski", email: "jan@firma.pl", company: "Kowalski Studio", at: 1000 });
+    rememberHandoff(newCompanyHandoff("create", "", who));
+    expect(peekHandoff("org-1")).toEqual({ kind: "create", title: "", name: "Jan Kowalski", email: "jan@firma.pl", company: "Kowalski Studio", org: "org-1" });
   });
   it("joining hands over only when there is a title", () => {
     rememberHandoff(newCompanyHandoff("join", "", who));
-    expect(sessionStorage.getItem(NEWCO_KEY)).toBeNull();
+    expect(peekHandoff("org-1")).toBeNull();
     rememberHandoff(newCompanyHandoff("join", "Księgowa", who));
-    expect(JSON.parse(sessionStorage.getItem(NEWCO_KEY)!).title).toBe("Księgowa");
+    expect(peekHandoff("org-1")?.title).toBe("Księgowa");
     rememberHandoff(newCompanyHandoff("join", "", who));
-    expect(sessionStorage.getItem(NEWCO_KEY)).toBeNull();
+    expect(peekHandoff("org-1")).toBeNull();
+  });
+  it("belongs to one organization and is forgotten when used; nothing is written to the browser", () => {
+    rememberHandoff(newCompanyHandoff("create", "Właściciel", who));
+    expect(peekHandoff("org-2")).toBeNull();
+    expect(peekHandoff("")).toBeNull();
+    expect(peekHandoff("org-1")?.title).toBe("Właściciel");
+    expect(sessionStorage.length + localStorage.length).toBe(0);
+    clearHandoff();
+    expect(peekHandoff("org-1")).toBeNull();
   });
 });

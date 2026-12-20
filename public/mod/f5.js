@@ -56,6 +56,6 @@
   window.addEventListener('pagehide', flush);
   window.addEventListener('beforeunload', flush);
   document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
-  window.bosF5 = { clear: function () { wr(null); } };
+  window.bosF5 = { clear: function () { wr(null); }, peek: rd };
   if (rd()) { var sp = document.getElementById('splash'); if (sp) sp.click(); }
 })();
