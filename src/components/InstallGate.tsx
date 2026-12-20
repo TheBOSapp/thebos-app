@@ -150,7 +150,7 @@ function InstallScreen() {
     window.addEventListener("appinstalled", onInstalled);
     update();
     // Registers the service worker; nothing is in use here, so new versions apply at once.
-    void setupPwa((apply) => apply());
+    void setupPwa({ applyAtOnce: true });
     return () => {
       listeners.delete(update);
       window.removeEventListener("appinstalled", onInstalled);

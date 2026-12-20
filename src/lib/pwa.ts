@@ -35,15 +35,19 @@ async function unregisterOld() {
 }
 
 import { runBeforeUpdate } from "@/lib/beforeUpdate";
+import { announce, markAvailable, refreshFromServer, readPending } from "@/lib/updateState";
 
 type Reg = ServiceWorkerRegistration;
 let registration: Reg | undefined;
-let notify: (() => void) | undefined;
+let swUpdate: ((reload?: boolean) => Promise<void>) | undefined;
+
+const serverBuildCheck = () => refreshFromServer(localStorage, import.meta.env.BASE_URL);
 
 /** Asks the server for a new version now. "ready": a new version waits, "none": this is the newest, "off": no service worker. */
 export async function checkForUpdate(): Promise<"ready" | "none" | "off"> {
   const reg = registration;
   if (!reg) return "off";
+  const byNumber = serverBuildCheck();
   await reg.update().catch(() => {});
   const worker = reg.installing;
   if (worker) {
@@ -57,43 +61,60 @@ export async function checkForUpdate(): Promise<"ready" | "none" | "off"> {
       });
     });
   }
+  const newer = await byNumber;
   if (reg.waiting) {
-    notify?.();
+    markAvailable(localStorage, readPending(localStorage)?.id ?? null);
+    announce();
     return "ready";
   }
-  return "none";
+  return newer ? "ready" : "none";
 }
 
-export async function setupPwa(onNeedRefresh: (apply: () => void) => void) {
+/** Installs the waiting version (a safety copy of the open company is made first). */
+export function installUpdate() {
+  void runBeforeUpdate().finally(async () => {
+    if (!registration) return void location.reload();
+    if (!registration.waiting) await checkForUpdate();
+    if (registration.waiting && swUpdate) await swUpdate(true);
+    else location.reload(); // the new files are on the server, the old worker has nothing waiting: a plain reload fetches them
+  });
+}
+
+/** Registers the service worker and keeps the "newer version waits" record (src/lib/updateState.ts) up to date. */
+export async function setupPwa(options: { applyAtOnce?: boolean } = {}) {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
   if (isRefused()) {
     await unregisterOld().catch(() => {});
     return;
   }
   const { registerSW } = await import("virtual:pwa-register");
-  const install = () => void runBeforeUpdate().finally(() => void updateSW(true));
   const updateSW = registerSW({
     onNeedRefresh() {
-      notify = () => onNeedRefresh(install);
-      notify();
+      markAvailable(localStorage, readPending(localStorage)?.id ?? null);
+      announce();
+      if (options.applyAtOnce) installUpdate();
     },
     onRegisteredSW(_url, reg) {
       if (!reg) return;
       registration = reg;
-      const apply = install;
+      swUpdate = updateSW;
+      void serverBuildCheck();
       // Used by the "Sprawdź aktualizacje" buttons (account panel and app settings).
       (window as unknown as { __bosUpdate: unknown }).__bosUpdate = {
         check: checkForUpdate,
-        apply,
+        apply: installUpdate,
         run: () => {
           void checkForUpdate().then((r) => {
-            if (r === "ready") apply();
+            if (r === "ready") installUpdate();
             else window.alert(r === "none" ? "Masz najnowszą wersję aplikacji." : "Aktualizacje nie są dostępne w tym oknie. Odśwież stronę.");
           });
         },
       };
       // The badge must show up by itself: check every minute, when the window gets focus and when the connection returns.
-      const poll = () => void reg.update().catch(() => {});
+      const poll = () => {
+        void reg.update().catch(() => {});
+        void serverBuildCheck();
+      };
       setInterval(poll, 60 * 1000);
       window.addEventListener("online", poll);
       window.addEventListener("focus", poll);

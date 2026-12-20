@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath } from "node:url";
+import { buildDefine, versionFile } from "./vite.buildInfo";
 
 const root = fileURLToPath(new URL("./pages", import.meta.url));
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
@@ -13,6 +14,7 @@ export default defineConfig({
   root,
   base: process.env.BASE_PATH || "./",
   envDir: projectRoot,
+  define: buildDefine,
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   publicDir: fileURLToPath(new URL("./public", import.meta.url)),
   build: {
@@ -29,6 +31,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    versionFile(),
     VitePWA({
       registerType: "prompt",
       injectRegister: null,

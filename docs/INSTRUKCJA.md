@@ -78,7 +78,7 @@ Zmiany zapisują się na urządzeniu i wysyłają po powrocie sieci. Przy konfli
 
 ## Dla administratora
 - Logowanie Microsoft wymaga identyfikatora aplikacji Azure (`MICROSOFT_CLIENT_ID`) ustawionego przy budowaniu.
-- Aktualizacje: Ustawienia → Sprawdź aktualizacje.
+- Aktualizacje: Ustawienia → Sprawdź aktualizacje. Gdy jest nowa wersja, u góry ekranu widać „Jest nowa wersja aplikacji” z przyciskami „Zainstaluj” i „Pomiń tę wersję”. Informacja zostaje po zamknięciu i ponownym otwarciu aplikacji, także bez internetu, dopóki nie zainstalujesz aktualizacji albo jej nie pominiesz. Pominięta wersja nadal czeka w panelu konta, a nowsza pokaże się znowu.
 
 ## Pasek boczny: szukanie, Asystent, ścieżka, F5
 - Pole „Szukaj w menu” na górze paska znajduje moduły po nazwie i ścieżce (np. „Biznes”). Enter otwiera pierwszy wynik.

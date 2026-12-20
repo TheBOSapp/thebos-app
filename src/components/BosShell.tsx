@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { beforeUpdate } from "@/lib/beforeUpdate";
 import { setupPwa } from "@/lib/pwa";
+import { useAppUpdate } from "@/lib/useAppUpdate";
 import { setAutoOnline, useCloudSession } from "@/lib/useCloudSession";
 import { INDICATOR_DOT, syncIndicator } from "@/lib/syncIndicator";
 import { parseAccess, useAccessGate } from "@/lib/useAccessGate";
@@ -19,7 +20,7 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 
 export function BosShell() {
   const session = useCloudSession();
-  const [update, setUpdate] = useState<(() => void) | null>(null);
+  const appUpdate = useAppUpdate();
   const [installEvt, setInstallEvt] = useState<InstallEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [splash, setSplash] = useState(() => {
@@ -142,7 +143,7 @@ export function BosShell() {
   );
 
   useEffect(() => {
-    void setupPwa((apply) => setUpdate(() => apply));
+    void setupPwa();
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setInstallEvt(e as InstallEvent);
@@ -205,11 +206,14 @@ export function BosShell() {
         />
       )}
 
-      {update && (
-        <div className="fixed left-1/2 top-3 z-[70] flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-3 rounded-full bg-foreground px-4 py-2 text-sm text-background shadow-lg">
+      {appUpdate.notice && (
+        <div role="status" className="fixed left-1/2 top-3 z-[70] flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-2 rounded-full bg-foreground py-1.5 pl-4 pr-2 text-sm text-background shadow-lg">
           <span>Jest nowa wersja aplikacji</span>
-          <button onClick={update} className="rounded-full bg-blue-600 px-3 py-1 font-medium text-white hover:bg-blue-500">
-            Zainstaluj aktualizację
+          <button onClick={appUpdate.install} className="rounded-full bg-blue-600 px-3 py-1 font-medium text-white hover:bg-blue-500">
+            Zainstaluj
+          </button>
+          <button onClick={appUpdate.skip} className="rounded-full px-2 py-1 text-xs text-background/80 underline hover:text-background">
+            Pomiń tę wersję
           </button>
         </div>
       )}
@@ -279,7 +283,7 @@ export function BosShell() {
           openInvite={inviteOrg}
           install={!installed && installEvt ? () => void installEvt.prompt().then(() => setInstallEvt(null)) : null}
           installed={installed}
-          onUpdate={update}
+          onUpdate={appUpdate.available ? appUpdate.install : null}
           onBack={() => void back()}
           onLockNow={gate.lockNow}
           lockSlot={gate.slot}

@@ -9,6 +9,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
+import { buildDefine, versionFile } from "./vite.buildInfo";
 
 export default defineConfig({
   tanstackStart: {
@@ -17,7 +18,9 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    define: buildDefine,
     plugins: [
+      versionFile(),
       VitePWA({
         registerType: "prompt",
         injectRegister: null,
