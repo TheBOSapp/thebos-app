@@ -34,6 +34,8 @@ async function unregisterOld() {
   );
 }
 
+import { runBeforeUpdate } from "@/lib/beforeUpdate";
+
 type Reg = ServiceWorkerRegistration;
 let registration: Reg | undefined;
 let notify: (() => void) | undefined;
@@ -69,15 +71,16 @@ export async function setupPwa(onNeedRefresh: (apply: () => void) => void) {
     return;
   }
   const { registerSW } = await import("virtual:pwa-register");
+  const install = () => void runBeforeUpdate().finally(() => void updateSW(true));
   const updateSW = registerSW({
     onNeedRefresh() {
-      notify = () => onNeedRefresh(() => void updateSW(true));
+      notify = () => onNeedRefresh(install);
       notify();
     },
     onRegisteredSW(_url, reg) {
       if (!reg) return;
       registration = reg;
-      const apply = () => void updateSW(true);
+      const apply = install;
       // Used by the "Sprawdź aktualizacje" buttons (account panel and app settings).
       (window as unknown as { __bosUpdate: unknown }).__bosUpdate = {
         check: checkForUpdate,

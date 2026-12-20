@@ -34,6 +34,15 @@
 
   /* ---- historia wersji w IndexedDB ---- */
   var DB = 'bos-ver', ST = 'v', MAX = 12, EVERY = 30 * 60 * 1000;
+  /* Kopie automatyczne mają osobne limity, żeby częste kopie co 30 minut nie wypchnęły dobowych ani tych sprzed aktualizacji. */
+  var DAILY = 'dobowa', PRE = 'przed aktualizacją', LIMIT = {}; LIMIT[DAILY] = 14; LIMIT[PRE] = 5;
+  var localDay = function (t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  /* które wpisy (najnowsze pierwsze) wypadają poza limit swojej grupy */
+  function overLimit(a) {
+    var n = {}, del = [];
+    a.forEach(function (x) { var g = LIMIT[x.why] ? x.why : '_'; n[g] = (n[g] || 0) + 1; if (n[g] > (LIMIT[g] || MAX)) del.push(x.t); });
+    return del;
+  }
   function db() {
     return new Promise(function (ok, no) {
       var r = indexedDB.open(DB, 1);
@@ -50,9 +59,29 @@
     if (!force && j === lastJson) return Promise.resolve();
     lastJson = j;
     return tx('readwrite', function (s) { s.put({ t: Date.now(), id: S.id, why: why || 'auto', json: j }); }).then(list).then(function (a) {
-      return tx('readwrite', function (s) { a.slice(MAX).forEach(function (x) { s.delete(x.t); }); });
+      var del = overLimit(a);
+      return del.length ? tx('readwrite', function (s) { del.forEach(function (t) { s.delete(t); }); }) : null;
     }).catch(function (e) { log('Historia wersji: ' + (e && e.message)); });
   }
+  /* Kopia dobowa: raz na dobę, o północy, jeśli aplikacja jest wtedy otwarta, a jeśli była zamknięta, przy pierwszym otwarciu po północy
+     (przeglądarka nie uruchamia niczego, gdy aplikacja jest zamknięta). Zapisuje stan sprzed pierwszych zmian nowego dnia. Demo pomijamy. */
+  var checked = '';
+  function daily() {
+    if (!K.ready() || !S.biz || S.mode === 'demo' || !window.indexedDB) return;
+    var day = localDay(); if (checked === day + '|' + S.id) return;
+    checked = day + '|' + S.id;
+    list().then(function (a) {
+      if (a.some(function (x) { return x.why === DAILY && localDay(x.t) === day; })) return;
+      return snap(DAILY, true);
+    }).catch(function (e) { log('Kopia dobowa: ' + (e && e.message)); });
+  }
+  function midnight() {
+    var n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5);
+    setTimeout(function () { daily(); midnight(); }, Math.max(1000, next - n));
+  }
+  midnight();
+  K.watch(daily);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') daily(); });
   setInterval(function () { snap('auto'); }, EVERY);
   setTimeout(function () { snap('start'); }, 20000);
   window.addEventListener('pagehide', function () { snap('wyjście'); });
@@ -75,7 +104,7 @@
     var mon = TODAY.slice(0, 7), errs = []; try { errs = JSON.parse(K.get(LOGK) || '[]'); } catch (e) {}
     h.innerHTML = '<h1>Księgowość i kopie</h1><div data-keep>' +
       '<div class="chart"><h3>Eksport dla księgowej (CSV)</h3><div class="fg"><div><label for="ekT">Faktury</label><select id="ekT"><option value="">sprzedażowe i zakupowe</option><option>sprzedażowa</option><option>zakupowa</option></select></div><div><label for="ekM">Miesiąc (według daty wystawienia)</label><input id="ekM" type="month" value="' + mon + '"></div></div><div class="row" style="margin-top:10px"><button type="button" class="btn" id="ekGo">Pobierz CSV</button> <button type="button" class="btn g" id="ekAll">Pobierz cały rok</button></div><div style="font-size:12px;color:var(--mut);margin-top:6px">Plik: separator średnik, przecinek dziesiętny, kodowanie UTF-8. JPK_V7 i JPK_FA generuje program księgowy z faktur z KSeF, tu ich nie tworzymy.</div></div>' +
-      '<div class="chart"><h3>Historia wersji</h3><div id="ekV">' + ((window.bosK && window.bosK.skelRows) ? window.bosK.skelRows(3) : 'Wczytuję…') + '</div><div class="row" style="margin-top:8px"><button type="button" class="btn g" id="ekSn">Zapisz wersję teraz</button> <button type="button" class="btn g" id="ekBk">Pobierz kopię zapasową</button></div></div>' +
+      '<div class="chart"><h3>Kopie zapasowe i historia wersji</h3><p style="color:var(--mut);margin:0 0 8px">Aplikacja sama zapisuje kopię na tym urządzeniu: <b>raz na dobę</b> (o północy; jeśli aplikacja była wtedy zamknięta, przy pierwszym otwarciu po północy), <b>przed każdą aktualizacją</b> aplikacji, co 30 minut przy zmianach i przy wyjściu. Zostaje 14 kopii dobowych, 5 sprzed aktualizacji i 12 pozostałych. Kopia na urządzeniu nie pomoże, gdy telefon zginie albo dane przeglądarki zostaną wyczyszczone, dlatego co jakiś czas pobierz plik („Pobierz kopię zapasową”) i trzymaj go poza telefonem.</p><div id="ekV">' + ((window.bosK && window.bosK.skelRows) ? window.bosK.skelRows(3) : 'Wczytuję…') + '</div><div class="row" style="margin-top:8px"><button type="button" class="btn g" id="ekSn">Zapisz wersję teraz</button> <button type="button" class="btn g" id="ekBk">Pobierz kopię zapasową</button></div></div>' +
       '<div class="chart"><h3>Dziennik błędów</h3>' + (errs.length ? '<div style="max-height:200px;overflow:auto;font-size:12px">' + errs.map(function (e) { return '<div>' + esc(e.t) + ' — ' + esc(e.m) + '</div>'; }).join('') + '</div><div class="row" style="margin-top:8px"><button type="button" class="btn g sm" id="ekCp">Kopiuj</button> <button type="button" class="btn g sm" id="ekCl">Wyczyść</button></div>' : '<div style="color:var(--mut)">Brak zapisanych błędów.</div>') + '</div></div>';
     var pick = function (all) {
       var m = K.el('ekM').value, t = K.el('ekT').value;
@@ -104,6 +133,6 @@
       });
     }).catch(function () { var box = K.el('ekV'); if (box) box.textContent = 'Historia wersji niedostępna w tej przeglądarce.'; });
   }
-  window.bosSafety = { snap: snap, list: list, log: log };
+  window.bosSafety = { snap: snap, list: list, log: log, beforeUpdate: function () { return snap(PRE, true); } };
   K.panel('eks', 'Księgowość i kopie', ['Administrator', 'Prezes', 'Księgowy', 'Dyrektor finansowy'], view);
 })();

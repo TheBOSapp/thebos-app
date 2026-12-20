@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { beforeUpdate } from "@/lib/beforeUpdate";
 import { setupPwa } from "@/lib/pwa";
 import { setAutoOnline, useCloudSession } from "@/lib/useCloudSession";
 import { INDICATOR_DOT, syncIndicator } from "@/lib/syncIndicator";
@@ -111,6 +112,16 @@ export function BosShell() {
     const t = setTimeout(() => setLate(true), 4000);
     return () => clearTimeout(t);
   }, [view.kind]);
+
+  // Before any update is installed the open company gets a safety copy (IndexedDB on this device, see public/mod/safety.js).
+  useEffect(
+    () =>
+      beforeUpdate(() => {
+        const w = session.frame.current?.contentWindow as unknown as { bosSafety?: { beforeUpdate?: () => unknown } } | null | undefined;
+        return w?.bosSafety?.beforeUpdate?.();
+      }),
+    [session.frame],
+  );
 
   useEffect(() => {
     void setupPwa((apply) => setUpdate(() => apply));
