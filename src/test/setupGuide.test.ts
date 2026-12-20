@@ -51,7 +51,7 @@ describe("setup guide content", () => {
       "Nadaj dostęp",
       "Mam zaproszenie do firmy",
       "Kod i link zaproszenia",
-      "Udostępnij zaproszenie",
+      "Kopiuj wiadomość",
       "Włącz folder poufny",
       "Otwórz folder poufny w OneDrive",
       "Dla informatyka: jednorazowa zgoda administratora",

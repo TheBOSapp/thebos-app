@@ -42,6 +42,8 @@ export function BosShell() {
   const [open, setOpen] = useState(false);
   // "Mam zaproszenie do firmy" is a screen of its own on top of the online / local question; "Cofnij" simply closes it.
   const [entering, setEntering] = useState(false);
+  // The invitation box of this company opens at once when the app asks for it ("Zaproś osobę").
+  const [inviteOrg, setInviteOrg] = useState("");
   const { view, account } = session;
   useEffect(() => setEntering(false), [view.kind]);
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
@@ -66,7 +68,13 @@ export function BosShell() {
       if (e.origin !== window.location.origin) return;
       const type = (e.data as { type?: string } | null)?.type;
       if (type === "bos-back") void back();
-      else if (type === "bos-account") setOpen(true);
+      else if (type === "bos-account") {
+        setInviteOrg("");
+        setOpen(true);
+      } else if (type === "bos-invite") {
+        setInviteOrg(session.workspace.organization?.id ?? "");
+        setOpen(true);
+      }
       else if (type === "bos-company") {
         const wanted = (e.data as { mode?: string }).mode;
         session.openWizard(wanted === "join" ? "join" : "create");
@@ -206,6 +214,7 @@ export function BosShell() {
             accountName={accountName}
             onJoin={session.joinInvite}
             onSignInAgain={(scopes) => session.signInAgain(scopes)}
+            onOtherAccount={(email) => session.loginForInvite(email)}
             onDone={(remember) => {
               setAutoOnline(remember);
               session.dismissInvite();
@@ -236,7 +245,11 @@ export function BosShell() {
       {open && view.kind === "app" && (
         <MicrosoftAccountPanel
           session={session}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            setOpen(false);
+            setInviteOrg("");
+          }}
+          openInvite={inviteOrg}
           install={!installed && installEvt ? () => void installEvt.prompt().then(() => setInstallEvt(null)) : null}
           installed={installed}
           onUpdate={update}

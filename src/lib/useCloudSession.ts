@@ -8,13 +8,16 @@ import {
   clearInvite,
   decodeOrganizationInvite,
   cleanTitle,
+  isForOtherAccount,
   isTrusted,
   LOCAL_WORKSPACE_ID,
   newCompanyHandoff,
   newDevice,
   type Organization,
   organizationWorkspace,
+  type PersonOption,
   personalWorkspace,
+  readInvite,
   rememberHandoff,
   type TrustedDevice,
   type UserProfile,
@@ -573,7 +576,7 @@ export function useCloudSession() {
     }
   };
 
-  const joinOrganization = async (organization: Organization, title = ""): Promise<string> => {
+  const joinOrganization = async (organization: Organization, title = "", displayName = ""): Promise<string> => {
     const who = accountRef.current;
     if (!who) throw new Error("Najpierw zaloguj się kontem firmowym.");
     if (!navigator.onLine) throw new Error("Dołączenie wymaga internetu.");
@@ -592,7 +595,7 @@ export function useCloudSession() {
       });
       if (!trusted) throw new Error("To urządzenie wymaga najpierw kodu zatwierdzenia.");
     }
-    rememberHandoff(newCompanyHandoff("join", mine.title ?? "", { name: who.name, email: who.username, company: mine.name }));
+    rememberHandoff(newCompanyHandoff("join", mine.title ?? "", { name: displayName || who.name, email: who.username, company: mine.name }));
     await exclusive(() => show(who, organizationWorkspace(who.homeAccountId, mine)));
     return mine.name;
   };
@@ -722,10 +725,36 @@ export function useCloudSession() {
         if (!isTrusted(next, deviceId())) return lock(who);
         remember(who, next);
       }),
+    /** The open company's people (HR / Zespół) as the app lists them, for choosing who an invitation is written for. Empty when the app is not open. */
+    people: (): PersonOption[] => {
+      try {
+        const w = frame.current?.contentWindow as unknown as { bosPeople?: { list?: () => PersonOption[] } } | null | undefined;
+        const list = w?.bosPeople?.list?.();
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    },
+    /** Remembers in the company's people list that a link was prepared for this person (shown as "Zaproszono"). */
+    markInvited: (personId: string, email: string): void => {
+      try {
+        const w = frame.current?.contentWindow as unknown as { bosPeople?: { mark?: (id: string, email: string) => void } } | null | undefined;
+        w?.bosPeople?.mark?.(personId, email);
+      } catch {
+        /* ignored: the label is a convenience */
+      }
+    },
     /** Joins a company (from an invitation or found in a folder) and opens it. Throws a readable message when the folder is not shared yet. */
     joinOrganization,
     /** From an invitation code or link; `title` is optional. */
-    joinInvite: (code: string, title = ""): Promise<string> => joinOrganization(decodeOrganizationInvite(code), title),
+    joinInvite: (code: string, title = ""): Promise<string> => {
+      const invite = readInvite(code);
+      const who = accountRef.current;
+      // An invitation written for one e-mail is refused for any other account, before anything is written to the profile.
+      if (who && isForOtherAccount(invite, who.username)) throw new Error(`To zaproszenie jest przygotowane dla adresu ${invite.hint}. Zaloguj się tym adresem.`);
+      // The person the link was written for brings their role (and, for an outside user, their name) with it.
+      return joinOrganization(invite.organization, title || invite.person?.role || "", invite.person?.kind === "external" ? invite.person.name : "");
+    },
     /** The wizard that asks where the company's data is kept (see CompanyWizard). */
     wizard,
     /** A person who comes from an employee's invitation may only join: creating a new company is blocked until the invitation is dealt with. */

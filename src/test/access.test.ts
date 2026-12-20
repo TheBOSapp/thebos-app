@@ -22,7 +22,7 @@ describe("invitation with e-mail and sender", () => {
   });
   it("still reads an old invitation without the new fields, and never grants ownership", () => {
     const old = encodeOrganizationInvite(company);
-    expect(readInvite(old)).toEqual({ organization: { ...company, role: "member" }, hint: "", by: "" });
+    expect(readInvite(old)).toEqual({ organization: { ...company, role: "member" }, hint: "", by: "", person: null });
     expect(decodeOrganizationInvite(old).role).toBe("member");
   });
   it("rejects garbage with a readable message", () => {
@@ -105,5 +105,57 @@ describe("screen lock", () => {
   });
   it("does not claim a fingerprint where the browser has none", async () => {
     expect(await biometricAvailable()).toBe(false);
+  });
+});
+
+describe("zaproszenie przypisane do jednej osoby", () => {
+  const company: Organization = { id: "o1", name: "Budex", mode: "onedrive", role: "owner", driveId: "d", folderId: "f" };
+  const people = [
+    { id: "p1", name: "Anna Nowak", role: "Murarz", email: "Anna@Budex.pl", invited: "" },
+    { id: "p2", name: "Jan Bez Maila", role: "Dźwigowy", email: "", invited: "" },
+  ];
+
+  it("osoba z HR: e-mail pochodzi z HR, rola i nazwa trafiają do linku", async () => {
+    const { inviteTarget } = await import("@/lib/cloudCore");
+    const target = inviteTarget({ source: "hr", personId: "p1" }, people);
+    expect(target).toEqual({ ok: true, hint: "anna@budex.pl", person: { kind: "hr", name: "Anna Nowak", role: "Murarz" }, personId: "p1" });
+    const read = readInvite(encodeOrganizationInvite(company, { hint: "anna@budex.pl", by: "Jan Prezes", person: { kind: "hr", name: "Anna Nowak", role: "Murarz" } }));
+    expect(read.hint).toBe("anna@budex.pl");
+    expect(read.person).toEqual({ kind: "hr", name: "Anna Nowak", role: "Murarz" });
+    expect(read.organization.role).toBe("member");
+  });
+
+  it("osoba z HR bez e-maila albo nie z listy nie dostanie zaproszenia", async () => {
+    const { inviteTarget } = await import("@/lib/cloudCore");
+    expect(inviteTarget({ source: "hr", personId: "p2" }, people)).toMatchObject({ ok: false, problem: expect.stringContaining("nie ma w HR poprawnego adresu") });
+    expect(inviteTarget({ source: "hr", personId: "nie-ma" }, people)).toMatchObject({ ok: false });
+  });
+
+  it("inny użytkownik wymaga nazwy, roli i e-maila", async () => {
+    const { inviteTarget } = await import("@/lib/cloudCore");
+    expect(inviteTarget({ source: "external", name: "", role: "Biuro księgowe", email: "biuro@x.pl" }, [])).toMatchObject({ ok: false });
+    expect(inviteTarget({ source: "external", name: "Biuro Kowalski", role: "", email: "biuro@x.pl" }, [])).toMatchObject({ ok: false });
+    expect(inviteTarget({ source: "external", name: "Biuro Kowalski", role: "Biuro księgowe", email: "to-nie-email" }, [])).toMatchObject({ ok: false });
+    expect(inviteTarget({ source: "external", name: " Biuro  Kowalski ", role: "Biuro księgowe", email: "Biuro@X.pl" }, [])).toEqual({ ok: true, hint: "biuro@x.pl", person: { kind: "external", name: "Biuro Kowalski", role: "Biuro księgowe" } });
+  });
+
+  it("stare zaproszenia (bez osoby) nadal się czytają", () => {
+    const read = readInvite(encodeOrganizationInvite(company, { hint: "x@y.pl" }));
+    expect(read.person).toBeNull();
+    expect(read.hint).toBe("x@y.pl");
+  });
+
+  it("znaki sterujące i nadmierna długość w nazwie i roli są obcinane", () => {
+    const read = readInvite(encodeOrganizationInvite(company, { hint: "x@y.pl", person: { kind: "external", name: "A\u0000B\n" + "x".repeat(200), role: "R\u0007" } }));
+    expect(read.person?.name.length).toBeLessThanOrEqual(80);
+    expect(read.person?.name).not.toMatch(/[\u0000-\u001f]/);
+    expect(read.person?.role).toBe("R");
+  });
+
+  it("z cudzego konta z takiego zaproszenia nie wolno skorzystać", async () => {
+    const { isForOtherAccount } = await import("@/lib/cloudCore");
+    expect(isForOtherAccount({ hint: "anna@budex.pl" }, "Anna@Budex.pl")).toBe(false);
+    expect(isForOtherAccount({ hint: "anna@budex.pl" }, "ktos@innego.pl")).toBe(true);
+    expect(isForOtherAccount({ hint: "" }, "ktos@innego.pl")).toBe(false); // stare, otwarte zaproszenie
   });
 });

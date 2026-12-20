@@ -62,7 +62,7 @@ Potrzebny jest katalog Microsoft Entra (ma go każda firma z Microsoft 365; pryw
 3. Nadaj dostęp pracownikom:
    - OneDrive: onedrive.com → folder **The BOS - nazwa - …** → **Udostępnij** → e-maile pracowników → **Może edytować** → Wyślij;
    - SharePoint: otwórz witrynę → ⚙ **Uprawnienia witryny** → **Dodaj członków** (z prawem edycji).
-4. W aplikacji: **Kod i link zaproszenia** → skopiuj i wyślij pracownikom.
+4. W aplikacji: **Kod i link zaproszenia** → wybierz osobę (z listy HR albo innego użytkownika) → wyślij jej wiadomość. Jedno zaproszenie = jedna osoba i jeden adres e-mail.
 
 ## D. Pracownik
 

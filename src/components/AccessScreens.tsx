@@ -15,7 +15,7 @@ import {
   validPin,
 } from "@/lib/appLock";
 import { autoOnline, setAutoOnline } from "@/lib/useCloudSession";
-import { appUrl, readInvite, rememberInvite, titleOf, titleProblem, type ParsedInvite, type TitleChoice } from "@/lib/cloudCore";
+import { appUrl, isForOtherAccount, readInvite, rememberInvite, titleOf, titleProblem, type ParsedInvite, type TitleChoice } from "@/lib/cloudCore";
 import { adminConsentUrl, consentMessage, readConsentReturn, type ConsentReturn } from "@/lib/consent";
 import { GraphError, SignInRequiredError } from "@/lib/microsoft";
 import { copyText, shareText } from "@/lib/share";
@@ -46,6 +46,9 @@ export function InviteWelcomeScreen(props: { code: string; onLogin: (hint?: stri
             <p className="text-sm text-muted-foreground">Zaproszenie do firmy</p>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight">{invite.organization.name}</h1>
             {invite.by && <p className="mt-2 text-sm text-muted-foreground">od: {invite.by}</p>}
+            {invite.person && (
+              <p className="mt-2 text-sm">Dla: <b>{invite.person.name}</b>{invite.person.role ? `, ${invite.person.role}` : ""}</p>
+            )}
           </div>
           {invite.hint ? (
             <p className={alert}>
@@ -82,6 +85,8 @@ export function JoinInviteScreen(props: {
   accountName: string;
   onJoin: (code: string, title?: string) => Promise<string>;
   onSignInAgain: (scopes: string[]) => Promise<void>;
+  /** An invitation written for one e-mail, opened while signed in as somebody else: sign in with the right address. */
+  onOtherAccount: (email: string) => Promise<void>;
   /** `remember`: start straight in online mode next time. */
   onDone: (remember: boolean) => void;
   onLater: () => void;
@@ -125,7 +130,7 @@ export function JoinInviteScreen(props: {
     );
   }
   const { organization } = invite;
-  const mismatch = invite.hint && props.accountName && invite.hint !== props.accountName.toLowerCase();
+  const mismatch = isForOtherAccount(invite, props.accountName);
   const request = `Dzień dobry! Dołączam do firmy „${organization.name}” w aplikacji The BOS, ale nie widzę folderu firmy. Czy możesz udostępnić folder firmy w OneDrive/SharePoint adresowi ${props.accountName} z prawem edycji? Dziękuję!`;
 
   return (
@@ -137,25 +142,39 @@ export function JoinInviteScreen(props: {
             <h1 className="mt-1 text-3xl font-semibold tracking-tight">{organization.name}</h1>
             {invite.by && <p className="mt-2 text-sm text-muted-foreground">Zaprasza: {invite.by}</p>}
           </div>
-          <p className="break-all text-sm">Zalogowano jako <b>{props.accountName}</b></p>
-          {mismatch && (
+          {invite.person && (
             <p className={alert}>
-              Zaproszenie było przygotowane dla adresu <b className="break-all">{invite.hint}</b>, a jesteś zalogowany jako inny. Jeśli to pomyłka, wróć i zaloguj się właściwym adresem.
+              Zaproszenie dla: <b>{invite.person.name}</b>{invite.person.role ? `, ${invite.person.role}` : ""}
             </p>
           )}
+          <p className="break-all text-sm">Zalogowano jako <b>{props.accountName}</b></p>
           {organization.mode === "server" && organization.serverUrl && (
             <p className={alert}>Dane tej firmy są na serwerze <b>{new URL(organization.serverUrl).host}</b>.</p>
           )}
-          <details className="w-full rounded-xl border bg-card p-3 text-left text-sm">
-            <summary className={`min-h-11 cursor-pointer py-2 font-medium ${focus}`}>Twój tytuł w firmie (nieobowiązkowo)</summary>
-            <div className="mt-2">
-              <TitlePicker value={title} onChange={(c) => { setTitle(c); setTitleErr(""); }} />
-            </div>
-          </details>
-          {titleErr && <p role="alert" className={alert}>{titleErr}</p>}
-          <button className={big} onClick={() => void join()}>Dołącz do firmy</button>
-          <p className="-mt-2 text-xs text-muted-foreground">Dołączaj tylko do firm, które znasz.</p>
-          <button className={link} onClick={props.onLater}>Nie teraz</button>
+          {mismatch ? (
+            <>
+              <p role="alert" className={alert}>
+                To zaproszenie jest tylko dla adresu <b className="break-all">{invite.hint}</b>, a jesteś zalogowany jako inny. Nie możesz dołączyć z tego konta.
+              </p>
+              <button className={big} onClick={() => void props.onOtherAccount(invite.hint)}>Zaloguj się adresem {invite.hint}</button>
+              <button className={link} onClick={props.onLater}>Cofnij</button>
+            </>
+          ) : (
+            <>
+              {!invite.person && (
+                <details className="w-full rounded-xl border bg-card p-3 text-left text-sm">
+                  <summary className={`min-h-11 cursor-pointer py-2 font-medium ${focus}`}>Twój tytuł w firmie (nieobowiązkowo)</summary>
+                  <div className="mt-2">
+                    <TitlePicker value={title} onChange={(c) => { setTitle(c); setTitleErr(""); }} />
+                  </div>
+                </details>
+              )}
+              {titleErr && <p role="alert" className={alert}>{titleErr}</p>}
+              <button className={big} onClick={() => void join()}>Dołącz do firmy</button>
+              <p className="-mt-2 text-xs text-muted-foreground">Dołączaj tylko do firm, które znasz.</p>
+              <button className={link} onClick={props.onLater}>Nie teraz</button>
+            </>
+          )}
         </>
       )}
       {step === "working" && (

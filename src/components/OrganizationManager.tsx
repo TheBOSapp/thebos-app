@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import {
   cleanEmail,
   encodeOrganizationInvite,
+  inviteTarget,
   organizationInviteLink,
   organizationWorkspace,
   personalWorkspace,
   type Organization,
   type OrganizationMode,
+  type PersonOption,
 } from "@/lib/cloudCore";
 import { adminConsentUrl, consentMessage } from "@/lib/consent";
 import { SignInRequiredError } from "@/lib/microsoft";
@@ -20,10 +22,10 @@ const secondary = "min-h-11 rounded-xl border bg-background px-3 py-2 text-sm fo
 
 const MODE: Record<OrganizationMode, string> = { onedrive: "OneDrive", sharepoint: "SharePoint", server: "Serwer firmowy" };
 
-export function OrganizationManager({ session }: { session: CloudSession }) {
+export function OrganizationManager({ session, openInvite = "" }: { session: CloudSession; openInvite?: string }) {
   const account = session.account!;
   const profile = session.profile!;
-  const [invite, setInvite] = useState("");
+  const [invite, setInvite] = useState(openInvite);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [consent, setConsent] = useState<string[] | null>(null);
@@ -90,7 +92,15 @@ export function OrganizationManager({ session }: { session: CloudSession }) {
               {o.role === "owner" && (
                 <button className={`${secondary} mt-2 w-full`} onClick={() => setInvite(invite === o.id ? "" : o.id)}>Kod i link zaproszenia</button>
               )}
-              {invite === o.id && <InviteBox organization={o} by={account.name || account.username || ""} />}
+              {invite === o.id && (
+                <InviteBox
+                  key={o.id}
+                  organization={o}
+                  by={account.name || account.username || ""}
+                  people={o.id === session.workspace.organization?.id ? session.people() : []}
+                  onSent={session.markInvited}
+                />
+              )}
             </div>
           ))}
           {profile.organizations.some((o) => o.role === "owner") && <ConsentBox company={profile.organizations.find((o) => o.role === "owner")?.name ?? ""} />}
@@ -183,75 +193,121 @@ function QrView({ text }: { text: string }) {
   );
 }
 
-export function inviteMessage(company: string, link: string, email: string, by: string): string {
+export function inviteMessage(company: string, link: string, email: string, by: string, person?: { name: string }): string {
   return [
-    `Cześć! ${by ? `${by} zaprasza` : "Zapraszam"} Cię do firmy „${company}” w aplikacji The BOS.`,
+    `${person ? `Cześć, ${person.name}!` : "Cześć!"} ${by ? `${by} zaprasza` : "Zapraszam"} Cię do firmy „${company}” w aplikacji The BOS.`,
     "",
     "1. Otwórz ten link na telefonie:",
     link,
     "2. Zainstaluj aplikację (na ekranie są 3 proste kroki).",
     `3. Zaloguj się ${email ? `adresem ${email}` : "swoim adresem firmowym"} i stuknij „Dołącz do firmy”.`,
     "",
-    "Gdyby coś nie działało, napisz.",
+    "To zaproszenie jest tylko dla Ciebie: działa z tym jednym adresem. Gdyby coś nie działało, napisz.",
   ].join("\n");
 }
 
-export function InviteBox({ organization, by }: { organization: Organization; by: string }) {
+/**
+ * The invitation is written for ONE chosen person: somebody from HR (the e-mail comes from there) or another user with their own
+ * name and role, e.g. an outside accounting office. The link carries that e-mail, the sign-in is pre-filled with it and joining
+ * with another account is refused. Nothing is sent by the app: the owner sends it, by e-mail to that one address or by copying the text.
+ */
+export function InviteBox({ organization, by, people, onSent }: { organization: Organization; by: string; people: readonly PersonOption[]; onSent?: (personId: string, email: string) => void }) {
+  const [source, setSource] = useState<"hr" | "external">(people.length ? "hr" : "external");
+  const [personId, setPersonId] = useState("");
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("");
   const [email, setEmail] = useState("");
   const [qr, setQr] = useState(false);
   const [note, setNote] = useState("");
-  const hint = cleanEmail(email);
-  const token = encodeOrganizationInvite(organization, { hint, by });
-  const link = organizationInviteLink(token);
-  const message = inviteMessage(organization.name, link, hint, by);
-  const mail = `mailto:${hint}?subject=${encodeURIComponent(`Zaproszenie do firmy ${organization.name} w The BOS`)}&body=${encodeURIComponent(message)}`;
+  const target = inviteTarget(source === "hr" ? { source, personId } : { source, name, role, email }, people);
+  const ready = target.ok;
+  const token = target.ok ? encodeOrganizationInvite(organization, { hint: target.hint, by, person: target.person }) : "";
+  const link = token ? organizationInviteLink(token) : "";
+  const hint = target.ok ? target.hint : "";
+  const message = target.ok ? inviteMessage(organization.name, link, hint, by, target.person) : "";
+  const mail = target.ok ? `mailto:${hint}?subject=${encodeURIComponent(`Zaproszenie do firmy ${organization.name} w The BOS`)}&body=${encodeURIComponent(message)}` : "#";
   const say = (text: string) => setNote(text);
+  const sent = () => {
+    if (target.ok && target.personId && onSent) onSent(target.personId, target.hint);
+  };
+  const touched = source === "hr" ? !!personId : !!(name || role || email);
   return (
     <div className="mt-3 space-y-3 rounded-xl bg-muted p-3">
-      <label className="block text-xs">
-        E-mail pracownika (zalecane)
-        <input
-          className={`${input} mt-1`}
-          type="email"
-          inputMode="email"
-          autoComplete="off"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="anna@twojafirma.pl"
-        />
-        <span className="mt-1 block text-muted-foreground">
-          {email && !hint ? "To nie wygląda na poprawny adres." : "Pracownik zobaczy ten adres już wpisany przy logowaniu."}
-        </span>
-      </label>
-      <button
-        className={`${primary} w-full`}
-        onClick={() => void shareText(`Zaproszenie do firmy ${organization.name}`, message).then((r) => say(r === "copied" ? "Skopiowano wiadomość z linkiem. Wklej ją w SMS-ie, komunikatorze lub mailu." : r === "failed" ? "Nie udało się skopiować. Zaznacz link poniżej ręcznie." : ""))}
-      >
-        Udostępnij zaproszenie
-      </button>
-      <div className="grid grid-cols-2 gap-2">
-        <button className={secondary} onClick={() => void copyText(link).then((ok) => say(ok ? "Skopiowano link." : "Nie udało się skopiować — zaznacz tekst ręcznie."))}>Kopiuj link</button>
-        <button className={secondary} onClick={() => setQr((v) => !v)} aria-expanded={qr}>{qr ? "Ukryj kod QR" : "Pokaż kod QR"}</button>
-      </div>
-      {hint && (
-        <a className={`${secondary} flex w-full items-center justify-center`} href={mail}>
-          Napisz e-mail do {hint}
-        </a>
+      <fieldset className="space-y-2">
+        <legend className="text-xs font-medium">Kogo zapraszasz?</legend>
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input type="radio" name={`inv-${organization.id}`} checked={source === "hr"} disabled={!people.length} onChange={() => setSource("hr")} />
+          Pracownika z listy HR
+        </label>
+        {!people.length && <p className="text-xs text-muted-foreground">Lista HR jest dostępna dla firmy, która jest teraz otwarta w aplikacji i ma osoby z adresem e-mail.</p>}
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input type="radio" name={`inv-${organization.id}`} checked={source === "external"} onChange={() => setSource("external")} />
+          Innego użytkownika (np. zewnętrzne biuro księgowe lub HR)
+        </label>
+      </fieldset>
+      {source === "hr" ? (
+        <label className="block text-xs">
+          Osoba
+          <select className={`${input} mt-1`} value={personId} onChange={(e) => setPersonId(e.target.value)} aria-label="Osoba z listy HR">
+            <option value="">Wybierz osobę…</option>
+            {people.map((p) => (
+              <option key={p.id} value={p.id} disabled={!cleanEmail(p.email)}>
+                {p.name}{p.role ? `, ${p.role}` : ""}{cleanEmail(p.email) ? ` (${cleanEmail(p.email)})` : " (brak e-maila w HR)"}{p.invited ? ` · zaproszono ${p.invited}` : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <div className="space-y-2">
+          <label className="block text-xs">
+            Nazwa osoby lub firmy
+            <input className={`${input} mt-1`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Biuro Rachunkowe Kowalski" autoComplete="off" />
+          </label>
+          <label className="block text-xs">
+            Rola w The BOS
+            <input className={`${input} mt-1`} value={role} onChange={(e) => setRole(e.target.value)} placeholder="Biuro księgowe" autoComplete="off" />
+          </label>
+          <label className="block text-xs">
+            E-mail, którym się zaloguje
+            <input className={`${input} mt-1`} type="email" inputMode="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="biuro@rachunkowe.pl" />
+          </label>
+        </div>
       )}
-      {qr && (
+      {!target.ok && touched && <p role="alert" className="text-xs text-destructive">{target.problem}</p>}
+      {target.ok && (
+        <p className="rounded-lg border bg-background p-2 text-xs">
+          Zaproszenie jest tylko dla: <b>{target.person.name}</b>{target.person.role ? `, ${target.person.role}` : ""} ({hint}). Z innego konta nie da się z niego skorzystać.
+        </p>
+      )}
+      <a
+        className={`${primary} flex w-full items-center justify-center ${ready ? "" : "pointer-events-none opacity-50"}`}
+        href={mail}
+        aria-disabled={!ready}
+        onClick={sent}
+      >
+        {ready ? `Napisz e-mail do ${hint}` : "Wybierz osobę, żeby przygotować zaproszenie"}
+      </a>
+      <div className="grid grid-cols-2 gap-2">
+        <button className={secondary} disabled={!ready} onClick={() => void copyText(message).then((ok) => { say(ok ? "Skopiowano wiadomość dla tej jednej osoby. Wklej ją w SMS-ie lub komunikatorze, tylko do niej." : "Nie udało się skopiować. Zaznacz tekst ręcznie."); if (ok) sent(); })}>Kopiuj wiadomość</button>
+        <button className={secondary} disabled={!ready} onClick={() => void copyText(link).then((ok) => say(ok ? "Skopiowano link." : "Nie udało się skopiować — zaznacz tekst ręcznie."))}>Kopiuj link</button>
+      </div>
+      <button className={`${secondary} w-full`} disabled={!ready} onClick={() => setQr((v) => !v)} aria-expanded={qr}>{qr ? "Ukryj kod QR" : "Pokaż kod QR"}</button>
+      {ready && qr && (
         <div className="space-y-1">
           <QrView text={link} />
-          <p className="text-center text-xs text-muted-foreground">Pracownik skanuje go aparatem telefonu. Kod jest gęsty, więc pokaż go na dużym ekranie.</p>
+          <p className="text-center text-xs text-muted-foreground">Osoba skanuje go aparatem telefonu. Kod jest gęsty, więc pokaż go na dużym ekranie.</p>
         </div>
       )}
       <p className="rounded-lg border border-amber-500/60 p-2 text-xs">
-        Pamiętaj: udostępnij też folder firmy w OneDrive/SharePoint temu adresowi (z prawem edycji). Samo zaproszenie nie daje dostępu do plików.
+        Pamiętaj: udostępnij też folder firmy w OneDrive/SharePoint temu adresowi (z prawem edycji). Samo zaproszenie nie daje dostępu do plików. Aplikacja niczego nie wysyła sama.
       </p>
-      <details className="text-xs">
-        <summary className="min-h-11 cursor-pointer py-3">Sam kod (gdyby link nie działał)</summary>
-        <textarea readOnly className="min-h-20 w-full rounded-md border bg-background p-2 text-xs" value={token} aria-label="Kod zaproszenia" onFocus={(e) => e.target.select()} />
-        <button className={`${secondary} mt-2 w-full`} onClick={() => void copyText(token).then((ok) => say(ok ? "Skopiowano kod." : "Nie udało się skopiować — zaznacz tekst ręcznie."))}>Kopiuj kod</button>
-      </details>
+      {ready && (
+        <details className="text-xs">
+          <summary className="min-h-11 cursor-pointer py-3">Sam kod (gdyby link nie działał)</summary>
+          <textarea readOnly className="min-h-20 w-full rounded-md border bg-background p-2 text-xs" value={token} aria-label="Kod zaproszenia" onFocus={(e) => e.target.select()} />
+          <button className={`${secondary} mt-2 w-full`} onClick={() => void copyText(token).then((ok) => say(ok ? "Skopiowano kod." : "Nie udało się skopiować — zaznacz tekst ręcznie."))}>Kopiuj kod</button>
+        </details>
+      )}
       {note && <p role="status" className="text-xs">{note}</p>}
     </div>
   );

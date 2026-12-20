@@ -137,7 +137,7 @@ Pracownik zobaczy dane firmy dopiero wtedy, gdy udostępnisz mu folder. Najłatw
 4. **W polu wpisz adres e-mail pracownika i naciśnij Enter.** To musi być adres, którego pracownik użyje do logowania w Microsoft. Możesz wpisać kilka osób.
 5. **Obok pola wybierz uprawnienie Może edytować.** To ważne. Bez edycji pracownik niczego nie zapisze w aplikacji.
 6. **Kliknij Wyślij.** Pracownik dostanie e-mail od OneDrive.
-7. **Wyślij pracownikowi także zaproszenie z aplikacji.** Dotknij ikony synchronizacji, w części **Firmy** dotknij **Kod i link zaproszenia**, a potem **Udostępnij zaproszenie** albo pokaż kod QR. Zaproszenie ułatwia logowanie, ale samo nie daje dostępu do plików. Dostęp daje udostępnienie folderu.
+7. **Wyślij pracownikowi także zaproszenie z aplikacji.** Dotknij ikony synchronizacji, w części **Firmy** dotknij **Kod i link zaproszenia**, wybierz osobę (pracownika z listy HR albo innego użytkownika) i dotknij **Napisz e-mail do…** albo pokaż kod QR. Zaproszenie jest tylko dla tej jednej osoby i jej adresu e-mail. Samo nie daje dostępu do plików. Dostęp daje udostępnienie folderu.
 
 **Warto wiedzieć:**
 
@@ -174,8 +174,8 @@ Zaproszenie to link lub kod QR, który prowadzi pracownika od razu do Twojej fir
 
 1. **Dotknij ikony synchronizacji przy dzwonku na górnym pasku.**
 2. **W części Firmy znajdź swoją firmę i dotknij Kod i link zaproszenia.**
-3. **Wpisz adres e-mail pracownika.** To nieobowiązkowe, ale wtedy pracownik nie musi niczego wpisywać przy logowaniu.
-4. **Dotknij Udostępnij zaproszenie.** Telefon zapyta, czym wysłać (WhatsApp, SMS, e-mail). Możesz też pokazać pracownikowi kod QR, a on zeskanuje go aparatem telefonu.
+3. **Wybierz, kogo zapraszasz.** Albo pracownika z listy HR (musi mieć tam wpisany e-mail), albo innego użytkownika, np. zewnętrzne biuro księgowe: wpisz jego nazwę, rolę i e-mail. Link zadziała tylko z tym jednym adresem.
+4. **Dotknij Napisz e-mail do… albo Kopiuj wiadomość.** Wiadomość wyślij tylko tej jednej osobie (aplikacja niczego nie wysyła sama). Możesz też pokazać jej kod QR, a ona zeskanuje go aparatem telefonu.
 5. **Upewnij się, że folder jest udostępniony.** OneDrive: część „Udostępniam folder”. SharePoint: pracownik musi być członkiem witryny.
 
 **Warto wiedzieć:**

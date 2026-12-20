@@ -169,10 +169,33 @@ export function normalizeServerUrl(value: string): string {
   return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
 }
 
-/** Extra data an invitation may carry: the e-mail the person is expected to sign in with and who invited them. */
+/**
+ * The one person an invitation is written for. `hr`: somebody from the company's own people list (HR); `external`: another user with
+ * their own name and role, e.g. an outside accounting or HR office. Names and roles are only labels; the e-mail (`hint`) is what binds the link.
+ */
+export interface InvitePerson {
+  kind: "hr" | "external";
+  name: string;
+  role: string;
+}
+
+/** Extra data an invitation may carry: the e-mail the person is expected to sign in with, who invited them and who they are. */
 export interface InviteMeta {
   hint?: string | undefined;
   by?: string | undefined;
+  person?: InvitePerson | undefined;
+}
+
+// eslint-disable-next-line no-control-regex
+const cleanLabel = (value: unknown, max: number) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
+
+/** Returns a tidy person, or null when there is nothing usable (a name is the minimum). */
+export function cleanInvitePerson(value: unknown): InvitePerson | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Record<string, unknown>;
+  const name = cleanLabel(raw["name"], 80);
+  if (!name) return null;
+  return { kind: raw["kind"] === "external" ? "external" : "hr", name, role: cleanLabel(raw["role"], 60) };
 }
 
 const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,120}\.[^\s@<>"']{2,24}$/;
@@ -190,7 +213,8 @@ export function encodeOrganizationInvite(organization: Organization, meta: Invit
   // eslint-disable-next-line no-control-regex
   const by = (meta.by ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 80);
   if (by) extra["by"] = by;
-  return textToBase64Url(JSON.stringify({ version: 1, organization: shared, ...extra }));
+  const person = cleanInvitePerson(meta.person);
+  return textToBase64Url(JSON.stringify({ version: 1, organization: shared, ...extra, ...(person ? { person } : {}) }));
 }
 
 export interface ParsedInvite {
@@ -199,6 +223,53 @@ export interface ParsedInvite {
   hint: string;
   /** Who sent it, or "". */
   by: string;
+  /** The person it is written for, or null for an older, open invitation. */
+  person: InvitePerson | null;
+}
+
+/** A person of the open company as the app lists them (HR / Zespół). */
+export interface PersonOption {
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+  /** Date the link was last prepared for them, or "". */
+  invited: string;
+}
+
+export type InviteChoice =
+  | { source: "hr"; personId: string }
+  | { source: "external"; name: string; role: string; email: string };
+
+export type InviteTarget = { ok: true; hint: string; person: InvitePerson; personId?: string } | { ok: false; problem: string };
+
+/**
+ * Who the link is for. An invitation is always written for exactly one person with one e-mail: either someone from the company's own
+ * people list (their e-mail comes from there) or another user with a name, a role and an e-mail typed in.
+ */
+export function inviteTarget(choice: InviteChoice, people: readonly PersonOption[]): InviteTarget {
+  if (choice.source === "hr") {
+    const found = people.find((p) => p.id === choice.personId);
+    if (!found) return { ok: false, problem: "Wybierz osobę z listy HR." };
+    const hint = cleanEmail(found.email);
+    if (!hint) return { ok: false, problem: `${found.name} nie ma w HR poprawnego adresu e-mail. Uzupełnij go w Zespole albo wybierz „Inny użytkownik”.` };
+    return { ok: true, hint, person: { kind: "hr", name: found.name, role: found.role }, personId: found.id };
+  }
+  const name = cleanLabel(choice.name, 80);
+  const role = cleanLabel(choice.role, 60);
+  const hint = cleanEmail(choice.email);
+  if (!name) return { ok: false, problem: "Wpisz nazwę osoby lub firmy, np. „Biuro Rachunkowe Kowalski”." };
+  if (!role) return { ok: false, problem: "Wpisz rolę tej osoby, np. „Biuro księgowe” albo „Zewnętrzny HR”." };
+  if (!hint) return { ok: false, problem: "Wpisz poprawny adres e-mail, którym ta osoba się zaloguje." };
+  return { ok: true, hint, person: { kind: "external", name, role } };
+}
+
+/**
+ * An invitation written for one e-mail may only be used by that account. The check is made in the app (there is no server to refuse it);
+ * the real gate is still the sharing of the company folder, which the owner gives to that address only.
+ */
+export function isForOtherAccount(invite: Pick<ParsedInvite, "hint">, accountEmail: string): boolean {
+  return !!invite.hint && !!accountEmail && invite.hint !== accountEmail.trim().toLowerCase();
 }
 
 /** Accepts the bare code or the whole invitation link. The joining person is always a member. */
@@ -208,7 +279,7 @@ export function readInvite(input: string): ParsedInvite {
     const marker = token.indexOf("#invite=");
     if (marker >= 0) token = decodeURIComponent(token.slice(marker + "#invite=".length));
     token = token.replace(/\s+/g, "");
-    const parsed = JSON.parse(base64UrlToText(token)) as { version?: number; organization?: Record<string, unknown>; hint?: unknown; by?: unknown };
+    const parsed = JSON.parse(base64UrlToText(token)) as { version?: number; organization?: Record<string, unknown>; hint?: unknown; by?: unknown; person?: unknown };
     const raw = parsed.organization;
     if (parsed.version !== 1 || !raw) throw new Error("invalid");
     const organization = { ...raw, role: "member" } as unknown as Organization;
@@ -222,7 +293,7 @@ export function readInvite(input: string): ParsedInvite {
     }
     // eslint-disable-next-line no-control-regex
     const by = typeof parsed.by === "string" ? parsed.by.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 80) : "";
-    return { organization: out, hint: cleanEmail(typeof parsed.hint === "string" ? parsed.hint : ""), by };
+    return { organization: out, hint: cleanEmail(typeof parsed.hint === "string" ? parsed.hint : ""), by, person: cleanInvitePerson(parsed.person) };
   } catch {
     throw new Error("Kod firmy jest nieprawidłowy lub uszkodzony.");
   }

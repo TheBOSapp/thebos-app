@@ -17,6 +17,8 @@ export function MicrosoftAccountPanel(props: {
   onUpdate: (() => void) | null;
   onBack?: () => void;
   onLockNow?: () => void;
+  /** Id of the company whose invitation box opens at once. */
+  openInvite?: string;
 }) {
   const { session } = props;
   const { account, profile } = session;
@@ -93,7 +95,7 @@ export function MicrosoftAccountPanel(props: {
           </div>
 
           <div className="mt-4">
-            <OrganizationManager session={session} />
+            <OrganizationManager session={session} openInvite={props.openInvite ?? ""} />
           </div>
 
           <section className="mt-4 space-y-3 border-t pt-4">
