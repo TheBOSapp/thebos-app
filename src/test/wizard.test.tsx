@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Organization } from "@/lib/cloudCore";
 import { NEWCO_KEY } from "@/lib/cloudCore";
 
@@ -59,6 +59,17 @@ describe("creating a company", () => {
     expect(screen.getByRole("radio", { name: /SharePoint/ })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /Serwer firmowy/ })).toBeInTheDocument();
     expect(screen.queryByLabelText(/Nazwa firmy/)).toBeNull();
+  });
+
+  it("separates the Microsoft cloud from the company's own server and mentions working only on this device", () => {
+    const { typed } = fakeSession();
+    render(<CompanyWizard session={typed} mode="create" onClose={() => {}} />);
+    const cloud = screen.getByRole("group", { name: /W chmurze Microsoft/ });
+    const own = screen.getByRole("group", { name: /Na serwerze lub dysku firmy/ });
+    expect(within(cloud).getAllByRole("radio").map((r) => r.textContent)).toEqual([expect.stringContaining("OneDrive"), expect.stringContaining("SharePoint")]);
+    expect(within(own).getAllByRole("radio")).toHaveLength(1);
+    expect(within(own).getByRole("radio").textContent).toMatch(/dysk sieciowy/);
+    expect(screen.getByText(/Lokalnie na tym urządzeniu/)).toBeInTheDocument();
   });
 
   it("OneDrive → name and title → folder, marker, profile with the title, switch, hand-off", async () => {

@@ -63,14 +63,15 @@ export const GUIDES: Guide[] = [
     icon: "🧭",
     title: "Którą opcję wybrać?",
     who: "Szef, właściciel, ktoś zakładający firmę",
-    lead: "Aplikacja musi gdzieś trzymać dane firmy. Do wyboru są trzy miejsca. Poniżej jest prosty klucz.",
+    lead: "Aplikacja musi gdzieś trzymać dane firmy. Do wyboru są trzy miejsca w kreatorze firmy: OneDrive i SharePoint (chmura Microsoft) oraz serwer firmowy. Jest też czwarta możliwość poza kreatorem: praca tylko na tym urządzeniu. Poniżej jest prosty klucz.",
     sections: [
       {
         steps: [
           { title: "Pracujesz sam albo w małej firmie i nie wiesz, co wybrać? Wybierz OneDrive.", text: "To najprostsze. Potrzebujesz tylko darmowego konta Microsoft. Dane są w folderze na Twoim OneDrive, a Ty udostępniasz go pracownikom." },
           { title: "Firma ma Microsoft 365 (firmowe adresy e-mail, Teams) i dane mają być firmowe, a nie prywatne? Wybierz SharePoint.", text: "Dane trzyma witryna firmy, więc nie znikną razem z kontem jednej osoby. Potrzebne jest konto firmowe i zwykle pomoc informatyka." },
           { title: "Firma ma własny serwer i informatyka? Wybierz Serwer firmowy.", text: "To ustawienie wykonuje informatyk. W tej instrukcji jest gotowa wiadomość do niego." },
-          { title: "Masz dysk sieciowy w biurze (Synology, QNAP, „dysk S:”)? Przeczytaj część „Dysk sieciowy”.", text: "Przeglądarka nie potrafi z niego korzystać, ale są dwa proste wyjścia." },
+          { title: "Masz dysk sieciowy w biurze (Synology, QNAP, „dysk S:”)? Przeczytaj część „Dysk sieciowy”.", text: "Przeglądarka nie potrafi z niego korzystać, ale są trzy proste wyjścia." },
+          { title: "Chcesz tylko spróbować albo pracować bez internetu i bez konta? Na ekranie startowym wybierz „Lokalnie na tym urządzeniu”.", text: "Dane zostają tylko w tej przeglądarce i nie synchronizują się z innymi osobami. Kopię zapasową robisz plikiem (część „Dysk sieciowy”, ostatni krok)." },
           { title: "Jesteś pracownikiem? Niczego nie wybierasz.", text: "Używasz tego, co wybrał szef. Poproś go o zaproszenie i przejdź do części „Dołączam do firmy”." },
         ],
       },
@@ -337,12 +338,13 @@ export const GUIDES: Guide[] = [
     icon: "🗄️",
     title: "Dysk sieciowy (Synology, QNAP, „dysk S:”)",
     who: "Każdy, kto ma w biurze wspólny dysk",
-    lead: "Aplikacja działa w przeglądarce, a przeglądarka nie ma wstępu do dysków sieciowych (adresy typu \\\\serwer\\folder, dyski podpięte w Windowsie). To ograniczenie przeglądarek, a nie błąd. Są dwa proste wyjścia.",
+    lead: "Aplikacja działa w przeglądarce, a przeglądarka nie ma wstępu do dysków sieciowych (adresy typu \\\\serwer\\folder, dyski podpięte w Windowsie). To ograniczenie przeglądarek, a nie błąd. Są trzy proste wyjścia.",
     sections: [
       {
         steps: [
           { title: "Wyjście pierwsze, najprostsze: załóż firmę na OneDrive.", text: "Aplikacja trzyma w nim tylko swoje własne dane. Pliki z dysku sieciowego nie są jej potrzebne, możesz dalej z nich korzystać jak dotąd." },
           { title: "Wyjście drugie: poproś informatyka o serwer firmowy.", text: "Serwer może zapisywać dane na Waszym dysku sieciowym. Jak to zrobić, wie informatyk (część „Serwer firmowy”)." },
+          { title: "Wyjście trzecie: pracuj lokalnie na tym urządzeniu.", text: "Na ekranie startowym wybierz **Lokalnie na tym urządzeniu**. Działa bez internetu i bez konta, ale dane widzisz tylko na tym urządzeniu i nie ma wspólnej pracy." },
           { title: "Kopię zapasową zrobisz zawsze ręcznie.", text: "W aplikacji dotknij kółka z inicjałami lub zdjęciem w prawym górnym rogu i wybierz **Kopia zapasowa**, potem **Pobierz plik kopii**. Pobrany plik możesz skopiować na dysk sieciowy tak, jak każdy inny plik." },
         ],
       },

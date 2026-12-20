@@ -88,11 +88,11 @@ export function ChooseModeScreen(props: { accountName: string; onOnline: () => P
       <button className={primary} onClick={() => void run(props.onOnline)} disabled={busy}>
         {busy ? <><Spinner />Łączę…</> : "Online – wybierz konto Microsoft"}
       </button>
-      <p className="-mt-3 text-xs text-muted-foreground">Za każdym razem wybierasz, którego e-maila użyć. Dane synchronizują się z OneDrive.</p>
+      <p className="-mt-3 text-xs text-muted-foreground">Za każdym razem wybierasz, którego e-maila użyć. Dane synchronizują się w miejscu wybranym dla firmy: OneDrive, SharePoint albo serwer.</p>
       <button className={secondary} onClick={() => void run(async () => { await props.onLocal(); })} disabled={busy}>
         Lokalnie na tym urządzeniu
       </button>
-      <p className="-mt-3 text-xs text-muted-foreground">Bez konta i bez synchronizacji. Dane zostają w tej przeglądarce.</p>
+      <p className="-mt-3 text-xs text-muted-foreground">Bez konta i bez synchronizacji, działa też bez internetu. Dane zostają tylko w tej przeglądarce, więc kopię zapasową zrób plikiem.</p>
       <button className={secondary} onClick={props.onInvite} disabled={busy}>
         Mam zaproszenie do firmy
       </button>

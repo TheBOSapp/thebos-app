@@ -30,13 +30,14 @@ Nie da się niczego zepsuć: jeśli coś nie wyjdzie, wróć do poprzedniego kro
 
 *Dla: Szef, właściciel, ktoś zakładający firmę.*
 
-Aplikacja musi gdzieś trzymać dane firmy. Do wyboru są trzy miejsca. Poniżej jest prosty klucz.
+Aplikacja musi gdzieś trzymać dane firmy. Do wyboru są trzy miejsca w kreatorze firmy: OneDrive i SharePoint (chmura Microsoft) oraz serwer firmowy. Jest też czwarta możliwość poza kreatorem: praca tylko na tym urządzeniu. Poniżej jest prosty klucz.
 
 1. **Pracujesz sam albo w małej firmie i nie wiesz, co wybrać? Wybierz OneDrive.** To najprostsze. Potrzebujesz tylko darmowego konta Microsoft. Dane są w folderze na Twoim OneDrive, a Ty udostępniasz go pracownikom.
 2. **Firma ma Microsoft 365 (firmowe adresy e-mail, Teams) i dane mają być firmowe, a nie prywatne? Wybierz SharePoint.** Dane trzyma witryna firmy, więc nie znikną razem z kontem jednej osoby. Potrzebne jest konto firmowe i zwykle pomoc informatyka.
 3. **Firma ma własny serwer i informatyka? Wybierz Serwer firmowy.** To ustawienie wykonuje informatyk. W tej instrukcji jest gotowa wiadomość do niego.
-4. **Masz dysk sieciowy w biurze (Synology, QNAP, „dysk S:”)? Przeczytaj część „Dysk sieciowy”.** Przeglądarka nie potrafi z niego korzystać, ale są dwa proste wyjścia.
-5. **Jesteś pracownikiem? Niczego nie wybierasz.** Używasz tego, co wybrał szef. Poproś go o zaproszenie i przejdź do części „Dołączam do firmy”.
+4. **Masz dysk sieciowy w biurze (Synology, QNAP, „dysk S:”)? Przeczytaj część „Dysk sieciowy”.** Przeglądarka nie potrafi z niego korzystać, ale są trzy proste wyjścia.
+5. **Chcesz tylko spróbować albo pracować bez internetu i bez konta? Na ekranie startowym wybierz „Lokalnie na tym urządzeniu”.** Dane zostają tylko w tej przeglądarce i nie synchronizują się z innymi osobami. Kopię zapasową robisz plikiem (część „Dysk sieciowy”, ostatni krok).
+6. **Jesteś pracownikiem? Niczego nie wybierasz.** Używasz tego, co wybrał szef. Poproś go o zaproszenie i przejdź do części „Dołączam do firmy”.
 
 ## 2. Konto Microsoft: jak je mieć
 
@@ -266,11 +267,12 @@ Własny serwer firmy też może być miejscem na dane. Jego postawienie to praca
 
 *Dla: Każdy, kto ma w biurze wspólny dysk.*
 
-Aplikacja działa w przeglądarce, a przeglądarka nie ma wstępu do dysków sieciowych (adresy typu \\serwer\folder, dyski podpięte w Windowsie). To ograniczenie przeglądarek, a nie błąd. Są dwa proste wyjścia.
+Aplikacja działa w przeglądarce, a przeglądarka nie ma wstępu do dysków sieciowych (adresy typu \\serwer\folder, dyski podpięte w Windowsie). To ograniczenie przeglądarek, a nie błąd. Są trzy proste wyjścia.
 
 1. **Wyjście pierwsze, najprostsze: załóż firmę na OneDrive.** Aplikacja trzyma w nim tylko swoje własne dane. Pliki z dysku sieciowego nie są jej potrzebne, możesz dalej z nich korzystać jak dotąd.
 2. **Wyjście drugie: poproś informatyka o serwer firmowy.** Serwer może zapisywać dane na Waszym dysku sieciowym. Jak to zrobić, wie informatyk (część „Serwer firmowy”).
-3. **Kopię zapasową zrobisz zawsze ręcznie.** W aplikacji dotknij kółka z inicjałami lub zdjęciem w prawym górnym rogu i wybierz **Kopia zapasowa**, potem **Pobierz plik kopii**. Pobrany plik możesz skopiować na dysk sieciowy tak, jak każdy inny plik.
+3. **Wyjście trzecie: pracuj lokalnie na tym urządzeniu.** Na ekranie startowym wybierz **Lokalnie na tym urządzeniu**. Działa bez internetu i bez konta, ale dane widzisz tylko na tym urządzeniu i nie ma wspólnej pracy.
+4. **Kopię zapasową zrobisz zawsze ręcznie.** W aplikacji dotknij kółka z inicjałami lub zdjęciem w prawym górnym rogu i wybierz **Kopia zapasowa**, potem **Pobierz plik kopii**. Pobrany plik możesz skopiować na dysk sieciowy tak, jak każdy inny plik.
 
 ## 13. Informatyk: zgoda administratora
 

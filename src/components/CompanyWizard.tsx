@@ -56,25 +56,34 @@ export interface Place {
   candidates: Organization[];
 }
 
-const PLACES: { mode: OrganizationMode; name: string; create: string; join: string }[] = [
+/** `group` decides the heading above the card: Microsoft cloud, or the company's own server. */
+const PLACES: { mode: OrganizationMode; group: "cloud" | "own"; name: string; create: string; join: string }[] = [
   {
     mode: "onedrive",
+    group: "cloud",
     name: "OneDrive",
     create: "Najprościej. Folder firmy powstanie na Twoim OneDrive, a Ty udostępnisz go pracownikom.",
     join: "Wklej link do folderu firmy, który ktoś Ci udostępnił.",
   },
   {
     mode: "sharepoint",
+    group: "cloud",
     name: "SharePoint",
     create: "Dla zespołów w Microsoft 365. Dane trzyma witryna firmy, a nie prywatne konto jednej osoby.",
     join: "Wybierz witrynę i bibliotekę, w której firma trzyma dane.",
   },
   {
     mode: "server",
-    name: "Serwer firmowy",
-    create: "Własny serwer Twojej firmy (adres zaczynający się od https). To ustawienie dla informatyka.",
+    group: "own",
+    name: "Serwer firmowy lub dysk sieciowy",
+    create: "Własny serwer Twojej firmy (adres zaczynający się od https). Dysk sieciowy, np. Synology, QNAP lub „dysk S:”, podłącza do niego informatyk. Przeglądarka sama nie sięga do takiego dysku.",
     join: "Podaj adres serwera firmy. Adres da Ci informatyk lub właściciel.",
   },
+];
+
+const GROUPS: { id: "cloud" | "own"; title: string }[] = [
+  { id: "cloud", title: "W chmurze Microsoft (najprościej)" },
+  { id: "own", title: "Na serwerze lub dysku firmy (dla informatyka)" },
 ];
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : "Operacja nie powiodła się.");
@@ -254,14 +263,22 @@ function PlaceStep({ session, intent, onPlace, onClose }: { session: CloudSessio
         </div>
       ) : (
         <div className="w-full space-y-3">
-          <div role="radiogroup" aria-label="Miejsce danych firmy" className="space-y-2">
-            {PLACES.map((p) => (
-              <button key={p.mode} role="radio" aria-checked={kind === p.mode} className={`${card} ${kind === p.mode ? "border-primary ring-2 ring-primary" : ""}`} onClick={() => { setKind(p.mode); setMessage(""); }}>
-                <b className="block text-base">{p.name}</b>
-                <span className="mt-1 block text-sm text-muted-foreground">{joining ? p.join : p.create}</span>
-              </button>
+          <div role="radiogroup" aria-label="Miejsce danych firmy" className="space-y-3">
+            {GROUPS.map((g) => (
+              <div key={g.id} role="group" aria-label={g.title} className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.title}</p>
+                {PLACES.filter((p) => p.group === g.id).map((p) => (
+                  <button key={p.mode} role="radio" aria-checked={kind === p.mode} className={`${card} ${kind === p.mode ? "border-primary ring-2 ring-primary" : ""}`} onClick={() => { setKind(p.mode); setMessage(""); }}>
+                    <b className="block text-base">{p.name}</b>
+                    <span className="mt-1 block text-sm text-muted-foreground">{joining ? p.join : p.create}</span>
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
+          <p className="text-xs text-muted-foreground">
+            Nie chcesz chmury ani serwera? Wstecz, a potem na ekranie wyboru „Lokalnie na tym urządzeniu”. Dane zostają wtedy tylko w tej przeglądarce, a kopię robisz plikiem (menu profilu, Kopia zapasowa).
+          </p>
 
           {kind === "onedrive" && (
             <div className="space-y-2">
