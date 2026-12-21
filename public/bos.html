@@ -1191,7 +1191,6 @@ function finOv(){
   document.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{const k=K[el.dataset.k];$('#sheetc').innerHTML=`<h3>${k[0]}</h3><b style="font-size:28px;display:block;margin:6px 0 10px">${k[1]}</b><p>${k[2]}</p><button class="btn" id="sx" style="margin-top:8px">Zamknij</button>`;$('#sheet').classList.add('on');$('#sx').onclick=()=>$('#sheet').classList.remove('on')});
 }
 function online(){return `<h3 class="sec">Funkcje wymagające internetu</h3><div class="dis">Integracja z bankami · niedostępne, wymaga połączenia online</div><div class="dis">Wysyłka do KSeF i JPK: niedostępna w aplikacji (numer KSeF można wpisać przy fakturze)</div><div class="dis">Synchronizacja między użytkownikami · niedostępna, wymaga połączenia online</div>`}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on')});
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('on')};
 
 /* ---- wspólne ---- */
@@ -4754,7 +4753,6 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
 {const o=roleScreen;roleScreen=function(){o();const s=$('#start'),f=v28f;if(!s)return;const lb={app:'← Wróć do aplikacji',demo:'← Wróć do wyboru demo',home:'← Wróć'}[f]||'← Wróć';
 (s.querySelector('.rs-a')||s.querySelector('.rs')||s).insertAdjacentHTML('afterbegin',`<div class="rs-back"><button class="btn g" id="v28b">${lb}</button></div>`);
 $('#v28b').onclick=()=>{if(f==='app'){openApp()}else if(f==='demo'){typeScr('owner')}else{homeScr()}}}}
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const b=$('#v28b');if(b&&!$('#start').classList.contains('off')&&!$('#sheet').classList.contains('on')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName))b.click()});
 /* ---- v29: czas pracy: mini zegar w nagłówku, alerty (przerwa, koniec zmiany), powiadomienia i ponowne wysłanie ---- */
 const V29A=['Administrator','Prezes','HR','Kierownik projektu'];
 function v29n(msg){toast(msg);try{if('Notification' in window&&Notification.permission==='granted')new Notification('Czas pracy',{body:msg})}catch(e){}}
@@ -5847,7 +5845,7 @@ tdet = function (project, id) {
 
   const oQ = renderApp;
   renderApp = function () { oQ(); try { qaRender(); } catch (e) { console.error('qa', e); } };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('qam')) { qaClose(); const f = document.getElementById('qa'); if (f) f.focus(); } });
+  window.bosQaClose = qaClose; // zamykane przez mod/navhist.js (Esc i systemowe Cofnij)
 }
 
 /* ===== UX część 3: pulpit dopasowany do roli + „Wymaga uwagi” + „Moje zadania” ===== */
@@ -6377,7 +6375,6 @@ tdet = function (project, id) {
   const MOVE = ['myp', 'bs', 'acl', 'v11a', 'v11d', 'mne', 'mmo', 'mac', 'thm', 'bk', 'chg', 'home'];
   const closeM = () => { const m = document.getElementById('avm'), b = document.getElementById('avb'); if (m) m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false') };
   document.addEventListener('click', e => { if (!e.target.closest('#avm,#avb')) closeM() });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeM() });
   function resize(file, cb) {
     const r = new FileReader();
     r.onload = () => { const im = new Image(); im.onload = () => {
@@ -7828,6 +7825,7 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/pwtools.js"></script>
 <script src="mod/f5.js"></script>
 <script src="mod/notifs.js"></script>
+<script src="mod/navhist.js"></script>
 <script src="mod/pagefx.js"></script>
 </body>
 </html>

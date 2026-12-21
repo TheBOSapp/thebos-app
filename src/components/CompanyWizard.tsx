@@ -3,6 +3,7 @@
 // first; only then come the name and the person's own title. The app opens already inside that place, so everything
 // entered afterwards is saved there at once.
 import { useState, type ReactNode } from "react";
+import { useBackLayer } from "@/lib/backLayers";
 import { listBusinesses, readDocs } from "@/lib/bosData";
 import {
   newCompanyHandoff,
@@ -91,6 +92,7 @@ const errorText = (error: unknown) => (error instanceof Error ? error.message : 
 export function CompanyWizard({ session, mode, onClose }: { session: CloudSession; mode: WizardMode; onClose: () => void }) {
   const [view, setView] = useState<WizardMode>(mode);
   const [place, setPlace] = useState<Place | null>(null);
+  useBackLayer(place !== null, () => setPlace(null)); // Esc and the system "Cofnij" go back one step of the wizard
   const [intent, setIntent] = useState<"create" | "join">(mode === "join" ? "join" : "create");
 
   const go = (next: "create" | "join") => {

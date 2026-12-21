@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Organization } from "@/lib/cloudCore";
+import { closeTopLayer, hasLayer } from "@/lib/backLayers";
 import { clearHandoff, peekHandoff } from "@/lib/cloudCore";
 
 const store = vi.hoisted(() => ({
@@ -51,6 +52,19 @@ beforeEach(() => {
 });
 
 describe("creating a company", () => {
+  it("Esc and the system Cofnij go back one step of the wizard, not out of it", async () => {
+    const { typed } = fakeSession();
+    render(<CompanyWizard session={typed} mode="create" onClose={() => {}} />);
+    expect(hasLayer()).toBe(false); // on the first step the wizard itself (registered by the shell) is the layer
+    radio(/OneDrive/);
+    click(/Połącz i sprawdź/);
+    await screen.findByText(/Krok 2 z 2/);
+    expect(hasLayer()).toBe(true);
+    act(() => void closeTopLayer());
+    expect(await screen.findByText(/Krok 1 z 2/)).toBeInTheDocument();
+    expect(hasLayer()).toBe(false);
+  });
+
   it("starts with the place: nothing is asked about the name before the place is connected", () => {
     const { typed } = fakeSession();
     render(<CompanyWizard session={typed} mode="create" onClose={() => {}} />);

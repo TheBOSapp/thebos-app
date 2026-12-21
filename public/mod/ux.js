@@ -92,10 +92,6 @@
       var p = e.placeholder || e.title; if (p) e.setAttribute('aria-label', p);
     });
   }
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    var s = K.el('sheet'); if (s && s.classList.contains('on')) { try { close(); } catch (x) {} }
-  });
 
   var css = document.createElement('style');
   css.textContent = ':focus-visible{outline:3px solid var(--acc,#0071e3)!important;outline-offset:2px}' +

@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { useBackLayer } from "@/lib/backLayers";
 import { GuideButton } from "@/components/SetupGuide";
 
 export function Screen({ children }: { children: ReactNode }) {
@@ -55,6 +56,7 @@ export function useAction() {
 }
 
 export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLocal: () => unknown; onBack?: () => void; error?: string | undefined; invited: boolean }) {
+  useBackLayer(!!props.onBack, () => props.onBack?.());
   const { busy, error, run } = useAction();
   return (
     <Screen>

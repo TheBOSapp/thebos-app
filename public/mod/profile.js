@@ -255,9 +255,6 @@
     var d = K.el('avbd'); if (!d) { d = document.createElement('div'); d.id = 'avbd'; document.body.appendChild(d); }
     d.style.display = on && innerWidth <= 820 ? 'block' : 'none';
   }
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { var m = K.el('avm'), b = K.el('avb'); if (m && m.contains(document.activeElement) && b) setTimeout(function () { b.focus(); }, 0); }
-  }, true);
 
   var css = document.createElement('style');
   css.textContent = '.bos-pd{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;border:2px solid var(--sf,#fff);box-sizing:border-box}' +

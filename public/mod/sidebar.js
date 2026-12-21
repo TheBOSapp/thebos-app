@@ -136,7 +136,6 @@
     s.addEventListener('click', function (e) { if (phone() && e.target.closest('.nav[data-p]')) closeDrawer(); });
     /* klawiatura w drzewie */
     s.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && phone()) { closeDrawer(); return; }
       if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) < 0 || e.target.closest('input,select,textarea')) return;
       var L = [].slice.call(s.querySelectorAll('button:not([hidden]),summary,[role=link]')).filter(function (x) { return x.offsetParent !== null && !x.closest('[hidden]'); }), i = L.indexOf(document.activeElement);
       if (!L.length) return; e.preventDefault();

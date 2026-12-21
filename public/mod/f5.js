@@ -57,5 +57,6 @@
   window.addEventListener('beforeunload', flush);
   document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
   window.bosF5 = { clear: function () { wr(null); }, peek: rd };
-  if (rd()) { var sp = document.getElementById('splash'); if (sp) sp.click(); }
+  /* przywracamy tylko stan zastany przy wczytaniu; bez niego pierwsze przejście na ekran startowy ma pokazać ten ekran */
+  if (rd()) { var sp = document.getElementById('splash'); if (sp) sp.click(); } else first = false;
 })();

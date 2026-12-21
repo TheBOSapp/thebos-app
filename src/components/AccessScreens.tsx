@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useBackLayer } from "@/lib/backLayers";
 import { appUrl, isForOtherAccount, readInvite, rememberInvite, titleOf, titleProblem, type ParsedInvite, type TitleChoice } from "@/lib/cloudCore";
 import { adminConsentUrl, consentMessage, readConsentReturn, type ConsentReturn } from "@/lib/consent";
 import { GraphError, SignInRequiredError } from "@/lib/microsoft";
@@ -225,6 +226,7 @@ export function JoinInviteScreen(props: {
  * and none is offered after it either while the invitation is waiting (the session blocks it).
  */
 export function InviteEntryScreen(props: { onBack: () => void }) {
+  useBackLayer(true, props.onBack); // Esc and the system "Cofnij" do what "‹ Cofnij" does
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   function use() {
@@ -273,6 +275,7 @@ export function InviteEntryScreen(props: { onBack: () => void }) {
 // ---- 4. the administrator has to approve the app first ----
 
 export function ConsentNeededScreen(props: { onBack: () => void }) {
+  useBackLayer(true, props.onBack);
   const [note, setNote] = useState("");
   const links = { onedrive: adminConsentUrl(), sharepoint: adminConsentUrl({ sharePoint: true }) };
   const text = consentMessage(links);

@@ -24,9 +24,7 @@
     document.body.appendChild(ov);
     var f = K.el('pvF'); f.srcdoc = html;
     f.onload = function () { try { f.style.height = Math.max(600, f.contentWindow.document.documentElement.scrollHeight + 20) + 'px'; } catch (e) {} };
-    var close2 = function () { ov.remove(); document.removeEventListener('keydown', esc2); };
-    var esc2 = function (e) { if (e.key === 'Escape') close2(); };
-    document.addEventListener('keydown', esc2);
+    var close2 = function () { ov.remove(); };
     K.el('pvX').onclick = close2; K.el('pvX').focus();
     K.el('pvP').onclick = function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast('Drukowanie nie jest dostępne w tej przeglądarce'); } };
   }

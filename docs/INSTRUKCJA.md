@@ -73,6 +73,14 @@ W „Wszystkich pracach” filtry są w jednym pasku (szukanie, Typ, Sfera), pro
 ## Ulubione
 Gwiazdka obok tytułu dodaje panel do ulubionych. W menu bocznym widać też ostatnio otwarte panele.
 
+## Wstecz, Dalej i klawisz Esc
+Aplikacja pamięta widoki od chwili otwarcia firmy (panel, zakładka, otwarty projekt).
+- **‹ i ›** w górnym pasku przechodzą do poprzedniego i następnego widoku. Wyszarzony przycisk oznacza, że nie ma już dokąd przejść.
+- **Cofnij na telefonie** (przycisk lub gest) oraz przycisk Wstecz przeglądarki działają tak samo. Jeśli jest otwarte okno lub menu, najpierw je zamykają. Aplikacja zamyka się dopiero z pierwszego widoku.
+- **Esc na komputerze** zamyka otwarte okno lub menu, a gdy nic nie jest otwarte, wraca o jeden widok. W polu tekstowym Esc nie zmienia widoku.
+- Razem z widokiem wracają otwarty projekt i jego zakładka, widok kalendarza i miejsce przewinięcia. Filtry w części modułów mogą zostać takie, jakie ustawiono ostatnio.
+- Zmiana firmy lub roli oraz wyjście do ekranu startowego czyszczą historię. To, co nie zostało zapisane w otwartym oknie, przepada po jego zamknięciu.
+
 ## Brak internetu
 Zmiany zapisują się na urządzeniu i wysyłają po powrocie sieci. Przy konflikcie dwóch osób aplikacja pokazuje, co wybrać.
 

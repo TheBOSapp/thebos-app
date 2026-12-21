@@ -2,6 +2,7 @@
 // the sign-in screens and the account panel. It is a full-screen sheet rendered into <body>, so it sits above whatever
 // opened it (a wizard overlay, the account panel) and can be closed without losing the place underneath.
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { useBackLayer } from "@/lib/backLayers";
 import { createPortal } from "react-dom";
 import { GUIDES, GUIDE_CAVEAT, GUIDE_INTRO, GUIDE_SOURCES, GUIDE_TITLE, type Guide } from "@/lib/setupGuide";
 import { copyText } from "@/lib/share";
@@ -84,12 +85,8 @@ export function SetupGuide({ onClose, initial }: { onClose: () => void; initial?
 
   useEffect(() => {
     sheetRef.current?.focus({ preventScroll: true }); // focus the sheet itself: no ring on a button the person did not choose
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
+  useBackLayer(true, onClose); // Esc and the system "Cofnij" close the guide (src/lib/backLayers.ts)
 
   // Opening a guide from a link scrolls to it; the sheet keeps its own scroll position otherwise.
   useEffect(() => {

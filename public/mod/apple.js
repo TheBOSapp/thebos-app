@@ -132,7 +132,6 @@
     p.addEventListener('click', function (e) { if (e.target.closest('.btn')) d.open = false; });
     return d;
   }
-  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; var o = document.querySelector('.ap-menu[open]'); if (o) { o.open = false; var m = o.querySelector('summary'); if (m) m.focus(); } });
   document.addEventListener('click', function (e) { document.querySelectorAll('.ap-menu[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; }); });
   function chrome() {
     var v = document.getElementById('view'); if (!v) return;

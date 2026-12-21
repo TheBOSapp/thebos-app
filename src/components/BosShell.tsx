@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { beforeUpdate } from "@/lib/beforeUpdate";
 import { setupPwa } from "@/lib/pwa";
 import { useAppUpdate } from "@/lib/useAppUpdate";
+import { installLayerBridge, useBackLayer } from "@/lib/backLayers";
 import { setAutoOnline, useCloudSession } from "@/lib/useCloudSession";
 import { INDICATOR_DOT, syncIndicator } from "@/lib/syncIndicator";
 import { parseAccess, useAccessGate } from "@/lib/useAccessGate";
@@ -21,6 +22,7 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 export function BosShell() {
   const session = useCloudSession();
   const appUpdate = useAppUpdate();
+  useEffect(() => installLayerBridge(), []);
   const [installEvt, setInstallEvt] = useState<InstallEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [splash, setSplash] = useState(() => {
@@ -160,6 +162,13 @@ export function BosShell() {
 
   // A pending invitation shows its own "join the company" screen once the person is signed in.
   const joining = !!session.invite && session.view.kind === "app" && !!account;
+
+  // Esc and the system "Cofnij" close these before anything in the app moves back (src/lib/backLayers.ts).
+  useBackLayer(open && view.kind === "app", () => {
+    setOpen(false);
+    setInviteOrg("");
+  });
+  useBackLayer(!!session.wizard && view.kind === "app" && !!account && !joining, session.closeWizard);
 
   const wipeLocal = async () => {
     wipeStorage(localStorage, false);
