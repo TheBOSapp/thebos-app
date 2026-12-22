@@ -59,10 +59,10 @@ describe("creating a company", () => {
     radio(/OneDrive/);
     click(/Połącz i sprawdź/);
     await screen.findByText(/Krok 2 z 2/);
-    expect(hasLayer()).toBe(true);
+    await waitFor(() => expect(hasLayer()).toBe(true)); // the effect runs after the step is on screen
     act(() => void closeTopLayer());
     expect(await screen.findByText(/Krok 1 z 2/)).toBeInTheDocument();
-    expect(hasLayer()).toBe(false);
+    await waitFor(() => expect(hasLayer()).toBe(false));
   });
 
   it("starts with the place: nothing is asked about the name before the place is connected", () => {
