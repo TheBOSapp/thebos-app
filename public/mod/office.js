@@ -91,12 +91,16 @@
     K.el('brD').onclick = function () {
       var n = K.el('brP').value; if (!n) { toast('Wybierz osobę'); return; }
       if (!confirm('Usunąć dane osoby „' + n + '”? Tej operacji nie można cofnąć bez kopii zapasowej.')) return;
-      var b = S.biz;
-      b.people = PE().filter(function (p) { return p.n !== n; });
-      if (b.ed) b.ed = b.ed.filter(function (x) { return x.who !== n; });
-      if (b.rc) b.rc = b.rc.filter(function (x) { return x.name !== n; });
-      PR().forEach(function (p) { if (p.team) p.team = p.team.filter(function (t) { return t.n !== n; }); });
-      save(); close(); renderApp(); toast('Dane usunięte');
+      var remove = function () {
+        var b = S.biz;
+        b.people = PE().filter(function (p) { return p.n !== n; });
+        if (b.ed) b.ed = b.ed.filter(function (x) { return x.who !== n; });
+        if (b.rc) b.rc = b.rc.filter(function (x) { return x.name !== n; });
+        PR().forEach(function (p) { if (p.team) p.team = p.team.filter(function (t) { return t.n !== n; }); });
+      };
+      /* usunięte dane nie mogą zostać w dzienniku zmian (mod/chlog.js) */
+      if (window.bosChlog) window.bosChlog.erasePerson(n, remove); else { remove(); save(); }
+      close(); renderApp(); toast('Dane usunięte');
     };
   }
   K.watch(function () {

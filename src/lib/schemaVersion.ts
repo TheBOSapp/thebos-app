@@ -9,7 +9,7 @@
  *  - a record (or a company inside it, `biz.ver`) with a higher number than ours is neither applied here
  *    nor overwritten from here. The person is told to install the update, and the data stays in the cloud as it is.
  */
-export const APP_SCHEMA = 4;
+export const APP_SCHEMA = 5;
 
 /** Highest data version found in a record: the stamp of the app that wrote it or, for a company, `biz.ver` inside it. */
 export function schemaOf(docId: string, value: string | null, stamp?: unknown): number {

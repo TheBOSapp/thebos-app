@@ -2334,7 +2334,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.datase
 
 /* ---- v11: dziennik zmian, eksport i import danych ---- */
 const V11L={rev:'Przychody',cost:'Koszty',inv:'Faktury',po:'Zamówienia',people:'Pracownicy',prj:'Projekty',wh:'Magazyny',items:'Towary',deals:'Szanse sprzedaży',cli:'Klienci',contracts:'Umowy',courses:'Szkolenia',camps:'Kampanie',okr:'Cele',procs:'Procesy',risks:'Ryzyka',acl:'Uprawnienia',perm:'Uprawnienia',org:'Struktura organizacyjna',name:'Dane firmy',ind:'Dane firmy',cash:'Finanse',ar:'Finanse',ap:'Finanse',assets:'Finanse',liab:'Finanse'},
-V11X=['audit','subs','bb','approx'];
+V11X=['audit','subs','bb','approx','snap','chlog','chsec'];
 let v11ref=null,v11snap=null,v11t=0;
 const v11sn=()=>{const m={};Object.keys(S.biz).forEach(k=>{if(!V11X.includes(k))m[k]=JSON.stringify(S.biz[k])});return m},
 v11who=()=>{const a=S.acct&&ACC.get().list.find(x=>x.id===S.acct);return (a?a.name+', ':'')+meLabel()};
@@ -7779,6 +7779,7 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/collect.js"></script>
 <script src="mod/budowa.js"></script>
 <script src="mod/safety.js"></script>
+<script src="mod/chlog.js"></script>
 <script src="mod/ux.js"></script>
 <script src="mod/it.js"></script>
 <script src="mod/invite.js"></script>

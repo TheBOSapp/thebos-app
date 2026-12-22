@@ -7,10 +7,11 @@ import { setAutoOnline, useCloudSession } from "@/lib/useCloudSession";
 import { INDICATOR_DOT, syncIndicator } from "@/lib/syncIndicator";
 import { parseAccess, useAccessGate } from "@/lib/useAccessGate";
 import { LOCAL_SLOT, ROLE_LABEL } from "@/lib/appLock";
+import { useAdminConfirm } from "@/lib/useAdminConfirm";
 import { clearHandoff, peekHandoff } from "@/lib/cloudCore";
 import { deleteDatabases, wipeStorage } from "@/lib/forget";
 import { ConsentNeededScreen, InviteEntryScreen, InviteWelcomeScreen, JoinInviteScreen } from "@/components/AccessScreens";
-import { AccessGate, LocalLockScreen } from "@/components/AccessGate";
+import { AccessGate, AdminConfirm, LocalLockScreen } from "@/components/AccessGate";
 import { BlockedScreen, ChooseModeScreen, DevicePairingScreen, LoadingScreen, MicrosoftLoginScreen, SplashScreen } from "@/components/MicrosoftAuthScreens";
 import { MicrosoftAccountPanel } from "@/components/MicrosoftAccountPanel";
 import { CompanyWizard } from "@/components/CompanyWizard";
@@ -55,6 +56,10 @@ export function BosShell() {
   // Signed in, nothing opens before the PIN or password of one of this person's roles; the app then gets "bos-enter".
   const gate = useAccessGate(accountName);
   const entered = useRef("");
+  // Asked by the app before it reverts changes; see useAdminConfirm.
+  const admin = useAdminConfirm(gate.role === "admin" && gate.access ? gate.access.email : "", `${view.kind}|${gate.role ?? ""}`, (nonce, ok) =>
+    session.frame.current?.contentWindow?.postMessage({ type: "bos-admin-confirmed", nonce, ok }, window.location.origin),
+  );
   useEffect(() => setEntering(false), [view.kind]);
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   useEffect(() => {
@@ -106,7 +111,8 @@ export function BosShell() {
       else if (type === "bos-access") {
         const info = parseAccess(e.data);
         if (info) gate.onAccess(info);
-      } else if (type === "bos-role") gate.requestSwitch();
+      } else if (type === "bos-confirm-admin") admin.ask((e.data as { nonce?: unknown }).nonce);
+      else if (type === "bos-role") gate.requestSwitch();
       else if (type === "bos-welcome-done") clearHandoff();
       else if (type === "bos-hello") {
         setHosted(true);
@@ -183,7 +189,7 @@ export function BosShell() {
 
   return (
     <>
-    <div className="fixed inset-0 bg-background" inert={gate.locked}>
+    <div className="fixed inset-0 bg-background" inert={gate.locked || !!admin.pending}>
       {splash && <SplashScreen onDone={enter} />}
       {/* The frame leaves the page whenever stored data is swapped or updated. */}
       {session.mounted && view.kind === "app" && (
@@ -312,6 +318,7 @@ export function BosShell() {
         onWipeLocal={wipeLocal}
       />
     )}
+    {admin.pending && gate.screen === "none" && <AdminConfirm slot={admin.pending.slot} onOk={admin.approve} onCancel={admin.cancel} />}
     {gate.screen === "local" && <LocalLockScreen slot={LOCAL_SLOT} onUnlock={() => gate.unlock()} onWipeLocal={wipeLocal} />}
     </>
   );

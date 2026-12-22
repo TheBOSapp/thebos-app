@@ -170,6 +170,29 @@ Biznes › Operacje › Samochody: rejestr pojazdów (numer rejestracyjny, VIN, 
 ## Dziennik audytu
 Naprawione: wpisy z nowych modułów (eksport Optima/Symfonia, telefony, konta i karty, samochody, ekwipunek, przelewy, procedury) wcześniej się nie zapisywały. Teraz są widoczne w Audycie (zakładki Dostęp, Zmiana, Eksport, Uprawnienia).
 
+## Historia zmian w kadrach i cofanie działań pracownika
+Widzą ją **Administrator** i **Prezes**. Otworzysz ją w trzech miejscach:
+- menu profilu → **Administracja firmy** → **Historia zmian i cofanie**,
+- Kadry → **Historia zmian**,
+- karta pracownika → **Cofnij działania tego pracownika** (od razu pokazuje zmiany zrobione przez tę osobę).
+
+Zapisywane są zmiany danych pracowników, stanowisk, urlopów i nieobecności, czasu pracy, postępów szkoleń, dokumentów i szkoleń, kandydatów oraz wdrożeń. Przy każdej zmianie widać, kto i kiedy ją wprowadził, którego pola dotyczy oraz jaka była wartość przed i po.
+
+Jak cofnąć zmiany:
+1. Zawęź listę filtrami: kto zmienił, czego dotyczy, daty, stan.
+2. Zaznacz zmiany i wybierz **Cofnij zaznaczone**, albo przy jednej wybierz **Cofnij ten wpis**.
+3. Sprawdź **Podgląd przed cofnięciem**.
+4. Zatwierdź. Jeśli masz dwie role (administratora i pracownika), aplikacja poprosi o PIN lub hasło administratora.
+
+Cofane są tylko wybrane zmiany. Jeżeli to samo pole (lub powiązane) zmieniono później, aplikacja go nie nadpisuje: zmiana trafia do **Konfliktów** i pokazuje wartości przed zmianą, po niej i obecną. Taką poprawkę wprowadź ręcznie. Historia nie jest kasowana: każde cofnięcie to nowy wpis.
+
+Warto wiedzieć:
+- Historia zaczyna się od tej wersji aplikacji i obejmuje Kadry, a nie całą aplikację.
+- Przechowywane jest 1000 ostatnich wpisów o danych zwykłych i 1000 o poufnych. Wpisy o danych poufnych (dokumenty, kandydaci, wdrożenia) leżą w folderze poufnym.
+- W pracy tylko na tym urządzeniu pole „kto” zależy od wybranej tam osoby lub roli.
+- **Usuń dane byłej osoby** (RODO) oraz usunięcie kandydata czyszczą też treść wpisów o tej osobie.
+- Wszyscy w firmie powinni mieć aktualną wersję aplikacji. Starsza wersja poprosi o aktualizację.
+
 ## Wygląd i ruch
 - **Przyciski:** główna akcja jest wypełniona kolorem z lekkim cieniem, pozostałe mają ramkę, przełączniki widoków (pastylki) są płaskie. Klikalne karty i kafelki mają przy najechaniu ramkę, a kafelki KPI strzałkę ›.
 - **Cyfry:** kwoty i liczby mają równą szerokość cyfr, a kolumny liczbowe w tabelach są wyrównane do prawej.

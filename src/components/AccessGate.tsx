@@ -98,7 +98,7 @@ function PasswordField(props: { value: string; onChange: (value: string) => void
  * Asks for the current secret of a slot (PIN pad or password field) and calls onOk when it is right.
  * Wrong tries are counted per slot; after five the slot waits (src/lib/appLock.ts).
  */
-function SecretEntry(props: { slot: string; onOk: () => void; tryBiometric?: boolean }) {
+function SecretEntry(props: { slot: string; onOk: () => void; tryBiometric?: boolean; submitLabel?: string }) {
   const config = lockConfig(props.slot);
   const kind: SecretKind = config?.kind ?? "pin";
   const len = config?.len ?? 4;
@@ -156,7 +156,7 @@ function SecretEntry(props: { slot: string; onOk: () => void; tryBiometric?: boo
       ) : (
         <>
           <PasswordField value={value} onChange={(v) => { setValue(v); setMessage(""); }} label="Hasło" autoComplete="current-password" onEnter={() => value && void submit(value)} disabled={wait > 0} />
-          <button type="button" className={primary} disabled={wait > 0 || busy || !value} onClick={() => void submit(value)}>Odblokuj</button>
+          <button type="button" className={primary} disabled={wait > 0 || busy || !value} onClick={() => void submit(value)}>{props.submitLabel ?? "Odblokuj"}</button>
           {bio && <div className="mx-auto max-w-[16rem]">{bio}</div>}
         </>
       )}
@@ -277,6 +277,20 @@ function Frame({ children, label }: { children: ReactNode; label: string }) {
         {children}
       </div>
     </div>
+  );
+}
+
+/** With two roles (two secrets), rewriting other people's changes asks for the administrator's PIN or password once more. */
+export function AdminConfirm(props: { slot: string; onOk: () => void; onCancel: () => void }) {
+  return (
+    <Frame label="Potwierdź jako administrator">
+      <div>
+        <h1 className="text-xl font-semibold">Potwierdź jako administrator</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Cofnięcie zmian wymaga PIN-u lub hasła administratora.</p>
+      </div>
+      <SecretEntry slot={props.slot} onOk={props.onOk} submitLabel="Potwierdź" />
+      <button className={link} onClick={props.onCancel}>Anuluj</button>
+    </Frame>
   );
 }
 

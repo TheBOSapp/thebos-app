@@ -13,7 +13,8 @@ export type Docs = Record<string, string>;
  */
 export type Split = "full" | "hidden" | undefined;
 
-const LISTS = ["bd", "je", "acc", "inv", "rc", "ed", "ob"];
+// `chsec` is the change log of the confidential HR lists (public/mod/chlog.js): it holds their previous values.
+const LISTS = ["bd", "je", "acc", "inv", "rc", "ed", "ob", "chsec"];
 const NUMBERS = ["cash", "ar", "ap", "assets", "liab"];
 const MONTHS = ["rev", "cost"];
 export const CONFIDENTIAL = [...MONTHS, ...NUMBERS, ...LISTS];
