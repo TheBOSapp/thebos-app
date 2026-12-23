@@ -2,7 +2,7 @@
    Aplikacja NIE łączy się z bankiem i niczego nie wysyła (PSD2/API banku nie jest zaimplementowane). Pomaga przepisać dane:
    - „Dane do przelewu” przy fakturze: odbiorca, numer rachunku (z kontrolą cyfr), kwota, tytuł, dla podzielonej płatności (MPP) kwota VAT, NIP i numer faktury,
      każde pole z przyciskiem „Kopiuj” oraz „Kopiuj wszystko”;
-   - numer KSeF faktury: osobne pole, początek tytułu przelewu i pliku; od 1.01.2027 także pole numeru faktury w MPP (logika: bosLogic.payTitle);
+   - numer faktury i numer KSeF: osobne pola z „Kopiuj”; numer KSeF to także początek tytułu przelewu i pliku; od 1.01.2027 także pole numeru faktury w MPP (logika: bosLogic.payTitle);
    - „Otwórz stronę banku” w nowej karcie (strona główna banku, bez logowania);
    - plik tekstowy w formacie Elixir (rekord 110, Windows-1250, tytuł 4×35 znaków, klasyfikacja 51 lub 53 dla MPP), układ pól wg opisu importu mBank CompanyNet v1.82.
    Plik nie był testowany z Twoim bankiem: przed autoryzacją sprawdź podgląd w bankowości. Nic nie oznacza faktury jako opłaconej. */
@@ -72,15 +72,15 @@
   function dialog(idx) {
     var v = INV()[idx]; if (!v) return;
     var d = data(v, idx), A = accs(), mpp = isMpp(v), fromId = S.biz.payAcc && A.some(function (a) { return a.id === S.biz.payAcc; }) ? S.biz.payAcc : (A[0] && A[0].id) || '';
-    var byK = !!d.ksef && effDay(d.date) >= LG().KSEF_PAY_FROM, invRef = byK ? d.ksef : v.id;
+    var byK = !!d.ksef && effDay(d.date) >= LG().KSEF_PAY_FROM;
     var askK = (d.ksef && !LG().ksefOk(d.ksef)) || (!d.ksef && (fromKsef(v) || v.ksOn === undefined));
     var h = '<h3>Dane do przelewu</h3><p style="color:var(--mut);margin:0">Faktura ' + esc2(v.id) + (mpp ? ' · podzielona płatność (MPP)' : '') + '</p>' +
       d.warn.map(function (w) { return '<div class="tx-w ' + w[0] + '" role="alert">' + esc2(w[1]) + '</div>'; }).join('');
     h += row('Odbiorca', v.party, v.party) + (v.baddr ? row('Adres odbiorcy', v.baddr, v.baddr) : '') +
       row('Numer rachunku odbiorcy', d.iban ? (d.nrb ? fmtIb(d.iban).replace(/^PL /, '') : fmtIb(d.iban)) : (v.iban || ''), d.iban ? (d.nrb || d.iban) : '') +
-      row('Kwota', dec(v.gross) + ' ' + cur(v), dec(v.gross)) + (mpp ? row('Kwota VAT (podzielona płatność)', dec(v.vat), dec(v.vat)) + row('NIP dostawcy', dg(v.nip) || '', dg(v.nip)) + row(byK ? 'Numer faktury w przelewie MPP (od 2027 r. numer KSeF)' : 'Numer faktury', invRef, invRef) : '') +
-      (d.ksef || fromKsef(v) ? row('Numer KSeF', d.ksef, d.ksef) : '') +
-      (mpp && d.ksef && !byK ? '<div class="tx-n">Od 1 stycznia 2027 r. w przelewie MPP zamiast numeru faktury wpisuje się numer KSeF.</div>' : '') +
+      row('Kwota', dec(v.gross) + ' ' + cur(v), dec(v.gross)) + (mpp ? row('Kwota VAT (podzielona płatność)', dec(v.vat), dec(v.vat)) + row('NIP dostawcy', dg(v.nip) || '', dg(v.nip)) : '') +
+      row('Numer faktury', v.id, v.id) + (d.ksef || fromKsef(v) ? row('Numer KSeF', d.ksef, d.ksef) : '') +
+      (mpp && d.ksef ? '<div class="tx-n">' + (byK ? 'W przelewie MPP w polu „numer faktury” wklej numer KSeF.' : 'W przelewie MPP w polu „numer faktury” wklej numer faktury. Od 1 stycznia 2027 r. będzie to numer KSeF.') + '</div>' : '') +
       row(mpp ? 'Tytuł (jeśli bank nie ma formularza MPP)' : 'Tytuł przelewu', d.title, d.title) + row('Data realizacji', dmy(d.date), dmy(d.date));
     if (!d.iban && !v.iban) h += '<div data-keep style="margin-top:8px"><label for="txI">Numer rachunku odbiorcy</label><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="txI" inputmode="text" autocomplete="off" placeholder="26 cyfr (NRB)"><button class="btn sm" id="txS" style="flex:none">Zapisz</button></div></div>';
     if (askK) h += '<div data-keep style="margin-top:8px"><label for="txK">' + (d.ksef || fromKsef(v) ? 'Numer KSeF faktury' : 'Numer KSeF (jeśli to faktura z KSeF)') + '</label><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="txK" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="35 znaków z faktury" value="' + esc2(d.ksef) + '"><button class="btn sm" id="txKs" style="flex:none">Zapisz</button></div></div>';
@@ -92,8 +92,10 @@
     var all = function () {
       var L = ['Odbiorca: ' + v.party]; if (v.baddr) L.push('Adres odbiorcy: ' + v.baddr);
       L.push('Numer rachunku: ' + (d.iban ? (d.nrb || d.iban) : (v.iban || 'brak')), 'Kwota: ' + dec(v.gross) + ' ' + cur(v));
-      if (mpp) L.push('Kwota VAT: ' + dec(v.vat), 'NIP dostawcy: ' + (dg(v.nip) || 'brak'), 'Numer faktury: ' + invRef);
+      if (mpp) L.push('Kwota VAT: ' + dec(v.vat), 'NIP dostawcy: ' + (dg(v.nip) || 'brak'));
+      L.push('Numer faktury: ' + v.id);
       if (d.ksef) L.push('Numer KSeF: ' + d.ksef);
+      if (mpp && byK) L.push('W przelewie MPP w polu „numer faktury” wpisz numer KSeF.');
       L.push('Tytuł: ' + d.title, 'Data realizacji: ' + dmy(d.date)); var f = A.filter(function (a) { return a.id === K.el('txA').value; })[0]; if (f) L.push('Z rachunku: ' + f.n + ' ' + fmtIb(f.iban));
       return L.join('\n');
     };
