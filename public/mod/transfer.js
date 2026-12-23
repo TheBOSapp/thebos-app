@@ -2,6 +2,7 @@
    Aplikacja NIE łączy się z bankiem i niczego nie wysyła (PSD2/API banku nie jest zaimplementowane). Pomaga przepisać dane:
    - „Dane do przelewu” przy fakturze: odbiorca, numer rachunku (z kontrolą cyfr), kwota, tytuł, dla podzielonej płatności (MPP) kwota VAT, NIP i numer faktury,
      każde pole z przyciskiem „Kopiuj” oraz „Kopiuj wszystko”;
+   - numer KSeF faktury: osobne pole, początek tytułu przelewu i pliku; od 1.01.2027 także pole numeru faktury w MPP (logika: bosLogic.payTitle);
    - „Otwórz stronę banku” w nowej karcie (strona główna banku, bez logowania);
    - plik tekstowy w formacie Elixir (rekord 110, Windows-1250, tytuł 4×35 znaków, klasyfikacja 51 lub 53 dla MPP), układ pól wg opisu importu mBank CompanyNet v1.82.
    Plik nie był testowany z Twoim bankiem: przed autoryzacją sprawdź podgląd w bankowości. Nic nie oznacza faktury jako opłaconej. */
@@ -48,15 +49,10 @@
   }
 
   /* ---- tytuł i dane jednej faktury ---- */
-  function titleOf(v) {
-    var id = String(v.id || '').trim();
-    if (isMpp(v)) {
-      var nip = dg(v.nip), pre = '/VAT/' + dec(v.vat) + '/IDC/' + nip + '/INV/' + id, tail = '/TXT/Zapłata za fakturę';
-      var t = (pre + tail).length <= 140 ? pre + tail : pre;
-      return t;
-    }
-    return 'Faktura ' + id;
-  }
+  var LG = function () { return window.bosLogic; };
+  var effDay = function (d) { return d && d > TODAY ? d : TODAY; };
+  var fromKsef = function (v) { return window.bosKsef ? window.bosKsef.isKs(v) : v.ksOn === 'tak' || !!v.ksef; };
+  function titleOf(v, date) { return LG().payTitle(v, date || effDay(typeof payDate === 'function' ? payDate(v) : TODAY)); }
   function data(v, idx) {
     var c = ib(v.iban || ''), n = nrb26(c), warn = [];
     if (!v.iban) warn.push(['bad', 'Na fakturze nie ma numeru rachunku. Wpisz go poniżej (z faktury lub umowy), zanim zrobisz przelew.']);
@@ -64,7 +60,10 @@
     if (cur(v) !== 'PLN') warn.push(['warn', 'Faktura w walucie ' + cur(v) + '. To przelew walutowy: bank poprosi o SWIFT/BIC. Plik Elixir obejmuje tylko PLN.']);
     if (!isMpp(v) && r2(v.gross) > 15000 && cur(v) === 'PLN') warn.push(['warn', 'Kwota powyżej 15 000 zł. Przy płatności między firmami sprawdź, czy rachunek jest na białej liście VAT (' + WL.replace('https://', '') + '), albo zapłać z podzieloną płatnością.']);
     if (v.st === 'opłacona') warn.push(['warn', 'Ta faktura jest już oznaczona jako opłacona.']);
-    return { v: v, i: idx, iban: c, nrb: n, warn: warn, title: titleOf(v), date: typeof payDate === 'function' ? payDate(v) : TODAY };
+    var date = typeof payDate === 'function' ? payDate(v) : TODAY, kn = LG().ksefNo(v.ksef), need = effDay(date) >= LG().KSEF_PAY_FROM, kNote = '';
+    if (kn && !LG().ksefOk(kn)) { kNote = 'sprawdź numer KSeF'; warn.push(['bad', 'Numer KSeF wygląda na błędny. Porównaj go z fakturą w KSeF i popraw poniżej.']); }
+    else if (!kn && fromKsef(v)) { if (need) kNote = 'brak numeru KSeF'; warn.push([need ? 'bad' : 'warn', 'Brak numeru KSeF. Od 1 stycznia 2027 r. trzeba go podać przy przelewie za fakturę z KSeF. Wpisz go poniżej.']); }
+    return { v: v, i: idx, iban: c, nrb: n, warn: warn, ksef: kn, kNote: kNote, title: titleOf(v, effDay(date)), date: date };
   }
 
   function copy(t, m) { if (window.bosCopy) window.bosCopy(t, m); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast(m || 'Skopiowano'); }); }
@@ -73,14 +72,18 @@
   function dialog(idx) {
     var v = INV()[idx]; if (!v) return;
     var d = data(v, idx), A = accs(), mpp = isMpp(v), fromId = S.biz.payAcc && A.some(function (a) { return a.id === S.biz.payAcc; }) ? S.biz.payAcc : (A[0] && A[0].id) || '';
-    var from = A.filter(function (a) { return a.id === fromId; })[0];
+    var byK = !!d.ksef && effDay(d.date) >= LG().KSEF_PAY_FROM, invRef = byK ? d.ksef : v.id;
+    var askK = (d.ksef && !LG().ksefOk(d.ksef)) || (!d.ksef && (fromKsef(v) || v.ksOn === undefined));
     var h = '<h3>Dane do przelewu</h3><p style="color:var(--mut);margin:0">Faktura ' + esc2(v.id) + (mpp ? ' · podzielona płatność (MPP)' : '') + '</p>' +
       d.warn.map(function (w) { return '<div class="tx-w ' + w[0] + '" role="alert">' + esc2(w[1]) + '</div>'; }).join('');
     h += row('Odbiorca', v.party, v.party) + (v.baddr ? row('Adres odbiorcy', v.baddr, v.baddr) : '') +
       row('Numer rachunku odbiorcy', d.iban ? (d.nrb ? fmtIb(d.iban).replace(/^PL /, '') : fmtIb(d.iban)) : (v.iban || ''), d.iban ? (d.nrb || d.iban) : '') +
-      row('Kwota', dec(v.gross) + ' ' + cur(v), dec(v.gross)) + (mpp ? row('Kwota VAT (podzielona płatność)', dec(v.vat), dec(v.vat)) + row('NIP dostawcy', dg(v.nip) || '', dg(v.nip)) + row('Numer faktury', v.id, v.id) : '') +
+      row('Kwota', dec(v.gross) + ' ' + cur(v), dec(v.gross)) + (mpp ? row('Kwota VAT (podzielona płatność)', dec(v.vat), dec(v.vat)) + row('NIP dostawcy', dg(v.nip) || '', dg(v.nip)) + row(byK ? 'Numer faktury w przelewie MPP (od 2027 r. numer KSeF)' : 'Numer faktury', invRef, invRef) : '') +
+      (d.ksef || fromKsef(v) ? row('Numer KSeF', d.ksef, d.ksef) : '') +
+      (mpp && d.ksef && !byK ? '<div class="tx-n">Od 1 stycznia 2027 r. w przelewie MPP zamiast numeru faktury wpisuje się numer KSeF.</div>' : '') +
       row(mpp ? 'Tytuł (jeśli bank nie ma formularza MPP)' : 'Tytuł przelewu', d.title, d.title) + row('Data realizacji', dmy(d.date), dmy(d.date));
     if (!d.iban && !v.iban) h += '<div data-keep style="margin-top:8px"><label for="txI">Numer rachunku odbiorcy</label><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="txI" inputmode="text" autocomplete="off" placeholder="26 cyfr (NRB)"><button class="btn sm" id="txS" style="flex:none">Zapisz</button></div></div>';
+    if (askK) h += '<div data-keep style="margin-top:8px"><label for="txK">' + (d.ksef || fromKsef(v) ? 'Numer KSeF faktury' : 'Numer KSeF (jeśli to faktura z KSeF)') + '</label><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="txK" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="35 znaków z faktury" value="' + esc2(d.ksef) + '"><button class="btn sm" id="txKs" style="flex:none">Zapisz</button></div></div>';
     h += '<div data-keep style="margin-top:10px"><label for="txA">Obciąż rachunek</label><select id="txA">' + (A.length ? A.map(function (a) { return '<option value="' + a.id + '"' + (a.id === fromId ? ' selected' : '') + '>' + esc2(a.n) + (a.bank ? ' (' + esc2(a.bank) + ')' : '') + '</option>'; }).join('') : '<option value="">Dodaj rachunek w „Konta i gotówka”</option>') + '</select></div>' +
       '<div class="tx-bar" data-keep><select id="txB" aria-label="Bank">' + bankOpts() + '</select><button class="btn g" id="txO">Otwórz stronę banku</button></div>' +
       '<div class="tx-n">Strona banku otworzy się w nowej karcie, bez logowania. Aplikacja nie wypełnia formularza w banku, więc wklej skopiowane dane.</div>' +
@@ -89,7 +92,8 @@
     var all = function () {
       var L = ['Odbiorca: ' + v.party]; if (v.baddr) L.push('Adres odbiorcy: ' + v.baddr);
       L.push('Numer rachunku: ' + (d.iban ? (d.nrb || d.iban) : (v.iban || 'brak')), 'Kwota: ' + dec(v.gross) + ' ' + cur(v));
-      if (mpp) L.push('Kwota VAT: ' + dec(v.vat), 'NIP dostawcy: ' + (dg(v.nip) || 'brak'), 'Numer faktury: ' + v.id);
+      if (mpp) L.push('Kwota VAT: ' + dec(v.vat), 'NIP dostawcy: ' + (dg(v.nip) || 'brak'), 'Numer faktury: ' + invRef);
+      if (d.ksef) L.push('Numer KSeF: ' + d.ksef);
       L.push('Tytuł: ' + d.title, 'Data realizacji: ' + dmy(d.date)); var f = A.filter(function (a) { return a.id === K.el('txA').value; })[0]; if (f) L.push('Z rachunku: ' + f.n + ' ' + fmtIb(f.iban));
       return L.join('\n');
     };
@@ -100,6 +104,10 @@
     if (K.el('txS')) K.el('txS').onclick = function () {
       var c = ib(K.el('txI').value); if (!c) { toast('Numer rachunku jest niepoprawny (sprawdź cyfry)'); K.el('txI').focus(); return; }
       v.iban = c; save(); audit('Rachunek kontrahenta wpisany ręcznie', v.party + ' ' + v.id); dialog(idx); toast('Zapisano numer rachunku');
+    };
+    if (K.el('txKs')) K.el('txKs').onclick = function () {
+      var n = LG().ksefNo(K.el('txK').value); if (!LG().ksefOk(n)) { toast('Numer KSeF jest niepoprawny. Ma 35 znaków, np. 5265877635-20250826-0100001AF629-AF'); K.el('txK').focus(); return; }
+      v.ksef = n; save(); audit('Numer KSeF wpisany ręcznie', v.party + ' ' + v.id); dialog(idx); toast('Zapisano numer KSeF');
     };
   }
 
@@ -118,7 +126,7 @@
     return items.map(function (d) {
       var v = d.v, when = date || (d.date < TODAY ? TODAY : d.date), mpp = isMpp(v);
       var rc = wrap(v.party, 35, 1, false).concat(wrap(v.baddr || '', 35, 3, false)).slice(0, 4);
-      var tt = wrap(d.title, 35, 4, mpp);
+      var tt = wrap(titleOf(v, when), 35, 4, mpp);
       return ['110', ymd(when), String(Math.round(r2(v.gross) * 100)), fn.slice(2, 10), '0', '"' + fn + '"', '"' + d.nrb + '"', '"' + nm.join('|') + '"', '"' + rc.join('|') + '"', '0', d.nrb.slice(2, 10), '"' + tt.join('|') + '"', '', '', '"' + (mpp ? '53' : '51') + '"'].join(',');
     }).join('\r\n') + '\r\n';
   }
@@ -134,14 +142,14 @@
       '<div class="fg"><div><label for="xfN">Nazwa nadawcy</label><input id="xfN" value="' + esc2(co.name || S.biz.name || '') + '"></div><div><label for="xfAd">Adres nadawcy</label><input id="xfAd" value="' + esc2(co.addr || '') + '" placeholder="ul. …, 00-000 Miasto"></div></div>' +
       '<label for="xfD">Data realizacji</label><select id="xfD"><option value="">Według terminu płatności (nie wcześniej niż dziś)</option><option value="t">Wszystkie na dziś</option></select></div>' +
       '<h4 style="margin:12px 0 4px">Faktury do zapłaty</h4>' + (L.length ? L.map(function (d, k) {
-        var rs = reason(d), on = !rs && d.date <= wk;
-        return '<label class="tx-l"><input type="checkbox" data-xk="' + d.i + '"' + (on ? ' checked' : '') + (rs ? ' disabled' : '') + '><span><b>' + esc2(d.v.party) + '</b> · ' + esc2(d.v.id) + '<small>' + zl(d.v.gross) + ' · zapłać ' + dmy(d.date) + (rs ? ' · <span style="color:var(--bad)">' + rs + '</span>' : '') + '</small></span></label>';
+        var rs = reason(d), on = !rs && !d.kNote && d.date <= wk;
+        return '<label class="tx-l"><input type="checkbox" data-xk="' + d.i + '"' + (on ? ' checked' : '') + (rs ? ' disabled' : '') + '><span><b>' + esc2(d.v.party) + '</b> · ' + esc2(d.v.id) + '<small>' + zl(d.v.gross) + ' · zapłać ' + dmy(d.date) + (rs || d.kNote ? ' · <span style="color:var(--bad)">' + (rs || d.kNote) + '</span>' : '') + '</small></span></label>';
       }).join('') : '<p class="tx-n">Brak zatwierdzonych faktur zakupowych do zapłaty.</p>') +
       '<div id="xfW" class="tx-w" aria-live="polite" style="margin-top:10px"></div><div class="row" style="margin-top:12px"><button class="btn" id="xfK">Pobierz plik</button><button class="btn g" id="xfX">Anuluj</button></div>');
     var sel = function () { return [].map.call(document.querySelectorAll('#sheetc [data-xk]:checked'), function (c) { return L.filter(function (d) { return d.i === +c.dataset.xk; })[0]; }).filter(Boolean); };
     var sync = function () {
-      var S2 = sel(), sum = S2.reduce(function (s, d) { return s + r2(d.v.gross); }, 0), big = S2.filter(function (d) { return !isMpp(d.v) && r2(d.v.gross) > 15000; }).length, w = K.el('xfW');
-      w.className = 'tx-w'; w.innerHTML = S2.length ? '<b>' + S2.length + '</b> ' + (S2.length === 1 ? 'przelew' : 'przelewów') + ', razem <b>' + zl(sum) + '</b>.' + (big ? '<br>Uwaga: ' + big + ' powyżej 15 000 zł. Sprawdź rachunki na białej liście VAT.' : '') : 'Zaznacz faktury, które mają trafić do pliku.'; if (big) w.className = 'tx-w warn';
+      var S2 = sel(), sum = S2.reduce(function (s, d) { return s + r2(d.v.gross); }, 0), big = S2.filter(function (d) { return !isMpp(d.v) && r2(d.v.gross) > 15000; }).length, noK = S2.filter(function (d) { return d.kNote; }).length, w = K.el('xfW');
+      w.className = 'tx-w'; w.innerHTML = S2.length ? '<b>' + S2.length + '</b> ' + (S2.length === 1 ? 'przelew' : 'przelewów') + ', razem <b>' + zl(sum) + '</b>.' + (big ? '<br>Uwaga: ' + big + ' powyżej 15 000 zł. Sprawdź rachunki na białej liście VAT.' : '') + (noK ? '<br>Uwaga: ' + noK + ' bez poprawnego numeru KSeF. Uzupełnij go w „Dane do przelewu”.' : '') : 'Zaznacz faktury, które mają trafić do pliku.'; if (big || noK) w.className = 'tx-w warn';
     };
     document.querySelectorAll('#sheetc [data-xk]').forEach(function (c) { c.onchange = sync; }); sync(); K.el('xfX').onclick = close;
     K.el('xfK').onclick = function () {

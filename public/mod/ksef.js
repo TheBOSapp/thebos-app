@@ -101,7 +101,7 @@
     K.el('ksOk').onclick = function () {
       var st = K.el('ksSt').value, n = K.el('ksN').value.trim();
       if (st === 'Przyjęta' && !n) { out.innerHTML = '<div class="bad">Status „Przyjęta” wymaga numeru KSeF.</div>'; return; }
-      o.ksef = n; setState(o, st, { at: TODAY }); redo(); toast('Status KSeF zapisany');
+      o.ksef = n; setState(o, st, { at: TODAY }); redo(); toast(n && window.bosLogic && !window.bosLogic.ksefOk(n) ? 'Status KSeF zapisany. Sprawdź numer KSeF, wygląda na błędny.' : 'Status KSeF zapisany');
     };
   }
   var prevForm = window.invForm;

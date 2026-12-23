@@ -9,11 +9,13 @@
 - Numeracja jest automatyczna. W ustawieniach faktur można ustawić wzorzec i osobne serie (np. FS dla zaliczkowych).
 - Faktura zaliczkowa i końcowa (z odliczeniem zaliczek), rabat, odwrotne obciążenie, MPP i biała lista: aplikacja podpowiada, kiedy są wymagane.
 - Faktury z KSeF importujesz z pliku. Aplikacja **nie wysyła** niczego do KSeF.
+- Numer KSeF faktury sprzedażowej pojawia się na wydruku przy danych do płatności.
 
 ## Windykacja
 - Lista zaległych faktur z odsetkami ustawowymi (stopę wpisujesz w ustawieniach) i rekompensatą 40/70/100 euro.
 - **Wpłata** (częściowa lub pełna), **ugoda ratalna**, status sprawy, pismo do wydruku.
-- **Wyciąg bankowy**: CSV, XLSX lub MT940. Układ kolumn jest zapamiętywany. Pewne dopasowania są zaznaczone, resztę zaznaczasz sam.
+- **Wyciąg bankowy**: CSV, XLSX lub MT940. Układ kolumn jest zapamiętywany. Wpłata jest rozpoznawana po numerze faktury lub numerze KSeF w tytule. Pewne dopasowania są zaznaczone, resztę zaznaczasz ręcznie.
+- Jeśli faktura ma numer KSeF, pismo do klienta podaje go i prosi o wpisanie go w tytule przelewu.
 - Przypomnienia są **tylko w aplikacji** (Terminy, dzwonek). Nic nie jest wysyłane na zewnątrz.
 
 ## Budowa: dokumenty
@@ -158,6 +160,8 @@ Biznes › Operacje › Samochody: rejestr pojazdów (numer rejestracyjny, VIN, 
 
 ## Płatności: dane do przelewu i plik do banku
 - Przy każdej fakturze do zapłaty jest **Dane do przelewu**: odbiorca, numer rachunku (sprawdzany), kwota, tytuł, data i konto do obciążenia, każde pole z „Kopiuj” oraz „Kopiuj wszystko”. Przy podzielonej płatności (MPP) są też kwota VAT, NIP i numer faktury. Powyżej 15 000 zł aplikacja przypomina o białej liście VAT. Brakujący numer rachunku można wpisać na miejscu.
+- **Numer KSeF w przelewie.** Od 1 stycznia 2027 r. przy przelewie za fakturę z KSeF trzeba podać jej numer KSeF. Aplikacja pokazuje go w „Dane do przelewu”, stawia na początku tytułu przelewu (także w pliku dla banku), a w przelewie MPP od 2027 r. wpisuje go w miejsce numeru faktury. Liczy się dzień przelewu. Jeśli numeru brakuje albo ma błąd, zobaczysz ostrzeżenie i możesz go wpisać na miejscu.
+- **Kilka faktur jednym przelewem:** aplikacja przygotowuje osobny przelew za każdą fakturę. Jeśli łączysz płatności sam w banku, potrzebujesz zbiorczego identyfikatora z KSeF (aplikacja go nie tworzy).
 - **Otwórz stronę banku** otwiera stronę główną wybranego banku w nowej karcie. Aplikacja niczego nie wypełnia w banku (nie ma połączenia PSD2), więc wklejasz skopiowane dane.
 - **Plik przelewów do banku:** zaznaczasz faktury i pobierasz plik tekstowy w formacie Elixir (Windows-1250) do wczytania w bankowości firmowej. Nic nie jest wysyłane ani oznaczane jako opłacone. **Plik nie był testowany z żadnym bankiem:** w banku sprawdź podgląd przed autoryzacją.
 

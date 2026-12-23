@@ -287,10 +287,31 @@
     return { person: person, modes: modes, dual: modes.length > 1 };
   }
   /* rola w aplikacji (klucz w uprawnieniach) dla wybranego trybu */
+  /* Numer KSeF w płatnościach (art. 108g ustawy o VAT): obowiązkowy dla przelewów od 1.01.2027.
+     Budowa wg dokumentacji MF: NIP-RRRRMMDD-12 znaków HEX-suma CRC-8, razem 35 znaków. */
+  var KSEF_PAY_FROM = '2027-01-01';
+  function ksefNo(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase(); }
+  function ksefOk(s) {
+    var n = ksefNo(s); if (!/^\d{10}-\d{8}-[0-9A-F]{12}-[0-9A-F]{2}$/.test(n)) return false;
+    var c = 0; for (var i = 0; i < 32; i++) { c ^= n.charCodeAt(i); for (var b = 0; b < 8; b++) c = c & 0x80 ? ((c << 1) ^ 0x07) & 0xFF : (c << 1) & 0xFF; }
+    return ('0' + c.toString(16)).slice(-2).toUpperCase() === n.slice(-2);
+  }
+  /* Tytuł przelewu za fakturę zakupową; date = dzień przelewu (RRRR-MM-DD).
+     W podzielonej płatności (MPP) numer KSeF zastępuje numer faktury w polu /INV/ dopiero od 1.01.2027. */
+  function payTitle(v, date) {
+    var id = String(v.id || '').trim(), k = ksefNo(v.ksef);
+    if (/^(tak|mpp|true|1)/i.test(String(v.mpp || ''))) {
+      var byK = !!k && String(date || '') >= KSEF_PAY_FROM, note = byK && ('Faktura ' + id).length <= 33 ? 'Faktura ' + id : 'Zapłata za fakturę';
+      var pre = '/VAT/' + num(v.vat) + '/IDC/' + String(v.nip || '').replace(/\D/g, '') + '/INV/' + (byK ? k : id), full = pre + '/TXT/' + note;
+      return full.length <= 140 ? full : pre;
+    }
+    return k ? k + ' Faktura ' + id : 'Faktura ' + id;
+  }
+
   function onlineRole(mode, person) {
     if (mode === 'admin') return person && ADMIN_ACC.indexOf(person.acc) >= 0 ? person.acc : 'Administrator';
     return (person && person.acc) || 'Pracownik';
   }
 
-  return { AUDIT: AUDIT, audSnap: audSnap, audDiff: audDiff, audPlan: audPlan, audOrder: audOrder, audSame: same, audErase: audErase, audMentions: audMentions, onlineAccess: onlineAccess, onlineRole: onlineRole, personByEmail: personByEmail, r2: r2, parseMt940: parseMt940, interest: interest, remaining: remaining, measure: measure, csvCell: csvCell, invoiceCsv: invoiceCsv, migrate: migrate, check: check, SCHEMA: STEPS.length };
+  return { AUDIT: AUDIT, audSnap: audSnap, audDiff: audDiff, audPlan: audPlan, audOrder: audOrder, audSame: same, audErase: audErase, audMentions: audMentions, onlineAccess: onlineAccess, onlineRole: onlineRole, personByEmail: personByEmail, r2: r2, KSEF_PAY_FROM: KSEF_PAY_FROM, ksefNo: ksefNo, ksefOk: ksefOk, payTitle: payTitle, parseMt940: parseMt940, interest: interest, remaining: remaining, measure: measure, csvCell: csvCell, invoiceCsv: invoiceCsv, migrate: migrate, check: check, SCHEMA: STEPS.length };
 });

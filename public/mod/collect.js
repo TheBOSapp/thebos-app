@@ -31,10 +31,10 @@
     var lastPay = function (v) { var p = (v.part || []).slice().sort(function (a, b) { return String(a.d) < String(b.d) ? 1 : -1; })[0]; return p ? ', ostatnia wpłata ' + K.date(p.d) : ''; };
     var tab = ln.map(function (x) {
       var v = x.v, pd = paidSum(v);
-      return '  • faktura ' + v.id + ', termin ' + v.due + (pd > 0.004 ? ', wartość brutto ' + zl(v.gross) + ', wpłacono ' + zl(pd) + lastPay(v) + ', pozostało do zapłaty ' + zl(x.r) : ', do zapłaty ' + zl(x.r)) + (st > 0 ? ', odsetki ' + zl(x.i) : '') + ' (' + late(v) + ' dni po terminie)';
+      return '  • faktura ' + v.id + (v.ksef ? ' (numer KSeF ' + v.ksef + ')' : '') + ', termin ' + v.due + (pd > 0.004 ? ', wartość brutto ' + zl(v.gross) + ', wpłacono ' + zl(pd) + lastPay(v) + ', pozostało do zapłaty ' + zl(x.r) : ', do zapłaty ' + zl(x.r)) + (st > 0 ? ', odsetki ' + zl(x.i) : '') + ' (' + late(v) + ' dni po terminie)';
     }).join('\n');
     var partNote = anyPart ? '\nUwzględniliśmy dotychczasowe wpłaty (razem ' + zl(paidAll) + ' z ' + zl(grossAll) + '); dochodzimy wyłącznie pozostałej części należności.' : '';
-    var dl = K.date(K.add(TODAY, c.days)), pay = bank ? '\nRachunek do wpłaty: ' + bank : '';
+    var dl = K.date(K.add(TODAY, c.days)), pay = (bank ? '\nRachunek do wpłaty: ' + bank : '') + (rows.some(function (o) { return o.v.ksef; }) ? '\nW tytule przelewu prosimy podać numer KSeF faktury.' : '');
     var head = 'Szanowni Państwo,\n\n', body, subj;
     if (st === 0) body = (anyPart ? 'dziękujemy za dotychczasowe wpłaty. Uprzejmie przypominamy jednak, że poniższe faktury nie zostały opłacone w całości:' : 'uprzejmie przypominamy, że poniższe faktury nie zostały jeszcze opłacone:') + '\n\n' + tab + '\n\nŁącznie pozostało do zapłaty: ' + zl(sum) + '. Prosimy o wpłatę ' + (anyPart ? 'pozostałej kwoty ' : '') + 'w najbliższym terminie.' + partNote + pay + '\nJeśli płatność została już zrealizowana, prosimy o zignorowanie tej wiadomości.';
     else if (st === 1) body = (anyPart ? 'wzywamy do zapłaty pozostałej części następujących należności (po uwzględnieniu wpłat):' : 'wzywamy do zapłaty następujących należności:') + '\n\n' + tab + '\n\nNależność główna' + (anyPart ? ' (pozostała do zapłaty)' : '') + ': ' + zl(sum) + '\nOdsetki ustawowe za opóźnienie w transakcjach handlowych (stan na ' + K.date(TODAY) + '): ' + zl(intr) + partNote + '\n\nProsimy o zapłatę do dnia ' + dl + '.' + pay + '\nDalsze odsetki naliczamy do dnia zapłaty.';
@@ -42,7 +42,7 @@
     else if (st === 3) {
       head = '';
       body = 'NOTA ODSETKOWA z dnia ' + K.date(TODAY) + '\nNabywca: ' + party + '\n\nOdsetki ustawowe za opóźnienie w transakcjach handlowych, stawka ' + String(c.rate).replace('.', ',') + '% w skali roku:\n\n' +
-        ln.map(function (x) { var v = x.v; return '  • faktura ' + v.id + ': kwota zaległa ' + zl(x.r) + ', od ' + K.date(K.add(v.due, 1)) + ' do ' + K.date(TODAY) + ' (' + late(v) + ' dni): ' + zl(x.i); }).join('\n') +
+        ln.map(function (x) { var v = x.v; return '  • faktura ' + v.id + (v.ksef ? ' (numer KSeF ' + v.ksef + ')' : '') + ': kwota zaległa ' + zl(x.r) + ', od ' + K.date(K.add(v.due, 1)) + ' do ' + K.date(TODAY) + ' (' + late(v) + ' dni): ' + zl(x.i); }).join('\n') +
         '\n\nOdsetki razem: ' + zl(intr) + '\nNależność główna: ' + zl(sum) + '\nRazem do zapłaty: ' + zl(sum + intr) + '\nOdsetki naliczamy do dnia zapłaty.' + pay;
     } else {
       var pl = (c.plans[party] || []).filter(function (x) { return !x.paid; });
@@ -182,12 +182,17 @@
     var used = {}, res = [];
     txs.forEach(function (t) {
       var type = t.amt > 0 ? 'sprzedażowa' : 'zakupowa', amt = Math.abs(t.amt), txt = norm(t.title + ' ' + t.party), cand = opn(type).filter(function (o) { return !used[o.i]; });
-      var hit = cand.filter(function (o) { var id = norm(o.v.id); return id.length >= 4 && txt.indexOf(id) >= 0; });
+      /* od 2027 r. w tytule jest numer KSeF; wycinamy numery KSeF przed szukaniem numerów faktur, bo zawierają NIP i datę */
+      var byK = cand.filter(function (o) { var k = norm(o.v.ksef); return k.length >= 32 && txt.indexOf(k) >= 0; }), bare = txt;
+      INV().forEach(function (v) { var k = norm(v.ksef); if (k.length >= 32) bare = bare.split(k).join(' '); });
+      bare = bare.replace(/\d{10}20\d{6}[0-9a-f]{14}/g, ' ');
+      var hit = cand.filter(function (o) { var id = norm(o.v.id); return byK.indexOf(o) >= 0 || (id.length >= 4 && bare.indexOf(id) >= 0); });
       var out = { t: t, inv: [], q: 'none', note: '' };
       if (hit.length) {
         var s = r2(hit.reduce(function (a, o) { return a + rem(o.v); }, 0));
         out.inv = hit; out.q = Math.abs(s - amt) < 0.01 ? 'sure' : (hit.length === 1 ? 'part' : 'diff');
-        out.note = out.q === 'sure' ? (hit.length > 1 ? 'Wpłata zbiorcza: numery faktur w tytule, suma zgodna' : 'Numer faktury w tytule, kwota zgodna') : (amt < s ? 'Wpłata częściowa' : 'Nadpłata') + ': numer faktury w tytule, ale kwota inna (do zapłaty: ' + K.zl(s) + ', wpłata: ' + K.zl(amt) + '). Sprawdź: częściowa wpłata lub błąd';
+        var what = byK.length === hit.length ? 'numer KSeF' : 'numer faktury';
+        out.note = out.q === 'sure' ? (hit.length > 1 ? 'Wpłata zbiorcza: numery faktur w tytule, suma zgodna' : what.charAt(0).toUpperCase() + what.slice(1) + ' w tytule, kwota zgodna') : (amt < s ? 'Wpłata częściowa' : 'Nadpłata') + ': ' + what + ' w tytule, ale kwota inna (do zapłaty: ' + K.zl(s) + ', wpłata: ' + K.zl(amt) + '). Sprawdź: częściowa wpłata lub błąd';
       } else {
         var ex = cand.filter(function (o) { return Math.abs(rem(o.v) - amt) < 0.01; });
         var nm = function (o) { var w = norm(o.v.party).slice(0, 8); return w.length >= 4 && txt.indexOf(w) >= 0; };

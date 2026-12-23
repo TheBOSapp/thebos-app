@@ -11,6 +11,9 @@ type Logic = {
   invoiceCsv: (l: Record<string, unknown>[]) => string;
   migrate: (b: Record<string, unknown>) => Record<string, unknown>;
   SCHEMA: number;
+  ksefNo: (s: unknown) => string;
+  ksefOk: (s: unknown) => boolean;
+  payTitle: (v: Record<string, unknown>, date: string) => string;
   check: (b: Record<string, unknown> | null) => { status: "ok" | "older" | "newer"; ver: number; app: number };
   onlineAccess: (email: string, owner: boolean, people: { email?: string; acc?: string }[]) => { person: { email?: string; acc?: string } | null; modes: string[]; dual: boolean };
   onlineRole: (mode: "admin" | "user", person: { acc?: string } | null) => string;
@@ -138,5 +141,30 @@ describe("dostęp online: rola z e-maila Microsoft i osoby w Zespole", () => {
     expect(L.onlineRole("admin", { acc: "Prezes" })).toBe("Prezes");
     expect(L.onlineRole("user", { acc: "Magazynier" })).toBe("Magazynier");
     expect(L.onlineRole("user", null)).toBe("Pracownik");
+  });
+});
+
+describe("numer KSeF w płatnościach", () => {
+  // przykład z dokumentacji MF (CIRFMF/ksef-docs, numer-ksef.md)
+  const K = "5265877635-20250826-0100001AF629-AF";
+  const inv = { id: "FV/1/2027", ksef: K, vat: 230, nip: "526-587-76-35" };
+  it("przyjmuje numer z poprawną sumą kontrolną, także ze spacjami i małymi literami", () => {
+    expect(L.ksefOk(K)).toBe(true);
+    expect(L.ksefOk(" 5265877635-20250826-0100001af629-af ")).toBe(true);
+  });
+  it("odrzuca literówkę, zły format i pusty numer", () => {
+    expect(L.ksefOk("5265877635-20250826-0100001AF628-AF")).toBe(false);
+    expect(L.ksefOk("FV/1/2027")).toBe(false);
+    expect(L.ksefOk("")).toBe(false);
+  });
+  it("zwykły przelew: tytuł zaczyna się od numeru KSeF i zachowuje numer faktury", () => {
+    expect(L.payTitle(inv, "2026-12-30")).toBe(K + " Faktura FV/1/2027");
+    expect(L.payTitle({ id: "FV/2" }, "2027-02-01")).toBe("Faktura FV/2");
+  });
+  it("MPP: numer KSeF zastępuje numer faktury dopiero dla przelewów od 1.01.2027", () => {
+    const mpp = { ...inv, mpp: "tak" };
+    expect(L.payTitle(mpp, "2026-12-31")).toBe("/VAT/230,00/IDC/5265877635/INV/FV/1/2027/TXT/Zapłata za fakturę");
+    expect(L.payTitle(mpp, "2027-01-01")).toBe("/VAT/230,00/IDC/5265877635/INV/" + K + "/TXT/Faktura FV/1/2027");
+    expect(L.payTitle({ ...mpp, ksef: "" }, "2027-01-01")).toContain("/INV/FV/1/2027/");
   });
 });

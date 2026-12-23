@@ -126,7 +126,8 @@
       '<tr><td><b>Razem</b></td><td><b>' + money(S2.t.net) + '</b></td><td><b>' + money(S2.t.vat) + '</b></td><td><b>' + money(S2.t.gross) + '</b></td></tr></table></div><div>' + qr + '</div></div>' +
       '<div class="iv-tot">Do zapłaty: ' + money(S2.t.gross) + '</div></div>' +
       '<div class="iv-a">Forma płatności: ' + (edit ? '<select class="iv-i" data-vf="meth" style="width:auto">' + ['przelew', 'gotówka', 'karta', 'inna'].map(function (m) { return '<option' + (m === meth ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select>' : esc(meth)) +
-      (bank || edit ? '<br>Rachunek: ' + E('bank', bank, 'text', '320px') : '') + '</div>' + '<div data-calc="ann">' + (ann.length ? '<div class="iv-a"><b>Adnotacje:</b> ' + ann.join('; ') + '</div>' : '') + '</div>' +
+      (bank || edit ? '<br>Rachunek: ' + E('bank', bank, 'text', '320px') : '') +
+      (sale && v.ksef && meth === 'przelew' ? '<br>W tytule przelewu podaj numer KSeF: <b>' + esc(v.ksef) + '</b>' : '') + '</div>' + '<div data-calc="ann">' + (ann.length ? '<div class="iv-a"><b>Adnotacje:</b> ' + ann.join('; ') + '</div>' : '') + '</div>' +
       (t.footer ? '<div class="iv-f">' + esc(t.footer) + '</div>' : '') + '</div>';
   }
   function fullHtml(v) { return '<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Faktura ' + esc(v.id || '') + '</title><style>@page{size:A4;margin:14mm}body{margin:0}' + css(tpl()) + '</style></head><body>' + docHtml(v) + '</body></html>'; }
