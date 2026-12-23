@@ -32,7 +32,7 @@ describe("ekran „Mam zaproszenie do firmy”", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cofnij" }));
     expect(back).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/Utwórz/i)).toBeNull();
-    expect(screen.getByText(/tylko do dołączenia/i)).toBeTruthy();
+    expect(screen.getByText(/pozwala tylko dołączyć/i)).toBeTruthy();
   });
   it("zły kod pokazuje błąd i niczego nie zapamiętuje", () => {
     render(<InviteEntryScreen onBack={() => undefined} />);

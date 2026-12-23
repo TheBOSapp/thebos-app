@@ -2,9 +2,9 @@
 
 > Ten plik jest generowany z `src/lib/setupGuide.ts` poleceniem `node --experimental-strip-types scripts/gen-setup-guide.mjs`. Nie edytuj go ręcznie, zmieniaj plik źródłowy.
 
-Ta instrukcja jest dla osoby, która nigdy niczego nie ustawiała w komputerze. Rób jedną rzecz naraz i czytaj kolejne numery po kolei.
+Ta instrukcja prowadzi przez wszystkie ustawienia krok po kroku. Nie musisz znać się na komputerach. Wykonuj punkty po kolei.
 
-Nie da się niczego zepsuć: jeśli coś nie wyjdzie, wróć do poprzedniego kroku albo zajrzyj na koniec do części „Gdy coś nie działa”.
+Jeśli coś się nie uda, wróć do poprzedniego kroku lub zajrzyj do części „Gdy coś nie działa” na końcu.
 
 **Pogrubienie** oznacza przycisk lub napis, który zobaczysz na ekranie. Nazwy przycisków w Microsoft, Apple i Google bywają trochę inne albo leżą w innym miejscu, bo firmy zmieniają je z czasem. Wtedy szukaj podobnego słowa.
 
@@ -28,16 +28,16 @@ Nie da się niczego zepsuć: jeśli coś nie wyjdzie, wróć do poprzedniego kro
 
 ## 1. Którą opcję wybrać?
 
-*Dla: Szef, właściciel, ktoś zakładający firmę.*
+*Dla: Właściciel lub osoba zakładająca firmę.*
 
-Aplikacja musi gdzieś trzymać dane firmy. Do wyboru są trzy miejsca w kreatorze firmy: OneDrive i SharePoint (chmura Microsoft) oraz serwer firmowy. Jest też czwarta możliwość poza kreatorem: praca tylko na tym urządzeniu. Poniżej jest prosty klucz.
+Aplikacja musi gdzieś trzymać dane firmy. Do wyboru są trzy miejsca w kreatorze firmy: OneDrive i SharePoint (chmura Microsoft) oraz serwer firmowy. Jest też czwarta możliwość poza kreatorem: praca tylko na tym urządzeniu. Poniżej znajdziesz wskazówki, jak wybrać.
 
-1. **Pracujesz sam albo w małej firmie i nie wiesz, co wybrać? Wybierz OneDrive.** To najprostsze. Potrzebujesz tylko darmowego konta Microsoft. Dane są w folderze na Twoim OneDrive, a Ty udostępniasz go pracownikom.
+1. **Pracujesz samodzielnie lub w małej firmie i nie wiesz, co wybrać? Wybierz OneDrive.** To najprostsze. Potrzebujesz tylko darmowego konta Microsoft. Dane są w folderze na Twoim OneDrive, a Ty udostępniasz go pracownikom.
 2. **Firma ma Microsoft 365 (firmowe adresy e-mail, Teams) i dane mają być firmowe, a nie prywatne? Wybierz SharePoint.** Dane trzyma witryna firmy, więc nie znikną razem z kontem jednej osoby. Potrzebne jest konto firmowe i zwykle pomoc informatyka.
 3. **Firma ma własny serwer i informatyka? Wybierz Serwer firmowy.** To ustawienie wykonuje informatyk. W tej instrukcji jest gotowa wiadomość do niego.
-4. **Masz dysk sieciowy w biurze (Synology, QNAP, „dysk S:”)? Przeczytaj część „Dysk sieciowy”.** Przeglądarka nie potrafi z niego korzystać, ale są trzy proste wyjścia.
+4. **Masz dysk sieciowy w biurze (Synology, QNAP, „dysk S:”)? Przeczytaj część „Dysk sieciowy”.** Przeglądarka nie ma do niego dostępu, ale są trzy proste rozwiązania.
 5. **Chcesz tylko spróbować albo pracować bez internetu i bez konta? Na ekranie startowym wybierz „Lokalnie na tym urządzeniu”.** Dane zostają tylko w tej przeglądarce i nie synchronizują się z innymi osobami. Kopię zapasową robisz plikiem (część „Dysk sieciowy”, ostatni krok).
-6. **Jesteś pracownikiem? Niczego nie wybierasz.** Używasz tego, co wybrał szef. Poproś go o zaproszenie i przejdź do części „Dołączam do firmy”.
+6. **Jesteś pracownikiem? Niczego nie wybierasz.** Korzystasz z miejsca wybranego przez właściciela firmy. Poproś go o zaproszenie i przejdź do części „Dołączam do firmy”.
 
 ## 2. Konto Microsoft: jak je mieć
 
@@ -45,27 +45,27 @@ Aplikacja musi gdzieś trzymać dane firmy. Do wyboru są trzy miejsca w kreator
 
 Do aplikacji loguje się kontem Microsoft. To zwykły adres e-mail z hasłem. Jest darmowe.
 
-1. **Sprawdź, czy już je masz.** Masz je, jeśli kiedykolwiek korzystałeś z Outlooka, Hotmaila, Skype’a, Xboxa, Office’a, OneDrive albo logowałeś się e-mailem do Windowsa.
+1. **Sprawdź, czy już je masz.** Masz je, jeśli zdarzyło Ci się korzystać z Outlooka, Hotmaila, Skype’a, Xboxa, Office’a lub OneDrive albo logować się adresem e-mail do Windowsa.
 2. **Jeśli nie masz, otwórz w przeglądarce stronę account.microsoft.com.** Przeglądarka to program, w którym oglądasz strony internetowe (Chrome, Safari, Edge). Wpisz adres w długim polu na samej górze i naciśnij Enter.
 3. **Dotknij Utwórz konto.**
 4. **Wybierz, jaki adres e-mail ma być Twoim loginem.** Możesz użyć adresu, który już masz (np. z Gmaila). Najprościej wybrać **Uzyskaj nowy adres e-mail**, wtedy powstanie nowy adres kończący się na @outlook.com.
-5. **Wymyśl hasło i zapisz je na kartce w domu.** Microsoft może poprosić o kod z SMS-a albo z e-maila. Wpisz go w okienko. To normalne i służy Twojemu bezpieczeństwu.
+5. **Ustal hasło i zapisz je w bezpiecznym miejscu.** Microsoft może poprosić o kod z SMS-a albo z e-maila. Wpisz go w okienko. To normalne i służy Twojemu bezpieczeństwu.
 6. **Zapamiętaj adres e-mail i hasło.** Będą potrzebne za każdym razem, gdy aplikacja poprosi o logowanie.
 
 **Warto wiedzieć:**
 
 - Konto firmowe (do pracy lub szkoły) dostajesz od informatyka firmy. To inny rodzaj konta niż prywatne. SharePoint wymaga konta firmowego, OneDrive działa z prywatnym.
-- Jeśli logowanie adresem z Gmaila robi dziwne błędy, załóż nowy adres @outlook.com. To najpewniejsze wyjście.
+- Jeśli logowanie adresem Gmail kończy się błędem, załóż nowy adres @outlook.com. To najpewniejsze rozwiązanie.
 
 ## 3. Zainstaluj aplikację na telefonie lub komputerze
 
 *Dla: Każdy.*
 
-Aplikacja otwiera się dopiero po zainstalowaniu. To znaczy tylko tyle, że na ekranie telefonu lub komputera pojawia się jej ikona. Nic nie pobierasz ze sklepu. Adres aplikacji: https://thebosapp.github.io/thebos-app/
+Aplikacja otwiera się dopiero po zainstalowaniu. Instalacja oznacza, że na ekranie telefonu lub komputera pojawi się ikona aplikacji. Nic nie pobierasz ze sklepu. Adres aplikacji: https://thebosapp.github.io/thebos-app/
 
 ### iPhone i iPad
 
-1. **Otwórz Safari.** To niebieska ikona kompasu. W Safari ta opcja na pewno jest. Jeśli klikniesz link w Messengerze albo w innej aplikacji, otworzy się „okienko”, w którym jej często brakuje. Wtedy otwórz Safari i wpisz adres ręcznie.
+1. **Otwórz Safari.** To niebieska ikona kompasu. W Safari ta opcja na pewno jest. Jeśli klikniesz link w Messengerze albo w innej aplikacji, otworzy się okno, w którym tej opcji często brakuje. Wtedy otwórz Safari i wpisz adres ręcznie.
 2. **Wpisz adres https://thebosapp.github.io/thebos-app/ w pasku adresu i przejdź na stronę.**
 3. **Dotknij przycisku Udostępnij.** To kwadrat ze strzałką do góry. Na nowszych telefonach bywa w menu „…” obok paska adresu.
 4. **Przesuń listę w górę i dotknij Dodaj do ekranu początkowego.**
@@ -95,25 +95,25 @@ Aplikacja otwiera się dopiero po zainstalowaniu. To znaczy tylko tyle, że na e
 
 *Dla: Każdy.*
 
-Przy pierwszym logowaniu aplikacja przenosi Cię na stronę Microsoft. To tak ma być, to jest bezpieczne miejsce na wpisanie hasła.
+Przy pierwszym logowaniu aplikacja przenosi Cię na stronę Microsoft. To prawidłowe: hasło wpisujesz bezpiecznie na stronie Microsoft.
 
 1. **Otwórz aplikację z ikony na ekranie.** Zobaczysz pytanie, jak chcesz pracować. Wybierz **Online – wybierz konto Microsoft**, a nie **Lokalnie na tym urządzeniu**.
 2. **Na stronie Microsoft wpisz swój adres e-mail i dotknij Dalej, potem wpisz hasło i dotknij Zaloguj.**
 3. **Jeśli Microsoft zapyta, czy zostać zalogowanym, wybierz Tak (tylko na własnym telefonie lub komputerze).**
 4. **Microsoft pokaże listę uprawnień. Dotknij Akceptuję.** Aplikacja prosi o dostęp do plików w Twoim OneDrive, żeby zapisywać tam dane firmy. Aplikacja nie ma własnego serwera: dane trafiają wyłącznie do OneDrive, SharePointa lub serwera Twojej firmy.
-5. **Wrócisz do aplikacji, już zalogowany.** Jeśli zamiast tego zobaczysz napis „Potrzebna zgoda administratora”, przejdź do części „Informatyk: zgoda administratora”.
-6. **Ustaw swój PIN lub hasło do aplikacji.** Aplikacja poprosi o to tylko raz na tym urządzeniu: wymyśl PIN (4 do 8 cyfr) albo hasło (min. 6 znaków) i wpisz je dwa razy. Potem przy każdym wejściu odblokowujesz nim aplikację. To nie jest hasło do Microsoft i nie wysyłamy go nigdzie.
+5. **Po zalogowaniu wrócisz do aplikacji.** Jeśli zamiast tego zobaczysz napis „Potrzebna zgoda administratora”, przejdź do części „Informatyk: zgoda administratora”.
+6. **Ustaw swój PIN lub hasło do aplikacji.** Aplikacja poprosi o to tylko raz na tym urządzeniu: ustal PIN (4 do 8 cyfr) albo hasło (min. 6 znaków) i wpisz je dwa razy. Potem przy każdym wejściu odblokowujesz nim aplikację. To nie jest hasło do Microsoft i nie jest nigdzie wysyłany.
 
 **Warto wiedzieć:**
 
 - Jeśli jesteś jednocześnie właścicielem firmy i jej pracownikiem, aplikacja zapyta, jak wchodzisz (administrator czy pracownik). Każda rola ma osobny PIN lub hasło.
 - Jeśli zapomnisz PIN-u, dotknij **Nie pamiętam PIN-u ani hasła** i zaloguj się ponownie hasłem Microsoft. Dane firmy zostają, ustawisz tylko nowy PIN.
-- Jeśli aplikacja pokaże przycisk **Nadaj dostęp**, naciśnij go i zaakceptuj uprawnienia na stronie Microsoft. Po powrocie powtórz to, co robiłeś.
-- Zalogowanie wygasa po około dobie. Wtedy aplikacja nadal działa na danych zapisanych w telefonie, a u góry pokaże przycisk **Zaloguj**.
+- Jeśli aplikacja pokaże przycisk **Nadaj dostęp**, wybierz go i zaakceptuj uprawnienia na stronie Microsoft. Po powrocie powtórz poprzednią czynność.
+- Logowanie wygasa po około dobie. Wtedy aplikacja nadal działa na danych zapisanych w telefonie, a u góry pokaże przycisk **Zaloguj**.
 
 ## 5. OneDrive: zakładam firmę
 
-*Dla: Szef, właściciel.*
+*Dla: Właściciel firmy.*
 
 Aplikacja sama założy folder firmy na Twoim OneDrive i od razu zacznie w nim zapisywać wszystko, co wpiszesz.
 
@@ -131,7 +131,7 @@ Aplikacja sama założy folder firmy na Twoim OneDrive i od razu zacznie w nim z
 
 ## 6. OneDrive: udostępniam folder pracownikom
 
-*Dla: Szef, właściciel.*
+*Dla: Właściciel firmy.*
 
 Pracownik zobaczy dane firmy dopiero wtedy, gdy udostępnisz mu folder. Najłatwiej zrobić to na komputerze.
 
@@ -155,24 +155,24 @@ Pracownik zobaczy dane firmy dopiero wtedy, gdy udostępnisz mu folder. Najłatw
 
 *Dla: Pracownik.*
 
-Szef założył firmę i dał Ci dostęp. Teraz łączysz swój telefon z tą firmą.
+Właściciel założył firmę i udostępnił Ci dostęp. Teraz połączysz z nią swój telefon.
 
-1. **Poproś szefa o dwie rzeczy.** Po pierwsze: o udostępnienie folderu firmy na Twój adres e-mail Microsoft. Po drugie: o zaproszenie do aplikacji (link albo kod QR).
+1. **Poproś właściciela firmy o dwie rzeczy.** Po pierwsze: o udostępnienie folderu firmy na Twój adres e-mail Microsoft. Po drugie: o zaproszenie do aplikacji (link albo kod QR).
 2. **Zainstaluj aplikację i załóż konto Microsoft, jeśli go nie masz (części wyżej).**
 3. **Z zaproszeniem: otwórz link z wiadomości albo zeskanuj kod QR aparatem telefonu.** Zobaczysz duży przycisk logowania z już wpisanym adresem. Zaloguj się i aplikacja przeniesie Cię do firmy.
 4. **iPhone, gdy link nie działa w zainstalowanej aplikacji: otwórz aplikację i dotknij Mam zaproszenie do firmy.** Wklej tam skopiowany kod lub link z zaproszenia. Aplikacja z ekranu początkowego nie widzi linków otwartych w Safari, więc trzeba je wkleić.
-5. **Bez zaproszenia: po zalogowaniu dotknij Dołącz do istniejącej firmy, potem Połącz miejsce danych i OneDrive.** Wklej link do folderu firmy (szef kopiuje go w OneDrive przez **Udostępnij** i **Kopiuj link**) i dotknij **Połącz i sprawdź**.
+5. **Bez zaproszenia: po zalogowaniu dotknij Dołącz do istniejącej firmy, potem Połącz miejsce danych i OneDrive.** Wklej link do folderu firmy (właściciel kopiuje go w OneDrive przez **Udostępnij** i **Kopiuj link**) i dotknij **Połącz i sprawdź**.
 6. **Wybierz swój tytuł albo Na razie nie i dotknij Dołącz do firmy.** Dołączasz jako pracownik. Uprawnienia w aplikacji nadaje administrator firmy.
 
 **Warto wiedzieć:**
 
-- Jeśli należysz do kilku firm, przełączasz je w polu **Aktywna przestrzeń** w oknie konta (ikona synchronizacji przy dzwonku).
-- Napis „Wyślij prośbę o dostęp” albo komunikat o braku dostępu (błąd 403 lub 404) oznacza, że szef jeszcze nie udostępnił folderu na ten adres. Napisz do niego i upewnij się, że logujesz się dokładnie tym adresem.
-- Komunikat „To nie wygląda na folder firmy The BOS” oznacza, że wkleiłeś link do złego folderu. Poproś o link do folderu, który nazywa się „The BOS - nazwa firmy”.
+- Jeśli należysz do kilku firm, przełączasz je w polu **Pracujesz w** w oknie konta (ikona synchronizacji przy dzwonku).
+- Napis „Wyślij prośbę o dostęp” albo komunikat o braku dostępu (błąd 403 lub 404) oznacza, że właściciel nie udostępnił jeszcze folderu na ten adres. Napisz do niego i upewnij się, że logujesz się dokładnie tym adresem.
+- Komunikat „To nie wygląda na folder firmy The BOS” oznacza, że wklejony link prowadzi do niewłaściwego folderu. Poproś o link do folderu, który nazywa się „The BOS - nazwa firmy”.
 
 ## 8. Zaproszenie pracownika: link i kod QR
 
-*Dla: Szef, właściciel.*
+*Dla: Właściciel firmy.*
 
 Zaproszenie to link lub kod QR, który prowadzi pracownika od razu do Twojej firmy.
 
@@ -188,7 +188,7 @@ Zaproszenie to link lub kod QR, który prowadzi pracownika od razu do Twojej fir
 
 ## 9. Finanse i kadry w osobnym folderze (dane poufne)
 
-*Dla: Szef, właściciel.*
+*Dla: Właściciel firmy.*
 
 Domyślnie każdy, kto ma dostęp do folderu firmy, widzi też finanse, faktury, rekrutację i dokumenty kadrowe. Możesz przenieść je do osobnego folderu i pokazać go tylko wybranym osobom, np. księgowej.
 
@@ -222,7 +222,7 @@ SharePoint to firmowe miejsce na pliki w Microsoft 365. Dane należą do firmy, 
 
 ### Pracownik
 
-1. **Upewnij się, że szef lub informatyk dodał Cię do witryny.**
+1. **Upewnij się, że właściciel lub informatyk dodał Cię do witryny.**
 2. **Zaloguj się w aplikacji kontem firmowym.**
 3. **Dotknij Dołącz do istniejącej firmy, potem Połącz miejsce danych i SharePoint.**
 4. **Dotknij Szukaj, wybierz witrynę i bibliotekę, potem Połącz i sprawdź.**
@@ -232,7 +232,7 @@ SharePoint to firmowe miejsce na pliki w Microsoft 365. Dane należą do firmy, 
 
 - Jeśli witryna jest połączona z Microsoft Teams, członkami zarządza się w Teams. Członkowie zespołu są wtedy członkami witryny (dokumentacja Microsoft).
 - W witrynie zespołu osoby można też dodać z poziomu ustawień witryny: **Ustawienia**, **Uprawnienia witryny**. Opis: Microsoft Learn, SharePoint site permissions.
-- Zamiast szukać, pracownik może po prostu otworzyć zaproszenie od szefa.
+- Zamiast szukać, pracownik może otworzyć zaproszenie od właściciela firmy.
 
 ## 11. Serwer firmowy (dla informatyka)
 
@@ -260,7 +260,7 @@ Własny serwer firmy też może być miejscem na dane. Jego postawienie to praca
 >
 > Opis i przykład są w pliku docs/company-server.md w repozytorium aplikacji: https://github.com/TheBOSapp/thebos-app/blob/main/docs/company-server.md
 >
-> Gdy adres będzie gotowy, wklej mi go w wiadomości. Wpiszę go w aplikacji.
+> Gdy adres będzie gotowy, proszę, odeślij mi go w wiadomości. Wpiszę go w aplikacji.
 
 **Warto wiedzieć:**
 
@@ -272,9 +272,9 @@ Własny serwer firmy też może być miejscem na dane. Jego postawienie to praca
 
 Aplikacja działa w przeglądarce, a przeglądarka nie ma wstępu do dysków sieciowych (adresy typu \\serwer\folder, dyski podpięte w Windowsie). To ograniczenie przeglądarek, a nie błąd. Są trzy proste wyjścia.
 
-1. **Wyjście pierwsze, najprostsze: załóż firmę na OneDrive.** Aplikacja trzyma w nim tylko swoje własne dane. Pliki z dysku sieciowego nie są jej potrzebne, możesz dalej z nich korzystać jak dotąd.
-2. **Wyjście drugie: poproś informatyka o serwer firmowy.** Serwer może zapisywać dane na Waszym dysku sieciowym. Jak to zrobić, wie informatyk (część „Serwer firmowy”).
-3. **Wyjście trzecie: pracuj lokalnie na tym urządzeniu.** Na ekranie startowym wybierz **Lokalnie na tym urządzeniu**. Działa bez internetu i bez konta, ale dane widzisz tylko na tym urządzeniu i nie ma wspólnej pracy.
+1. **Rozwiązanie pierwsze, najprostsze: załóż firmę na OneDrive.** Aplikacja trzyma w nim tylko swoje własne dane. Pliki z dysku sieciowego nie są jej potrzebne, możesz dalej z nich korzystać jak dotąd.
+2. **Rozwiązanie drugie: poproś informatyka o serwer firmowy.** Serwer może zapisywać dane na Waszym dysku sieciowym. Konfiguracją zajmie się informatyk (część „Serwer firmowy”).
+3. **Rozwiązanie trzecie: pracuj lokalnie na tym urządzeniu.** Na ekranie startowym wybierz **Lokalnie na tym urządzeniu**. Działa bez internetu i bez konta, ale dane widzisz tylko na tym urządzeniu i nie ma wspólnej pracy.
 4. **Kopię zapasową zrobisz zawsze ręcznie.** W aplikacji dotknij kółka z inicjałami lub zdjęciem w prawym górnym rogu i wybierz **Kopia zapasowa**, potem **Pobierz plik kopii**. Pobrany plik możesz skopiować na dysk sieciowy tak, jak każdy inny plik.
 
 ## 13. Informatyk: zgoda administratora
@@ -310,7 +310,7 @@ Jak w komunikatorach: mała liczba na ikonie aplikacji. Działa tylko w prawdziw
 
 - iPhone (iOS 16.4 i nowszy): liczba przy ikonie działa po instalacji i po zgodzie na powiadomienia.
 - Android: telefon nie pokazuje liczby, tylko kropkę, gdy jest nieprzeczytane powiadomienie.
-- Aplikacja nie ma serwera, który mógłby ją budzić. Liczba aktualizuje się, gdy aplikacja jest otwarta lub działa w tle. Po dłuższym zamknięciu może pokazywać stary stan.
+- Aplikacja nie ma własnego serwera, dlatego liczba aktualizuje się tylko, gdy aplikacja jest otwarta lub działa w tle. Po dłuższym zamknięciu może pokazywać stary stan.
 
 ## 15. Gdy coś nie działa
 
@@ -322,7 +322,7 @@ Najczęstsze kłopoty i co z nimi zrobić. Skopiuj dokładnie tekst komunikatu, 
 2. **Aplikacja mówi, że trzeba ją zainstalować.** Zainstaluj ją (część „Zainstaluj aplikację”) i otwórz z ikony na ekranie.
 3. **„Potrzebna jest Twoja zgoda w Microsoft”.** Dotknij **Nadaj dostęp**, zaakceptuj na stronie Microsoft i po powrocie powtórz czynność.
 4. **„Potrzebna zgoda administratora”.** To sprawa informatyka. Przejdź do części „Informatyk: zgoda administratora”.
-5. **„Wyślij prośbę o dostęp” albo brak dostępu do folderu.** Szef nie udostępnił folderu na ten adres. Sprawdź, czy logujesz się dokładnie tym adresem, na który poszło udostępnienie, i napisz do szefa.
+5. **„Wyślij prośbę o dostęp” albo brak dostępu do folderu.** Właściciel firmy nie udostępnił folderu na ten adres. Sprawdź, czy logujesz się dokładnie tym adresem, na który poszło udostępnienie, i napisz do właściciela firmy.
 6. **„To nie wygląda na folder firmy The BOS” albo „Nie ma folderów firm”.** Poproś o link do folderu „The BOS - nazwa firmy” albo o zaproszenie.
 7. **Mam dwa konta Microsoft (prywatne i firmowe) i aplikacja wybrała złe.** Wyloguj się z konta w aplikacji i zaloguj ponownie. Microsoft zapyta, którego konta użyć, wybierz właściwe.
 8. **SharePoint: „Nie znaleziono witryn”.** Potrzebujesz konta firmowego Microsoft 365 i dostępu do witryny. Poproś informatyka.

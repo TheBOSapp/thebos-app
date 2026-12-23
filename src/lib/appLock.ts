@@ -54,7 +54,7 @@ const FREE_TRIES = 5;
 export const validPin = (pin: string) => /^\d{4,8}$/.test(pin);
 export const validPassword = (text: string) => text.length >= 6 && text.length <= 128 && text.trim() === text;
 export const validSecret = (kind: SecretKind, secret: string) => (kind === "pin" ? validPin(secret) : validPassword(secret));
-export const secretRule = (kind: SecretKind) => (kind === "pin" ? "PIN to od 4 do 8 cyfr." : "Hasło ma mieć od 6 znaków i nie zaczynać się ani nie kończyć spacją.");
+export const secretRule = (kind: SecretKind) => (kind === "pin" ? "PIN to od 4 do 8 cyfr." : "Hasło musi mieć co najmniej 6 znaków i nie może zaczynać się ani kończyć spacją.");
 
 const toB64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 const fromB64 = (text: string) => {
@@ -153,7 +153,7 @@ async function matches(config: LockConfig, secret: string) {
 export async function setSecret(slot: string, secret: string, kind: SecretKind, minutes?: number): Promise<void> {
   if (!validSecret(kind, secret)) throw new Error(secretRule(kind));
   const sibling = lockConfig(siblingSlot(slot));
-  if (sibling && (await matches(sibling, secret))) throw new Error("Ten sam PIN lub hasło jest już ustawiony dla drugiej roli. Wybierz inny, żeby role się nie myliły.");
+  if (sibling && (await matches(sibling, secret))) throw new Error("Ten sam PIN lub hasło jest już ustawiony dla drugiej roli. Wybierz inny, aby łatwo rozróżnić role.");
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const old = lockConfig(slot);
   save(slot, {

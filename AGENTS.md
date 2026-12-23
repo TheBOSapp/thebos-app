@@ -71,6 +71,19 @@ use the editor.
 - `mod/sub.js` (po `dash.js`): dopracowanie paneli `wtd`, `cal`, `mtk`, `wnk` przez DOM (MutationObserver na `body`, debounce 140 ms, znacznik `#subM` w `#view` zapewnia idempotencję; ponowny render panelu kasuje znacznik). Wspólne: samouczek `#tut` jako zwijane „Jak działa ten panel”. wtd: wyszukiwarka akcji, sugestie przy pustej liście, liczniki kategorii, „Zadania firmy” na końcu. cal: karty jako filtry sekcji, jedna linia dodawania (data/godzina po fokusie), „Jutro”, „Przełóż własne na dziś”. mtk: wybór osoby jako przyciski (zapamiętany `bos_mtkw`), grupy czasowe, „Zrobione”. wnk: ikony zamiast emoji, „czeka N dni”, siatka typów nad listą (na telefonie zwinięta), licznik „do rozpatrzenia” przy pozycji menu (`.sb-n2`). Wycofanie wniosku ma cofnięcie z `ux.js`.
 - `mod/work.js` (po `sub.js`): panele `wsz`, `gen`, `prj` (lista). Obserwator DOM jest throttlowany (nie debounce: tykające elementy głodziły debounce); marker `#wrkM`. wsz: jeden pasek filtrów (`#v35q` przeniesiony, selecty „Typ”/„Sfera” pośredniczą w klikach w ukryte chipy), projekty jako tabela (wiersz klika ukryty `[data-v35p]`), tablica z limitem 12 kart i zakładkami kolumn na telefonie. gen: grupy `details.wk-g` (otwarte z alertami), etykiety grup po polsku (`PL`), wyszukiwarka `#gsq` otwiera pasujące grupy. prj: „+ Nowy projekt” w pasku filtrów (kafelek `#np` ukryty), zapamiętany widok (`bos_pjv`), stan pusty. `mod/ux.js`: „Ostatnio” (`#bosFav`) wstawiane jako pierwsze w `#mntree`, z ikonami. `S` to nie `window.S` — w modułach używać gołego `S`.
 
+## Teksty w aplikacji (ton i nazewnictwo)
+Napisy, przyciski, komunikaty, podpowiedzi i instrukcje: po polsku, profesjonalnie, prosto i uprzejmie, jak w dobrym oprogramowaniu biznesowym. Bez potoczności, urzędowego żargonu i słów technicznych. Why: użytkownik ma od razu rozumieć, co zrobić, a tony na jednym ekranie nie mogą się mieszać.
+
+- Zwrot do użytkownika w 2. osobie („Wpisz”, „Wybierz”). Przycisk to czasownik z dopełnieniem („Zapisz poprawkę”, „Potwierdź odbiór”), nie 1. osoba („Poprawiłem”, „Odebrałem”). Wyjątki: karty wyboru („Mam już firmę”) i oświadczenia przy polach wyboru („Akceptuję…”).
+- Trwająca praca bezosobowo: „Wczytywanie…”, „Łączenie z firmą…” (nie „Wczytuję…”). Animację dostają napisy pasujące do `const BUSY` w `bos.html` (zaczynają się jak we wzorcu i kończą „…” lub „%”).
+- Formy niezależne od płci („samodzielnie” zamiast „sam”; „Na tym urządzeniu nie było jeszcze logowania” zamiast „Nie logowałeś się”).
+- Błąd: co się stało i co zrobić. Jeśli funkcji w ogóle nie ma, napisz, że aplikacja tego nie robi, a nie że „wymaga połączenia online”.
+- „Wybierz” dla elementów na ekranie (telefon i komputer). „Dotknij” i „kliknij” tylko w instrukcjach dla konkretnego urządzenia (`InstallGate`, `setupGuide`).
+- Jedno pojęcie, jedno słowo: „Właściciel firmy”, „Pulpit” (nie „dashboard”), „Pracujesz w”, „plan bazowy” (nie „baseline”), „szacunek” (nie „estymata”), „zakres” (nie „widełki”), „punkty” / „pkt” (nie „XP”).
+- Cudzysłów polski „…” po obu stronach.
+- Celowo bez zmian: wzory umów i pism (tam język prawniczy jest właściwy), nazwy działów (Production, Finance, Legal…), nazwy modułów (Command Center, Business Builder), terminy biznesowe ze słowniczkiem, dane demo.
+- Po zmianie napisu sprawdź testy, które go szukają; po zmianie `src/lib/setupGuide.ts` uruchom `scripts/gen-setup-guide.mjs`.
+
 ## Pasek boczny, okruszki, F5, logowanie (partia po Pracy)
 - `mod/sidebar.js`: pole `#sbq` to prawdziwy input „Szukaj w menu” (wyniki `#sbRes` z `mnMods()` po nazwie i ścieżce, z uprawnieniami); „Asystent” (`#sbAsy`, dawny Ctrl K / `openSearch()`) jest pozycją menu nad „Praca”; „Ustawienia aplikacji” to ostatni element `.sidefoot`; `bkb` (Budowa: dokumenty) leży pod „Wszystkie projekty”, `eks` w Finansach (wrapper `mnDef`); widok łączony usunięty (`tidy()` kończy się wcześniej).
 - `ux.js`: `bos_norc=1` ukrywa „Ostatnio” (przycisk ✕ w nagłówku).

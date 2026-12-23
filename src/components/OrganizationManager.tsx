@@ -40,7 +40,7 @@ export function OrganizationManager({ session, openInvite = "" }: { session: Clo
       if (error instanceof SignInRequiredError) setConsent(error.scopes);
       setMessage(
         error instanceof SignInRequiredError
-          ? "Potrzebna jest Twoja zgoda w Microsoft. Naciśnij „Nadaj dostęp”, a po powrocie powtórz czynność."
+          ? "Potrzebna jest Twoja zgoda w Microsoft. Wybierz „Nadaj dostęp”, a po powrocie powtórz czynność."
           : error instanceof Error
             ? error.message
             : "Operacja nie powiodła się.",
@@ -66,7 +66,7 @@ export function OrganizationManager({ session, openInvite = "" }: { session: Clo
     <section className="space-y-3 border-t pt-4">
       <h3 className="font-semibold">Firmy</h3>
       <label className="block text-xs text-muted-foreground">
-        Aktywna przestrzeń
+        Pracujesz w
         <select className={`${input} mt-1 text-foreground`} value={session.workspace.organization?.id ?? ""} onChange={(e) => switchTo(e.target.value)} disabled={busy}>
           <option value="">Konto osobiste</option>
           {profile.organizations.map((o) => (
@@ -113,7 +113,7 @@ export function OrganizationManager({ session, openInvite = "" }: { session: Clo
 
       {message && <p role="status" className="rounded-md bg-muted p-2 text-xs">{message}</p>}
       {consent && <button className={`${primary} w-full`} onClick={() => void session.signInAgain(consent)}>Nadaj dostęp</button>}
-      {busy && <p className="text-xs text-muted-foreground">Pracuję…</p>}
+      {busy && <p className="text-xs text-muted-foreground">Trwa przetwarzanie…</p>}
     </section>
   );
 }
@@ -182,7 +182,7 @@ function QrView({ text }: { text: string }) {
     };
   }, [text]);
   if (failed) return <p className="text-xs text-muted-foreground">Nie udało się narysować kodu QR. Użyj przycisku „Udostępnij”.</p>;
-  if (!svg) return <p className="text-xs text-muted-foreground">Rysuję kod QR…</p>;
+  if (!svg) return <p className="text-xs text-muted-foreground">Tworzenie kodu QR…</p>;
   return (
     <div
       role="img"
@@ -195,14 +195,14 @@ function QrView({ text }: { text: string }) {
 
 export function inviteMessage(company: string, link: string, email: string, by: string, person?: { name: string }): string {
   return [
-    `${person ? `Cześć, ${person.name}!` : "Cześć!"} ${by ? `${by} zaprasza` : "Zapraszam"} Cię do firmy „${company}” w aplikacji The BOS.`,
+    `${person ? `Dzień dobry, ${person.name}.` : "Dzień dobry."} ${by ? `${by} zaprasza` : "Zapraszam"} Cię do firmy „${company}” w aplikacji The BOS.`,
     "",
     "1. Otwórz ten link na telefonie:",
     link,
     "2. Zainstaluj aplikację (na ekranie są 3 proste kroki).",
-    `3. Zaloguj się ${email ? `adresem ${email}` : "swoim adresem firmowym"} i stuknij „Dołącz do firmy”.`,
+    `3. Zaloguj się ${email ? `adresem ${email}` : "swoim adresem firmowym"} i wybierz „Dołącz do firmy”.`,
     "",
-    "To zaproszenie jest tylko dla Ciebie: działa z tym jednym adresem. Gdyby coś nie działało, napisz.",
+    "To zaproszenie jest tylko dla Ciebie: działa z tym jednym adresem. W razie problemów daj mi znać.",
   ].join("\n");
 }
 
@@ -295,7 +295,7 @@ export function InviteBox({ organization, by, people, onSent }: { organization: 
       {ready && qr && (
         <div className="space-y-1">
           <QrView text={link} />
-          <p className="text-center text-xs text-muted-foreground">Osoba skanuje go aparatem telefonu. Kod jest gęsty, więc pokaż go na dużym ekranie.</p>
+          <p className="text-center text-xs text-muted-foreground">Zaproszona osoba może zeskanować go aparatem telefonu. Najlepiej wyświetlić go na dużym ekranie.</p>
         </div>
       )}
       <p className="rounded-lg border border-amber-500/60 p-2 text-xs">

@@ -136,8 +136,8 @@
       else if (s.rep > 1) rep = '<div class="pc-chip">' + esc(s.rl) + ' ' + (c + 1) + ' z ' + s.rep + '</div>' + (s.rep <= 20 ? '<div class="pc-dots" aria-hidden="true">' + Array.apply(null, Array(s.rep)).map(function (_, k) { return '<i' + (k < c ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' : '');
       var last = S2.every(function (x, k) { return k === i || fin(x, st, k); });
       if (s.ra) acts = '<div class="pc-q" style="margin-top:12px">Zrobione? Wybierz, co dalej.</div><div class="pc-ac"><button class="btn" id="pcNx">Następny krok</button><button class="btn g" id="pcDn">Powtórz: ' + esc(s.rl) + ' ' + (c + 2) + '</button></div>';
-      else if (s.rep > 1) acts = '<div class="pc-ac"><button class="btn" id="pcDn">Zrobione: ' + esc(s.rl) + ' ' + (c + 1) + ' z ' + s.rep + '</button><button class="btn g" id="pcSk">Pomiń pozostałe i idź dalej</button></div>';
-      else acts = '<div class="pc-ac"><button class="btn" id="pcDn">' + (last ? 'Zrobione, kończę' : 'Zrobione, następny krok') + '</button></div>';
+      else if (s.rep > 1) acts = '<div class="pc-ac"><button class="btn" id="pcDn">Zrobione: ' + esc(s.rl) + ' ' + (c + 1) + ' z ' + s.rep + '</button><button class="btn g" id="pcSk">Pomiń pozostałe i przejdź dalej</button></div>';
+      else acts = '<div class="pc-ac"><button class="btn" id="pcDn">' + (last ? 'Zrobione, zakończ' : 'Zrobione, następny krok') + '</button></div>';
       h += '<div class="pc-card"><small class="pc-n">Krok ' + (i + 1) + ' z ' + S2.length + '</small><h3>' + esc(s.t) + '</h3>' + rep +
         (s.d ? '<p class="pc-d">' + esc(s.d) + '</p>' : (!s.p && !s.u ? '<p class="pc-d" style="color:var(--mut)">Zrób to, co opisuje tytuł kroku, i wybierz „Zrobione”.</p>' : '')) +
         (links ? '<div class="pc-lk">' + links + '</div>' : '') + '</div>' + acts +

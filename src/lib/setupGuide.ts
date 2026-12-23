@@ -37,8 +37,8 @@ export const APP_ADDRESS = "https://thebosapp.github.io/thebos-app/";
 export const GUIDE_TITLE = "Instrukcja krok po kroku";
 
 export const GUIDE_INTRO = [
-  "Ta instrukcja jest dla osoby, która nigdy niczego nie ustawiała w komputerze. Rób jedną rzecz naraz i czytaj kolejne numery po kolei.",
-  "Nie da się niczego zepsuć: jeśli coś nie wyjdzie, wróć do poprzedniego kroku albo zajrzyj na koniec do części „Gdy coś nie działa”.",
+  "Ta instrukcja prowadzi przez wszystkie ustawienia krok po kroku. Nie musisz znać się na komputerach. Wykonuj punkty po kolei.",
+  "Jeśli coś się nie uda, wróć do poprzedniego kroku lub zajrzyj do części „Gdy coś nie działa” na końcu.",
   "**Pogrubienie** oznacza przycisk lub napis, który zobaczysz na ekranie. Nazwy przycisków w Microsoft, Apple i Google bywają trochę inne albo leżą w innym miejscu, bo firmy zmieniają je z czasem. Wtedy szukaj podobnego słowa.",
 ];
 
@@ -54,7 +54,7 @@ const MESSAGE_IT = [
   "",
   "Opis i przykład są w pliku docs/company-server.md w repozytorium aplikacji: https://github.com/TheBOSapp/thebos-app/blob/main/docs/company-server.md",
   "",
-  "Gdy adres będzie gotowy, wklej mi go w wiadomości. Wpiszę go w aplikacji.",
+  "Gdy adres będzie gotowy, proszę, odeślij mi go w wiadomości. Wpiszę go w aplikacji.",
 ].join("\n");
 
 export const GUIDES: Guide[] = [
@@ -62,17 +62,17 @@ export const GUIDES: Guide[] = [
     id: "wybor",
     icon: "🧭",
     title: "Którą opcję wybrać?",
-    who: "Szef, właściciel, ktoś zakładający firmę",
-    lead: "Aplikacja musi gdzieś trzymać dane firmy. Do wyboru są trzy miejsca w kreatorze firmy: OneDrive i SharePoint (chmura Microsoft) oraz serwer firmowy. Jest też czwarta możliwość poza kreatorem: praca tylko na tym urządzeniu. Poniżej jest prosty klucz.",
+    who: "Właściciel lub osoba zakładająca firmę",
+    lead: "Aplikacja musi gdzieś trzymać dane firmy. Do wyboru są trzy miejsca w kreatorze firmy: OneDrive i SharePoint (chmura Microsoft) oraz serwer firmowy. Jest też czwarta możliwość poza kreatorem: praca tylko na tym urządzeniu. Poniżej znajdziesz wskazówki, jak wybrać.",
     sections: [
       {
         steps: [
-          { title: "Pracujesz sam albo w małej firmie i nie wiesz, co wybrać? Wybierz OneDrive.", text: "To najprostsze. Potrzebujesz tylko darmowego konta Microsoft. Dane są w folderze na Twoim OneDrive, a Ty udostępniasz go pracownikom." },
+          { title: "Pracujesz samodzielnie lub w małej firmie i nie wiesz, co wybrać? Wybierz OneDrive.", text: "To najprostsze. Potrzebujesz tylko darmowego konta Microsoft. Dane są w folderze na Twoim OneDrive, a Ty udostępniasz go pracownikom." },
           { title: "Firma ma Microsoft 365 (firmowe adresy e-mail, Teams) i dane mają być firmowe, a nie prywatne? Wybierz SharePoint.", text: "Dane trzyma witryna firmy, więc nie znikną razem z kontem jednej osoby. Potrzebne jest konto firmowe i zwykle pomoc informatyka." },
           { title: "Firma ma własny serwer i informatyka? Wybierz Serwer firmowy.", text: "To ustawienie wykonuje informatyk. W tej instrukcji jest gotowa wiadomość do niego." },
-          { title: "Masz dysk sieciowy w biurze (Synology, QNAP, „dysk S:”)? Przeczytaj część „Dysk sieciowy”.", text: "Przeglądarka nie potrafi z niego korzystać, ale są trzy proste wyjścia." },
+          { title: "Masz dysk sieciowy w biurze (Synology, QNAP, „dysk S:”)? Przeczytaj część „Dysk sieciowy”.", text: "Przeglądarka nie ma do niego dostępu, ale są trzy proste rozwiązania." },
           { title: "Chcesz tylko spróbować albo pracować bez internetu i bez konta? Na ekranie startowym wybierz „Lokalnie na tym urządzeniu”.", text: "Dane zostają tylko w tej przeglądarce i nie synchronizują się z innymi osobami. Kopię zapasową robisz plikiem (część „Dysk sieciowy”, ostatni krok)." },
-          { title: "Jesteś pracownikiem? Niczego nie wybierasz.", text: "Używasz tego, co wybrał szef. Poproś go o zaproszenie i przejdź do części „Dołączam do firmy”." },
+          { title: "Jesteś pracownikiem? Niczego nie wybierasz.", text: "Korzystasz z miejsca wybranego przez właściciela firmy. Poproś go o zaproszenie i przejdź do części „Dołączam do firmy”." },
         ],
       },
     ],
@@ -86,18 +86,18 @@ export const GUIDES: Guide[] = [
     sections: [
       {
         steps: [
-          { title: "Sprawdź, czy już je masz.", text: "Masz je, jeśli kiedykolwiek korzystałeś z Outlooka, Hotmaila, Skype’a, Xboxa, Office’a, OneDrive albo logowałeś się e-mailem do Windowsa." },
+          { title: "Sprawdź, czy już je masz.", text: "Masz je, jeśli zdarzyło Ci się korzystać z Outlooka, Hotmaila, Skype’a, Xboxa, Office’a lub OneDrive albo logować się adresem e-mail do Windowsa." },
           { title: "Jeśli nie masz, otwórz w przeglądarce stronę account.microsoft.com.", text: "Przeglądarka to program, w którym oglądasz strony internetowe (Chrome, Safari, Edge). Wpisz adres w długim polu na samej górze i naciśnij Enter." },
           { title: "Dotknij **Utwórz konto**." },
           { title: "Wybierz, jaki adres e-mail ma być Twoim loginem.", text: "Możesz użyć adresu, który już masz (np. z Gmaila). Najprościej wybrać **Uzyskaj nowy adres e-mail**, wtedy powstanie nowy adres kończący się na @outlook.com." },
-          { title: "Wymyśl hasło i zapisz je na kartce w domu.", text: "Microsoft może poprosić o kod z SMS-a albo z e-maila. Wpisz go w okienko. To normalne i służy Twojemu bezpieczeństwu." },
+          { title: "Ustal hasło i zapisz je w bezpiecznym miejscu.", text: "Microsoft może poprosić o kod z SMS-a albo z e-maila. Wpisz go w okienko. To normalne i służy Twojemu bezpieczeństwu." },
           { title: "Zapamiętaj adres e-mail i hasło.", text: "Będą potrzebne za każdym razem, gdy aplikacja poprosi o logowanie." },
         ],
       },
     ],
     tips: [
       "Konto firmowe (do pracy lub szkoły) dostajesz od informatyka firmy. To inny rodzaj konta niż prywatne. SharePoint wymaga konta firmowego, OneDrive działa z prywatnym.",
-      "Jeśli logowanie adresem z Gmaila robi dziwne błędy, załóż nowy adres @outlook.com. To najpewniejsze wyjście.",
+      "Jeśli logowanie adresem Gmail kończy się błędem, załóż nowy adres @outlook.com. To najpewniejsze rozwiązanie.",
     ],
   },
   {
@@ -105,12 +105,12 @@ export const GUIDES: Guide[] = [
     icon: "📲",
     title: "Zainstaluj aplikację na telefonie lub komputerze",
     who: "Każdy",
-    lead: `Aplikacja otwiera się dopiero po zainstalowaniu. To znaczy tylko tyle, że na ekranie telefonu lub komputera pojawia się jej ikona. Nic nie pobierasz ze sklepu. Adres aplikacji: ${APP_ADDRESS}`,
+    lead: `Aplikacja otwiera się dopiero po zainstalowaniu. Instalacja oznacza, że na ekranie telefonu lub komputera pojawi się ikona aplikacji. Nic nie pobierasz ze sklepu. Adres aplikacji: ${APP_ADDRESS}`,
     sections: [
       {
         heading: "iPhone i iPad",
         steps: [
-          { title: "Otwórz **Safari**.", text: "To niebieska ikona kompasu. W Safari ta opcja na pewno jest. Jeśli klikniesz link w Messengerze albo w innej aplikacji, otworzy się „okienko”, w którym jej często brakuje. Wtedy otwórz Safari i wpisz adres ręcznie." },
+          { title: "Otwórz **Safari**.", text: "To niebieska ikona kompasu. W Safari ta opcja na pewno jest. Jeśli klikniesz link w Messengerze albo w innej aplikacji, otworzy się okno, w którym tej opcji często brakuje. Wtedy otwórz Safari i wpisz adres ręcznie." },
           { title: `Wpisz adres ${APP_ADDRESS} w pasku adresu i przejdź na stronę.` },
           { title: "Dotknij przycisku **Udostępnij**.", text: "To kwadrat ze strzałką do góry. Na nowszych telefonach bywa w menu „…” obok paska adresu." },
           { title: "Przesuń listę w górę i dotknij **Dodaj do ekranu początkowego**." },
@@ -145,7 +145,7 @@ export const GUIDES: Guide[] = [
     icon: "🔑",
     title: "Pierwsze logowanie i zgody",
     who: "Każdy",
-    lead: "Przy pierwszym logowaniu aplikacja przenosi Cię na stronę Microsoft. To tak ma być, to jest bezpieczne miejsce na wpisanie hasła.",
+    lead: "Przy pierwszym logowaniu aplikacja przenosi Cię na stronę Microsoft. To prawidłowe: hasło wpisujesz bezpiecznie na stronie Microsoft.",
     sections: [
       {
         steps: [
@@ -153,23 +153,23 @@ export const GUIDES: Guide[] = [
           { title: "Na stronie Microsoft wpisz swój adres e-mail i dotknij **Dalej**, potem wpisz hasło i dotknij **Zaloguj**." },
           { title: "Jeśli Microsoft zapyta, czy zostać zalogowanym, wybierz **Tak** (tylko na własnym telefonie lub komputerze)." },
           { title: "Microsoft pokaże listę uprawnień. Dotknij **Akceptuję**.", text: "Aplikacja prosi o dostęp do plików w Twoim OneDrive, żeby zapisywać tam dane firmy. Aplikacja nie ma własnego serwera: dane trafiają wyłącznie do OneDrive, SharePointa lub serwera Twojej firmy." },
-          { title: "Wrócisz do aplikacji, już zalogowany.", text: "Jeśli zamiast tego zobaczysz napis „Potrzebna zgoda administratora”, przejdź do części „Informatyk: zgoda administratora”." },
-          { title: "Ustaw swój PIN lub hasło do aplikacji.", text: "Aplikacja poprosi o to tylko raz na tym urządzeniu: wymyśl PIN (4 do 8 cyfr) albo hasło (min. 6 znaków) i wpisz je dwa razy. Potem przy każdym wejściu odblokowujesz nim aplikację. To nie jest hasło do Microsoft i nie wysyłamy go nigdzie." },
+          { title: "Po zalogowaniu wrócisz do aplikacji.", text: "Jeśli zamiast tego zobaczysz napis „Potrzebna zgoda administratora”, przejdź do części „Informatyk: zgoda administratora”." },
+          { title: "Ustaw swój PIN lub hasło do aplikacji.", text: "Aplikacja poprosi o to tylko raz na tym urządzeniu: ustal PIN (4 do 8 cyfr) albo hasło (min. 6 znaków) i wpisz je dwa razy. Potem przy każdym wejściu odblokowujesz nim aplikację. To nie jest hasło do Microsoft i nie jest nigdzie wysyłany." },
         ],
       },
     ],
     tips: [
       "Jeśli jesteś jednocześnie właścicielem firmy i jej pracownikiem, aplikacja zapyta, jak wchodzisz (administrator czy pracownik). Każda rola ma osobny PIN lub hasło.",
       "Jeśli zapomnisz PIN-u, dotknij **Nie pamiętam PIN-u ani hasła** i zaloguj się ponownie hasłem Microsoft. Dane firmy zostają, ustawisz tylko nowy PIN.",
-      "Jeśli aplikacja pokaże przycisk **Nadaj dostęp**, naciśnij go i zaakceptuj uprawnienia na stronie Microsoft. Po powrocie powtórz to, co robiłeś.",
-      "Zalogowanie wygasa po około dobie. Wtedy aplikacja nadal działa na danych zapisanych w telefonie, a u góry pokaże przycisk **Zaloguj**.",
+      "Jeśli aplikacja pokaże przycisk **Nadaj dostęp**, wybierz go i zaakceptuj uprawnienia na stronie Microsoft. Po powrocie powtórz poprzednią czynność.",
+      "Logowanie wygasa po około dobie. Wtedy aplikacja nadal działa na danych zapisanych w telefonie, a u góry pokaże przycisk **Zaloguj**.",
     ],
   },
   {
     id: "onedrive-zakladam",
     icon: "☁️",
     title: "OneDrive: zakładam firmę",
-    who: "Szef, właściciel",
+    who: "Właściciel firmy",
     lead: "Aplikacja sama założy folder firmy na Twoim OneDrive i od razu zacznie w nim zapisywać wszystko, co wpiszesz.",
     sections: [
       {
@@ -190,7 +190,7 @@ export const GUIDES: Guide[] = [
     id: "onedrive-udostepnianie",
     icon: "🤝",
     title: "OneDrive: udostępniam folder pracownikom",
-    who: "Szef, właściciel",
+    who: "Właściciel firmy",
     lead: "Pracownik zobaczy dane firmy dopiero wtedy, gdy udostępnisz mu folder. Najłatwiej zrobić to na komputerze.",
     sections: [
       {
@@ -218,30 +218,30 @@ export const GUIDES: Guide[] = [
     icon: "🙋",
     title: "Dołączam do firmy (pracownik, OneDrive)",
     who: "Pracownik",
-    lead: "Szef założył firmę i dał Ci dostęp. Teraz łączysz swój telefon z tą firmą.",
+    lead: "Właściciel założył firmę i udostępnił Ci dostęp. Teraz połączysz z nią swój telefon.",
     sections: [
       {
         steps: [
-          { title: "Poproś szefa o dwie rzeczy.", text: "Po pierwsze: o udostępnienie folderu firmy na Twój adres e-mail Microsoft. Po drugie: o zaproszenie do aplikacji (link albo kod QR)." },
+          { title: "Poproś właściciela firmy o dwie rzeczy.", text: "Po pierwsze: o udostępnienie folderu firmy na Twój adres e-mail Microsoft. Po drugie: o zaproszenie do aplikacji (link albo kod QR)." },
           { title: "Zainstaluj aplikację i załóż konto Microsoft, jeśli go nie masz (części wyżej)." },
           { title: "Z zaproszeniem: otwórz link z wiadomości albo zeskanuj kod QR aparatem telefonu.", text: "Zobaczysz duży przycisk logowania z już wpisanym adresem. Zaloguj się i aplikacja przeniesie Cię do firmy." },
           { title: "iPhone, gdy link nie działa w zainstalowanej aplikacji: otwórz aplikację i dotknij **Mam zaproszenie do firmy**.", text: "Wklej tam skopiowany kod lub link z zaproszenia. Aplikacja z ekranu początkowego nie widzi linków otwartych w Safari, więc trzeba je wkleić." },
-          { title: "Bez zaproszenia: po zalogowaniu dotknij **Dołącz do istniejącej firmy**, potem **Połącz miejsce danych** i **OneDrive**.", text: "Wklej link do folderu firmy (szef kopiuje go w OneDrive przez **Udostępnij** i **Kopiuj link**) i dotknij **Połącz i sprawdź**." },
+          { title: "Bez zaproszenia: po zalogowaniu dotknij **Dołącz do istniejącej firmy**, potem **Połącz miejsce danych** i **OneDrive**.", text: "Wklej link do folderu firmy (właściciel kopiuje go w OneDrive przez **Udostępnij** i **Kopiuj link**) i dotknij **Połącz i sprawdź**." },
           { title: "Wybierz swój tytuł albo **Na razie nie** i dotknij **Dołącz do firmy**.", text: "Dołączasz jako pracownik. Uprawnienia w aplikacji nadaje administrator firmy." },
         ],
       },
     ],
     tips: [
-      "Jeśli należysz do kilku firm, przełączasz je w polu **Aktywna przestrzeń** w oknie konta (ikona synchronizacji przy dzwonku).",
-      "Napis „Wyślij prośbę o dostęp” albo komunikat o braku dostępu (błąd 403 lub 404) oznacza, że szef jeszcze nie udostępnił folderu na ten adres. Napisz do niego i upewnij się, że logujesz się dokładnie tym adresem.",
-      "Komunikat „To nie wygląda na folder firmy The BOS” oznacza, że wkleiłeś link do złego folderu. Poproś o link do folderu, który nazywa się „The BOS - nazwa firmy”.",
+      "Jeśli należysz do kilku firm, przełączasz je w polu **Pracujesz w** w oknie konta (ikona synchronizacji przy dzwonku).",
+      "Napis „Wyślij prośbę o dostęp” albo komunikat o braku dostępu (błąd 403 lub 404) oznacza, że właściciel nie udostępnił jeszcze folderu na ten adres. Napisz do niego i upewnij się, że logujesz się dokładnie tym adresem.",
+      "Komunikat „To nie wygląda na folder firmy The BOS” oznacza, że wklejony link prowadzi do niewłaściwego folderu. Poproś o link do folderu, który nazywa się „The BOS - nazwa firmy”.",
     ],
   },
   {
     id: "zaproszenie",
     icon: "✉️",
     title: "Zaproszenie pracownika: link i kod QR",
-    who: "Szef, właściciel",
+    who: "Właściciel firmy",
     lead: "Zaproszenie to link lub kod QR, który prowadzi pracownika od razu do Twojej firmy.",
     sections: [
       {
@@ -260,7 +260,7 @@ export const GUIDES: Guide[] = [
     id: "poufne",
     icon: "🔒",
     title: "Finanse i kadry w osobnym folderze (dane poufne)",
-    who: "Szef, właściciel",
+    who: "Właściciel firmy",
     lead: "Domyślnie każdy, kto ma dostęp do folderu firmy, widzi też finanse, faktury, rekrutację i dokumenty kadrowe. Możesz przenieść je do osobnego folderu i pokazać go tylko wybranym osobom, np. księgowej.",
     sections: [
       {
@@ -301,7 +301,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Pracownik",
         steps: [
-          { title: "Upewnij się, że szef lub informatyk dodał Cię do witryny." },
+          { title: "Upewnij się, że właściciel lub informatyk dodał Cię do witryny." },
           { title: "Zaloguj się w aplikacji kontem firmowym." },
           { title: "Dotknij **Dołącz do istniejącej firmy**, potem **Połącz miejsce danych** i **SharePoint**." },
           { title: "Dotknij **Szukaj**, wybierz witrynę i bibliotekę, potem **Połącz i sprawdź**." },
@@ -312,7 +312,7 @@ export const GUIDES: Guide[] = [
     tips: [
       "Jeśli witryna jest połączona z Microsoft Teams, członkami zarządza się w Teams. Członkowie zespołu są wtedy członkami witryny (dokumentacja Microsoft).",
       "W witrynie zespołu osoby można też dodać z poziomu ustawień witryny: **Ustawienia**, **Uprawnienia witryny**. Opis: Microsoft Learn, SharePoint site permissions.",
-      "Zamiast szukać, pracownik może po prostu otworzyć zaproszenie od szefa.",
+      "Zamiast szukać, pracownik może otworzyć zaproszenie od właściciela firmy.",
     ],
   },
   {
@@ -345,9 +345,9 @@ export const GUIDES: Guide[] = [
     sections: [
       {
         steps: [
-          { title: "Wyjście pierwsze, najprostsze: załóż firmę na OneDrive.", text: "Aplikacja trzyma w nim tylko swoje własne dane. Pliki z dysku sieciowego nie są jej potrzebne, możesz dalej z nich korzystać jak dotąd." },
-          { title: "Wyjście drugie: poproś informatyka o serwer firmowy.", text: "Serwer może zapisywać dane na Waszym dysku sieciowym. Jak to zrobić, wie informatyk (część „Serwer firmowy”)." },
-          { title: "Wyjście trzecie: pracuj lokalnie na tym urządzeniu.", text: "Na ekranie startowym wybierz **Lokalnie na tym urządzeniu**. Działa bez internetu i bez konta, ale dane widzisz tylko na tym urządzeniu i nie ma wspólnej pracy." },
+          { title: "Rozwiązanie pierwsze, najprostsze: załóż firmę na OneDrive.", text: "Aplikacja trzyma w nim tylko swoje własne dane. Pliki z dysku sieciowego nie są jej potrzebne, możesz dalej z nich korzystać jak dotąd." },
+          { title: "Rozwiązanie drugie: poproś informatyka o serwer firmowy.", text: "Serwer może zapisywać dane na Waszym dysku sieciowym. Konfiguracją zajmie się informatyk (część „Serwer firmowy”)." },
+          { title: "Rozwiązanie trzecie: pracuj lokalnie na tym urządzeniu.", text: "Na ekranie startowym wybierz **Lokalnie na tym urządzeniu**. Działa bez internetu i bez konta, ale dane widzisz tylko na tym urządzeniu i nie ma wspólnej pracy." },
           { title: "Kopię zapasową zrobisz zawsze ręcznie.", text: "W aplikacji dotknij kółka z inicjałami lub zdjęciem w prawym górnym rogu i wybierz **Kopia zapasowa**, potem **Pobierz plik kopii**. Pobrany plik możesz skopiować na dysk sieciowy tak, jak każdy inny plik." },
         ],
       },
@@ -393,7 +393,7 @@ export const GUIDES: Guide[] = [
     tips: [
       "iPhone (iOS 16.4 i nowszy): liczba przy ikonie działa po instalacji i po zgodzie na powiadomienia.",
       "Android: telefon nie pokazuje liczby, tylko kropkę, gdy jest nieprzeczytane powiadomienie.",
-      "Aplikacja nie ma serwera, który mógłby ją budzić. Liczba aktualizuje się, gdy aplikacja jest otwarta lub działa w tle. Po dłuższym zamknięciu może pokazywać stary stan.",
+      "Aplikacja nie ma własnego serwera, dlatego liczba aktualizuje się tylko, gdy aplikacja jest otwarta lub działa w tle. Po dłuższym zamknięciu może pokazywać stary stan.",
     ],
   },
   {
@@ -409,7 +409,7 @@ export const GUIDES: Guide[] = [
           { title: "Aplikacja mówi, że trzeba ją zainstalować.", text: "Zainstaluj ją (część „Zainstaluj aplikację”) i otwórz z ikony na ekranie." },
           { title: "„Potrzebna jest Twoja zgoda w Microsoft”.", text: "Dotknij **Nadaj dostęp**, zaakceptuj na stronie Microsoft i po powrocie powtórz czynność." },
           { title: "„Potrzebna zgoda administratora”.", text: "To sprawa informatyka. Przejdź do części „Informatyk: zgoda administratora”." },
-          { title: "„Wyślij prośbę o dostęp” albo brak dostępu do folderu.", text: "Szef nie udostępnił folderu na ten adres. Sprawdź, czy logujesz się dokładnie tym adresem, na który poszło udostępnienie, i napisz do szefa." },
+          { title: "„Wyślij prośbę o dostęp” albo brak dostępu do folderu.", text: "Właściciel firmy nie udostępnił folderu na ten adres. Sprawdź, czy logujesz się dokładnie tym adresem, na który poszło udostępnienie, i napisz do właściciela firmy." },
           { title: "„To nie wygląda na folder firmy The BOS” albo „Nie ma folderów firm”.", text: "Poproś o link do folderu „The BOS - nazwa firmy” albo o zaproszenie." },
           { title: "Mam dwa konta Microsoft (prywatne i firmowe) i aplikacja wybrała złe.", text: "Wyloguj się z konta w aplikacji i zaloguj ponownie. Microsoft zapyta, którego konta użyć, wybierz właściwe." },
           { title: "SharePoint: „Nie znaleziono witryn”.", text: "Potrzebujesz konta firmowego Microsoft 365 i dostępu do witryny. Poproś informatyka." },

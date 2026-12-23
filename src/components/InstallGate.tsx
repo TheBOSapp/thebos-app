@@ -33,12 +33,12 @@ interface Step {
 /** Three steps per system, in plain words. */
 const STEPS: Record<Platform, Step[]> = {
   ios: [
-    { title: "Otwórz tę stronę w Safari", hint: "Jeśli link otworzył się w Messengerze lub WhatsAppie, stuknij ikonę kompasu albo „Otwórz w Safari”." },
-    { title: "Stuknij „Udostępnij” i wybierz „Do ekranu początkowego”", hint: "„Udostępnij” to kwadrat ze strzałką w górę, na dole ekranu." },
+    { title: "Otwórz tę stronę w Safari", hint: "Jeśli link otworzył się w Messengerze lub WhatsAppie, dotknij ikony kompasu albo „Otwórz w Safari”." },
+    { title: "Dotknij „Udostępnij” i wybierz „Do ekranu początkowego”", hint: "„Udostępnij” to kwadrat ze strzałką w górę, na dole ekranu." },
     { title: "Stuknij „Dodaj”, a potem uruchom The BOS z ikony", hint: "Ikona pojawi się na ekranie telefonu." },
   ],
   android: [
-    { title: "Stuknij „Zainstaluj aplikację” poniżej", hint: "Jeśli przycisku nie ma: menu ⋮ w prawym górnym rogu → „Zainstaluj aplikację”." },
+    { title: "Dotknij „Zainstaluj aplikację” poniżej", hint: "Jeśli przycisku nie ma: menu ⋮ w prawym górnym rogu → „Zainstaluj aplikację”." },
     { title: "Potwierdź w okienku „Zainstaluj”" },
     { title: "Uruchom The BOS z ikony na ekranie", hint: "Gdy ikony nie widać, poszukaj jej na liście aplikacji." },
   ],
@@ -91,7 +91,7 @@ if (typeof window !== "undefined") {
 
 // A web page cannot place the icon itself, so each system gets its own instruction.
 const ICON_HELP: Record<Platform, string[]> = {
-  ios: ["W Safari stuknij „Udostępnij”.", "Wybierz „Do ekranu początkowego”.", "Stuknij „Dodaj”. Ikona BOS pojawi się na ekranie."],
+  ios: ["W Safari dotknij „Udostępnij”.", "Wybierz „Do ekranu początkowego”.", "Dotknij „Dodaj”. Ikona BOS pojawi się na ekranie."],
   android: [
     "Po instalacji poszukaj ikony BOS na ekranie głównym lub na liście aplikacji.",
     "Jeśli jest tylko na liście, przytrzymaj ją i przeciągnij na ekran główny.",
@@ -179,7 +179,7 @@ function InstallScreen() {
           // On iPhone the installed app does not share storage with the browser, so the invitation can be carried over.
           <div className="w-full space-y-2 rounded-2xl border bg-card p-4 text-left text-sm text-card-foreground">
             <p className="font-semibold">{inviteName ? `Zaproszenie do firmy „${inviteName}”` : "Masz zaproszenie do firmy"}</p>
-            <p className="text-muted-foreground">Zainstaluj aplikację według kroków poniżej. Po jej uruchomieniu z ikony zaproszenie wklejasz jednym stuknięciem.</p>
+            <p className="text-muted-foreground">Zainstaluj aplikację według kroków poniżej. Po jej uruchomieniu z ikony zaproszenie wkleisz jednym dotknięciem.</p>
             <button
               className="min-h-12 w-full rounded-xl border px-3 py-2 font-medium"
               onClick={() => void navigator.clipboard.writeText(invite).then(() => setCopied(true), () => setCopied(false))}
@@ -195,7 +195,7 @@ function InstallScreen() {
           </>
         ) : (
           <>
-            <p className="text-muted-foreground">Aby korzystać z aplikacji, zainstaluj ją na telefonie. To trwa minutę.</p>
+            <p className="text-muted-foreground">Aby korzystać z aplikacji, zainstaluj ją na telefonie. Zajmie to około minuty.</p>
             <StepList platform={platform} />
             {prompt && (
               <button onClick={() => void install()} className="min-h-14 w-full rounded-2xl bg-primary px-4 py-4 text-lg font-semibold text-primary-foreground">

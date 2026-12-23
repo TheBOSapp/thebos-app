@@ -87,16 +87,16 @@
   function dialog(btn, tb) {
     var all = visible(tb), L = all.filter(function (v) { return !v.draft; }), dr = all.length - L.length;
     var types = {}; L.forEach(function (v) { types[v.type] = 1; });
-    open('<h3>Eksport faktur</h3><p style="color:var(--mut);margin:0">Faktury w widoku: ' + all.length + (dr ? ' (w tym ' + pl(dr, ['robocza', 'robocze', 'roboczych']) + ', ' + (dr === 1 ? 'którą pominę' : 'które pominę') + ' w rejestrach VAT)' : '') + '.</p>' +
+    open('<h3>Eksport faktur</h3><p style="color:var(--mut);margin:0">Faktury w widoku: ' + all.length + (dr ? ' (w tym ' + pl(dr, ['robocza', 'robocze', 'roboczych']) + ', ' + (dr === 1 ? 'która nie trafi' : 'które nie trafią') + ' do rejestrów VAT)' : '') + '.</p>' +
       '<div class="xf-opts" data-keep>' +
       '<label class="xf-o"><input type="radio" name="xfF" value="cur" checked><span><b>Tabela z widoku</b><small>Bieżący format: Word, PDF, Excel lub CSV, z kolumnami widocznymi na liście. Wybór pliku w następnym kroku.</small></span></label>' +
       '<label class="xf-o"><input type="radio" name="xfF" value="opt"><span><b>Comarch ERP Optima</b><small>Rejestr VAT w CSV, z podziałem na stawki 23, 8, 5 i 0%.</small></span></label>' +
       '<label class="xf-o"><input type="radio" name="xfF" value="sym"><span><b>Symfonia</b><small>Ewidencja VAT w CSV, z podziałem na stawki 23, 8, 5 i 0%.</small></span></label></div>' +
       '<div id="xfEx" hidden data-keep><div class="fg"><div><label for="xfR">Rejestr</label><select id="xfR"><option value="">Sprzedaży i zakupów</option>' +
       (types['sprzedażowa'] ? '<option value="sprzedażowa">Tylko sprzedaży</option>' : '') + (types['zakupowa'] ? '<option value="zakupowa">Tylko zakupów</option>' : '') + '</select></div>' +
-      '<div><label for="xfE">Kodowanie znaków</label><select id="xfE"><option value="8">UTF-8 (domyślne)</option><option value="1250">Windows-1250 (starsze programy)</option></select></div></div>' +
-      '<div class="xf-n">To rejestr VAT w układzie kolumn przygotowanym w The BOS, a nie oficjalny szablon importu producenta. Przy pierwszym imporcie zmapuj kolumny w kreatorze programu albo sprawdź plik na kopii bazy. ' +
-      'Stawkę liczę z kwot faktury (VAT ÷ netto), a 0% i „zw.” nie są rozróżniane. Jeśli polskie litery wyglądają źle, wybierz Windows-1250. Daty mają zapis RRRR-MM-DD.</div></div>' +
+      '<div><label for="xfE">Kodowanie znaków</label><select id="xfE"><option value="8">Standardowe (UTF-8)</option><option value="1250">Windows-1250 (starsze programy)</option></select></div></div>' +
+      '<div class="xf-n">To rejestr VAT w układzie kolumn przygotowanym w The BOS, a nie oficjalny szablon importu producenta. Przy pierwszym imporcie przypisz kolumny w kreatorze importu swojego programu albo sprawdź plik na kopii bazy. ' +
+      'Stawka VAT jest wyliczana z kwot faktury (VAT ÷ netto), dlatego 0% i „zw.” nie są rozróżniane. Jeśli polskie litery wyglądają źle, wybierz Windows-1250. Daty mają zapis RRRR-MM-DD.</div></div>' +
       '<div id="xfW" class="xf-w" aria-live="polite"></div>' +
       '<div class="row"><button class="btn" id="xfGo">Wybierz format pliku</button><button class="btn g" id="xfNo">Anuluj</button></div>');
     var q = function (s) { return document.querySelector('#sheetc ' + s) || document.querySelector(s); };

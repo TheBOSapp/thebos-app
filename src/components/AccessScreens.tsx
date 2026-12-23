@@ -40,10 +40,10 @@ export function InviteWelcomeScreen(props: { code: string; onLogin: (hint?: stri
               Zaloguj się adresem <b className="break-all">{invite.hint}</b>. Zaproszenie jest dla tego adresu.
             </p>
           ) : (
-            <p className={alert}>Zaloguj się swoim adresem firmowym (tym, na który przychodzą Twoje służbowe maile).</p>
+            <p className={alert}>Zaloguj się swoim adresem firmowym (tym, na który otrzymujesz służbową pocztę).</p>
           )}
           <button className={big} onClick={() => void run(() => props.onLogin(invite.hint || undefined))} disabled={busy}>
-            {busy ? <><Spinner />Otwieram logowanie…</> : "Zaloguj firmowym adresem"}
+            {busy ? <><Spinner />Otwieranie logowania…</> : "Zaloguj firmowym adresem"}
           </button>
           <p className="-mt-2 text-xs text-muted-foreground">Hasło wpisujesz na stronie Microsoft, a nie w tej aplikacji.</p>
           {invite.hint && (
@@ -108,14 +108,14 @@ export function JoinInviteScreen(props: {
     return (
       <Screen>
         <h1 className="text-2xl font-semibold">Zaproszenie jest uszkodzone</h1>
-        <p className={alert}>Poproś o nowy link do zaproszenia.</p>
+        <p className={alert}>Poproś o nowy link z zaproszeniem.</p>
         <button className={primary} onClick={props.onLater}>Zamknij</button>
       </Screen>
     );
   }
   const { organization } = invite;
   const mismatch = isForOtherAccount(invite, props.accountName);
-  const request = `Dzień dobry! Dołączam do firmy „${organization.name}” w aplikacji The BOS, ale nie widzę folderu firmy. Czy możesz udostępnić folder firmy w OneDrive/SharePoint adresowi ${props.accountName} z prawem edycji? Dziękuję!`;
+  const request = `Dzień dobry, dołączam do firmy „${organization.name}” w aplikacji The BOS, ale nie widzę jeszcze jej folderu. Proszę o udostępnienie folderu firmy w OneDrive/SharePoint adresowi ${props.accountName} z prawem edycji. Z góry dziękuję.`;
 
   return (
     <Screen>
@@ -138,7 +138,7 @@ export function JoinInviteScreen(props: {
           {mismatch ? (
             <>
               <p role="alert" className={alert}>
-                To zaproszenie jest tylko dla adresu <b className="break-all">{invite.hint}</b>, a jesteś zalogowany jako inny. Nie możesz dołączyć z tego konta.
+                To zaproszenie jest tylko dla adresu <b className="break-all">{invite.hint}</b>, a teraz korzystasz z innego konta. Aby dołączyć, zaloguj się właściwym adresem.
               </p>
               <button className={big} onClick={() => void props.onOtherAccount(invite.hint)}>Zaloguj się adresem {invite.hint}</button>
               <button className={link} onClick={props.onLater}>Cofnij</button>
@@ -163,13 +163,13 @@ export function JoinInviteScreen(props: {
       )}
       {step === "working" && (
         <div role="status" className="py-6">
-          <Spinner />Łączę z folderem firmy…
+          <Spinner />Łączenie z folderem firmy…
         </div>
       )}
       {step === "consent" && (
         <>
           <h1 className="text-2xl font-semibold">Jeszcze jedna zgoda</h1>
-          <p className={alert}>Microsoft zapyta, czy aplikacja może korzystać z plików firmy. Stuknij „Przejdź dalej”, a potem „Zaakceptuj”.</p>
+          <p className={alert}>Microsoft zapyta, czy aplikacja może korzystać z plików firmy. Wybierz „Przejdź dalej”, a potem „Zaakceptuj”.</p>
           <button className={big} onClick={() => void props.onSignInAgain(scopes)}>Przejdź dalej</button>
         </>
       )}
@@ -250,7 +250,7 @@ export function InviteEntryScreen(props: { onBack: () => void }) {
       <BackButton onClick={props.onBack} />
       <div className="w-full">
         <h1 className="text-2xl font-semibold tracking-tight">Mam zaproszenie do firmy</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Wklej link albo kod, który dostałeś od swojej firmy. Zaproszenie służy tylko do dołączenia do firmy, która już działa.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Wklej link albo kod otrzymany od firmy. Zaproszenie pozwala tylko dołączyć do istniejącej firmy.</p>
       </div>
       <textarea
         value={value}
@@ -284,7 +284,7 @@ export function ConsentNeededScreen(props: { onBack: () => void }) {
       <BackButton onClick={props.onBack} />
       <h1 className="text-2xl font-semibold">Firma musi jednorazowo zatwierdzić aplikację</h1>
       <p className={alert}>
-        Logowanie zatrzymało się, bo administrator Microsoft 365 w Twojej firmie musi raz zatwierdzić The BOS. To nie jest Twój błąd i nic się nie zepsuło.
+        Aby się zalogować, administrator Microsoft 365 w Twojej firmie musi jednorazowo zatwierdzić aplikację The BOS. To nie jest błąd po Twojej stronie.
       </p>
       <ol className="w-full list-decimal space-y-2 pl-5 text-left text-sm">
         <li>Wyślij administratorowi (informatykowi) gotową wiadomość z linkiem.</li>
@@ -292,7 +292,7 @@ export function ConsentNeededScreen(props: { onBack: () => void }) {
       </ol>
       <button
         className={big}
-        onClick={() => void shareText("Zgoda dla aplikacji The BOS", text).then((r) => setNote(r === "copied" ? "Skopiowano wiadomość. Wklej ją w mailu lub komunikatorze." : r === "failed" ? "Nie udało się skopiować wiadomości." : ""))}
+        onClick={() => void shareText("Zgoda dla aplikacji The BOS", text).then((r) => setNote(r === "copied" ? "Skopiowano wiadomość. Wklej ją w e-mailu lub komunikatorze." : r === "failed" ? "Nie udało się skopiować wiadomości." : ""))}
       >
         Wyślij wiadomość do informatyka
       </button>

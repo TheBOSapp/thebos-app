@@ -78,7 +78,7 @@ function isOrganization(o: unknown): o is Organization {
 }
 
 export function normalizeProfile(value: unknown): UserProfile {
-  if (!value || typeof value !== "object") throw new Error("Plik user-profile.json na OneDrive jest uszkodzony.");
+  if (!value || typeof value !== "object") throw new Error("Plik z listą Twoich firm w OneDrive (user-profile.json) jest uszkodzony.");
   const input = value as Partial<UserProfile>;
   const code = input.devicePairingCode;
   return {
@@ -130,7 +130,7 @@ export function applyPairing(
     return {
       profile: { ...profile, devicePairingCode: burned ? null : { ...expected, attempts } },
       error: burned
-        ? "Za dużo błędnych prób. Kod został unieważniony — wygeneruj nowy."
+        ? "Zbyt wiele błędnych prób. Kod został unieważniony. Wygeneruj nowy."
         : `Nieprawidłowy kod. Pozostało prób: ${MAX_PAIRING_ATTEMPTS - attempts}.`,
     };
   }

@@ -92,7 +92,7 @@ export async function switchStorage(storage: Storage, vault: KeyValue, target: s
   } catch {
     clearWorkspaceKeys(storage);
     storage.setItem(OWNER_KEY, NOBODY);
-    throw new Error("Brak miejsca w pamięci przeglądarki, aby otworzyć tę przestrzeń. Zwolnij miejsce na urządzeniu.");
+    throw new Error("Brak miejsca w pamięci przeglądarki, aby otworzyć te dane. Zwolnij miejsce na urządzeniu.");
   }
   storage.setItem(OWNER_KEY, target);
 }

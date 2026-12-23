@@ -5,7 +5,7 @@
   var K = window.bosK, Lg = window.bosLogic;
   var ID = 'ph_it2';
   var CAT = { app: 'Aplikacja The BOS', wew: 'Wewnętrzne IT' };
-  var SUB = { app: ['Błąd, coś nie działa', 'Pomysł, usprawnienie', 'Pytanie, nie wiem jak'], wew: ['Sprzęt', 'Konto i dostęp', 'Oprogramowanie', 'Sieć i internet', 'Drukarka i telefon', 'Inne'] };
+  var SUB = { app: ['Błąd, coś nie działa', 'Pomysł, usprawnienie', 'Pytanie o obsługę'], wew: ['Sprzęt', 'Konto i dostęp', 'Oprogramowanie', 'Sieć i internet', 'Drukarka i telefon', 'Inne'] };
   var PRI = ['Niski', 'Normalny', 'Wysoki', 'Krytyczny'], SLA = { Niski: 14, Normalny: 7, Wysoki: 3, Krytyczny: 1 };
   var ST = ['Nowe', 'W toku', 'Czeka na twórcę', 'Rozwiązane', 'Zamknięte'];
   var list = function () { return S.biz.itk = S.biz.itk || []; };
@@ -98,7 +98,7 @@
       '<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="itNew">Zgłoś problem</button>' + (boss ? '<button type="button" class="btn g" id="itExp"' + (toDev ? '' : ' disabled') + '>Eksport dla twórcy (' + toDev + ')</button><button type="button" class="btn g" id="itAll">Eksport wszystkich</button>' : '') + '</div>' +
       '<div class="bos-line" style="margin:12px 0"><span>Otwarte: <b>' + open_ + '</b>' + (lt ? ' · <b class="bad">po terminie: ' + lt + '</b>' : '') + '</span></div>' +
       '<div class="fg"><div><label for="itFc">Dotyczy</label><select id="itFc"><option value="">Wszystko</option><option value="app"' + (fCat === 'app' ? ' selected' : '') + '>' + CAT.app + '</option><option value="wew"' + (fCat === 'wew' ? ' selected' : '') + '>' + CAT.wew + '</option></select></div><div><label for="itFs">Status</label><select id="itFs">' + [['otwarte', 'Otwarte'], ['wszystkie', 'Wszystkie'], ['twórca', 'Do przekazania twórcy']].concat(ST.map(function (s) { return [s, s]; })).map(function (o) { return '<option value="' + o[0] + '"' + (fSt === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div></div>' +
-      (shown.length ? '<div style="overflow-x:auto"><table class="tb"><tr><th>Nr</th><th>Zgłoszenie</th><th>Pilność</th><th>Status</th><th>Termin</th></tr>' + shown.map(function (t) { return row(t, boss); }).join('') + '</table></div>' : '<div class="bos-note">' + (L.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze zgłoszeń. Kliknij „Zgłoś problem”.') + '</div>') +
+      (shown.length ? '<div style="overflow-x:auto"><table class="tb"><tr><th>Nr</th><th>Zgłoszenie</th><th>Pilność</th><th>Status</th><th>Termin</th></tr>' + shown.map(function (t) { return row(t, boss); }).join('') + '</table></div>' : '<div class="bos-note">' + (L.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze zgłoszeń. Wybierz „Zgłoś problem”.') + '</div>') +
       '<div style="font-size:12px;color:var(--mut);margin-top:10px">Terminy wg pilności: krytyczna 1 dzień, wysoka 3 dni, normalna 7 dni, niska 14 dni. Zgłoszenia niczego nie wysyłają na zewnątrz.</div></div>';
     K.el('itNew').onclick = function () { form(fCat === 'wew' ? 'wew' : 'app'); };
     K.el('itFc').onchange = function () { fCat = this.value; view(h); }; K.el('itFs').onchange = function () { fSt = this.value; view(h); };

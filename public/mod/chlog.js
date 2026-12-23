@@ -217,7 +217,7 @@
       '<div class="bos-ch-h"><span><b>' + esc(e.actorName) + '</b> · ' + when(e.timestamp) + '</span><span class="pill ' + st[1] + '">' + st[0] + '</span></div>' +
       '<div>' + esc(who(e)) + '</div><div class="bos-ch-v">' + (e.revertOf ? '<span class="pill">Cofnięcie zmiany</span> ' : '') + change(e) + '</div>' +
       (e.status === 'conflict' && e.conflictReason ? '<div class="bos-ch-w">' + esc(e.conflictReason) + '</div>' : '') +
-      (e.status === 'reverted' && e.revertedBy ? '<small>Cofnął(-ęła): ' + esc(e.revertedBy) + ', ' + when(e.revertedAt) + '</small>' : '') +
+      (e.status === 'reverted' && e.revertedBy ? '<small>Cofnął(a): ' + esc(e.revertedBy) + ', ' + when(e.revertedAt) + '</small>' : '') +
       (ok ? '<div class="row"><button type="button" class="btn g sm" data-one="' + esc(e.changeId) + '">' + (e.status === 'conflict' ? 'Porównaj wartości' : 'Cofnij ten wpis') + '</button></div>' : '') +
       '</div></li>';
   }

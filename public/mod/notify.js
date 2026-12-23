@@ -125,12 +125,12 @@
     var c = cfg(), p = perm(), h;
     if (p === 'unsupported') h = '<div class="dis" data-keep style="color:var(--mut)">Ta przeglądarka nie obsługuje powiadomień systemowych.</div>';
     else if (p === 'denied') h = '<div class="dis" data-keep style="color:var(--mut)">Powiadomienia są zablokowane w przeglądarce. Zmienisz to w ustawieniach witryny (ikona kłódki przy adresie).</div>';
-    else if (!c.on || p !== 'granted') h = '<div class="dis" data-keep style="flex-wrap:wrap;gap:8px;align-items:center;color:var(--ink)"><span style="flex:1;min-width:200px">Powiadomienia systemowe na tym urządzeniu: terminy, zaległe faktury, magazyn i inne alerty z dzwonka.</span><button class="btn" id="ntOn" type="button">Włącz</button></div><p style="color:var(--mut);font-size:12px;margin:6px 2px 0">Działają, gdy aplikacja jest otwarta (także w tle). Gdy jest zamknięta, nie przyjdą, bo to wymaga serwera push.</p>';
+    else if (!c.on || p !== 'granted') h = '<div class="dis" data-keep style="flex-wrap:wrap;gap:8px;align-items:center;color:var(--ink)"><span style="flex:1;min-width:200px">Powiadomienia systemowe na tym urządzeniu: terminy, zaległe faktury, magazyn i inne alerty z dzwonka.</span><button class="btn" id="ntOn" type="button">Włącz</button></div><p style="color:var(--mut);font-size:12px;margin:6px 2px 0">Działają, gdy aplikacja jest otwarta (także w tle). Po zamknięciu aplikacji powiadomienia nie przychodzą.</p>';
     else h = '<div class="dis" data-keep style="flex-direction:column;align-items:stretch;gap:8px;color:var(--ink)"><b>Powiadomienia systemowe: włączone</b>' +
       '<label class="chk" data-keep><input type="checkbox" id="ntUr"' + (c.urgent ? ' checked' : '') + '> Tylko pilne (czerwone)</label>' +
       '<label class="chk" data-keep><input type="checkbox" id="ntQ"' + (c.quiet ? ' checked' : '') + '> Nie w nocy (22:00 do 7:00)</label>' +
       '<div class="row" style="margin:0"><button class="btn g sm" id="ntTest" type="button">Wyślij próbne</button><button class="btn g sm" id="ntOff" type="button">Wyłącz</button></div>' +
-      '<span style="color:var(--mut);font-size:12px">Każdy alert przychodzi raz dziennie. Gdy aplikacja jest zamknięta, powiadomienia nie przyjdą.</span></div>';
+      '<span style="color:var(--mut);font-size:12px">Każdy alert przychodzi raz dziennie. Po zamknięciu aplikacji powiadomienia nie przychodzą.</span></div>';
     var note = p === 'unsupported' ? '' : '<div data-keep style="color:var(--mut);font-size:12px;margin:6px 2px 0">' + iconNote() + '</div>';
     return '<div id="ntRow" data-keep style="margin:14px 0 0">' + h + note + '</div>';
   }

@@ -56,7 +56,7 @@
       if (!cur || !top || !K.ready()) { if (b && !K.ready()) b.remove(); return; }
       var ind = cur.ind || { color: OLD[cur.status] || 'grey', label: cur.label || '', detail: '' };
       var col = SIC[ind.color] ? ind.color : 'grey';
-      var tip = ind.label + (ind.detail ? '. ' + ind.detail : '') + (cur.pending > 0 ? ' (' + cur.pending + ' do wysłania)' : '') + (cur.workspace ? '. ' + cur.workspace : '') + '. Dotknij, aby otworzyć konto';
+      var tip = ind.label + (ind.detail ? '. ' + ind.detail : '') + (cur.pending > 0 ? ' (' + cur.pending + ' do wysłania)' : '') + (cur.workspace ? '. ' + cur.workspace : '') + '. Wybierz, aby otworzyć konto';
       if (!b) {
         b = document.createElement('button'); b.type = 'button'; b.id = 'bosSt'; b.className = 'btn g tbi';
         b.onclick = function () { window.parent.postMessage({ type: 'bos-account' }, location.origin); };
@@ -84,9 +84,9 @@
     K.el('bosUpdB').onclick = function () {
       var u = parentUpd(), t = K.el('bosUpdT');
       if (!u) { t.textContent = 'Tu nie można sprawdzić automatycznie. Odśwież stronę (Ctrl+F5 lub przeciągnij w dół na telefonie).'; return; }
-      t.textContent = 'Sprawdzam…';
+      t.textContent = 'Sprawdzanie…';
       u.check().then(function (r) {
-        if (r === 'ready') { t.textContent = 'Instaluję aktualizację. Aplikacja zaraz się odświeży.'; setTimeout(function () { u.apply(); }, 400); }
+        if (r === 'ready') { t.textContent = 'Instalowanie aktualizacji. Aplikacja zaraz się odświeży.'; setTimeout(function () { u.apply(); }, 400); }
         else t.textContent = r === 'none' ? 'Masz najnowszą wersję.' : 'Aktualizacje działają tylko na stronie online. Odśwież stronę.';
       });
     };

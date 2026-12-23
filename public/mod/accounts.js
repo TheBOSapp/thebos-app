@@ -208,7 +208,7 @@
       if (d.length < 13 || d.length > 19 || !luhn(d)) { w.textContent = 'Numer karty jest niepoprawny (sprawdź cyfry).'; return; }
       if (p.length < 10) { w.textContent = 'Hasło musi mieć co najmniej 10 znaków.'; return; }
       if (p !== K.el('pnP2').value) { w.textContent = 'Hasła nie są takie same.'; return; }
-      K.el('pnK').disabled = true; w.textContent = 'Szyfruję…';
+      K.el('pnK').disabled = true; w.textContent = 'Szyfrowanie…';
       encrypt(p, d).then(function (o) { a.pan = o; a.last4 = d.slice(-4); log(a, 'Zapisano pełny numer (zaszyfrowany)'); audit('Karta: zapisano zaszyfrowany numer', a.n + ' •••• ' + a.last4); save(); close(); view(K.el('view')); toast('Numer zapisany i zaszyfrowany'); }, function () { K.el('pnK').disabled = false; w.textContent = 'Nie udało się zaszyfrować.'; });
     };
   }
@@ -221,7 +221,7 @@
     var go = function () {
       var w = K.el('spW'), now = Date.now(); if (now < lockUntil) { w.textContent = 'Za dużo prób. Spróbuj za ' + Math.ceil((lockUntil - now) / 1000) + ' s.'; return; }
       var p = K.el('spP').value; if (!p) { w.textContent = 'Wpisz hasło.'; return; }
-      K.el('spK').disabled = true; w.textContent = 'Sprawdzam…';
+      K.el('spK').disabled = true; w.textContent = 'Sprawdzanie…';
       decrypt(p, a.pan).then(function (d) {
         if (d === null) { tries++; if (tries >= 5) { lockUntil = Date.now() + 60000; tries = 0; } K.el('spK').disabled = false; w.textContent = 'Błędne hasło.'; audit('Karta: błędne hasło', a.n); return; }
         tries = 0; audit('Karta: odsłonięto numer', a.n + ' •••• ' + (a.last4 || ''));

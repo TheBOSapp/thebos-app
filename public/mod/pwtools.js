@@ -36,7 +36,7 @@
     try { projects(); pv = host.querySelector('#pv'); } catch (e) { err = e; }
     if (pv) { el.innerHTML = ''; el.appendChild(pv); }
     host.remove(); real.id = 'view'; if (typeof PG !== 'undefined' && pgOk !== null) PG.ok = pgOk; PW.adv = keep.adv; PV.tab = keep.tab; document.body.classList.add('pwon');
-    if (!pv) { el.innerHTML = '<div class="empty"><h3>Nie udało się pokazać tego widoku</h3>Odśwież aplikację. Jeśli problem wraca, użyj przycisku „Zgłoś błąd” na pasku górnym.</div>'; if (err) console.error('widok projektu: ' + tab, err); }
+    if (!pv) { el.innerHTML = '<div class="empty"><h3>Nie udało się pokazać tego widoku</h3>Odśwież aplikację. Jeśli problem się powtarza, użyj przycisku „Zgłoś błąd” na pasku górnym.</div>'; if (err) console.error('widok projektu: ' + tab, err); }
   }
 
   function modules(p, el) {

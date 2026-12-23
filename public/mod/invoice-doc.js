@@ -165,7 +165,7 @@
         (locked ? '<div class="dis" style="margin:8px 14px 0">Faktura jest zatwierdzona, więc widok jest tylko do odczytu. Cofnij zatwierdzenie w formularzu, aby ją zmienić.</div>' : '') +
         '<div id="ivScroll" style="flex:1;overflow:auto;padding:14px"><div class="chart" style="padding:0;overflow:hidden">' + docHtml(v, { edit: !locked }) + '</div>' +
         '<details style="max-width:820px;margin:12px auto" ' + (bad.length ? 'open' : '') + '><summary style="cursor:pointer;font-weight:600">Wymagane elementy faktury (art. 106e ustawy o VAT)</summary><div id="ivLegal">' + legalHtml(chk) + '</div>' +
-        '<div style="font-size:12px;color:var(--mut);margin-top:6px">To pomoc w sprawdzeniu, nie porada prawna. Jeśli nie jesteś pewien, zapytaj księgową.</div></details></div>';
+        '<div style="font-size:12px;color:var(--mut);margin-top:6px">To pomoc w sprawdzeniu, nie porada prawna. W razie wątpliwości skonsultuj się z księgowością.</div></details></div>';
       ov.querySelector('#ivScroll').scrollTop = y;
       K.el('ivBack').onclick = function () { ov.remove(); if (back) back(v); };
       K.el('ivPrint').onclick = function () { pd_print(fullHtml(v)); };

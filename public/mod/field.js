@@ -116,7 +116,7 @@
     if (!on && K.can('rnt')) add('📊 Rentowność budów', function () { K.go('rnt'); });
     if (!on && K.role('Administrator', 'Prezes', 'HR', 'Księgowy', 'Kierownik projektu')) add('🧾 Godziny za miesiąc', function () { month(); });
     if (on || narrow()) add(on ? '↩ Pełna aplikacja' : '📱 Tryb prosty', function () { setSimple(!on); });
-    add(K.get('awsun') === '1' ? '🌙 Zwykły kontrast' : '☀️ Tryb na słońce', function () { K.set('awsun', K.get('awsun') === '1' ? '0' : '1'); renderApp(); });
+    add(K.get('awsun') === '1' ? '🌙 Zwykły kontrast' : '☀️ Wysoki kontrast', function () { K.set('awsun', K.get('awsun') === '1' ? '0' : '1'); renderApp(); });
     var html = '<section class="bos-x" id="bosXs">' + b.map(function (x, i) { return '<button type="button" class="btn g" data-bx="' + i + '">' + x[0] + '</button>'; }).join('') + '</section>';
     var today = K.el('bosToday');
     if (today) today.insertAdjacentHTML('afterend', html);
@@ -136,7 +136,7 @@
   }
   function weather(button) {
     if (!navigator.geolocation || !navigator.onLine) { toast('Pogoda wymaga internetu i dostępu do lokalizacji'); return; }
-    button.disabled = true; button.textContent = 'Pobieram…';
+    button.disabled = true; button.textContent = 'Pobieranie…';
     var end = function (msg) { button.disabled = false; button.textContent = 'Pobierz pogodę'; if (msg) toast(msg); };
     navigator.geolocation.getCurrentPosition(function (pos) {
       fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' + pos.coords.latitude.toFixed(2) + '&lon=' + pos.coords.longitude.toFixed(2))

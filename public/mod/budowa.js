@@ -103,7 +103,7 @@
   var TYPES = ['Wpis', 'Polecenie', 'Zdarzenie', 'Odbiór', 'Przegląd', 'Protokół'];
   function tBok(p, b) {
     return '<div class="fg"><div><label for="bkTy">Rodzaj wpisu</label><select id="bkTy">' + TYPES.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select></div><div style="grid-column:1/-1"><label for="bkTx">Treść wpisu</label><textarea id="bkTx" rows="3" style="width:100%"></textarea></div></div><div class="row" style="margin:8px 0"><button type="button" class="btn" id="bkAddB">Dodaj wpis</button> <button type="button" class="btn g" id="bkPrB">Drukuj książkę</button></div>' +
-      (b.bok.length ? '<div class="bos-list">' + b.bok.map(function (x) { return '<div class="chart"><div class="bos-line"><b>' + esc(x.t) + '</b><span>' + K.date(x.d) + ', ' + esc(x.w || '') + '</span></div><div>' + esc(x.x) + '</div></div>'; }).join('') + '</div>' : '<div class="bos-note">Książka jest pusta. Wpisy dodane tu nie da się usunąć, tylko uzupełnić nowym wpisem.</div>');
+      (b.bok.length ? '<div class="bos-list">' + b.bok.map(function (x) { return '<div class="chart"><div class="bos-line"><b>' + esc(x.t) + '</b><span>' + K.date(x.d) + ', ' + esc(x.w || '') + '</span></div><div>' + esc(x.x) + '</div></div>'; }).join('') + '</div>' : '<div class="bos-note">Książka jest pusta. Dodanych tu wpisów nie można usunąć. Można je uzupełnić nowym wpisem.</div>');
   }
   function wireBok(p, b) {
     K.el('bkAddB').onclick = function () { var x = K.el('bkTx').value.trim(); if (!x) { toast('Wpisz treść'); return; } b.bok.unshift({ d: TODAY, w: S.role, t: K.el('bkTy').value, x: x }); save(); view(); };

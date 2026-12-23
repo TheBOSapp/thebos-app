@@ -132,7 +132,7 @@ export async function syncWorkspace(options: {
 }): Promise<SyncResult> {
   const { store, storage, vault, workspaceId, mayApply, confidential } = options;
   const assertOwner = () => {
-    if (storageOwner(storage) !== workspaceId) throw new Error("Zmieniono przestrzeń podczas synchronizacji.");
+    if (storageOwner(storage) !== workspaceId) throw new Error("W trakcie synchronizacji zmieniono firmę. Spróbuj ponownie.");
   };
   assertOwner();
   const base = (await vault.get<Base>(baseKey(workspaceId))) ?? {};

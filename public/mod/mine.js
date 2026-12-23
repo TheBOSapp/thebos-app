@@ -80,7 +80,7 @@
     return '<div class="mn-c"><button type="button" class="mn-ph" data-mz="' + i + '" aria-label="' + (e.img ? 'Powiększ zdjęcie: ' : 'Dodaj zdjęcie: ') + esc2(e.n) + '">' + (e.img ? '<img src="' + esc2(e.img) + '" alt="">' : CAM) + '</button>' +
       '<div class="mn-b"><div class="mn-n">' + esc2(e.n) + '</div><div style="margin-top:4px"><span class="mn-s ' + s[1] + '">' + s[0] + '</span></div>' +
       '<div class="mn-m">' + meta.join(' · ') + (e.note ? '<br>' + esc2(e.note) : '') + '</div>' +
-      '<div class="mn-ac">' + (e.st === 'Do otrzymania' ? '<button type="button" class="btn sm" data-mr="' + i + '">Odebrałem</button>' : '') +
+      '<div class="mn-ac">' + (e.st === 'Do otrzymania' ? '<button type="button" class="btn sm" data-mr="' + i + '">Potwierdź odbiór</button>' : '') +
       '<label class="btn g sm" style="cursor:pointer">' + (e.img ? 'Zmień zdjęcie' : 'Dodaj zdjęcie') + '<input type="file" accept="image/*" data-mf="' + i + '" hidden></label>' +
       (e.st === 'Posiada' ? '<button type="button" class="btn g sm" data-mw="' + i + '">Zgłoś wymianę</button>' : '') +
       (can ? '<button type="button" class="btn g sm" data-me="' + i + '">Edytuj</button>' : '') + '</div></div></div>';
@@ -137,7 +137,7 @@
       b.onclick = function () { var e = p.eq[+b.dataset.mr]; e.st = 'Posiada'; e.d = e.d || TODAY; e.rcv = TODAY; save(); audit('Odbiór', p.n + ': ' + e.n); renderApp(); toast('Zapisano odbiór'); };
     });
     v.querySelectorAll('[data-mw]').forEach(function (b) {
-      b.onclick = function () { var e = p.eq[+b.dataset.mw]; e.st = 'Do wymiany'; save(); audit('Zgłoszenie wymiany', p.n + ': ' + e.n); renderApp(); toast('Zgłoszono wymianę. Powiedz o tym magazynierowi lub przełożonemu.'); };
+      b.onclick = function () { var e = p.eq[+b.dataset.mw]; e.st = 'Do wymiany'; save(); audit('Zgłoszenie wymiany', p.n + ': ' + e.n); renderApp(); toast('Zgłoszono wymianę. Poinformuj magazyniera lub przełożonego.'); };
     });
     v.querySelectorAll('input[data-mf]').forEach(function (inp) {
       inp.onchange = function () {

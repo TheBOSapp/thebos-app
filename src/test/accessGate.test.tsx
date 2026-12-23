@@ -157,7 +157,7 @@ describe("AccessGate screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Dalej" }));
     pin("1357");
     fireEvent.click(screen.getByRole("button", { name: "Zatwierdź PIN" }));
-    expect(await screen.findByText(/PIN-y się różnią/)).toBeInTheDocument();
+    expect(await screen.findByText(/Wpisane PIN-y różnią się/)).toBeInTheDocument();
     expect(props.onUnlock).not.toHaveBeenCalled();
     expect(hasLock(slotId(MAIL, "admin"))).toBe(false);
   });
@@ -177,7 +177,7 @@ describe("AccessGate screen", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Hasło" }));
     fireEvent.change(screen.getByLabelText("Nowe hasło"), { target: { value: "krótk" } });
     fireEvent.click(screen.getByRole("button", { name: "Dalej" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/od 6 znaków/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/co najmniej 6 znaków/);
     expect(hasLock(slotId(MAIL, "admin"))).toBe(false);
   });
   it("unlocks with the right PIN, and says so when it is wrong", async () => {
@@ -186,7 +186,7 @@ describe("AccessGate screen", () => {
     render(<AccessGate {...props} />);
     expect(screen.getByText("Odblokuj aplikację", { selector: "h1" })).toBeInTheDocument();
     pin("1111");
-    expect(await screen.findByText(/Zły PIN. Zostało prób: 4/)).toBeInTheDocument();
+    expect(await screen.findByText(/Nieprawidłowy PIN. Pozostało prób: 4/)).toBeInTheDocument();
     expect(props.onUnlock).not.toHaveBeenCalled();
     pin("2468");
     await waitFor(() => expect(props.onUnlock).toHaveBeenCalledWith("admin"));
@@ -213,7 +213,7 @@ describe("AccessGate screen", () => {
     render(<AccessGate {...props} />);
     fireEvent.click(screen.getByRole("button", { name: /Administrator/ }));
     pin("2468");
-    expect(await screen.findByText(/Zły PIN/)).toBeInTheDocument();
+    expect(await screen.findByText(/Nieprawidłowy PIN/)).toBeInTheDocument();
     expect(props.onUnlock).not.toHaveBeenCalled();
     pin("1357");
     await waitFor(() => expect(props.onUnlock).toHaveBeenCalledWith("admin"));
@@ -267,9 +267,9 @@ describe("lock settings in the account panel", () => {
     render(<LockSettings slot={slot} signedIn onLockNow={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Zmień PIN" }));
     pin("1111");
-    expect(await screen.findByText(/Zły PIN/)).toBeInTheDocument();
+    expect(await screen.findByText(/Nieprawidłowy PIN/)).toBeInTheDocument();
     pin("2468");
-    expect(await screen.findByText(/Wymyśl PIN/)).toBeInTheDocument();
+    expect(await screen.findByText(/Ustal PIN/)).toBeInTheDocument();
   });
   it("tells the person to unlock first when no role is open", () => {
     render(<LockSettings slot={null} signedIn onLockNow={() => {}} />);

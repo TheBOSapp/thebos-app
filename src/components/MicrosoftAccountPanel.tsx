@@ -82,7 +82,7 @@ export function MicrosoftAccountPanel(props: {
           {session.configured ? (
             <button className={primary} onClick={() => void run(session.login)} disabled={busy}>Zaloguj przez Microsoft</button>
           ) : (
-            <p className="rounded-md bg-muted p-2 text-xs">Logowanie Microsoft nie jest jeszcze skonfigurowane. Właściciel aplikacji musi dodać Application (client) ID.</p>
+            <p className="rounded-md bg-muted p-2 text-xs">Logowanie Microsoft nie jest jeszcze skonfigurowane. Skontaktuj się z właścicielem aplikacji, aby je włączył.</p>
           )}
           {session.invite && <p className="rounded-md bg-muted p-2 text-xs">Masz zaproszenie do firmy. Zaloguj się, aby dołączyć.</p>}
         </div>
@@ -90,7 +90,7 @@ export function MicrosoftAccountPanel(props: {
         <>
           <div className="space-y-2 text-sm">
             <p className="rounded-md bg-muted p-2 text-xs">
-              Aktywna przestrzeń: <b>{session.workspace.name}</b>.{session.pending > 0 && ` Zmiany do wysłania: ${session.pending}.`}
+              Pracujesz teraz w: <b>{session.workspace.name}</b>.{session.pending > 0 && ` Zmiany do wysłania: ${session.pending}.`}
             </p>
             {session.problem && <p role="alert" className="rounded-md border border-amber-500 p-2 text-xs">{session.problem}</p>}
             {session.status === "signin" && <button className={primary} onClick={() => void run(() => session.signInAgain())}>Zaloguj ponownie</button>}
@@ -160,7 +160,7 @@ export function MicrosoftAccountPanel(props: {
                   )}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Zgody dla aplikacji cofniesz sam na stronie Microsoft: <a className="underline" href="https://account.live.com/consent/Manage" target="_blank" rel="noopener noreferrer">konto prywatne</a> lub <a className="underline" href="https://myaccount.microsoft.com/applications" target="_blank" rel="noopener noreferrer">konto firmowe</a>. Samo konto Microsoft zostaje.
+                  Zgody dla aplikacji możesz cofnąć samodzielnie na stronie Microsoft: <a className="underline" href="https://account.live.com/consent/Manage" target="_blank" rel="noopener noreferrer">konto prywatne</a> lub <a className="underline" href="https://myaccount.microsoft.com/applications" target="_blank" rel="noopener noreferrer">konto firmowe</a>. Samo konto Microsoft zostaje.
                 </p>
                 <label className="block text-xs" htmlFor="forget-code">Aby potwierdzić, przepisz kod: <b className="text-base tracking-widest">{forgetting}</b></label>
                 <input id="forget-code" inputMode="numeric" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value.replace(/\D/g, "").slice(0, 6))} className="w-full rounded-md border bg-background px-3 py-2 text-base tracking-widest" />
@@ -207,7 +207,7 @@ export function MicrosoftAccountPanel(props: {
         )}
       </section>
       {error && <p role="alert" className="mt-3 rounded-md bg-muted p-2 text-xs">{error}</p>}
-      {busy && <p className="mt-2 text-xs text-muted-foreground">Pracuję…</p>}
+      {busy && <p className="mt-2 text-xs text-muted-foreground">Trwa przetwarzanie…</p>}
     </div>
   );
 }

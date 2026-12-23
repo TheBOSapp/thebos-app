@@ -24,7 +24,7 @@
   function payload(v) {
     var c = cfg(), rate = +v.rate;
     return {
-      format: 'FA(3)', status: 'projekt mapowania, do sprawdzenia ze schematem MF',
+      format: 'FA(3)', status: 'wersja robocza, wymaga sprawdzenia ze wzorem Ministerstwa Finansów',
       Naglowek: { KodFormularza: 'FA', WariantFormularza: 3 },
       Podmiot1: { NIP: digits(c.nip), Nazwa: c.name, Adres: c.addr },
       Podmiot2: { NIP: digits(v.nip), Nazwa: v.party },
@@ -50,9 +50,9 @@
 
   /* ---- 2. dostawcy wysyłki (wymienne) ---- */
   var providers = {
-    manual: { id: 'manual', label: 'Ręcznie: wystawiam w programie z KSeF i wpisuję numer', canSend: false },
+    manual: { id: 'manual', label: 'Ręcznie: wystaw w programie z KSeF i wpisz numer', canSend: false },
     api: {
-      id: 'api', label: 'API KSeF (przygotowane, jeszcze wyłączone)', canSend: false,
+      id: 'api', label: 'Bezpośrednia wysyłka do KSeF (jeszcze niedostępna)', canSend: false,
       /* Gotowy kształt: send(faktura, ustawienia, dane) → { ksefNumber, upo, referenceNumber }; status(referenceNumber) → { st, ksefNumber, error } */
       send: function () { return Promise.reject(new Error('API_NOT_CONNECTED')); },
       status: function () { return Promise.reject(new Error('API_NOT_CONNECTED')); }
@@ -80,7 +80,7 @@
     el.innerHTML = '<div class="chart" style="margin:12px 0"><div class="bos-line"><b>KSeF</b><span class="pill ' + (CLS[s] || '') + '">' + esc(s) + '</span></div>' +
       (o.ksef ? '<div style="font-size:13px;margin-top:6px">Numer KSeF: <b>' + esc(o.ksef) + '</b></div>' : '') +
       (salesInv ? '<div style="font-size:13px;color:var(--mut);margin:6px 0">Tryb: ' + esc(p.label) + '</div>' +
-        '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn g sm" id="ksV">Sprawdź dane</button><button type="button" class="btn sm" id="ksS">Wyślij do KSeF</button><button type="button" class="btn g sm" id="ksJ">Pobierz dane (JSON)</button></div>' +
+        '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn g sm" id="ksV">Sprawdź dane</button><button type="button" class="btn sm" id="ksS">Wyślij do KSeF</button><button type="button" class="btn g sm" id="ksJ">Pobierz dane faktury</button></div>' +
         '<h3 class="sec" style="margin-top:12px">Zapisz wynik ręcznie</h3><div class="fg"><div><label for="ksSt">Status</label><select id="ksSt">' + ST.map(function (x) { return '<option' + (x === s ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div><div><label for="ksN">Numer KSeF</label><input id="ksN" value="' + esc(o.ksef || '') + '"></div></div><div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="ksOk">Zapisz status</button></div>' : '<div style="font-size:13px;color:var(--mut)">Faktura zakupowa odebrana z KSeF. Numer wpisz w polu „Numer KSeF”.</div>') +
       '<div id="ksOut" role="status" style="margin-top:10px;font-size:13px"></div>' +
       ((k.log || []).length ? '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">Historia (' + k.log.length + ')</summary>' + k.log.slice(0, 10).map(function (l) { return '<div style="font-size:12px;color:var(--mut)">' + esc(l.t.slice(0, 16).replace('T', ' ')) + ' ' + esc(l.w || '') + ' ' + esc(l.x) + '</div>'; }).join('') + '</details>' : '') + '</div>';
@@ -94,7 +94,7 @@
     K.el('ksS').onclick = function () {
       var bad = validate(o).filter(function (x) { return !x.ok; });
       if (bad.length) { out.innerHTML = '<div class="bad">Najpierw uzupełnij: ' + bad.map(function (x) { return esc(x.t); }).join('; ') + '.</div>'; return; }
-      if (!p.canSend) { out.innerHTML = '<div class="dis">Wysyłka przez API nie jest jeszcze włączona. Wystaw tę fakturę w programie z KSeF (dane z przycisku „Pobierz dane”), a potem wpisz poniżej numer KSeF i status „Przyjęta”.</div>'; return; }
+      if (!p.canSend) { out.innerHTML = '<div class="dis">Bezpośrednia wysyłka do KSeF nie jest jeszcze dostępna. Wystaw fakturę w programie z KSeF (dane pobierzesz przyciskiem „Pobierz dane faktury”), a potem wpisz poniżej numer KSeF i ustaw status „Przyjęta”.</div>'; return; }
       out.textContent = 'Wysyłanie…';
       p.send(o, c, payload(o)).then(function (r) { setState(o, 'Wysłana', { ref: r.referenceNumber, up: r.upo }); if (r.ksefNumber) { o.ksef = r.ksefNumber; setState(o, 'Przyjęta'); } redo(); }, function (e) { setState(o, 'Błąd', { err: String(e && e.message || e) }); redo(); });
     };
@@ -160,7 +160,7 @@
   /* ---- 5. ustawienia ---- */
   function settings() {
     var c = cfg();
-    open('<h3>Ustawienia KSeF</h3><div class="bos-note" style="font-size:13px">Dane sprzedawcy trafiają do danych faktury KSeF. <b>Żadne tokeny ani certyfikaty nie są tu przechowywane.</b> Połączenie z API KSeF jest przygotowane, ale wyłączone.</div>' +
+    open('<h3>Ustawienia KSeF</h3><div class="bos-note" style="font-size:13px">Dane sprzedawcy trafiają do danych faktury KSeF. <b>Aplikacja nie przechowuje haseł ani certyfikatów do KSeF.</b> Bezpośrednia wysyłka do KSeF nie jest jeszcze dostępna.</div>' +
       '<label for="kcN">Nazwa Twojej firmy (sprzedawca)</label><input id="kcN" value="' + esc(c.name || S.biz.name || '') + '"><label for="kcP">NIP firmy</label><input id="kcP" value="' + esc(c.nip) + '" inputmode="numeric">' +
       '<label for="kcA">Adres firmy</label><input id="kcA" value="' + esc(c.addr) + '"><label for="kcE">Środowisko KSeF</label><select id="kcE">' + Object.keys(ENV).map(function (k) { return '<option value="' + k + '"' + (k === c.env ? ' selected' : '') + '>' + ENV[k] + '</option>'; }).join('') + '</select>' +
       '<label for="kcM">Sposób wysyłki</label><select id="kcM">' + Object.keys(providers).map(function (k) { return '<option value="' + k + '"' + (k === c.provider ? ' selected' : '') + '>' + esc(providers[k].label) + '</option>'; }).join('') + '</select>' +

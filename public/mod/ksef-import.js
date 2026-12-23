@@ -168,7 +168,7 @@
   }
   function handle(files) {
     var out = K.el('kiO'), errs = [], tables = [];
-    out.textContent = 'Czytam pliki…';
+    out.textContent = 'Wczytywanie plików…';
     var jobs = files.map(function (f) {
       var ext = (f.name.split('.').pop() || '').toLowerCase();
       return f.arrayBuffer().then(function (buf) {

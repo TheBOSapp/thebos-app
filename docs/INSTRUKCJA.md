@@ -146,7 +146,7 @@ Nowy moduł w IT: lista służbowych numerów z operatorem, kosztem, modelem i I
 
 ## Mój ekwipunek i Moje uprawnienia
 - W pasku bocznym w „Główne” (pod „Moje wnioski”) są dwie pozycje dla każdego pracownika.
-- **Mój ekwipunek:** narzędzia, odzież robocza, hełm i sprzęt BHP, dokumenty. Każda pozycja ma stan (Posiada, Do otrzymania, Do wymiany, Do zwrotu), rozmiar, datę, termin ważności i zdjęcie. „Odebrałem” potwierdza odbiór, „Zgłoś wymianę” informuje magazyn. Administrator, Prezes, HR, Kierownik projektu i Magazynier wybierają osobę z listy.
+- **Mój ekwipunek:** narzędzia, odzież robocza, hełm i sprzęt BHP, dokumenty. Każda pozycja ma stan (Posiada, Do otrzymania, Do wymiany, Do zwrotu), rozmiar, datę, termin ważności i zdjęcie. „Potwierdź odbiór” potwierdza, że rzecz dotarła, „Zgłoś wymianę” informuje magazyn. Administrator, Prezes, HR, Kierownik projektu i Magazynier wybierają osobę z listy.
 - **Moje uprawnienia:** szkolenia BHP, badania lekarskie, uprawnienia (np. prace na wysokości) ze skanem. Wpis dodany przez pracownika czeka na potwierdzenie przez HR. Brak wymaganych badań lub szkolenia BHP jest oznaczony, a termin ≤30 dni trafia do czerwonego znaczka.
 
 ## Samochody

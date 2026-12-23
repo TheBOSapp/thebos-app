@@ -67,7 +67,7 @@ export function MicrosoftLoginScreen(props: { onLogin: () => Promise<void>; onLo
       </div>
       {props.invited && <p className={alert}>Masz zaproszenie do firmy. Zaloguj się, aby dołączyć.</p>}
       <button className={primary} onClick={() => void run(props.onLogin)} disabled={busy}>
-        {busy ? <><Spinner />Otwieram logowanie Microsoft…</> : "Zaloguj przez Microsoft"}
+        {busy ? <><Spinner />Otwieranie logowania Microsoft…</> : "Zaloguj przez Microsoft"}
       </button>
       <button className={link} onClick={() => void props.onLocal()}>Używaj lokalnie bez konta</button>
       <p className="text-xs text-muted-foreground">Tryb lokalny nie synchronizuje danych i nie obsługuje wspólnych firm.</p>
@@ -88,9 +88,9 @@ export function ChooseModeScreen(props: { accountName: string; onOnline: () => P
       </div>
       {props.invited && <p className={alert}>Masz zaproszenie do firmy. Wybierz pracę online, aby dołączyć.</p>}
       <button className={primary} onClick={() => void run(props.onOnline)} disabled={busy}>
-        {busy ? <><Spinner />Łączę…</> : "Online – wybierz konto Microsoft"}
+        {busy ? <><Spinner />Łączenie…</> : "Online – wybierz konto Microsoft"}
       </button>
-      <p className="-mt-3 text-xs text-muted-foreground">Za każdym razem wybierasz, którego e-maila użyć. Dane synchronizują się w miejscu wybranym dla firmy: OneDrive, SharePoint albo serwer.</p>
+      <p className="-mt-3 text-xs text-muted-foreground">Za każdym razem wybierasz, którego adresu e-mail użyć. Dane synchronizują się w miejscu wybranym dla firmy: OneDrive, SharePoint albo serwer.</p>
       <button className={secondary} onClick={() => void run(async () => { await props.onLocal(); })} disabled={busy}>
         Lokalnie na tym urządzeniu
       </button>
@@ -98,7 +98,7 @@ export function ChooseModeScreen(props: { accountName: string; onOnline: () => P
       <button className={secondary} onClick={props.onInvite} disabled={busy}>
         Mam zaproszenie do firmy
       </button>
-      <p className="-mt-3 text-xs text-muted-foreground">Dołączysz do firmy, która już działa. Wkleisz link albo kod od firmy.</p>
+      <p className="-mt-3 text-xs text-muted-foreground">Dołączysz do istniejącej firmy. Potrzebny będzie link lub kod otrzymany od firmy.</p>
       <GuideButton initial="logowanie">Instrukcja krok po kroku</GuideButton>
       {error && <p role="alert" className={alert}>{error}</p>}
     </Screen>
@@ -133,7 +133,7 @@ export function DevicePairingScreen(props: { accountName: string; onPair: (code:
           required
         />
         <button className={primary} disabled={busy || code.length !== 6}>
-          {busy ? <><Spinner />Sprawdzam…</> : "Zatwierdź urządzenie"}
+          {busy ? <><Spinner />Sprawdzanie…</> : "Zatwierdź urządzenie"}
         </button>
       </form>
       <button className={link} onClick={() => void run(props.onLogout)}>Wyloguj</button>
@@ -160,13 +160,13 @@ export function BlockedScreen(props: { message: string; onRetry: () => void; onS
 export function LoadingScreen() {
   return (
     <Screen>
-      <div role="status" aria-busy="true" aria-label="Wczytuję dane" className="w-full space-y-3">
+      <div role="status" aria-busy="true" aria-label="Wczytywanie danych" className="w-full space-y-3">
         <style>{`@keyframes bs-sk{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}.bs-sk{border-radius:10px;background:var(--muted);animation:bs-sk 1.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.bs-sk{animation:none}}`}</style>
         <div className="bs-sk mx-auto h-6 w-2/3" />
         <div className="bs-sk h-12 w-full" />
         <div className="bs-sk h-12 w-full" />
         <div className="bs-sk h-12 w-5/6" />
-        <span className="sr-only">Wczytuję dane…</span>
+        <span className="sr-only">Wczytywanie danych…</span>
       </div>
     </Screen>
   );
@@ -181,7 +181,7 @@ export function SplashScreen(props: { onDone: () => void }) {
     window.setTimeout(props.onDone, 320);
   };
   return (
-    <button type="button" aria-label="Kliknij, aby kontynuować" onClick={go} autoFocus className={`bs-splash${leaving ? " bs-leave" : ""}`}>
+    <button type="button" aria-label="Naciśnij, aby kontynuować" onClick={go} autoFocus className={`bs-splash${leaving ? " bs-leave" : ""}`}>
       <style>{`
         .bs-splash{--bg:#f5f5f7;--ink:#1d1d1f;--mut:#6e6e73;--ac:#0071e3;--acs:#e8f1fc;--line:#e5e5ea;
           position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;overflow:hidden;cursor:pointer;border:0;padding:24px;text-align:center;
@@ -215,7 +215,7 @@ export function SplashScreen(props: { onDone: () => void }) {
         </div>
         <h1 className="bs-h">The BOS</h1>
         <p className="bs-sub">Business Operating System</p>
-        <span className="bs-cta">Kliknij, aby kontynuować</span>
+        <span className="bs-cta">Naciśnij, aby kontynuować</span>
       </div>
     </button>
   );

@@ -64,7 +64,7 @@ describe("asking for the administrator's secret before changes are reverted", ()
     render(<AdminConfirm slot={SLOT} onOk={onOk} onCancel={onCancel} />);
     expect(screen.getByRole("heading", { name: "Potwierdź jako administrator" })).toBeTruthy();
     pin("1111");
-    await waitFor(() => expect(screen.getByText(/Zły PIN/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Nieprawidłowy PIN/)).toBeTruthy());
     expect(onOk).not.toHaveBeenCalled();
     pin("2468");
     await waitFor(() => expect(onOk).toHaveBeenCalledTimes(1));

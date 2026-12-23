@@ -388,7 +388,7 @@ export function useCloudSession() {
   const start = async () => {
     setInvite(captureInvite());
     if (!(await claimWindow())) {
-      return setView({ kind: "blocked", message: "The BOS jest już otwarty w innym oknie lub karcie. Zamknij je i naciśnij „Spróbuj ponownie”." });
+      return setView({ kind: "blocked", message: "The BOS jest już otwarty w innym oknie lub karcie. Zamknij je i wybierz „Spróbuj ponownie”." });
     }
     if (!MICROSOFT_CLIENT_ID) return show(null, LOCAL);
     let who: AccountInfo | null = null;

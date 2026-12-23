@@ -116,7 +116,7 @@ export function CompanyWizard({ session, mode, onClose }: { session: CloudSessio
           <b className="block text-base">Dołącz do istniejącej firmy</b>
           <span className="mt-1 block text-sm text-muted-foreground">Firma już działa. Mam zaproszenie albo dostęp do jej folderu.</span>
         </button>
-        <button className={link} onClick={session.declineWizard}>Na razie pracuję sam, na koncie osobistym</button>
+        <button className={link} onClick={session.declineWizard}>Na razie pracuję samodzielnie, na koncie osobistym</button>
         <GuideButton initial="wybor">Nie wiem, co wybrać: instrukcja krok po kroku</GuideButton>
       </Screen>
     );
@@ -177,7 +177,7 @@ function PlaceStep({ session, intent, onPlace, onClose }: { session: CloudSessio
     } catch (error) {
       if (error instanceof SignInRequiredError) {
         setConsent(error.scopes);
-        setMessage("Potrzebna jest Twoja zgoda w Microsoft. Naciśnij „Nadaj dostęp”, a po powrocie spróbuj jeszcze raz.");
+        setMessage("Potrzebna jest Twoja zgoda w Microsoft. Wybierz „Nadaj dostęp”, a po powrocie spróbuj jeszcze raz.");
       } else setMessage(errorText(error));
     } finally {
       setBusy(false);
@@ -241,7 +241,7 @@ function PlaceStep({ session, intent, onPlace, onClose }: { session: CloudSessio
     <Frame
       step={1}
       title={joining ? "Gdzie jest firma?" : "Gdzie będą dane firmy?"}
-      lead={joining ? "Najpierw połączymy miejsce, w którym firma trzyma dane. Potem wybierzesz swój tytuł." : "To pierwszy krok. Dane są zapisywane od razu w wybranym miejscu, więc nic nie zginie, gdy telefon się wyłączy."}
+      lead={joining ? "Najpierw połączymy miejsce, w którym firma trzyma dane. Potem wybierzesz swój tytuł." : "To pierwszy krok. Dane są zapisywane od razu w wybranym miejscu, więc nie znikną po wyłączeniu telefonu."}
       back={onClose}
       backLabel="Wstecz"
     >
@@ -260,7 +260,7 @@ function PlaceStep({ session, intent, onPlace, onClose }: { session: CloudSessio
         <div className="w-full space-y-3">
           <textarea className={`${input} min-h-28`} value={code} onChange={(e) => setCode(e.target.value)} placeholder="Wklej link lub kod zaproszenia" aria-label="Kod lub link zaproszenia" />
           <button className={primary} disabled={busy || !code.trim()} onClick={() => void checkInvite()}>
-            {busy ? <><Spinner />Sprawdzam…</> : "Połącz i sprawdź"}
+            {busy ? <><Spinner />Sprawdzanie…</> : "Połącz i sprawdź"}
           </button>
         </div>
       ) : (
@@ -279,7 +279,7 @@ function PlaceStep({ session, intent, onPlace, onClose }: { session: CloudSessio
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            Nie chcesz chmury ani serwera? Wstecz, a potem na ekranie wyboru „Lokalnie na tym urządzeniu”. Dane zostają wtedy tylko w tej przeglądarce, a kopię robisz plikiem (menu profilu, Kopia zapasowa).
+            Nie chcesz korzystać z chmury ani serwera? Wróć i na ekranie wyboru wybierz „Lokalnie na tym urządzeniu”. Dane zostają wtedy tylko w tej przeglądarce, a kopię robisz plikiem (menu profilu, Kopia zapasowa).
           </p>
 
           {kind === "onedrive" && (
@@ -352,7 +352,7 @@ function PlaceStep({ session, intent, onPlace, onClose }: { session: CloudSessio
 
           {kind && (
             <button className={primary} disabled={busy} onClick={() => void connect()}>
-              {busy ? <><Spinner />Łączę…</> : "Połącz i sprawdź"}
+              {busy ? <><Spinner />Łączenie…</> : "Połącz i sprawdź"}
             </button>
           )}
         </div>
@@ -394,7 +394,7 @@ function Details({ session, intent, place, onBack, onClose }: { session: CloudSe
     try {
       if (joining) {
         const organization: Organization = { ...candidate!, ...(needsName ? { name: name.trim() } : {}) };
-        setProgress("Łączę z firmą…");
+        setProgress("Łączenie z firmą…");
         await session.joinOrganization(organization, text);
       } else {
         const id = crypto.randomUUID();
@@ -402,7 +402,7 @@ function Details({ session, intent, place, onBack, onClose }: { session: CloudSe
         if (place.mode === "server") {
           organization = { id, name: name.trim(), mode: "server", role: "owner", serverUrl: place.serverUrl!, ...(text ? { title: text } : {}) };
         } else {
-          setProgress("Tworzę folder firmy…");
+          setProgress("Tworzenie folderu firmy…");
           const folder = await createCompanyFolder(account, place.driveId!, place.parentId!, name.trim(), id);
           organization = {
             id,
@@ -418,7 +418,7 @@ function Details({ session, intent, place, onBack, onClose }: { session: CloudSe
         const store = recordStore(account, organizationWorkspace(account.homeAccountId, organization));
         const existing = await store.list(); // also checks access and prepares the data folder
         if (copyFrom && !existing.length) {
-          setProgress("Kopiuję dane na start…");
+          setProgress("Kopiowanie danych…");
           const { docs } = readDocs(localStorage);
           const businessId = (JSON.parse(docs[copyFrom]!) as { id: number }).id;
           const accounts = Object.entries(docs).filter(
@@ -429,17 +429,17 @@ function Details({ session, intent, place, onBack, onClose }: { session: CloudSe
           }
         }
         await writeCompanyMarker(account, organization); // lets colleagues join by connecting this folder
-        setProgress("Zapisuję firmę na Twoim koncie…");
+        setProgress("Zapisywanie firmy na Twoim koncie…");
         await session.saveProfile((p) => ({ ...p, organizations: [...p.organizations, organization] }));
         rememberHandoff(newCompanyHandoff("create", text, { name: account.name, email: account.username, company: organization.name, org: organization.id }));
-        setProgress("Otwieram firmę…");
+        setProgress("Otwieranie firmy…");
         await session.switchWorkspace(organizationWorkspace(account.homeAccountId, organization));
       }
       onClose();
     } catch (error) {
       if (error instanceof SignInRequiredError) {
         setConsent(error.scopes);
-        setMessage("Potrzebna jest Twoja zgoda w Microsoft. Naciśnij „Nadaj dostęp”, a po powrocie spróbuj jeszcze raz.");
+        setMessage("Potrzebna jest Twoja zgoda w Microsoft. Wybierz „Nadaj dostęp”, a po powrocie spróbuj jeszcze raz.");
       } else setMessage(errorText(error));
     } finally {
       setBusy(false);
@@ -489,7 +489,7 @@ function Details({ session, intent, place, onBack, onClose }: { session: CloudSe
       )}
 
       <button className={primary} disabled={busy} onClick={() => void submit()}>
-        {busy ? <><Spinner />{progress || "Pracuję…"}</> : joining ? "Dołącz do firmy" : "Utwórz firmę"}
+        {busy ? <><Spinner />{progress || "Trwa przetwarzanie…"}</> : joining ? "Dołącz do firmy" : "Utwórz firmę"}
       </button>
       <p className="-mt-1 text-xs text-muted-foreground">
         {joining

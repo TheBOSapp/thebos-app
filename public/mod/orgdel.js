@@ -105,7 +105,7 @@
       '<div class="row" style="margin-top:12px"><button type="button" class="btn g" id="bosOdX">Anuluj</button><button type="button" class="btn" id="bosOdG" disabled style="background:#c0392b;color:#fff">Pobierz dane…</button></div></div></div>');
     var el = K.el, G = el('bosOdG'), N = el('bosOdN'), E = el('bosOdE'), M = el('bosOdM'); G.setAttribute('data-dlg', '1'); G.setAttribute('data-no-morph', '1');
     var ok = function () { return squash(N.value) === squash(c.name) && !st.busy; };
-    var label = function () { G.textContent = st.busy ? 'Usuwam…' : st.variant === 'plain' ? 'Usuń organizację' : st.saved ? 'Mam plik: usuń organizację' : 'Pobierz dane…'; G.disabled = !ok(); };
+    var label = function () { G.textContent = st.busy ? 'Usuwanie…' : st.variant === 'plain' ? 'Usuń organizację' : st.saved ? 'Plik zapisany: usuń organizację' : 'Pobierz dane…'; G.disabled = !ok(); };
     var fail = function (msg) { st.busy = false; E.textContent = msg; N.disabled = false; label(); };
     N.oninput = function () { E.textContent = ''; label(); };
     [].forEach.call(document.querySelectorAll('#bosOd input[name=bosOdV]'), function (r) {
@@ -117,7 +117,7 @@
       if (c.online) {
         var done = function () { window.removeEventListener('message', on); clearTimeout(to); };
         var on = function (e) { if (e.origin !== location.origin || !e.data || e.data.type !== 'bos-delete-org-result') return; done(); fail(e.data.message || 'Nie udało się usunąć organizacji.'); };
-        var to = setTimeout(function () { done(); fail('Nie dostałem odpowiedzi. Sprawdź połączenie; jeśli firma nadal jest na liście, spróbuj ponownie.'); }, 120000);
+        var to = setTimeout(function () { done(); fail('Brak odpowiedzi. Sprawdź połączenie z internetem. Jeśli firma nadal jest na liście, spróbuj ponownie.'); }, 120000);
         window.addEventListener('message', on);
         window.parent.postMessage({ type: 'bos-delete-org', id: c.org.id }, location.origin);
         return;

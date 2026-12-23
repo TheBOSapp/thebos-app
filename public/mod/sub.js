@@ -55,7 +55,7 @@
     var d = mk('details'); d.className = 'sb-tut-d';
     var s = mk('summary', '', '<span aria-hidden="true">ⓘ</span> Jak działa ten panel'); d.appendChild(s);
     var b = mk('div', 'sb-th'); var tx = mk('span'); tx.textContent = HELP[p] || ''; b.appendChild(tx);
-    btns.forEach(function (x, i) { x.className = 'btn g sm'; if (i === 0) x.textContent = 'Rozumiem, ukryj'; else x.style.display = 'none'; b.appendChild(x); });
+    btns.forEach(function (x, i) { x.className = 'btn g sm'; if (i === 0) x.textContent = 'Ukryj wskazówkę'; else x.style.display = 'none'; b.appendChild(x); });
     d.appendChild(b); t.innerHTML = ''; t.appendChild(d);
     var top = v.firstElementChild; if (top !== t) v.insertBefore(t, v.firstChild);
   }

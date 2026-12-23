@@ -129,7 +129,7 @@
     var A = accs().filter(function (a) { return nrb26(a.iban) && (!a.cur || a.cur === 'PLN'); }), co = (S.biz.ksefCfg || {}), wk = (function () { var x = new Date(TODAY + 'T12:00:00'); x.setDate(x.getDate() + 7); return x.toISOString().slice(0, 10); })();
     var ok = function (d) { return d.nrb && cur(d.v) === 'PLN' && r2(d.v.gross) > 0; };
     var reason = function (d) { return !d.v.iban ? 'brak numeru rachunku' : !d.iban ? 'błędny numer rachunku' : cur(d.v) !== 'PLN' ? 'waluta ' + cur(d.v) : !(r2(d.v.gross) > 0) ? 'kwota zero' : !d.nrb ? 'rachunek zagraniczny' : ''; };
-    open('<h3>Plik przelewów do banku</h3><p class="tx-n">Plik w formacie Elixir (tekst, Windows-1250) do wczytania w bankowości internetowej firmy. Aplikacja niczego nie wysyła, a po wczytaniu sprawdź podgląd i dopiero autoryzuj. Plik nie był testowany z Twoim bankiem.</p>' +
+    open('<h3>Plik przelewów do banku</h3><p class="tx-n">Plik w formacie Elixir do wczytania w bankowości internetowej firmy. Aplikacja niczego nie wysyła. Po wczytaniu sprawdź przelewy w banku i dopiero wtedy je zatwierdź. Plik nie był testowany z Twoim bankiem.</p>' +
       '<div data-keep><label for="xfA">Obciąż rachunek</label><select id="xfA">' + (A.length ? A.map(function (a) { return '<option value="' + a.id + '">' + esc2(a.n) + (a.bank ? ' (' + esc2(a.bank) + ')' : '') + '</option>'; }).join('') : '<option value="">Brak rachunku PLN: dodaj go w „Konta i gotówka”</option>') + '</select>' +
       '<div class="fg"><div><label for="xfN">Nazwa nadawcy</label><input id="xfN" value="' + esc2(co.name || S.biz.name || '') + '"></div><div><label for="xfAd">Adres nadawcy</label><input id="xfAd" value="' + esc2(co.addr || '') + '" placeholder="ul. …, 00-000 Miasto"></div></div>' +
       '<label for="xfD">Data realizacji</label><select id="xfD"><option value="">Według terminu płatności (nie wcześniej niż dziś)</option><option value="t">Wszystkie na dziś</option></select></div>' +
@@ -152,7 +152,7 @@
       var nm = K.el('xfN').value.trim(); if (!nm) { toast('Podaj nazwę nadawcy'); K.el('xfN').focus(); return; }
       var txt = elixir(S2, f, { n: nm, a: K.el('xfAd').value.trim() }, K.el('xfD').value === 't' ? TODAY : ''), u = URL.createObjectURL(new Blob([bytes(txt)], { type: 'text/plain;charset=windows-1250' })), a = document.createElement('a'), fn = 'przelewy-elixir-' + TODAY + '.txt';
       a.href = u; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000);
-      audit('Plik przelewów (Elixir)', S2.length + ' przelewów, ' + zl(S2.reduce(function (s, d) { return s + r2(d.v.gross); }, 0))); toast('Pobrano ' + fn + '. Wczytaj go w bankowości i sprawdź podgląd.'); close();
+      audit('Plik przelewów (Elixir)', S2.length + ' przelewów, ' + zl(S2.reduce(function (s, d) { return s + r2(d.v.gross); }, 0))); toast('Pobrano ' + fn + '. Wczytaj go w bankowości internetowej i sprawdź przelewy przed zatwierdzeniem.'); close();
     };
   }
 

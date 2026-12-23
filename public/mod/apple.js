@@ -148,7 +148,7 @@
     v.querySelectorAll(':scope>.row').forEach(function (r) { if (!tr && r.children.length === 1 && r.children[0].classList.contains('seg')) tr = r; });
     if (tr && v.firstElementChild !== tr) v.insertBefore(tr, v.firstChild);
     var kn = document.getElementById('bosKs');
-    if (kn && !kn.dataset.ap) { kn.dataset.ap = '1'; kn.setAttribute('role', 'button'); kn.setAttribute('tabindex', '0'); kn.setAttribute('aria-expanded', 'false'); kn.title = 'Dotknij, aby rozwinąć lub zwinąć';
+    if (kn && !kn.dataset.ap) { kn.dataset.ap = '1'; kn.setAttribute('role', 'button'); kn.setAttribute('tabindex', '0'); kn.setAttribute('aria-expanded', 'false'); kn.title = 'Rozwiń lub zwiń';
       var tg = function (e) { if (e.target.closest('a,button')) return; kn.classList.toggle('ap-open'); kn.setAttribute('aria-expanded', String(kn.classList.contains('ap-open'))); };
       var w = document.createElement('div'); w.className = 'ap-clamp'; while (kn.firstChild) w.appendChild(kn.firstChild); kn.appendChild(w);
       kn.addEventListener('click', tg); kn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(e); } }); }

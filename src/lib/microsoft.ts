@@ -20,7 +20,7 @@ export function microsoftRedirectUri(): string {
 
 export class SignInRequiredError extends Error {
   constructor(public readonly scopes: string[]) {
-    super("Microsoft prosi o ponowne zalogowanie lub zgodę na dostęp. Naciśnij „Zaloguj ponownie”.");
+    super("Microsoft prosi o ponowne zalogowanie lub zgodę na dostęp. Wybierz „Zaloguj ponownie”.");
     this.name = "SignInRequiredError";
   }
 }
@@ -144,15 +144,15 @@ export function graphErrorMessage(status: number): string {
   if (status === 403) return "Brak dostępu (403). Właściciel musi udostępnić Ci folder lub dodać Cię do witryny w Microsoft 365 z prawem edycji.";
   if (status === 404) return "Nie znaleziono folderu (404). Sprawdź, czy właściciel udostępnił go Twojemu kontu w Microsoft 365 i czy nie został usunięty.";
   if (status === 409 || status === 412) return "Te dane zmienił w tej chwili ktoś inny.";
-  if (status === 429) return "Microsoft chwilowo ogranicza liczbę zapytań. Spróbuj za moment.";
+  if (status === 429) return "Microsoft chwilowo ogranicza liczbę zapytań. Spróbuj ponownie za chwilę.";
   if (status === 507) return "Brak miejsca na dysku OneDrive/SharePoint.";
-  return `Błąd Microsoft Graph (${status}).`;
+  return `Błąd usługi Microsoft (${status}).`;
 }
 
 export function graphUrl(path: string): string {
   if (!/^https?:\/\//.test(path)) return `https://graph.microsoft.com/v1.0${path}`;
   const url = new URL(path);
-  if (url.protocol !== "https:" || url.hostname !== "graph.microsoft.com") throw new Error("Niedozwolony adres Microsoft Graph.");
+  if (url.protocol !== "https:" || url.hostname !== "graph.microsoft.com") throw new Error("Niedozwolony adres usługi Microsoft.");
   return url.toString();
 }
 

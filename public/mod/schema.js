@@ -22,9 +22,9 @@
   function update() {
     var u = null; try { u = window.parent !== window ? window.parent.__bosUpdate : null; } catch (e) {}
     if (!u) { location.reload(); return; }
-    toast('Sprawdzam aktualizację…');
+    toast('Sprawdzanie aktualizacji…');
     u.check().then(function (x) {
-      if (x === 'ready') { toast('Instaluję aktualizację'); setTimeout(function () { u.apply(); }, 400); }
+      if (x === 'ready') { toast('Instalowanie aktualizacji'); setTimeout(function () { u.apply(); }, 400); }
       else if (x === 'none') toast('Ta wersja jest najnowszą, jaka jest teraz dostępna. Poproś osobę, która ją wdrożyła, o odświeżenie strony.');
       else toast('Aktualizacje działają tylko online. Odśwież stronę.');
     }).catch(function () { toast('Nie udało się sprawdzić aktualizacji'); });

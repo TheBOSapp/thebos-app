@@ -128,7 +128,7 @@ function SecretEntry(props: { slot: string; onOk: () => void; tryBiometric?: boo
       if (result.ok) return props.onOk();
       setValue("");
       setWait(result.wait);
-      setMessage(result.wait > 0 ? "Za dużo pomyłek. Poczekaj chwilę." : `${kind === "pin" ? "Zły PIN" : "Złe hasło"}. Zostało prób: ${result.left}.`);
+      setMessage(result.wait > 0 ? "Zbyt wiele prób. Poczekaj chwilę." : `${kind === "pin" ? "Nieprawidłowy PIN" : "Nieprawidłowe hasło"}. Pozostało prób: ${result.left}.`);
     } finally {
       setBusy(false);
     }
@@ -194,7 +194,7 @@ export function SecretSetup(props: { slot: string; onDone: () => void; onCancel?
     if (value !== first) {
       setFirst("");
       setValue("");
-      return setError(kind === "pin" ? "PIN-y się różnią. Zacznij od nowa." : "Hasła się różnią. Zacznij od nowa.");
+      return setError(kind === "pin" ? "Wpisane PIN-y różnią się. Wpisz je jeszcze raz." : "Wpisane hasła różnią się. Wpisz je jeszcze raz.");
     }
     setBusy(true);
     try {
@@ -239,7 +239,7 @@ export function SecretSetup(props: { slot: string; onDone: () => void; onCancel?
           </button>
         ))}
       </div>
-      <p className="text-center font-medium">{first ? (kind === "pin" ? "Wpisz PIN jeszcze raz" : "Wpisz hasło jeszcze raz") : kind === "pin" ? "Wymyśl PIN (4–8 cyfr)" : "Wymyśl hasło (od 6 znaków)"}</p>
+      <p className="text-center font-medium">{first ? (kind === "pin" ? "Wpisz PIN jeszcze raz" : "Wpisz hasło jeszcze raz") : kind === "pin" ? "Ustal PIN (4–8 cyfr)" : "Ustal hasło (co najmniej 6 znaków)"}</p>
       {kind === "pin" ? (
         <PinPad value={value} onChange={(v) => { setValue(v); setError(""); }} max={8} onSubmit={() => void next()} submitLabel={first ? "Zatwierdź PIN" : "Dalej"} disabled={busy} />
       ) : (
@@ -258,7 +258,7 @@ export function SecretSetup(props: { slot: string; onDone: () => void; onCancel?
 function ConfirmSecret(props: { slot: string; onOk: () => void; onCancel: () => void }) {
   const kind = lockConfig(props.slot)?.kind ?? "pin";
   return (
-    <div className="space-y-2" role="group" aria-label="Potwierdź obecny sekret">
+    <div className="space-y-2" role="group" aria-label="Potwierdź obecny PIN lub hasło">
       <p className="text-center text-sm font-medium">{kind === "pin" ? "Wpisz obecny PIN" : "Wpisz obecne hasło"}</p>
       <SecretEntry slot={props.slot} onOk={props.onOk} />
       <button className={`${link} w-full`} onClick={props.onCancel}>Anuluj</button>
@@ -404,7 +404,7 @@ export function AccessGate(props: {
           onDone={() => props.onUnlock(mode.id)}
           intro={
             <p className="rounded-xl border bg-muted p-3 text-left text-sm">
-              Konto Microsoft mówi, kim jesteś. PIN lub hasło odblokowuje aplikację tylko na tym urządzeniu{access.dual ? `, w roli: ${ROLE_LABEL[mode.id].toLowerCase()}. Druga rola ma inny PIN lub hasło i muszą się różnić.` : "."}
+              Konto Microsoft potwierdza Twoją tożsamość. PIN lub hasło odblokowuje aplikację tylko na tym urządzeniu{access.dual ? `, w roli: ${ROLE_LABEL[mode.id].toLowerCase()}. Dla drugiej roli ustaw inny PIN lub hasło.` : "."}
             </p>
           }
         />
@@ -493,7 +493,7 @@ export function LockSettings(props: { slot: string | null; roleLabel?: string | 
           </span>
         </label>
       )}
-      <p className="text-xs text-muted-foreground">PIN lub hasło zasłania ekran. Nie szyfruje danych zapisanych w przeglądarce, dlatego telefon miej też zablokowany hasłem lub odciskiem.</p>
+      <p className="text-xs text-muted-foreground">PIN lub hasło zasłania ekran, ale nie szyfruje danych zapisanych w przeglądarce. Włącz też blokadę ekranu w telefonie (PIN lub odcisk palca).</p>
       {note && <p role="status" className="text-xs">{note}</p>}
     </section>
   );

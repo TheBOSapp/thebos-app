@@ -248,7 +248,7 @@
     var mHtml = mods.map(function (m) { return '<button type="button" class="btn g dd-m" data-ddp="' + esc2(m) + '">' + esc2(name(m)) + '</button>'; }).join('');
     var noData = !BUILD[d[0]];
     v.innerHTML = '<div class="dd" data-keep>' +
-      '<p class="dd-lead">Najważniejsze liczby działu <b>' + esc2(d[1]) + '</b> (' + esc2(d[2]) + '). Dotknij liczby, aby przejść do modułu.</p>' +
+      '<p class="dd-lead">Najważniejsze liczby działu <b>' + esc2(d[1]) + '</b> (' + esc2(d[2]) + '). Wybierz liczbę, aby przejść do modułu.</p>' +
       (kHtml ? '<div class="kpis">' + kHtml + '</div>' : '') +
       (!kHtml && BUILD[d[0]] ? '<p class="dd-note">Liczby z modułów tego działu widzą osoby, które nimi zarządzają. Skorzystaj ze skrótów do modułów poniżej.</p>' : '') +
       '<h3 class="sec">Wymaga uwagi</h3>' +

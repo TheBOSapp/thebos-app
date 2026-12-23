@@ -57,7 +57,7 @@ describe("setup guide content", () => {
       "Dla informatyka: jednorazowa zgoda administratora",
       "Zainstaluj aktualizację",
       "Sprawdź aktualizacje",
-      "Aktywna przestrzeń",
+      "Pracujesz w",
       "Serwer firmowy",
       "Szukaj",
       "Na razie nie",

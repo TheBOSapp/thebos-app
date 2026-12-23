@@ -34,7 +34,7 @@ function MessageBox({ label, text }: { label: string; text: string }) {
       >
         {state === "copied" ? "Skopiowano" : "Skopiuj wiadomość"}
       </button>
-      {state === "failed" && <p role="alert" className="mt-2 text-sm">Nie udało się skopiować. Zaznacz tekst palcem i skopiuj go ręcznie.</p>}
+      {state === "failed" && <p role="alert" className="mt-2 text-sm">Nie udało się skopiować. Zaznacz tekst i skopiuj go ręcznie.</p>}
     </div>
   );
 }

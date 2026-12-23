@@ -69,7 +69,7 @@
     open('<h3>' + (isNew ? 'Nowe zadanie lub procedura' : 'Edycja') + '</h3><div class="bos-note" style="font-size:13px">Wpisz, co pracownik ma zrobić. Dodaj kroki, jeśli to procedura. Każdy krok może mieć opis, przejście do zakładki aplikacji albo link zewnętrzny oraz powtórzenia (np. „Piętro 3 z 10”).</div>' +
       '<label for="owT">Nazwa (np. „Rozliczyć budowę po odbiorze”)</label><input id="owT" value="' + esc(o.t) + '">' +
       '<label for="owD">Opis, na co zwrócić uwagę</label><textarea id="owD" style="width:100%;min-height:70px;font:inherit">' + esc(o.d || '') + '</textarea>' +
-      '<label for="owP">Po kliknięciu „Zrób to” otwórz zakładkę (gdy nie ma kroków)</label><select id="owP">' + panelOpts(o.p) + '</select>' +
+      '<label for="owP">Po wybraniu „Zrób to” otwórz zakładkę (gdy nie ma kroków)</label><select id="owP">' + panelOpts(o.p) + '</select>' +
       '<h3 class="sec">Kroki procedury</h3><div id="owS"></div><div class="row"><button type="button" class="btn g sm" id="owA">Dodaj krok</button></div>' +
       '<div class="row" style="margin-top:14px"><button class="btn" id="owOk">Gotowe</button><button class="btn g" id="owX">Anuluj</button></div>');
     draw();
