@@ -1,5 +1,4 @@
-/* Panele w stylu Faktur: kafelki KPI (Projekty, HR, Magazyn), zwijany samouczek,
-   wskazówka przewijania szerokich tabel i zapasowy układ tabel bez nagłówka na telefonie.
+/* Panele w stylu Faktur: kafelki KPI (Projekty, HR, Magazyn) i zwijany samouczek. Układ tabel: mod/fit.js.
    Tylko wygląd i podsumowania z danych widocznych w aplikacji; nic nie jest zmieniane ani wysyłane. */
 (function () {
   'use strict';
@@ -12,15 +11,7 @@
     'html body #tut.ap-tut.open>span>b::after{transform:rotate(-135deg)}',
     '#tut .ap-more{display:none;margin-top:6px}#tut.open .ap-more{display:block}',
     '@media(prefers-reduced-motion:reduce){#tut.ap-tut>span>b::after{transition:none}}',
-    /* szerokie tabele: kompaktowe komórki, nagłówki mogą się łamać, delikatny cień krawędzi */
-    'html body table.tb:not(.rc) th,html body table.tb:not(.rc) td{padding:8px 10px}',
-    'html body table.tb th{white-space:normal;vertical-align:bottom}',
-    'html body .chart:has(>table.tb){overflow-x:auto;-webkit-overflow-scrolling:touch}',
-    'html body .chart.ap-scroll:has(>table.tb){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}',
-    'html body .chart.ap-scroll.ap-end:has(>table.tb){-webkit-mask-image:none;mask-image:none}',
-    '@media(max-width:560px){html body #view .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}html body #view .kpis .kpi{padding:14px!important}}',
-    /* tabele bez nagłówka (np. klucz–wartość) nie rozpychają strony na telefonie */
-    '@media(max-width:820px){html body table.tb:not(.rc){display:block;max-width:100%;overflow-x:auto}html body table.tb:not(.rc) td{white-space:normal;word-break:break-word}}'
+    '@media(max-width:560px){html body #view .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}html body #view .kpis .kpi{padding:14px!important}}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -88,18 +79,8 @@
     b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } });
   }
 
-  function scrollHints() {
-    document.querySelectorAll('#view .chart').forEach(function (c) {
-      if (!c.querySelector(':scope>table.tb')) return;
-      var ov = c.scrollWidth > c.clientWidth + 2;
-      c.classList.toggle('ap-scroll', ov);
-      c.classList.toggle('ap-end', c.scrollLeft + c.clientWidth >= c.scrollWidth - 4);
-      if (!c.__apS) { c.__apS = 1; c.addEventListener('scroll', function () { c.classList.toggle('ap-end', c.scrollLeft + c.clientWidth >= c.scrollWidth - 4); }, { passive: true }); }
-    });
-  }
-
   var busy = 0;
-  function run() { busy = 0; try { kpis(); tutorial(); scrollHints(); } catch (e) { console.error('panels', e); } }
+  function run() { busy = 0; try { kpis(); tutorial(); } catch (e) { console.error('panels', e); } }
   var v0 = document.getElementById('view') || document.body;
   new MutationObserver(function (ms) {
     if (busy) return;

@@ -78,7 +78,7 @@
     var R = monthRows(m), head = ['Pracownik', 'Godziny na budowach', 'Rejestr czasu pracy', 'Dni z wpisem', 'Dni urlopu / nieobecności'];
     var rows = R.map(function (r) { return [r.n, h2(r.site), h2(r.reg), Object.keys(r.days).length, r.leave]; });
     open('<h3>Godziny za miesiąc</h3><label for="bmM">Miesiąc</label><input id="bmM" type="month" value="' + m + '">' +
-      (R.length ? '<div style="overflow:auto;max-height:42vh"><table class="tb"><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(String(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>' : '<div class="empty">Brak godzin w tym miesiącu.</div>') +
+      (R.length ? '<div><table class="tb"><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(String(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>' : '<div class="empty">Brak godzin w tym miesiącu.</div>') +
       '<p style="font-size:13px;color:var(--mut)">„Na budowach” i „Rejestr czasu pracy” to dwa osobne źródła. Jeśli ktoś wpisał te same godziny w obu, nie sumuj ich.</p><div class="row"><button class="btn" id="bmC">Pobierz CSV (Excel)</button><button class="btn g" id="bmX">Zamknij</button></div>');
     K.el('bmM').onchange = function (e) { if (e.target.value) month(e.target.value); };
     K.el('bmC').onclick = function () { saveFile('godziny_' + m + '.csv', csvOf([head].concat(rows))); };

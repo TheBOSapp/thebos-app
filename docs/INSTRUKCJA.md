@@ -56,6 +56,16 @@ HR lub Struktura organizacyjna → **Zaproś osobę**. W demo zaproszenia nie dz
 ## Menu konta i status
 Kółko w prawym górnym rogu: status (Dostępny, Zajęty, Nie przeszkadzać, Poza biurem, z opisem i czasem wygaśnięcia) widzi cała firma. To tylko informacja, nic nie wycisza. Postać zmieniasz w „Zmień postać lub zdjęcie”. Poza biurem ustawia się samo podczas zatwierdzonego urlopu.
 
+## Tabele
+
+Tabel nie trzeba przewijać w bok. Aplikacja sama dopasowuje je do miejsca na ekranie:
+
+- gdy miejsca jest dużo, widzisz pełną tabelę,
+- gdy robi się ciaśniej, tabela ma mniejsze odstępy i mniejsze litery, a przyciski w wierszu układają się jeden pod drugim,
+- gdy to nie wystarcza (tablet, telefon, wąskie okno), każdy wiersz staje się kartą z opisanymi polami. Na szerszym ekranie karty stoją obok siebie.
+
+Po schowaniu paska bocznego albo powiększeniu okna tabela od razu się poszerza. Na telefonie listy są zawsze kartami. Kalendarze miesięczne także mieszczą się w całości. Wykres Gantta i tablica zadań z kolumnami nie są tabelami i nadal przesuwa się je palcem lub myszą.
+
 ## Pasek boczny
 
 Na górze jest wyszukiwarka (Ctrl+K), pod nią przypięte i ostatnio otwarte moduły, potem Główne, Praca i Sfery. Sfery otwierają się po jednej. Moduły, do których nie masz uprawnień, są ukryte; wiersz „Ukryte moduły… Pokaż” je odsłania. Strzałka u góry zwija menu do ikon. „Dostosuj menu” na dole zmienia układ i zestawy. Na telefonie menu otwiera się z lewej, zamkniesz je krzyżykiem, Esc, tłem lub przesunięciem w lewo.

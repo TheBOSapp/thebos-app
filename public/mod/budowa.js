@@ -56,7 +56,7 @@
   function tMea(p, b) {
     var m = Lg.measure(b.mea);
     return '<div class="bos-line"><b>Wykonano ' + m.pct + '% (' + K.zl(m.done) + ' z ' + K.zl(m.plan) + ')</b><span><button type="button" class="btn g sm" id="bkAdd">Dodaj pozycję</button> <button type="button" class="btn g sm" id="bkImp">Importuj kosztorys (CSV)</button><input id="bkF" type="file" accept=".csv,.txt" hidden></span></div>' +
-      (b.mea.length ? '<div style="overflow-x:auto"><table class="tb"><tr><th>Pozycja</th><th>Jm</th><th>Przedmiar</th><th>Cena netto</th><th>Obmiar (wykonano)</th><th>%</th><th></th></tr>' + b.mea.map(function (l, i) {
+      (b.mea.length ? '<div><table class="tb"><tr><th>Pozycja</th><th>Jm</th><th>Przedmiar</th><th>Cena netto</th><th>Obmiar (wykonano)</th><th>%</th><th></th></tr>' + b.mea.map(function (l, i) {
         return '<tr><td><input class="sel" style="width:200px" data-mf="n" data-i="' + i + '" value="' + esc(l.n || '') + '" aria-label="Nazwa pozycji"></td><td><input class="sel" style="width:50px" data-mf="u" data-i="' + i + '" value="' + esc(l.u || '') + '" aria-label="Jednostka"></td>' + ['qty', 'price', 'done'].map(function (k) { return '<td><input class="sel" style="width:90px" type="number" step="any" data-mf="' + k + '" data-i="' + i + '" value="' + (l[k] == null ? '' : l[k]) + '" aria-label="' + k + '"></td>'; }).join('') + '<td>' + (+l.qty > 0 ? Math.round(Math.min(+l.done || 0, l.qty) / l.qty * 100) : 0) + '%</td><td><button type="button" class="btn g sm" data-md="' + i + '" aria-label="Usuń pozycję">×</button></td></tr>';
       }).join('') + '</table></div>' : '<div class="bos-note">Brak pozycji. Dodaj ręcznie albo zaimportuj kosztorys z pliku CSV (kolumny: nazwa, jednostka, ilość, cena).</div>');
   }
