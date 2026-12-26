@@ -75,6 +75,8 @@ Na każdym ekranie te same rzeczy są w tym samym miejscu:
 3. **Przyciski:** niebieski przycisk dodawania po lewej, obok pozostałe działania, po prawej „Zakres”.
 4. Niżej treść.
 
+Tak samo jest w modułach otwartego projektu (np. Finanse czy Kosztorys): pod zakładkami modułu są przyciski, a niżej treść.
+
 **ⓘ** otwiera krótkie wyjaśnienie „Jak działa ten panel”. Przy pierwszym wejściu do panelu okienko otwiera się samo; zamkniesz je przyciskiem „Rozumiem”. Okienko nie przesuwa treści.
 
 Na telefonie **dolny pasek** ma zawsze te same przyciski w tych samych miejscach. Gdy jesteś w panelu spoza paska, podświetla się „Więcej”.

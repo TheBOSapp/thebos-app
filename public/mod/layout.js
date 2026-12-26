@@ -72,7 +72,7 @@
     '@media(max-width:560px){html .seg.ly-seg,html .pwsg .seg,html .tabbar .seg,html .pwnav{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));width:100%}html .seg.ly-seg>.btn,html .pwsg .seg>.btn,html .tabbar .seg>.btn,html .pwnav>button{white-space:normal;min-height:44px;padding:4px 2px;font-size:13px;line-height:1.2;overflow-wrap:break-word;min-width:0}.ly-more>summary{width:100%;min-height:44px}html .ly-more>summary.btn{white-space:normal;padding:4px 2px;font-size:13px;line-height:1.2;overflow-wrap:break-word;text-align:center}}',
     '@media(pointer:coarse){html .seg.ly-seg>.btn,.ly-more>summary,html .pwsg .seg>.btn{min-height:44px}}',
     /* rząd działań */
-    'html body #view>.ly-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px!important;border:0;padding:0;overflow:visible}',
+    'html body #view>.ly-act,html body #pwv>.ly-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px!important;border:0;padding:0;overflow:visible}',
     '.ly-act>#cxbar{order:9;margin:0 0 0 auto!important;flex:0 0 auto!important}',
     'html .ly-act>.btn,html .ly-act>.ap-menu>summary{min-height:40px;margin:0}',
     '@media(pointer:coarse){html .ly-act>.btn,html .ly-act>.ap-menu>summary,.ly-act details.ap-scope>summary{min-height:44px}}',
@@ -249,6 +249,13 @@
     if (want !== act) v.insertBefore(act, tabsBox ? tabsBox.nextSibling : v.firstChild);
   }
 
+  /* rząd zakładek modułu otwartego projektu (#pwv): działania stają tuż pod nim */
+  function modTabs(m) {
+    var f = m.firstElementChild;
+    if (f && f.classList.contains('ly-act')) f = f.nextElementSibling;
+    return f && (f.matches('.pwsg,.tabbar,.seg') || f.querySelector(':scope>[data-ui-tab],:scope>.seg')) ? f : null;
+  }
+
   /* ---------- nadmiar zakładek: bez przewijania w bok ---------- */
   function rowsOf(els) {
     var tops = els.map(function (e) { return e.offsetTop; }).sort(function (a, b) { return a - b; }), n = 0, last = -99;
@@ -355,7 +362,10 @@
     var v = K.el('view'); if (!v) return;
     if (sizes && watched !== v) { sizes.disconnect(); sizes.observe(v); watched = v; }
     pageBar();
-    if (S.panel !== 'dash' && !document.body.classList.contains('bos-simple')) actions(v, tabs(v));
+    if (S.panel !== 'dash' && !document.body.classList.contains('bos-simple')) {
+      var mod = v.querySelector('#pwv');
+      if (mod) actions(mod, modTabs(mod)); else actions(v, tabs(v));
+    }
     $$('.ly-seg,.pwnav,.pwsg .seg', v).forEach(fit);
     firstVisit();
   }
