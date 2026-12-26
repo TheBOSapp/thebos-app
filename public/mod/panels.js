@@ -1,16 +1,9 @@
-/* Panele w stylu Faktur: kafelki KPI (Projekty, HR, Magazyn) i zwijany samouczek. Układ tabel: mod/fit.js.
+/* Panele w stylu Faktur: kafelki KPI (Projekty, HR, Magazyn). Układ tabel: mod/fit.js, miejsce na ekranie: mod/layout.js.
    Tylko wygląd i podsumowania z danych widocznych w aplikacji; nic nie jest zmieniane ani wysyłane. */
 (function () {
   'use strict';
   var css = document.createElement('style'); css.id = 'bosPanels';
   css.textContent = [
-    /* samouczek: jedna linia, reszta po dotknięciu tytułu */
-    'html body #tut.ap-tut{padding:10px 14px!important;align-items:center}',
-    'html body #tut.ap-tut>span>b{cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:28px}',
-    'html body #tut.ap-tut>span>b::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:4px;transition:transform .18s;opacity:.55}',
-    'html body #tut.ap-tut.open>span>b::after{transform:rotate(-135deg)}',
-    '#tut .ap-more{display:none;margin-top:6px}#tut.open .ap-more{display:block}',
-    '@media(prefers-reduced-motion:reduce){#tut.ap-tut>span>b::after{transition:none}}',
     '@media(max-width:560px){html body #view .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}html body #view .kpis .kpi{padding:14px!important}}'
   ].join('\n');
   document.head.appendChild(css);
@@ -59,32 +52,15 @@
     var v = document.getElementById('view'), f = typeof S !== 'undefined' && BUILD[S.panel];
     if (!v || !f || !S.biz || S.setup) return;
     var old = v.querySelector('.ap-kpis2');
+    /* podsumowanie listy projektów nie należy do widoku jednego projektu */
+    if (v.querySelector('.pwhd,.pwnav,.pwbk,.pjhead')) { if (old) old.remove(); return; }
     if (old) { if (old.getAttribute('data-p') === S.panel) return; old.remove(); }
     if (v.querySelector('.kpis:not(.ap-kpis2)')) return;
     var k = document.createElement('div'); k.className = 'kpis ap-kpis ap-kpis2'; k.setAttribute('data-p', S.panel); k.innerHTML = f();
-    var tut = v.querySelector('#tut');
-    if (tut) tut.insertAdjacentElement('afterend', k); else v.insertBefore(k, v.firstChild);
+    var top = v.querySelector(':scope>.ly-act') || v.querySelector(':scope>.ly-tabs');
+    if (top) top.insertAdjacentElement('afterend', k); else v.insertBefore(k, v.firstChild);
   }
 
-  function tutorial() {
-    var t = document.getElementById('tut'); if (!t || t.classList.contains('ap-tut')) return;
-    var sp = t.querySelector(':scope>span'); if (!sp) return;
-    var b = sp.querySelector('b'), br = sp.querySelector('br'); if (!b || !br) return;
-    var more = document.createElement('div'); more.className = 'ap-more';
-    var n = br.nextSibling; while (n) { var nx = n.nextSibling; more.appendChild(n); n = nx; }
-    br.remove(); sp.appendChild(more);
-    t.classList.add('ap-tut'); b.setAttribute('role', 'button'); b.tabIndex = 0; b.setAttribute('aria-expanded', 'false');
-    var tg = function () { var o = t.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); };
-    b.addEventListener('click', tg);
-    b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } });
-  }
-
-  var busy = 0;
-  function run() { busy = 0; try { kpis(); tutorial(); } catch (e) { console.error('panels', e); } }
-  var v0 = document.getElementById('view') || document.body;
-  new MutationObserver(function (ms) {
-    if (busy) return;
-    for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (m.addedNodes.length) { busy = setTimeout(run, 140); return; } }
-  }).observe(v0, { childList: true, subtree: true });
-  window.addEventListener('resize', function () { clearTimeout(busy); busy = setTimeout(run, 140); });
+  /* uruchamiane przez mod/layout.js w tej samej klatce co układ ekranu */
+  window.bosPanels = { run: kpis };
 })();

@@ -50,7 +50,7 @@
     '.dg-tip button{background:none;border:0;color:var(--mut);cursor:pointer;min-width:32px;min-height:32px;font:inherit}',
     '@media(max-width:820px){#view .kpis.dg-k{grid-template-columns:repeat(2,minmax(0,1fr))}#view .kpis.dg-k .kpi:last-child:nth-child(odd){grid-column:1/-1}',
     '#dgl .dg-b [data-go]{display:none}#dgl .dg-b .btn{min-width:44px;padding:0 10px}',
-    '#dsc{flex-wrap:nowrap;overflow-x:auto;margin-left:-14px;margin-right:-14px;padding:2px 14px;scrollbar-width:none}#dsc::-webkit-scrollbar{display:none}#dsc .btn{white-space:nowrap}}'
+    '}'
   ].join('');
   document.head.appendChild(css);
 

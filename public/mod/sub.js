@@ -1,20 +1,11 @@
 /* Podmoduły Pulpitu: Chcę zrobić (wtd), Mój kalendarz (cal), Moje zadania (mtk), Moje wnioski (wnk).
-   Dopracowanie przez DOM po renderze (MutationObserver, idempotentne). Logika paneli zostaje bez zmian. */
+   Dopracowanie przez DOM po renderze (idempotentne, wywoływane przez mod/layout.js). Logika paneli zostaje bez zmian. */
 (function () {
   var K = window.bosK, I = window.bosIcons;
   if (!K) return;
   var PANELS_ = { wtd: 1, cal: 1, mtk: 1, wnk: 1, wsz: 1, gen: 1, prj: 1 };
   var ico = function (id) { return I ? I.icon(id) : ''; };
   var strip = function (s) { return String(s || '').replace(/[←-⯿\uD800-\uDFFF️‍]+/g, '').replace(/\s+/g, ' ').trim(); };
-  var HELP = {
-    wtd: 'Wybierz akcję z listy. „Zrób teraz” otwiera właściwy edytor, „Dodaj do mojej listy” zapamiętuje ją na później.',
-    cal: 'Dodaj własny wpis albo przejrzyj terminy: zaległe, dziś i później. „Otwórz” przenosi do źródła terminu.',
-    mtk: 'Zadania przypisane do Ciebie z projektów i działalności bieżącej. Status zmienisz bezpośrednio na liście.',
-    wnk: 'Wybierz rodzaj wniosku. Decyzję zobaczysz tu i w powiadomieniach.',
-    wsz: 'Jedna tablica: wszystkie dostępne dla Ciebie projekty i działalność bieżąca z różnych sfer. Zawęź ją filtrami albo wyszukiwarką.',
-    gen: 'Wpisy ogólne firmy, niezwiązane z żadnym projektem (np. faktura za oprogramowanie biurowe, koszty stałe, sprawy administracyjne). Grupy z alertami są rozwinięte.',
-    prj: 'Projekty: zadania, godziny i budżet. Otwórz projekt, aby zobaczyć szczegóły.'
-  };
   var ROLE_CAT = { 'Magazynier': 'Magazyn', 'Księgowy': 'Finanse', 'Dyrektor finansowy': 'Finanse', 'Kierownik projektu': 'Projekty', 'Handlowiec': 'Sprzedaż', 'HR': 'HR', 'Prawnik': 'Prawo' };
   var WNI = [[/urlop/i, 'cal'], [/awans/i, 'rnt'], [/podwy/i, 'pay'], [/szkol/i, 'lrn'], [/zdaln/i, 'org'], [/sprzęt|sprzet/i, 'box'], [/zaliczk/i, 'pay'], [/inny/i, 'wtd']];
   var TOD = function () { return typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0, 10); };
@@ -22,10 +13,6 @@
 
   var css = document.createElement('style');
   css.textContent = [
-    '#view #tut.sb-tut{display:block;background:none;border:0;padding:0;margin:0 0 10px;font-size:13px;color:var(--mut)}',
-    '#view #tut.sb-tut summary{cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--mut)}',
-    '#view #tut.sb-tut .sb-th{padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
-    '#view #tut.sb-tut .sb-th span{flex:1 1 240px}',
     '.sb-s{display:block;width:100%;max-width:420px;margin:0 0 14px}',
     '.sb-sg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}',
     '.sb-hit{outline:2px solid var(--ac);outline-offset:1px;border-radius:12px}',
@@ -33,7 +20,6 @@
     '.sb-kf{cursor:pointer}.sb-kf:hover,.sb-kf:focus-visible{border-color:var(--ac)}.sb-kf.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}',
     '.sb-qa:not(:focus-within) #kd,.sb-qa:not(:focus-within) #kt{display:none}',
     '.sb-qa #ka{min-width:44px}',
-    '.sb-tr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.sb-tr .sb-sp{flex:1}',
     '.sb-ppl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}',
     '.sb-gh{margin:18px 0 6px;font-size:14px;color:var(--mut);font-weight:600}.sb-gh.bad{color:var(--bad)}',
     '#view .wng .ic svg,#view .wnr .pill svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
@@ -46,19 +32,6 @@
 
   var mk = function (tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   var esc_ = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-
-  /* ---- wspólne: samouczek jako zwinięta pomoc ---- */
-  function tutor(v, p) {
-    var t = v.querySelector('#tut'); if (!t || t.classList.contains('sb-tut')) return;
-    t.classList.add('sb-tut'); t.removeAttribute('style');
-    var btns = [].slice.call(t.querySelectorAll('button'));
-    var d = mk('details'); d.className = 'sb-tut-d';
-    var s = mk('summary', '', '<span aria-hidden="true">ⓘ</span> Jak działa ten panel'); d.appendChild(s);
-    var b = mk('div', 'sb-th'); var tx = mk('span'); tx.textContent = HELP[p] || ''; b.appendChild(tx);
-    btns.forEach(function (x, i) { x.className = 'btn g sm'; if (i === 0) x.textContent = 'Ukryj wskazówkę'; else x.style.display = 'none'; b.appendChild(x); });
-    d.appendChild(b); t.innerHTML = ''; t.appendChild(d);
-    var top = v.firstElementChild; if (top !== t) v.insertBefore(t, v.firstChild);
-  }
 
   /* ---- Chcę zrobić ---- */
   function wtd(v) {
@@ -89,29 +62,22 @@
     }
     /* kolejność: wyszukiwarka, Moja lista, Co chcesz zrobić, firmowe na końcu */
     var intro = v.querySelector(':scope>p'); if (intro) intro.remove();
-    var tut = v.querySelector('#tut');
-    var order = [], n = hl;
+    var n = hl;
     var list = []; while (n && n !== hc) { list.push(n); n = n.nextElementSibling; }
     var rest = []; n = hc; while (n && n !== own) { if (n.id !== 'subM') rest.push(n); n = n.nextElementSibling; }
-    var anchor = tut || null;
     var frag = [inp].concat(list, rest);
     frag.forEach(function (x) { v.appendChild(x); });
     if (own) { v.appendChild(own); var nb = v.querySelector('#owNew'); if (nb) nb.className = 'btn g sm'; }
-    if (tut) v.insertBefore(tut, v.firstChild);
-    v.insertBefore(inp, tut ? tut.nextSibling : v.firstChild);
+    v.insertBefore(inp, v.firstChild);
   }
 
   /* ---- Mój kalendarz ---- */
   function cal(v) {
-    var kp = v.querySelector('.kpis'), tabs = v.querySelector('[data-kv]'), row = tabs && tabs.parentElement;
+    var kp = v.querySelector('.kpis');
     var q = v.querySelector('#kq'), qrow = q && q.closest('.row');
     if (qrow) { qrow.classList.add('sb-qa'); var ka = v.querySelector('#ka'); if (ka) { ka.textContent = '+ Dodaj'; ka.setAttribute('aria-label', 'Dodaj wpis'); } }
-    var ev = v.querySelector('#v26e'), evRow = ev && ev.parentElement;
-    if (row) {
-      row.classList.add('sb-tr');
-      if (ev) { var sp = mk('span', 'sb-sp'); row.appendChild(sp); ev.title = 'Wspólne terminy widoczne w kalendarzach wybranych osób'; ev.className = 'btn g sm'; row.appendChild(ev); if (evRow && evRow !== row) evRow.remove(); }
-      if (kp) v.insertBefore(row, kp);
-    }
+    var ev = v.querySelector('#v26e');
+    if (ev) { ev.title = 'Wspólne terminy widoczne w kalendarzach wybranych osób'; ev.className = 'btn g sm'; }
     /* karty jako filtry sekcji */
     var hs = [].slice.call(v.querySelectorAll(':scope>h3.sec')), group = function (h) { var a = [h], n = h.nextElementSibling; while (n && !(n.tagName === 'H3' || n.tagName === 'DETAILS' || n.tagName === 'P' || n.id === 'subM')) { a.push(n); n = n.nextElementSibling; } return a; };
     var MAP = { 'Zaległe': /^Zaległe/, 'Dziś': /^Dziś/, 'W tym tygodniu': /^Później/ };
@@ -195,9 +161,7 @@
     var h = [].slice.call(v.querySelectorAll(':scope>h3.sec')).filter(function (x) { return /Złóż nowy wniosek/.test(x.textContent); })[0], grid = h && h.nextElementSibling;
     var nn = v.querySelector('#wnn'), nrow = nn && nn.parentElement;
     if (h && grid && grid.classList.contains('wng') && nrow) {
-      var tabs = v.querySelector('[data-wf]'), trow = tabs && tabs.parentElement, ref = trow ? trow : nrow.nextElementSibling;
-      var after = trow ? trow.nextSibling : ref; v.insertBefore(h, after); v.insertBefore(grid, after); nrow.hidden = true;
-      if (trow) v.insertBefore(trow, v.querySelector('#tut') ? v.querySelector('#tut').nextSibling : v.firstChild);
+      nrow.parentNode.insertBefore(h, nrow); nrow.parentNode.insertBefore(grid, nrow); nrow.hidden = true;
       h.style.marginTop = '4px';
       if (innerWidth <= 820 && v.querySelector('.wnr')) { var dt = mk('details'); var sm = mk('summary'); sm.style.cssText = 'cursor:pointer;font-weight:600;padding:10px 0'; sm.textContent = 'Złóż nowy wniosek'; dt.appendChild(sm); h.parentNode.insertBefore(dt, h); dt.appendChild(grid); h.remove(); }
     }
@@ -220,14 +184,11 @@
     badge();
     var p = S && S.panel; if (!PANELS_[p] || S.setup || !S.biz) return;
     var v = K.el('view'); if (!v) return;
-    if (v.querySelector('#subM')) { if (v.querySelector('#tut:not(.sb-tut)')) { try { tutor(v, p); } catch (e) { } } return; }
-    try { tutor(v, p); if (p === 'wtd') wtd(v); else if (p === 'cal') cal(v); else if (p === 'mtk') mtk(v); else if (p === 'wnk') wnk(v); } catch (e) { if (window.console) console.warn('sub', e); }
+    if (v.querySelector('#subM')) return;
+    try { if (p === 'wtd') wtd(v); else if (p === 'cal') cal(v); else if (p === 'mtk') mtk(v); else if (p === 'wnk') wnk(v); } catch (e) { if (window.console) console.warn('sub', e); }
     if (!v.querySelector('#subM')) { var m = mk('i'); m.id = 'subM'; m.hidden = true; v.appendChild(m); }
   }
 
-  var tm = 0;
-  var ob = new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = 0; organize(); }, 140); });
-  var start = function () { var m = document.body; ob.observe(m, { childList: true, subtree: true }); organize(); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  /* uruchamiane przez mod/layout.js w tej samej klatce co układ ekranu */
   window.bosSub = { organize: organize };
 })();

@@ -61,30 +61,8 @@
     if (!t.cap) t.cap = setTimeout(go, 350);
   }
 
-  /* Lewe menu (#side) składa się z nowa przy każdym renderApp i startuje od góry, a .side ma scroll-behavior:smooth, więc widać było
-     „odjazd” menu do aktywnej pozycji. Zapamiętujemy przewinięcie i przywracamy je od razu (bez animacji), gdy drzewo menu jest zbudowane. */
-  function keepSide(saved) {
-    var sd = document.getElementById('side'); if (!sd || !(saved > 1)) return;
-    var stop = false, mo = null, tm = 0;
-    var end = function () { if (stop) return; stop = true; clearTimeout(tm); try { mo && mo.disconnect(); } catch (e) { } sd.style.scrollBehavior = ''; ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (n) { sd.removeEventListener(n, end); }); };
-    var tryRestore = function () {
-      if (stop) return;
-      if (document.getElementById('mntree') && sd.scrollHeight - sd.clientHeight >= saved - 1) { sd.scrollTop = saved; end(); }
-    };
-    sd.style.scrollBehavior = 'auto';
-    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (n) { sd.addEventListener(n, end, { passive: true }); });
-    mo = new MutationObserver(tryRestore); mo.observe(sd, { childList: true, subtree: true });
-    tm = setTimeout(end, 700);
-    tryRestore();
-  }
-
   var orn = renderApp;
-  renderApp = function () {
-    var sv = (document.getElementById('side') || {}).scrollTop || 0;
-    var r = run.apply(this, arguments);
-    keepSide(sv);
-    return r;
-  };
+  renderApp = run;   /* przewinięciem menu bocznego zajmuje się layout.js */
   function run() {
     var k = key(), first = last === null, nav = !first && k !== last;
     last = k;

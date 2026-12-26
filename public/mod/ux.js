@@ -53,21 +53,34 @@
     var r = rd(REC).filter(function (x) { return x !== S.panel; }); r.unshift(S.panel);
     if (rd(REC)[0] !== S.panel) K.set(REC, JSON.stringify(r.slice(0, 4)));
   }
+  /* „Przypięte” są u góry menu, „Ostatnio” na jego końcu: lista „Ostatnio” zmienia się przy każdym
+     przejściu, więc u góry przesuwałaby wszystkie pozycje pod nią. */
+  function favBox(id, label, html, sig) {
+    var box = K.el(id);
+    if (box && box.dataset.sig === sig) return null;
+    if (box) box.remove();
+    if (!html) return null;
+    box = document.createElement('div'); box.id = id; box.dataset.sig = sig; box.setAttribute('role', 'group'); box.setAttribute('aria-label', label);
+    box.innerHTML = html;
+    return box;
+  }
+  function favWire(box) {
+    if (window.bosIcons) box.querySelectorAll('[data-fp]').forEach(function (b) { if (!b.querySelector('.ic')) b.insertAdjacentHTML('afterbegin', window.bosIcons.icon(b.dataset.fp)); });
+    box.querySelectorAll('[data-fp]').forEach(function (b) { b.onclick = function () { K.go(b.dataset.fp); }; });
+    var fx = box.querySelector('.bos-fx'); if (fx) fx.onclick = function () { K.set('bos_norc', '1'); favs(); if (typeof toast === 'function') toast('Ukryto „Ostatnio”. Przywrócisz je w „Dostosuj menu”.'); };
+  }
   function favs() {
     if (!K.ready()) return;
     var side = K.el('side'), first = side && side.querySelector('.nav[data-p]'); if (!side || !first) return;
     var al; try { al = allowed(); } catch (e) { return; }
     var f = rd(FAV).filter(function (x) { return al.indexOf(x) >= 0; }), r = K.get('bos_norc') === '1' ? [] : rd(REC).filter(function (x) { return al.indexOf(x) >= 0 && f.indexOf(x) < 0 && x !== S.panel; }).slice(0, 3);
-    var sig = f.join() + '|' + r.join() + '|' + S.panel, box = K.el('bosFav');
-    if (box && box.dataset.sig === sig) return;
-    if (box) box.remove();
-    if (!f.length && !r.length) return;
-    box = document.createElement('div'); box.id = 'bosFav'; box.dataset.sig = sig; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Ulubione i ostatnio otwarte');
-    box.innerHTML = (f.length ? '<div class="bos-fh">★ Przypięte</div>' + f.map(function (id) { return '<button type="button" class="nav' + (id === S.panel ? ' on' : '') + '" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '') + (r.length ? '<div class="bos-fh bos-fhx"><span>Ostatnio</span><button type="button" class="bos-fx" aria-label="Ukryj sekcję Ostatnio" title="Ukryj Ostatnio (przywrócisz w Dostosuj menu)">✕</button></div>' + r.map(function (id) { return '<button type="button" class="nav" data-fp="' + id + '">' + esc(title(id)) + '</button>'; }).join('') : '');
-    var tr = K.el('mntree') || first.parentNode; tr.insertBefore(box, tr.firstChild);
-    if (window.bosIcons) box.querySelectorAll('[data-fp]').forEach(function (b) { if (!b.querySelector('.ic')) b.insertAdjacentHTML('afterbegin', window.bosIcons.icon(b.dataset.fp)); });
-    box.querySelectorAll('[data-fp]').forEach(function (b) { b.onclick = function () { K.go(b.dataset.fp); }; });
-    var fx = box.querySelector('.bos-fx'); if (fx) fx.onclick = function () { K.set('bos_norc', '1'); favs(); if (typeof toast === 'function') toast('Ukryto „Ostatnio”. Przywrócisz je w „Dostosuj menu”.'); };
+    var tr = K.el('mntree') || first.parentNode;
+    var item = function (id) { return '<button type="button" class="nav' + (id === S.panel ? ' on' : '') + '" data-fp="' + id + '">' + esc(title(id)) + '</button>'; };
+    var pinned = favBox('bosFav', 'Przypięte', f.length ? '<div class="bos-fh">★ Przypięte</div>' + f.map(item).join('') : '', f.join() + '|' + S.panel);
+    if (pinned) { tr.insertBefore(pinned, tr.firstChild); favWire(pinned); }
+    var recent = favBox('bosRec', 'Ostatnio otwarte', r.length ? '<div class="bos-fh bos-fhx"><span>Ostatnio</span><button type="button" class="bos-fx" aria-label="Ukryj sekcję Ostatnio" title="Ukryj Ostatnio (przywrócisz w Dostosuj menu)">✕</button></div>' + r.map(item).join('') : '', r.join() + '|' + S.panel);
+    if (recent) { tr.insertBefore(recent, tr.querySelector(':scope>.sb-lock')); favWire(recent); }
+    else { var old = K.el('bosRec'), lock = tr.querySelector(':scope>.sb-lock'); if (old && lock && old.nextElementSibling !== lock) tr.insertBefore(old, lock); }
   }
   function star() {
     var h = document.querySelector('.top'); if (!h || !S.panel || /^(dash)$/.test(S.panel) || !title(S.panel) || h.querySelector('.bos-star')) return;
@@ -101,5 +114,6 @@
     '@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}';
   document.head.appendChild(css);
 
+  window.bosFavs = favs;
   K.watch(function () { track(); wizard(); favs(); star(); a11y(); });
 })();

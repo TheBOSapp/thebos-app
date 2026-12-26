@@ -95,8 +95,10 @@
       close: function () { if (window.bosQaClose) window.bosQaClose(); var f = K.el('qa'); if (f) f.focus(); } },
     { open: function () { var m = K.el('avm'); return !!m && !m.hidden; },
       close: function () { var m = K.el('avm'), b = K.el('avb'); if (m) m.hidden = true; if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); } } },
-    { open: function () { return !!document.querySelector('.ap-menu[open]'); },
-      close: function () { var o = document.querySelector('.ap-menu[open]'); if (o) { o.open = false; var m = o.querySelector('summary'); if (m) m.focus(); } } },
+    { open: function () { return !!K.el('lyTip'); },
+      close: function () { if (window.bosLayout) window.bosLayout.closeHelp(true); var h = K.el('lyHelp'); if (h) h.focus(); } },
+    { open: function () { return !!document.querySelector('.ap-menu[open],details.ap-scope[open]'); },
+      close: function () { var o = document.querySelector('.ap-menu[open],details.ap-scope[open]'); if (o) { o.open = false; var m = o.querySelector('summary'); if (m) m.focus(); } } },
     { open: function () { var s = K.el('side'); return phone() && !!s && s.classList.contains('on'); },
       close: function () { var s = K.el('side'); if (s) s.classList.remove('on'); } }
   ];

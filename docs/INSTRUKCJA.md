@@ -66,9 +66,22 @@ Tabel nie trzeba przewijać w bok. Aplikacja sama dopasowuje je do miejsca na ek
 
 Po schowaniu paska bocznego albo powiększeniu okna tabela od razu się poszerza. Na telefonie listy są zawsze kartami. Kalendarze miesięczne także mieszczą się w całości. Wykres Gantta i tablica zadań z kolumnami nie są tabelami i nadal przesuwa się je palcem lub myszą.
 
+## Stały układ ekranu
+
+Na każdym ekranie te same rzeczy są w tym samym miejscu:
+
+1. **Pasek u góry:** ‹ › i gwiazdka po lewej, po prawej „Analizy działu” (na telefonie ikona wykresu) i przycisk **ⓘ**.
+2. **Zakładki** modułu, zawsze jako pierwszy rząd. Nie przewija się ich w bok. Gdy się nie mieszczą, przechodzą do kolejnego rzędu, a pozostałe są pod „Więcej”.
+3. **Przyciski:** niebieski przycisk dodawania po lewej, obok pozostałe działania, po prawej „Zakres”.
+4. Niżej treść.
+
+**ⓘ** otwiera krótkie wyjaśnienie „Jak działa ten panel”. Przy pierwszym wejściu do panelu okienko otwiera się samo; zamkniesz je przyciskiem „Rozumiem”. Okienko nie przesuwa treści.
+
+Na telefonie **dolny pasek** ma zawsze te same przyciski w tych samych miejscach. Gdy jesteś w panelu spoza paska, podświetla się „Więcej”.
+
 ## Pasek boczny
 
-Na górze jest wyszukiwarka (Ctrl+K), pod nią przypięte i ostatnio otwarte moduły, potem Główne, Praca i Sfery. Sfery otwierają się po jednej. Moduły, do których nie masz uprawnień, są ukryte; wiersz „Ukryte moduły… Pokaż” je odsłania. Strzałka u góry zwija menu do ikon. „Dostosuj menu” na dole zmienia układ i zestawy. Na telefonie menu otwiera się z lewej, zamkniesz je krzyżykiem, Esc, tłem lub przesunięciem w lewo.
+Na górze jest wyszukiwarka (Ctrl+K), pod nią przypięte moduły, potem Główne, Praca i Sfery, a na końcu ostatnio otwarte. Menu nie przeskakuje: wybrana pozycja zostaje w tym samym miejscu. Wybranie sfery zwija pozostałe. Przejście do modułu spoza menu rozwija jego sferę i nie zwija innych. Moduły, do których nie masz uprawnień, są ukryte; wiersz „Ukryte moduły… Pokaż” je odsłania. Strzałka u góry zwija menu do ikon. „Dostosuj menu” na dole zmienia układ i zestawy. Na telefonie menu otwiera się z lewej, zamkniesz je krzyżykiem, Esc, tłem lub przesunięciem w lewo.
 
 ## Pulpit
 
@@ -83,7 +96,7 @@ W „Chcę zrobić” wpisz w wyszukiwarce, co chcesz zrobić, albo zacznij od p
 W „Wszystkich pracach” filtry są w jednym pasku (szukanie, Typ, Sfera), projekty w tabeli, a zadania na tablicy z zakładkami kolumn na telefonie. „Cała działalność bieżąca” ma grupy modułów, które rozwijasz kliknięciem; grupy z alertami są rozwinięte od razu. W „Wszystkich projektach” przycisk „+ Nowy projekt” jest przy filtrach, a wybrany widok (Kafelki, Lista, Portfel) zostaje zapamiętany na tym urządzeniu.
 
 ## Ulubione
-Gwiazdka obok tytułu dodaje panel do ulubionych. W menu bocznym widać też ostatnio otwarte panele.
+Gwiazdka w pasku u góry dodaje panel do ulubionych. Przypięte są na górze menu bocznego, a ostatnio otwarte na jego końcu.
 
 ## Wstecz, Dalej i klawisz Esc
 Aplikacja pamięta widoki od chwili otwarcia firmy (panel, zakładka, otwarty projekt).
@@ -113,7 +126,7 @@ W menu profilu (prawy górny róg) na dole jest „Wyloguj z…”: z aplikacji 
 ## Inne zmiany
 - PDF z eksportu ma zaznaczalny tekst.
 - Protokoły: wpisz własny tytuł.
-- Zakładki projektu przewijasz strzałkami lub kółkiem myszy.
+- Zakładek projektu nie trzeba przewijać. Gdy się nie mieszczą, pozostałe są pod „Więcej”.
 - Magazyn → wybór magazynu ma widok „Mapa” (OpenStreetMap, wymaga internetu).
 - Role w demo budowlanym mają realistyczne uprawnienia (np. pracownik budowy nie widzi finansów).
 

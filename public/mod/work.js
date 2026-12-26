@@ -1,5 +1,5 @@
 /* Sekcja Praca: Wszystkie prace (wsz), Cała działalność bieżąca (gen), Wszystkie projekty (prj, lista).
-   Dopracowanie przez DOM po renderze (MutationObserver, idempotentne, znacznik #wrkM). Logika modułów bez zmian. */
+   Dopracowanie przez DOM po renderze (idempotentne, znacznik #wrkM, wywoływane przez mod/layout.js). Logika modułów bez zmian. */
 (function () {
   var K = window.bosK; if (!K) return;
   var mk = function (tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -28,7 +28,7 @@
     'details.wk-g>summary .wk-c{color:var(--mut);font-weight:400;font-size:13px}',
     'details.wk-g>.fg{padding:0 16px 14px}',
     '.gcard .btn:not(.g){background:var(--bg2,rgba(0,0,0,.06));color:var(--ac)}',
-    '@media(max-width:820px){.wk-tabs{display:flex;overflow-x:auto}.wk-bd{display:block!important}.wk-bd>div:not(.wk-on){display:none}',
+    '@media(max-width:820px){.wk-tabs{display:flex;flex-wrap:wrap}.wk-bd{display:block!important}.wk-bd>div:not(.wk-on){display:none}',
     '.wk-t thead,.wk-t .wk-hs{display:none}.wk-t td.wk-hs{display:none}.wk-t,.wk-t tbody,.wk-t tr,.wk-t td{display:block;width:100%}.wk-t tr{padding:10px 14px;border-bottom:1px solid var(--line)}.wk-t td{border:0;padding:2px 0}}'
   ].join('');
   document.head.appendChild(css);
@@ -123,7 +123,7 @@
       if (dx) { [].slice.call(dx.querySelectorAll('button')).forEach(function (b) { b.classList.add('g'); row.appendChild(b); }); dx.hidden = true; }
       if (np) np.hidden = true;
       row.style.flexWrap = 'wrap';
-      var fix = function () { var g = v.querySelector('#v6r'), tt = v.querySelector('#tut'); if (!g || !row.isConnected) return; if (row.compareDocumentPosition(g) & 2) v.insertBefore(row, g); if (tt && v.firstChild !== tt) v.insertBefore(tt, v.firstChild); };
+      var fix = function () { var g = v.querySelector('#v6r'); if (g && row.isConnected && row.compareDocumentPosition(g) & 2) v.insertBefore(row, g); };
       fix(); [200, 600, 1500].forEach(function (ms) { setTimeout(fix, ms); });
       /* zapamiętany widok */
       var views = [].slice.call(row.querySelectorAll('button')).filter(function (b) { return /^(Kafelki|Lista|Portfel)$/.test(b.textContent.trim()); });
@@ -132,7 +132,6 @@
       if (sv && !applied) { applied = true; var t = views.filter(function (b) { return b.textContent.trim() === sv; })[0]; if (t && t.getAttribute('aria-pressed') !== 'true') { t.click(); return; } }
       applied = true;
     }
-    var tut = v.querySelector('#tut'); if (tut && tut.parentNode === v && v.firstChild !== tut) v.insertBefore(tut, v.firstChild);
     try { if (!PR().length && !v.querySelector('.wk-empty')) { var e = mk('div', 'dis wk-empty', '<b style="flex:1">Zacznij od pierwszego projektu. Wybierz szablon i dodaj zadania.</b>'); var b = mk('button', 'btn sm', 'Dodaj projekt'); b.type = 'button'; b.onclick = function () { var n = v.querySelector('#np'); if (n) n.click(); }; e.appendChild(b); if (row) row.parentNode.insertBefore(e, row.nextSibling); } } catch (e) { }
   }
 
@@ -144,8 +143,6 @@
     try { if (p === 'wsz') wsz(v); else if (p === 'gen') gen(v); else prj(v); } catch (e) { if (window.console) console.warn('work', e); }
     if (!v.querySelector('#wrkM')) { var m = mk('i'); m.id = 'wrkM'; m.hidden = true; v.appendChild(m); }
   }
-  var tm = 0, ob = new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = 0; organize(); }, 150); });
-  var start = function () { ob.observe(document.body, { childList: true, subtree: true }); organize(); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  /* uruchamiane przez mod/layout.js w tej samej klatce co układ ekranu */
   window.bosWork = { organize: organize };
 })();

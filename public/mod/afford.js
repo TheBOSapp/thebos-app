@@ -28,7 +28,7 @@
     'html body .seg .btn:not(.g),html body .seg .btn[aria-pressed="true"],html body .seg .btn[aria-selected="true"]{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}',
     'html body .seg .btn.g[aria-pressed="false"]{background:transparent;color:var(--mut);box-shadow:none}',
     'html body .seg .btn{box-shadow:none!important}html body .seg .btn:not(.g),html body .seg .btn[aria-pressed="true"],html body .seg .btn[aria-selected="true"]{box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)!important}',
-    'html body .ap-chip button,html body .pwar{box-shadow:none}',
+    'html body .ap-chip button{box-shadow:none}',
     /* menu rozwijane i filtry */
     'details.ap-scope>summary,details.ap-filters>summary,.ap-menu>summary{background:var(--sf)!important;color:var(--acp)!important;border:1px solid var(--bdr);box-shadow:var(--raise);font-weight:600}',
     'details.ap-scope>summary b{color:var(--acp)}',
