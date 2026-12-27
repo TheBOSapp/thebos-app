@@ -71,7 +71,7 @@
     /* menu rozwijane (narzędzia) */
     '.ap-menu{position:relative;display:inline-block}.ap-menu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.ap-menu>summary::-webkit-details-marker{display:none}.ap-menu>summary::after{content:"";width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7}',
     '.ap-pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:260px;max-width:min(92vw,340px);padding:6px;display:flex;flex-direction:column;gap:2px;background:var(--sf);border:1px solid var(--hair,var(--line));border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.16);animation:ap-pop .18s var(--ease)}',
-    '.ap-menu.r .ap-pop{left:auto;right:0}html .ap-pop .btn{justify-content:flex-start;text-align:left;width:100%;background:transparent;color:var(--ink);border-radius:10px;font-weight:500;min-height:40px;padding:8px 12px;white-space:normal}html .ap-pop .btn:hover{background:var(--ctl)}',
+    'html .ap-pop .btn{justify-content:flex-start;text-align:left;width:100%;background:transparent;color:var(--ink);border-radius:10px;font-weight:500;min-height:40px;padding:8px 12px;white-space:normal}html .ap-pop .btn:hover{background:var(--ctl)}',
     '.ap-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px}.ap-tools .sp{flex:1}',
     /* wiersze zakładek: zakładki i sterowanie kontekstowe w jednym rzędzie */
     '.row{min-width:0}.row>*{min-width:0}',
@@ -118,8 +118,8 @@
       }
     });
   }
-  function menu(label, btns, right) {
-    var d = document.createElement('details'); d.className = 'ap-menu' + (right ? ' r' : '');
+  function menu(label, btns) {
+    var d = document.createElement('details'); d.className = 'ap-menu';
     var h = document.createElement('summary'); h.className = 'btn sm g'; h.textContent = label; d.appendChild(h);
     var p = document.createElement('div'); p.className = 'ap-pop'; d.appendChild(p);
     btns.forEach(function (b) { if (b) { b.classList.add('g'); p.appendChild(b); } });
@@ -129,8 +129,6 @@
   document.addEventListener('click', function (e) { document.querySelectorAll('.ap-menu[open],details.ap-scope[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; }); });
   function chrome() {
     var v = document.getElementById('view'); if (!v) return;
-    /* menu „Analizy działu” z innego panelu nie może zostać po przejściu dalej */
-    [].slice.call(document.querySelectorAll('.ap-dxm')).forEach(function (x) { if (x.dataset.panel !== S.panel) x.remove(); });
     /* zakładka bez atrybutu data-* dołączona obok segmentu (np. Należności) */
     v.querySelectorAll('.row').forEach(function (r) {
       if (r.children.length === 2 && r.children[0].classList.contains('seg') && r.children[1].tagName === 'BUTTON' && !r.children[1].id && !dkey(r.children[1]) && r.children[1].textContent.length < 25) {
@@ -142,28 +140,14 @@
       var tg = function (e) { if (e.target.closest('a,button')) return; kn.classList.toggle('ap-open'); kn.setAttribute('aria-expanded', String(kn.classList.contains('ap-open'))); };
       var w = document.createElement('div'); w.className = 'ap-clamp'; while (kn.firstChild) w.appendChild(kn.firstChild); kn.appendChild(w);
       kn.addEventListener('click', tg); kn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(e); } }); }
-    /* „Zakres danych” jako jedno pole z okienkiem; „Analizy działu” w pasku strony (miejsce układa mod/layout.js) */
-    var cx = document.getElementById('cxbar'), dxS = null, dxT = null, dxP = null;
-    v.querySelectorAll('.row').forEach(function (r) {
-      if (dxS) return;
-      var ch = [].slice.call(r.children), x = ch.filter(function (e) { return e.tagName === 'BUTTON' && (e.textContent || '').trim() === 'Symulacje działu'; })[0],
-        y = ch.filter(function (e) { return e.tagName === 'BUTTON' && (e.textContent || '').trim() === 'Strategia działu'; })[0];
-      if (x && y) { dxS = x; dxT = y; dxP = r; }
-    });
+    /* „Zakres danych” jako jedno pole z okienkiem */
+    var cx = document.getElementById('cxbar');
     if (cx && !cx.classList.contains('ap-done')) {
       cx.classList.add('ap-done');
       var act = cx.querySelector('.seg .btn:not(.g)');
       var d = document.createElement('details'); d.className = 'ap-scope';
       var sm = document.createElement('summary'); sm.innerHTML = 'Zakres <b></b>'; var fixed = !act && cx.querySelector('b'); sm.querySelector('b').textContent = '· ' + (act ? act.textContent : fixed ? fixed.textContent : 'Wszystkie');
       var pop = document.createElement('div'); pop.className = 'ly-pop'; while (cx.firstChild) pop.appendChild(cx.firstChild); d.appendChild(sm); d.appendChild(pop); cx.appendChild(d);
-    }
-    if (dxS) {
-      var top = document.querySelector('.main>.top'), m0 = menu('Analizy działu', [dxS, dxT], true);
-      m0.classList.add('ap-dxm'); m0.dataset.panel = S.panel;
-      if (window.bosDeptName && dxS.dataset.dxp) { var dn = window.bosDeptName(dxS.dataset.dxp); if (dn) m0.querySelector('summary').title = 'Symulacje i strategia: ' + dn; }
-      /* przełączanie zakładek w module (np. CRM) przerysowuje widok, ale nie pasek górny: stare menu zastępujemy, nie dokładamy */
-      if (top) { [].slice.call(top.querySelectorAll('.ap-dxm')).forEach(function (x) { x.remove(); }); top.appendChild(m0); } else v.insertBefore(m0, v.firstChild);
-      if (!dxP.children.length) dxP.remove();
     }
     /* Faktury: jeden przycisk główny, reszta w menu */
     var ia = document.getElementById('ia');

@@ -70,7 +70,7 @@ Po schowaniu paska bocznego albo powiększeniu okna tabela od razu się poszerza
 
 Na każdym ekranie te same rzeczy są w tym samym miejscu:
 
-1. **Pasek u góry:** ‹ › i gwiazdka po lewej, po prawej „Analizy działu” (na telefonie ikona wykresu) i przycisk **ⓘ**.
+1. **Pasek u góry:** ‹ › i gwiazdka po lewej, po prawej przycisk **ⓘ**.
 2. **Zakładki** modułu, zawsze jako pierwszy rząd. Nie przewija się ich w bok. Gdy się nie mieszczą, przechodzą do kolejnego rzędu, a pozostałe są pod „Więcej”.
 3. **Przyciski:** niebieski przycisk dodawania po lewej, obok pozostałe działania, po prawej „Zakres”.
 4. Niżej treść.
@@ -136,7 +136,7 @@ W menu profilu (prawy górny róg) na dole jest „Wyloguj z…”: z aplikacji 
 Aplikacja dostaje spokojniejszy styl: jaśniejsze karty, przełączniki zakładek zamiast rzędu przycisków i jeden niebieski przycisk główny. W Fakturach: zakładki są pod paskiem górnym, „Wystaw fakturę” jest głównym przyciskiem, inne sposoby dodania i ustawienia są w rozwijanych menu, a nad listą są cztery kafelki z sumami. Filtry pokazują wybrane warunki jako znaczniki, które usuniesz krzyżykiem. Na telefonie „+” pływa nad dolnym paskiem. Pozostałe moduły zmienię po Twojej akceptacji tego wzoru.
 
 ## Nowy wygląd w całej aplikacji
-Wszystkie panele mają ten sam układ: zakładki modułu pod paskiem górnym, jeden niebieski przycisk główny, reszta w rozwijanych menu, filtry z znacznikami do usunięcia krzyżykiem i spokojne stany puste. „Symulacje działu” i „Strategia działu” są teraz w menu „Analizy działu” w prawym górnym rogu panelu. Aplikacja pamięta, której zakładki użyłeś ostatnio w danym panelu. Na telefonie „+” (szybkie dodawanie) jest pływającym przyciskiem nad dolnym paskiem, a na komputerze w pasku górnym. Styl działa w jasnym i ciemnym motywie.
+Wszystkie panele mają ten sam układ: zakładki modułu pod paskiem górnym, jeden niebieski przycisk główny, reszta w rozwijanych menu, filtry z znacznikami do usunięcia krzyżykiem i spokojne stany puste. Analizy i symulacje działu to osobne pozycje menu (patrz „Analizy i symulacje działu”). Aplikacja pamięta, której zakładki użyłeś ostatnio w danym panelu. Na telefonie „+” (szybkie dodawanie) jest pływającym przyciskiem nad dolnym paskiem, a na komputerze w pasku górnym. Styl działa w jasnym i ciemnym motywie.
 
 ## Projekt: koniec przycisku „Narzędzia”
 - Dawny przycisk „Narzędzia” został usunięty. Jego zawartość jest teraz w zakładkach paska nad projektem, jako przełącznik widoków tuż pod paskiem:
@@ -159,8 +159,13 @@ Do wniosku (np. urlopu) możesz dołączyć do 5 plików (zdjęcia, PDF, Word, E
 ## Czerwony znaczek: gdzie jest do zrobienia
 W widoku sfery (np. Produkt) kafelki z alertami mają licznik i powód, podsfery sumę, a na górze jest „Do zrobienia: N. Zacznij od: …” z przyciskami do właściwych modułów. W pasku bocznym liczniki są też przy modułach w drzewie.
 
-## Analizy i Strategie działu
-Każdy dział (np. HR, Finanse, Sprzedaż, IT, R&D) ma własne symulacje i własne cele strategii. W CRM przełączanie między „Lejek” a „Klienci” nie dokłada już kolejnych menu „Analizy działu”. Stare cele są w dziale Admin / Management.
+## Analizy i symulacje działu
+W menu każdego działu (np. HR, Finance, Sprzedaż, IT, R&D) obok „Pulpitu” i „Projektów” są dwie osobne pozycje. Na telefonie znajdziesz je po wybraniu sfery (np. Biznes), przy nazwie działu. Na ekranach modułów nie ma przycisków analiz ani symulacji.
+
+- **Analizy:** cele działu i ich wyniki kluczowe. „Nowy cel” dodaje cel, „Dodaj wynik kluczowy” dopisuje miernik, a „−” i „+” zmieniają jego realizację.
+- **Symulacje:** suwaki „co, jeśli” z wynikiem liczonym od razu. Nie zmieniają danych firmy. W dziale Operacje jest też symulacja opóźnienia projektu: wybierz projekt z listy.
+
+Obie pozycje widzą osoby z dostępem do modułów działu, które mają własne analizy (np. Magazyn w Fulfilment, CRM w Sprzedaży), oraz osoby z dostępem do finansów lub struktury firmy. Sam dostęp do „Projektów” lub „Szkoleń” ich nie otwiera. Cele może dodawać Administrator, Prezes i osoba z prawem edycji w modułach działu. Wcześniejsze cele są w swoich działach, a cele bez działu w Admin / Management.
 
 ## IT: Telefony i numery
 Nowy moduł w IT: lista służbowych numerów z operatorem, kosztem, modelem i IMEI, z informacją, kto ma który numer i od kiedy. „Przekaż” zapisuje historię. PIN i PUK nie są przechowywane. Edytują Administrator, Prezes i HR.
@@ -248,9 +253,6 @@ Faktura sprzedażowa czekająca na zapłatę ma status **Do opłacenia**. Gdy kl
 
 ## Pulpit działu
 W menu każdego działu (np. IT, HR, Finance) pierwszą pozycją jest „Pulpit <dział>”. Pokazuje najważniejsze liczby z modułów działu (np. w IT liczbę numerów telefonów i otwartych zgłoszeń, w HR zespół i urlopy do akceptacji, w Finance faktury do opłacenia i zaległe), listę „Wymaga uwagi”, projekty działu z postępem i skróty do modułów. Dotknięcie liczby otwiera odpowiedni moduł. Widzisz tylko liczby z modułów, do których masz dostęp. Projekt trafia na pulpit działu, gdy w jego ustawieniach wybierzesz obszar tego działu. R&D i Production nie mają jeszcze własnych danych, więc pokazują tylko projekty.
-
-## Analizy działu
-„Analizy działu” (Symulacje i Strategia) otwierają się w osobnym oknie z przełącznikiem Symulacje / Strategia, a nie w rogu widoku. Dotyczy każdego modułu, który ma to menu.
 
 ## Samochody: koszty
 W module Samochody przełącznik „Pojazdy / Koszty” pokazuje koszty wszystkich pojazdów. Możesz filtrować po rodzaju (np. tylko paliwo albo naprawy), po pojeździe i po okresie, zobaczyć sumy według rodzaju i wyeksportować dokładnie to, co widzisz (Word, PDF, Excel, CSV).

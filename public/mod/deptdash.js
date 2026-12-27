@@ -25,6 +25,7 @@
     ['a_it', 'IT', 'Biznes', ['ph_it1', 'ph_it2', 'ph_it3']],
     ['a_in', 'Intelligence', 'Biznes', ['wyw', 'ana', 'kpi']]
   ];
+  window.bosDepts = DEPTS;   /* ta sama lista działów dla „Analiz” i „Symulacji” (mod/dept.js) */
   var pid = function (d) { return 'dd_' + d[0]; };
   var byPanel = {}; DEPTS.forEach(function (d) { byPanel[pid(d)] = d; });
 

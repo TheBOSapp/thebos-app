@@ -1,5 +1,5 @@
 /* Wspólny szkielet ekranu: te same elementy w tym samym miejscu na każdym panelu.
-   - pasek strony: ‹ › ☆ po lewej, „Analizy działu” i ⓘ po prawej;
+   - pasek strony: ‹ › ☆ po lewej, ⓘ po prawej;
    - pierwszy rząd treści: zakładki modułu (bez przewijania w bok, nadmiar w „Więcej”);
    - drugi rząd: główny przycisk i pozostałe działania, po prawej „Zakres”;
    - samouczek: okienko pod ⓘ, nie przesuwa treści;
@@ -21,7 +21,7 @@
   var TAB = '[data-ui-tab]:not([data-ui-tab="pwsg"]),[data-mt],[data-bt],[data-flv],[data-kv],[data-wy],[data-tab],[data-lt5]';
   var PRI = /^(\+\s*)?(Dodaj|Nowy|Nowa|Nowe|Wystaw|Utwórz|Zgłoś|Złóż|Zaproś|Wgraj|Rozpocznij|Importuj|Import)(\s|$)/i;
   /* przyciski wewnątrz tych elementów należą do treści i nie trafiają do rzędu działań */
-  var INSIDE = '.ly-act,.ly-tabs,.card,.chart,table,.tk,.cg,.empty,.kpi,.stg,.pwnav,.pwhd,.pwsg,.sheet,.bos-note,.mn-g,.sb-qa,#cxbar,.dis,details:not(.ap-menu),.v8na';
+  var INSIDE = '.ly-act,.ly-tabs,.card,.chart,table,.tk,.cg,.empty,.kpi,.stg,.pwnav,.pwhd,.pwsg,.sheet,.bos-note,.mn-g,.sb-qa,#cxbar,.dis,.an-goal,details:not(.ap-menu),.v8na';
   /* działanie poniżej nagłówka sekcji albo tabeli dotyczy tej sekcji i zostaje przy niej */
   var BLOCK = 'h2,h3,.sec,table,.chart,.tk,.cg,.stg';
   var BOXED = /(^|\s)(card|chart|dis|tk|empty|kpis|stg|cg|sheet|mn-g|pwsg)(\s|$)/;
@@ -44,12 +44,9 @@
     '.main>.top>div:first-child{order:1;flex:0 0 auto!important;display:flex;align-items:center}',
     '.main>.top>div:nth-child(2){order:2}',
     '.main>.top>.ly-sp{order:3;flex:1 1 0;min-width:0}',
-    '.main>.top>.ap-dxm{order:4}',
     '.main>.top .bos-star{margin-left:2px}',
-    '.ap-dxm>summary>svg{display:none;flex:none;width:22px!important;height:22px!important;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}',
-    /* telefon: pasek strony mieści się w jednym rzędzie, „Analizy działu” jako ikona */
-    '@media(max-width:360px){html .main>.top{column-gap:4px!important}html .main>.top>.ly-sp{display:none}.main>.top>.ap-dxm,.main>.top>#lyHelp{margin-left:auto}.main>.top:has(>.ap-dxm)>#lyHelp{margin-left:0}}',
-    '@media(max-width:560px){html .main>.top{column-gap:6px}html .main>.top>.ly-sp{flex-basis:0}html .ap-dxm>summary{box-sizing:border-box;width:44px;height:44px;justify-content:center;padding:0;gap:0}html .ap-dxm>summary::after{display:none}html .ap-dxm>summary>svg{display:block}.ap-dxm>summary>.ly-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}',
+    '@media(max-width:360px){html .main>.top{column-gap:4px!important}html .main>.top>.ly-sp{display:none}.main>.top>#lyHelp{margin-left:auto}}',
+    '@media(max-width:560px){html .main>.top{column-gap:6px}html .main>.top>.ly-sp{flex-basis:0}}',
     '#lyHelp{order:5;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--sf);color:var(--ac);font:italic 700 17px/1 Georgia,serif;cursor:pointer}',
     '#lyHelp[aria-expanded="true"]{background:var(--ac);border-color:var(--ac);color:#fff}',
     '@media(pointer:coarse){#lyHelp{width:44px;height:44px}}',
@@ -162,7 +159,7 @@
   function plainRow(row) {
     return !$$('input:not([type=search]):not([type=hidden]):not([type=file]):not([type=checkbox]),textarea', row).some(function (i) { return !i.closest('.ap-menu'); });
   }
-  function isAction(b) { return b.classList.contains('btn') && !b.matches(TAB) && !b.hasAttribute('aria-pressed') && !b.matches('[data-xp],[data-xt],[data-dx]') && !b.closest('.seg,.ui-vw'); }
+  function isAction(b) { return b.classList.contains('btn') && !b.matches(TAB) && !b.hasAttribute('aria-pressed') && !b.matches('[data-xp],[data-xt]') && !b.closest('.seg,.ui-vw'); }
   function collect(v) {
     var out = { list: [], menus: [], rows: [] };
     if (v.querySelector('.v8na,.pwnav,.pwhd')) return out;   /* w projekcie działania należą do modułu */
@@ -333,12 +330,6 @@
       h.setAttribute('aria-label', 'Jak działa ten panel'); h.setAttribute('aria-expanded', K.el('lyTip') ? 'true' : 'false');
       h.onclick = function () { if (K.el('lyTip')) closeHelp(true); else openHelp(); };
       top.appendChild(h);
-    }
-    var dx = top.querySelector(':scope>.ap-dxm>summary');
-    if (dx && !dx.querySelector('svg')) {
-      var label = txt(dx);
-      dx.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V11M12 20V4M20 20v-7"/></svg>';
-      dx.appendChild(mk('span', 'ly-tx', label));
     }
   }
   function firstVisit() {

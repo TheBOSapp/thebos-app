@@ -117,10 +117,8 @@
   function prj(v) {
     if (!v.querySelector('#v6r')) return;
     var f = v.querySelector('#v6q'), row = f && f.closest('.row'), np = v.querySelector('#np');
-    var dx = [].slice.call(v.querySelectorAll(':scope>.row')).filter(function (r) { return r.querySelector('[data-dx]'); })[0];
     if (row) {
       var add = mk('button', 'btn sm', '+ Nowy projekt'); add.type = 'button'; add.onclick = function () { var n = v.querySelector('#np'); if (n) n.click(); }; row.insertBefore(add, row.firstChild);
-      if (dx) { [].slice.call(dx.querySelectorAll('button')).forEach(function (b) { b.classList.add('g'); row.appendChild(b); }); dx.hidden = true; }
       if (np) np.hidden = true;
       row.style.flexWrap = 'wrap';
       var fix = function () { var g = v.querySelector('#v6r'); if (g && row.isConnected && row.compareDocumentPosition(g) & 2) v.insertBefore(row, g); };
