@@ -11,19 +11,19 @@
   /* [id działu (jak w PJA), nazwa, sfera, moduły działu w domyślnym menu] */
   var DEPTS = [
     ['a_rd', 'R&D', 'Produkt', ['ph_rd1', 'ph_rd2', 'ph_rd3']],
-    ['a_pr', 'Production', 'Produkt', ['ph_pr1', 'ph_pr2', 'ph_pr3', 'ph_pr4']],
-    ['a_fu', 'Fulfilment', 'Produkt', ['wh', 'res', 'ofc', 'ph_fu1']],
+    ['a_pr', 'Produkcja', 'Produkt', ['ph_pr1', 'ph_pr2', 'ph_pr3', 'ph_pr4']],
+    ['a_fu', 'Realizacja', 'Produkt', ['wh', 'res', 'ofc', 'ph_fu1']],
     ['a_mk', 'Marketing', 'Klient', ['mkt']],
     ['a_sa', 'Sprzedaż', 'Klient', ['sal', 'crm', 'ctr']],
-    ['a_as', 'After Sales', 'Klient', ['war', 'ph_as1']],
+    ['a_as', 'Obsługa posprzedażowa', 'Klient', ['war', 'ph_as1']],
     ['a_op', 'Operacje', 'Biznes', ['tsk', 'prc', 'por', 'rej', 'tl', 'cen', 'qc', 'bud', 'pfe', 'ph_op1']],
-    ['a_ad', 'Admin / Management', 'Biznes', ['org', 'bb', 'gov', 'scp', 'ctxd']],
-    ['a_fi', 'Finance', 'Biznes', ['fin', 'inv', 'ivt', 'ivr', 'pay', 'ph_fi1', 'rpt', 'eks']],
-    ['a_le', 'Legal', 'Biznes', ['leg', 'ph_le1']],
+    ['a_ad', 'Administracja', 'Biznes', ['org', 'bb', 'gov', 'scp', 'ctxd']],
+    ['a_fi', 'Finanse', 'Biznes', ['fin', 'inv', 'ivt', 'ivr', 'pay', 'ph_fi1', 'rpt', 'eks']],
+    ['a_le', 'Prawo', 'Biznes', ['leg', 'ph_le1']],
     ['a_hr', 'HR', 'Biznes', ['hr', 'tms', 'lve', 'rec', 'onb', 'edoc', 'lrn']],
-    ['a_pu', 'Purchasing', 'Biznes', ['buy']],
+    ['a_pu', 'Zakupy', 'Biznes', ['buy']],
     ['a_it', 'IT', 'Biznes', ['ph_it1', 'ph_it2', 'ph_it3']],
-    ['a_in', 'Intelligence', 'Biznes', ['wyw', 'ana', 'kpi']]
+    ['a_in', 'Wywiad gospodarczy', 'Biznes', ['wyw', 'ana', 'kpi']]
   ];
   window.bosDepts = DEPTS;   /* ta sama lista działów dla „Analiz” i „Symulacji” (mod/dept.js) */
   var pid = function (d) { return 'dd_' + d[0]; };

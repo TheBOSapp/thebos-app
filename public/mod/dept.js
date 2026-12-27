@@ -59,7 +59,8 @@
     var k = x || 'org';
     if (byId[k]) return k;
     if (k.slice(0, 2) === 'd_') {
-      var s = k.slice(2), d = DEPTS.filter(function (y) { return slug(y[1]) === s; })[0];
+      var s = k.slice(2), was = { finance: 'a_fi', legal: 'a_le', purchasing: 'a_pu', admin_management: 'a_ad', fulfilment: 'a_fu', after_sales: 'a_as', production: 'a_pr', intelligence: 'a_in' };   /* dawne angielskie nazwy */
+      var d = DEPTS.filter(function (y) { return slug(y[1]) === s || y[0] === was[s]; })[0];
       if (d) return d[0];
       var g = groupNamed(s);
       return (g && groupDept(g)) || 'a_ad';

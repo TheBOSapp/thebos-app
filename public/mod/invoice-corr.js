@@ -71,6 +71,8 @@
         id: o.type === 'sprzedażowa' ? nextNumber('kor', date) : '', issue: date, due: date, items: d.d, net: d.t.net, vat: d.t.vat, gross: d.t.gross, draft: true, st: 'do zapłaty', ksef: '', note: 'Korekta do ' + o.id, pays: undefined, corrBy: undefined,
         kor: { of: o.id, ofIssue: o.issue, ofKsef: o.ksef || '', reason: K.el('kkR').value, note: K.el('kkN').value.trim(), before: before, after: items }
       });
+      /* od 1.01.2027 korekta faktury dla firmy (z NIP) powstaje w KSeF, także gdy pierwotna była poza nim */
+      if (window.bosKsef && window.bosKsef.required() && c.type === 'sprzedażowa' && String(c.nip || '').replace(/\D/g, '')) c.ksOn = 'tak';
       if (c.ks) c.ks = { on: true, st: 'Do wysłania' }; delete c.pays; delete c.corrBy;
       (o.corrBy = o.corrBy || []).push(c.id || '(bez numeru)');
       INV().unshift(c); save(); close(); invoices(); toast('Utworzono korektę (robocza). Sprawdź ją i zatwierdź.');

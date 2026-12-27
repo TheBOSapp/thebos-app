@@ -40,6 +40,12 @@
     get: function () { return { panel: S.panel, ctx: clone(S.ctx) || null, pfe: clone(S.pfe), pjf: clone(S.pjf), phv: S.phv, tlv: clone(S.tlv) }; },
     set: function (v) { S.panel = v.panel; S.ctx = v.ctx || null; S.pfe = v.pfe; S.pjf = v.pjf; S.phv = v.phv; S.tlv = v.tlv; }
   });
+  /* strona sfery (lista jej modułów) jest osobnym ekranem */
+  track('SV', {
+    sig: function () { var s = window.bosSphere && window.bosSphere.get(); return s ? [s.id] : null; },
+    get: function () { return window.bosSphere ? window.bosSphere.get() : undefined; },
+    set: function (v) { if (window.bosSphere) window.bosSphere.set(v); }
+  });
   function lex(name, obj, sig, keys) {
     /* obiekty stanu paneli to zmienne globalne bos.html (let/const); typeof nie rzuca, gdy ich nie ma.
        Bez eval: CSP aplikacji nie dopuszcza 'unsafe-eval'. */

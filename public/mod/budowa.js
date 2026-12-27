@@ -16,7 +16,7 @@
     if (!r.rep) return { st: 'none', t: 'Umowa nie zgłoszona inwestorowi', c: 'bad' };
     if (r.ok) return { st: 'ok', t: 'Zgoda inwestora z ' + K.date(r.ok), c: 'ok' };
     var end = K.add(r.rep, DAYS), d = diff(end);
-    return d < 0 ? { st: 'tacit', t: 'Brak zastrzeżeń w ' + DAYS + ' dni: zgoda uznana od ' + K.date(end), c: 'ok' } : { st: 'wait', t: 'Inwestor ma czas na zastrzeżenia do ' + K.date(end) + ' (za ' + d + ' dni)', c: '' };
+    return d < 0 ? { st: 'tacit', t: 'Brak zastrzeżeń w ' + DAYS + ' dni: zgoda uznana od ' + K.date(end), c: 'ok' } : { st: 'wait', t: 'Inwestor ma czas na zastrzeżenia do ' + K.date(end) + ' (za ' + ile(d,'d')+')', c: '' };
   }
 
   function letter(p, u, kind) {

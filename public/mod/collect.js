@@ -31,7 +31,7 @@
     var lastPay = function (v) { var p = (v.part || []).slice().sort(function (a, b) { return String(a.d) < String(b.d) ? 1 : -1; })[0]; return p ? ', ostatnia wpłata ' + K.date(p.d) : ''; };
     var tab = ln.map(function (x) {
       var v = x.v, pd = paidSum(v);
-      return '  • faktura ' + v.id + (v.ksef ? ' (numer KSeF ' + v.ksef + ')' : '') + ', termin ' + v.due + (pd > 0.004 ? ', wartość brutto ' + zl(v.gross) + ', wpłacono ' + zl(pd) + lastPay(v) + ', pozostało do zapłaty ' + zl(x.r) : ', do zapłaty ' + zl(x.r)) + (st > 0 ? ', odsetki ' + zl(x.i) : '') + ' (' + late(v) + ' dni po terminie)';
+      return '  • faktura ' + v.id + (v.ksef ? ' (numer KSeF ' + v.ksef + ')' : '') + ', termin ' + v.due + (pd > 0.004 ? ', wartość brutto ' + zl(v.gross) + ', wpłacono ' + zl(pd) + lastPay(v) + ', pozostało do zapłaty ' + zl(x.r) : ', do zapłaty ' + zl(x.r)) + (st > 0 ? ', odsetki ' + zl(x.i) : '') + ' (' + ile(late(v),'d')+' po terminie)';
     }).join('\n');
     var partNote = anyPart ? '\nUwzględniliśmy dotychczasowe wpłaty (razem ' + zl(paidAll) + ' z ' + zl(grossAll) + '); dochodzimy wyłącznie pozostałej części należności.' : '';
     var dl = K.date(K.add(TODAY, c.days)), pay = (bank ? '\nRachunek do wpłaty: ' + bank : '') + (rows.some(function (o) { return o.v.ksef; }) ? '\nW tytule przelewu prosimy podać numer KSeF faktury.' : '');
@@ -42,7 +42,7 @@
     else if (st === 3) {
       head = '';
       body = 'NOTA ODSETKOWA z dnia ' + K.date(TODAY) + '\nNabywca: ' + party + '\n\nOdsetki ustawowe za opóźnienie w transakcjach handlowych, stawka ' + String(c.rate).replace('.', ',') + '% w skali roku:\n\n' +
-        ln.map(function (x) { var v = x.v; return '  • faktura ' + v.id + (v.ksef ? ' (numer KSeF ' + v.ksef + ')' : '') + ': kwota zaległa ' + zl(x.r) + ', od ' + K.date(K.add(v.due, 1)) + ' do ' + K.date(TODAY) + ' (' + late(v) + ' dni): ' + zl(x.i); }).join('\n') +
+        ln.map(function (x) { var v = x.v; return '  • faktura ' + v.id + (v.ksef ? ' (numer KSeF ' + v.ksef + ')' : '') + ': kwota zaległa ' + zl(x.r) + ', od ' + K.date(K.add(v.due, 1)) + ' do ' + K.date(TODAY) + ' (' + ile(late(v),'d')+'): ' + zl(x.i); }).join('\n') +
         '\n\nOdsetki razem: ' + zl(intr) + '\nNależność główna: ' + zl(sum) + '\nRazem do zapłaty: ' + zl(sum + intr) + '\nOdsetki naliczamy do dnia zapłaty.' + pay;
     } else {
       var pl = (c.plans[party] || []).filter(function (x) { return !x.paid; });
@@ -77,12 +77,12 @@
     var c = cfg(), L = opn('sprzedażowa').filter(function (o) { return late(o.v) > 0; }).sort(function (a, b) { return late(b.v) - late(a.v); }), g = grp(L), tot = 0, intr = 0, comp = 0;
     L.forEach(function (o) { tot += rem(o.v); intr += interest(o.v); comp += r2(eurFor(+o.v.gross) * fxFor(o.v)); });
     var keys = sortKeys(g), soon = opn('sprzedażowa').filter(function (o) { return late(o.v) <= 0 && late(o.v) >= -7; });
-    h.innerHTML = '<div class="kpis"><div class="kpi"><span>Przeterminowane</span><b style="color:' + (L.length ? 'var(--bad)' : 'var(--ok)') + '">' + K.zl(tot) + '</b><em>' + L.length + ' faktur, ' + keys.length + ' klientów</em></div><div class="kpi"><span>Odsetki do tej pory</span><b>' + K.zl(intr) + '</b><em>stawka ' + String(c.rate).replace('.', ',') + '%</em></div><div class="kpi"><span>Rekompensaty (art. 10)</span><b>' + K.zl(comp) + '</b><em>40/70/100 EUR za fakturę</em></div></div>' +
-      (soon.length ? '<div class="bos-note">Termin płatności w ciągu 7 dni: ' + soon.length + ' faktur na ' + K.zl(soon.reduce(function (s, o) { return s + rem(o.v); }, 0)) + '.</div>' : '') +
+    h.innerHTML = '<div class="kpis"><div class="kpi"><span>Przeterminowane</span><b style="color:' + (L.length ? 'var(--bad)' : 'var(--ok)') + '">' + K.zl(tot) + '</b><em>' + ile(L.length, 'fk') + ', ' + ile(keys.length, 'kl') + '</em></div><div class="kpi"><span>Odsetki do tej pory</span><b>' + K.zl(intr) + '</b><em>stawka ' + String(c.rate).replace('.', ',') + '%</em></div><div class="kpi"><span>Rekompensaty (art. 10)</span><b>' + K.zl(comp) + '</b><em>40/70/100 EUR za fakturę</em></div></div>' +
+      (soon.length ? '<div class="bos-note">Termin płatności w ciągu 7 dni: ' + ile(soon.length,'fk')+' na ' + K.zl(soon.reduce(function (s, o) { return s + rem(o.v); }, 0)) + '.</div>' : '') +
       '<div class="row"><button class="btn sm" id="dnB">Import wyciągu bankowego</button><button class="btn g sm" id="dnSet">Ustawienia</button></div>' +
       (L.length ? keys.map(function (p, k) {
         var rows = g[p], mx = Math.max.apply(null, rows.map(function (o) { return late(o.v); })), cs = c.cases[p] || '', pl = (c.plans[p] || []);
-        return '<div class="chart" style="margin:12px 0"><div class="bos-line"><b>' + esc(p) + '</b><span>' + K.zl(rows.reduce(function (s, o) { return s + rem(o.v); }, 0)) + ' · do ' + mx + ' dni po terminie</span></div>' +
+        return '<div class="chart" style="margin:12px 0"><div class="bos-line"><b>' + esc(p) + '</b><span>' + K.zl(rows.reduce(function (s, o) { return s + rem(o.v); }, 0)) + ' · do ' + ile(mx,'d')+' po terminie</span></div>' +
           '<div class="row" style="margin:6px 0;align-items:center"><label for="dnC' + k + '" style="margin:0">Status sprawy</label><select id="dnC' + k + '" data-cs="' + k + '">' + CASES.map(function (x) { return '<option value="' + x + '"' + (x === cs ? ' selected' : '') + '>' + (x || '— brak —') + '</option>'; }).join('') + '</select></div>' +
           (pl.length ? '<div style="font-size:13px;margin:4px 0">Ugoda: ' + pl.map(function (x, i) { return '<label style="margin-right:10px"><input type="checkbox" data-pp="' + k + ':' + i + '"' + (x.paid ? ' checked' : '') + '> ' + K.date(x.d) + ' ' + K.zl(x.amt) + '</label>'; }).join('') + '</div>' : '') +
           '<div><table class="tb"><tr><th>Faktura</th><th>Termin</th><th>Dni</th><th>Brutto</th><th>Zapłacono</th><th>Do zapłaty</th><th>Odsetki</th><th>Pisma</th><th></th></tr>' + rows.map(function (o) { var d = o.v.dun || []; return '<tr><td>' + esc(o.v.id) + '</td><td>' + K.date(o.v.due) + '</td><td class="bad">' + late(o.v) + '</td><td>' + K.zl(o.v.gross) + '</td><td>' + (paidSum(o.v) ? K.zl(paidSum(o.v)) : '—') + '</td><td><b>' + K.zl(rem(o.v)) + '</b></td><td>' + K.zl(interest(o.v)) + '</td><td>' + (d.length ? d.map(function (x) { return esc(STAGES[x.st].split(' ')[0]) + ' ' + K.date(x.d); }).join(', ') : '<span style="color:var(--mut)">brak</span>') + '</td><td><button class="btn g sm" data-pay="' + o.i + '">Wpłata</button></td></tr>'; }).join('') + '</table></div>' +
@@ -258,7 +258,7 @@
         });
       });
       if (!n) { toast('Nic nie zaznaczono'); return; }
-      save(); close(); toast('Zaksięgowano wpłaty: ' + n + ' faktur'); view(K.el('view'));
+      save(); close(); toast('Zaksięgowano wpłaty: ' + ile(n,'fk')); view(K.el('view'));
     };
   }
   window.bosCollect = { parseMt940: parseMt940, rem: rem, applyPay: applyPay, match: match, parseBank: parseBank, guess: guess, letter: letter, interest: interest, eurFor: eurFor };

@@ -124,7 +124,7 @@
       if (!p.n) { toast('Brak faktur do eksportu'); return; }
       var d = new Date().toISOString().slice(0, 10), nm = (f === 'opt' ? 'faktury-optima-' : 'faktury-symfonia-') + d + '.csv';
       save(nm, p.csv, q('#xfE').value === '1250' ? '1250' : '8');
-      try { window.bosK.audit('Eksport', 'Eksport faktur (' + (f === 'opt' ? 'Optima' : 'Symfonia') + ')', p.n + ' dokumentów'); } catch (e) { }
+      try { window.bosK.audit('Eksport', 'Eksport faktur (' + (f === 'opt' ? 'Optima' : 'Symfonia') + ')', ile(p.n,'dok')); } catch (e) { }
       toast('Pobrano ' + nm + ' (' + p.n + ')'); close();
     };
     sync();

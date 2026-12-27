@@ -72,6 +72,26 @@
     return '<span class="pill ' + (CLS[s] || '') + '" title="Faktura KSeF">KSeF: ' + esc(s) + '</span>' + tag;
   };
   function newInvoice() { invForm({ type: 'sprzedażowa', ksOn: 'tak' }, -1); }
+  /* Od 1.01.2027 każda faktura dla firmy powstaje w KSeF (koniec ulgi do 10 000 zł brutto miesięcznie). */
+  var KSEF_ALL = '2027-01-01';
+  function required() { return TODAY >= KSEF_ALL; }
+  /* uwaga przy sprzedaży poza KSeF; rodzaj idzie za typem faktury, dopóki nikt go sam nie wybrał */
+  function sellHint(sh, v, idx) {
+    var type = sh.querySelector('[data-h="type"]'), kind = sh.querySelector('[data-h="ksOn"]'), nip = sh.querySelector('[data-h="nip"]');
+    if (!kind || !required() || (idx >= 0 && !(INV()[idx] || {}).draft)) return;
+    var note = document.createElement('div'); note.className = 'bos-note'; note.id = 'ksHint'; note.style.cssText = 'font-size:13px;grid-column:1/-1';
+    kind.parentElement.insertAdjacentElement('afterend', note);
+    var touched = false;
+    var show = function () {
+      var bad = (type ? type.value : v.type) === 'sprzedażowa' && kind.value !== 'tak';
+      note.hidden = !bad;
+      if (bad) note.textContent = nip && nip.value.replace(/\D/g, '').length ? 'Nabywca ma NIP. Faktury dla firm wystawia się w KSeF, więc wybierz rodzaj „KSeF”.' : 'Faktury dla firm wystawia się w KSeF. Poza KSeF można wystawić np. fakturę dla osoby prywatnej.';
+    };
+    kind.addEventListener('change', function () { touched = true; show(); });
+    if (nip) nip.addEventListener('input', show);
+    if (type) type.addEventListener('change', function () { if (idx < 0 && !touched) kind.value = type.value === 'sprzedażowa' ? 'tak' : ''; show(); });
+    show();
+  }
 
   function block(el, idx) {
     var o = INV()[idx]; if (!o || !isKs(o)) { el.innerHTML = ''; return; }
@@ -107,10 +127,12 @@
   var prevForm = window.invForm;
   window.invForm = function (v, idx) {
     if (idx >= 0 && INV()[idx]) delete LAST[INV()[idx].id];
+    if (idx < 0 && required() && v && v.type === 'sprzedażowa' && v.ksOn === undefined) v = Object.assign({ ksOn: 'tak' }, v);
     prevForm(v, idx);
     var sh = document.getElementById('sheetc'), g = sh && sh.querySelector('.fg'); if (!g || sh.querySelector('[data-h="ksOn"]')) return;
     var on = isKs(v) ? 'tak' : '';
     g.insertAdjacentHTML('beforeend', '<div><label>Rodzaj faktury</label><select data-h="ksOn"><option value=""' + (on ? '' : ' selected') + '>Zwykła (bez KSeF)</option><option value="tak"' + (on ? ' selected' : '') + '>KSeF</option></select></div>');
+    sellHint(sh, v, idx);
     var holder = document.createElement('div'); g.insertAdjacentElement('afterend', holder);
     /* po tym, jak podgląd/edycja (rxsheet) zablokuje pola formularza: status KSeF działa także na zatwierdzonej fakturze */
     if (idx >= 0) setTimeout(function () { block(holder, idx); }, 0);
@@ -125,11 +147,14 @@
       var b = document.createElement('button'); b.className = 'btn sm'; b.id = 'iks'; b.type = 'button'; b.textContent = 'Wystaw fakturę KSeF';
       var first = row.querySelector('#ia'); if (first) first.insertAdjacentElement('afterend', b); else row.appendChild(b);
       b.onclick = newInvoice;
-      if (first) first.textContent = 'Wystaw fakturę (bez KSeF)';
+      if (first) {
+        first.textContent = required() ? 'Faktura sprzedaży poza KSeF' : 'Wystaw fakturę (bez KSeF)';
+        first.onclick = function () { invForm({ type: 'sprzedażowa', ksOn: '' }, -1); };
+      }
     }
     if (!K.el('ioff') && K.el('iks')) {
-      var o2 = document.createElement('button'); o2.className = 'btn g sm'; o2.id = 'ioff'; o2.type = 'button'; o2.textContent = 'Wprowadź fakturę spoza KSeF';
-      o2.title = 'Faktura zakupowa lub sprzedażowa, która nie pochodzi z KSeF (papierowa, e-mailem, od zagranicznego dostawcy)';
+      var o2 = document.createElement('button'); o2.className = 'btn g sm'; o2.id = 'ioff'; o2.type = 'button'; o2.textContent = required() ? 'Dodaj fakturę zakupową' : 'Wpisz fakturę zakupową spoza KSeF';
+      o2.title = 'Ręczne wpisanie faktury zakupowej (papierowej, z e-maila, od zagranicznego dostawcy)';
       K.el('iks').insertAdjacentElement('afterend', o2);
       o2.onclick = function () { invForm({ type: 'zakupowa', ksOn: '' }, -1); };
     }
@@ -174,6 +199,6 @@
     };
   }
 
-  window.bosKsef = { isKs: isKs, state: state, badge: badge, validate: validate, payload: payload, nipOk: nipOk, newInvoice: newInvoice, settings: settings,
+  window.bosKsef = { required: required, isKs: isKs, state: state, badge: badge, validate: validate, payload: payload, nipOk: nipOk, newInvoice: newInvoice, settings: settings,
     register: function (p) { if (p && p.id) providers[p.id] = p; }, providers: providers };
 })();

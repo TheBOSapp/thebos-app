@@ -4,7 +4,6 @@
   var K = window.bosK; if (!K) return;
   var mk = function (tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   var esc_ = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var PL = { 'Finance': 'Finanse', 'Purchasing': 'Zakupy', 'Legal': 'Prawo', 'HR': 'Kadry', 'Admin / Management': 'Administracja', 'Fulfilment': 'Realizacja', 'After Sales': 'Obsługa posprzedażowa' };
   var money = function (n) { try { return K.zl ? K.zl(n) : n; } catch (e) { return n; } };
 
   var css = document.createElement('style');
@@ -94,10 +93,10 @@
     var hs = [].slice.call(v.querySelectorAll(':scope>h3.gsec')), dets = [];
     hs.forEach(function (h) {
       var fg = h.nextElementSibling; if (!fg || !fg.classList.contains('fg')) return;
-      var tx = h.textContent.replace(/→\s*(.+)$/, function (m, a) { return '→ ' + (PL[a.trim()] || a.trim()); });
+      var tx = h.textContent.trim();
       var bad = fg.querySelectorAll('.bad').length, n = fg.querySelectorAll('.gcard').length;
       var d = mk('details', 'wk-g'); d.open = bad > 0;
-      var s = mk('summary'); s.innerHTML = '<span></span><span class="wk-c">' + n + ' ' + (n === 1 ? 'moduł' : n < 5 ? 'moduły' : 'modułów') + '</span>' + (bad ? '<span class="wk-a" aria-label="Alertów: ' + bad + '">' + bad + '</span>' : ''); s.firstChild.textContent = tx; d.appendChild(s);
+      var s = mk('summary'); s.innerHTML = '<span></span><span class="wk-c">' + n + ' ' + odm(n, 'moduł', 'moduły', 'modułów') + '</span>' + (bad ? '<span class="wk-a" aria-label="Alertów: ' + bad + '">' + bad + '</span>' : ''); s.firstChild.textContent = tx; d.appendChild(s);
       fg.querySelectorAll('[data-gen]').forEach(function (b) { b.classList.add('g'); });
       h.parentNode.insertBefore(d, h); d.appendChild(fg); h.remove(); dets.push(d);
     });

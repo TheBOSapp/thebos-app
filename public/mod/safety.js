@@ -110,7 +110,7 @@
       var m = K.el('ekM').value, t = K.el('ekT').value;
       var L = INV().filter(function (v) { return !v.draft && (!t || v.type === t) && (all ? String(v.issue || '').slice(0, 4) === m.slice(0, 4) : String(v.issue || '').slice(0, 7) === m); });
       if (!L.length) { toast('Brak faktur w tym okresie'); return; }
-      download('faktury-' + (all ? m.slice(0, 4) : m) + '.csv', Lg.invoiceCsv(L)); toast('Pobrano ' + L.length + ' faktur');
+      download('faktury-' + (all ? m.slice(0, 4) : m) + '.csv', Lg.invoiceCsv(L)); toast('Pobrano ' + ile(L.length, 'fka'));
     };
     K.el('ekGo').onclick = function () { pick(false); }; K.el('ekAll').onclick = function () { pick(true); };
     K.el('ekSn').onclick = function () { snap('ręczna', true).then(function () { toast('Wersja zapisana'); view(h); }); };

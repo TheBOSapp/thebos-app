@@ -110,7 +110,7 @@
     t.push(['', '', 'Razem', Math.round(sum * 100) / 100, '', '']);
     var blocks = [{ h: 'Koszty pojazdów' }, { p: (S.biz.name || '') + ', ' + TODAY + '. ' + filterText() + ' Wpisów: ' + R.length + ', razem: ' + zl(sum) + '.' }, { t: t }];
     if (T.length > 1) blocks.push({ h: 'Podsumowanie według rodzaju' }, { t: [['Rodzaj', 'Liczba wpisów', 'Kwota (zł)']].concat(T.map(function (x) { return [x.t, x.n, Math.round(x.s * 100) / 100]; })) });
-    try { K.audit('Eksport', 'Samochody: koszty (' + R.length + ' wpisów)', 'koszty pojazdów'); } catch (e) { }
+    try { K.audit('Eksport', 'Samochody: koszty (' + ile(R.length,'wp')+')', 'koszty pojazdów'); } catch (e) { }
     exportDoc({ title: 'Samochody - koszty - ' + TODAY, blocks: blocks });
   }
   function pickVeh() {
@@ -126,7 +126,7 @@
     var fuel = R.filter(function (o) { return o.c.t === 'Paliwo'; }).reduce(function (s, o) { return s + (+o.c.a || 0); }, 0);
     var opt = function (arr, cur, all) { return '<option value="">' + all + '</option>' + arr.map(function (x) { return '<option value="' + esc2(x[0]) + '"' + (cur === x[0] ? ' selected' : '') + '>' + esc2(x[1]) + '</option>'; }).join(''); };
     v.innerHTML = segHtml() +
-      '<div class="kpis fl-k"><div class="kpi"><span>Koszty (wybrane)</span><b>' + zl(sum) + '</b><em>' + R.length + ' wpisów</em></div>' +
+      '<div class="kpis fl-k"><div class="kpi"><span>Koszty (wybrane)</span><b>' + zl(sum) + '</b><em>' + ile(R.length,'wp')+'</em></div>' +
       '<div class="kpi"><span>Średnio na wpis</span><b>' + zl(R.length ? sum / R.length : 0) + '</b></div>' +
       (C.t ? '' : '<div class="kpi"><span>w tym paliwo</span><b>' + zl(fuel) + '</b></div>') +
       '<div class="kpi"><span>Pojazdów w zestawieniu</span><b>' + new Set(R.map(function (o) { return o.v.id; })).size + '</b></div></div>' +
@@ -180,7 +180,7 @@
     return '<div class="fl-c"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap"><span class="fl-p">' + esc2(x.plate) + '</span><span class="pill">' + esc2(x.st) + '</span></div>' +
       '<div class="fl-t">' + esc2([x.make, x.model].filter(Boolean).join(' ') || 'Pojazd') + (x.year ? ' (' + esc2(x.year) + ')' : '') + '</div>' +
       '<div class="fl-m">Kierowca: <b>' + (esc2(driver(x)) || 'brak') + '</b>' + (x.odo ? '<br>Przebieg: ' + km(x.odo) + (x.odoD ? ' (stan z ' + fd(x.odoD) + ')' : '') : '') + (x.fuel || x.own ? '<br>' + [x.fuel, x.own].filter(Boolean).map(esc2).join(' · ') : '') + (yr ? '<br>Koszty w roku: ' + zl(yr) : '') + (x.note ? '<br>' + esc2(x.note) : '') + '</div>' +
-      '<div class="fl-d">' + (d.length ? d.map(function (t) { return '<span class="' + (active(x) ? t[2] : 'ok') + '">' + esc2(t[0]) + (t[1] ? ': ' + fd(t[1]) : '') + (t[2] === 'bad' && t[1] ? ' (po terminie)' : t[2] === 'warn' && t[1] ? ' (' + t[3] + ' dni)' : '') + '</span>'; }).join('') : '<span style="color:var(--mut)">Brak terminów</span>') + '</div>' +
+      '<div class="fl-d">' + (d.length ? d.map(function (t) { return '<span class="' + (active(x) ? t[2] : 'ok') + '">' + esc2(t[0]) + (t[1] ? ': ' + fd(t[1]) : '') + (t[2] === 'bad' && t[1] ? ' (po terminie)' : t[2] === 'warn' && t[1] ? ' (' + ile(t[3],'d')+')' : '') + '</span>'; }).join('') : '<span style="color:var(--mut)">Brak terminów</span>') + '</div>' +
       '<div class="fl-ac">' + (ed ? '<button class="btn g sm" data-fe="' + x.id + '">Edytuj</button><button class="btn g sm" data-fg="' + x.id + '">Przekaż kierowcy</button><button class="btn g sm" data-fo="' + x.id + '">Przebieg</button><button class="btn g sm" data-fc="' + x.id + '">Dodaj koszt</button>' : '') + '<button class="btn g sm" data-fh="' + x.id + '">Historia</button></div></div>';
   }
 

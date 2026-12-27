@@ -10,6 +10,7 @@
 - Faktura zaliczkowa i końcowa (z odliczeniem zaliczek), rabat, odwrotne obciążenie, MPP i biała lista: aplikacja podpowiada, kiedy są wymagane.
 - Faktury z KSeF importujesz z pliku. Aplikacja **nie wysyła** niczego do KSeF.
 - Numer KSeF faktury sprzedażowej pojawia się na wydruku przy danych do płatności.
+- **Od 1 stycznia 2027** nowa faktura sprzedażowa jest domyślnie oznaczana jako „KSeF”. Fakturę spoza KSeF (np. dla osoby prywatnej) wystawisz przez **Inne sposoby** → **Faktura sprzedaży poza KSeF**. Ponieważ aplikacja nie wysyła faktur do KSeF, ustal z księgową, gdzie będą wystawiane.
 
 ## Windykacja
 - Lista zaległych faktur z odsetkami ustawowymi (stopę wpisujesz w ustawieniach) i rekompensatą 40/70/100 euro.
@@ -100,6 +101,11 @@ W „Wszystkich pracach” filtry są w jednym pasku (szukanie, Typ, Sfera), pro
 ## Ulubione
 Gwiazdka w pasku u góry dodaje panel do ulubionych. Przypięte są na górze menu bocznego, a ostatnio otwarte na jego końcu.
 
+## Na telefonie
+- Na listach widać najpierw jeden główny przycisk; pozostałe działania są pod **Więcej**.
+- W menu pozycje osobiste i „Praca” stoją w dwóch kolumnach, a pod nimi są **Sfery**.
+- Po otwarciu modułu ze strony sfery przycisk **Wstecz** wraca do listy modułów tej sfery.
+
 ## Wstecz, Dalej i klawisz Esc
 Aplikacja pamięta widoki od chwili otwarcia firmy (panel, zakładka, otwarty projekt).
 - **‹ i ›** w górnym pasku przechodzą do poprzedniego i następnego widoku. Wyszarzony przycisk oznacza, że nie ma już dokąd przejść.
@@ -160,7 +166,7 @@ Do wniosku (np. urlopu) możesz dołączyć do 5 plików (zdjęcia, PDF, Word, E
 W widoku sfery (np. Produkt) kafelki z alertami mają licznik i powód, podsfery sumę, a na górze jest „Do zrobienia: N. Zacznij od: …” z przyciskami do właściwych modułów. W pasku bocznym liczniki są też przy modułach w drzewie.
 
 ## Analizy i symulacje działu
-W menu każdego działu (np. HR, Finance, Sprzedaż, IT, R&D) obok „Pulpitu” i „Projektów” są dwie osobne pozycje. Na telefonie znajdziesz je po wybraniu sfery (np. Biznes), przy nazwie działu. Na ekranach modułów nie ma przycisków analiz ani symulacji.
+W menu każdego działu (np. HR, Finanse, Sprzedaż, IT, R&D) obok „Pulpitu” i „Projektów” są dwie osobne pozycje. Na telefonie znajdziesz je po wybraniu sfery (np. Biznes), przy nazwie działu. Na ekranach modułów nie ma przycisków analiz ani symulacji.
 
 - **Analizy:** cele działu i ich wyniki kluczowe. „Nowy cel” dodaje cel, „Dodaj wynik kluczowy” dopisuje miernik, a „−” i „+” zmieniają jego realizację.
 - **Symulacje:** suwaki „co, jeśli” z wynikiem liczonym od razu. Nie zmieniają danych firmy. W dziale Operacje jest też symulacja opóźnienia projektu: wybierz projekt z listy.
@@ -185,7 +191,7 @@ Nowy moduł w IT: lista służbowych numerów z operatorem, kosztem, modelem i I
 Biznes › Operacje › Samochody: rejestr pojazdów (numer rejestracyjny, VIN, przebieg, OC, AC, przegląd, serwis), kierowca z historią przekazań, koszty i alerty o terminach. Edytują Administrator, Prezes i Kierownik projektu, a Dyrektor finansowy i Księgowy mają odczyt. Walidacja: numer rejestracyjny nie może się powtórzyć, VIN ma 17 znaków (bez I, O, Q), niższy przebieg wymaga potwierdzenia.
 
 ## Konta i gotówka
-- Biznes › Finance › Konta i gotówka: rachunki bankowe (numer NRB z kontrolą cyfr kontrolnych), karty firmowe (ostatnie 4 cyfry, ważność, limit, kto ją ma) i kasy gotówkowe z wpłatami i wypłatami. Salda wpisujesz ręcznie, bo aplikacja nie łączy się z bankiem.
+- Biznes › Finanse › Konta i gotówka: rachunki bankowe (numer NRB z kontrolą cyfr kontrolnych), karty firmowe (ostatnie 4 cyfry, ważność, limit, kto ją ma) i kasy gotówkowe z wpłatami i wypłatami. Salda wpisujesz ręcznie, bo aplikacja nie łączy się z bankiem.
 - **Pełny numer karty** możesz zapisać opcjonalnie. Jest szyfrowany Twoim hasłem (min. 10 znaków) na tym urządzeniu: samej aplikacji nie da się go odczytać bez hasła, a zapomnianego hasła nie da się odzyskać (zapisz numer ponownie). Po 5 błędnych hasłach jest minuta przerwy, a odsłonięty numer znika po 30 sekundach. CVV i PIN nigdy nie są zapisywane. Każde odsłonięcie jest w audycie (bez numeru).
 
 ## Płatności: dane do przelewu i plik do banku
@@ -242,7 +248,7 @@ Dzwonek › „Powiadomienia systemowe” → **Włącz** (przeglądarka zapyta 
 Po 5 błędnych hasłach logowanie blokuje się na 30 sekund, a kolejne błędy wydłużają blokadę (najwyżej 15 minut). Dotyczy lokalnych kont aplikacji (praca bez Microsoft). To samo dotyczy PIN-u i hasła blokady online: 5 prób, potem przerwy 30 s, 60 s i tak dalej (najwyżej 15 minut). Szczegóły i zalecenia dla organizacji: `docs/BEZPIECZENSTWO.md`.
 
 ## Zgodność z prawem
-Biznes › Legal › **Zgodność z prawem**: lista kontrolna RODO, prawa pracy, BHP, KSeF i umów. Przy każdym punkcie oceniasz: Zgodne / Do poprawy / Nie dotyczy, wpisujesz, kto odpowiada, notatkę i datę następnego przeglądu. Aplikacja dodaje ostrzeżenia z Twoich danych (przeterminowane badania i szkolenia, umowy kończące się w 30 dni, faktury sprzedaży bez NIP). Zaległe przeglądy i punkty „Do poprawy” trafiają do dzwonka. **To nie jest porada prawna**: odwołania do przepisów mogą być nieaktualne, a punkty „Do weryfikacji” wymagają potwierdzenia z prawnikiem. Eksport zapisuje listę jako dokument (Word, PDF, Excel, CSV).
+Biznes › Prawo › **Zgodność z prawem**: lista kontrolna RODO, prawa pracy, BHP, KSeF i umów. Przy każdym punkcie oceniasz: Zgodne / Do poprawy / Nie dotyczy, wpisujesz, kto odpowiada, notatkę i datę następnego przeglądu. Aplikacja dodaje ostrzeżenia z Twoich danych (przeterminowane badania i szkolenia, umowy kończące się w 30 dni, faktury sprzedaży bez NIP). Zaległe przeglądy i punkty „Do poprawy” trafiają do dzwonka. **To nie jest porada prawna**: odwołania do przepisów mogą być nieaktualne, a punkty „Do weryfikacji” wymagają potwierdzenia z prawnikiem. Eksport zapisuje listę jako dokument (Word, PDF, Excel, CSV).
 
 
 ## Zrzut ekranu w zgłoszeniu błędu
@@ -252,13 +258,13 @@ Gdy klikniesz ikonę robaka w pasku górnym, aplikacja robi zrzut aktualnego ekr
 Faktura sprzedażowa czekająca na zapłatę ma status **Do opłacenia**. Gdy klient zapłacił, kliknij **Wpłata** przy fakturze (w Faktury albo w Należności), wpisz kwotę (domyślnie cała pozostała), datę i sposób. Wpłata niższa niż kwota faktury daje status **Częściowo opłacona: X z Y** i na liście oraz w należnościach liczy się tylko pozostała kwota. Wpłata równa lub wyższa zamyka fakturę (nadwyżka zapisuje się jako nadpłata). Błędną wpłatę cofniesz w tym samym oknie przyciskiem „Cofnij”. Pisma i przypomnienia dla klienta (Windykacja oraz „Przypomnienie” w Należności) pokazują wartość brutto, wpłaconą kwotę i kwotę pozostałą do zapłaty. Nic nie jest wysyłane automatycznie, a treść kopiujesz lub otwierasz w poczcie.
 
 ## Pulpit działu
-W menu każdego działu (np. IT, HR, Finance) pierwszą pozycją jest „Pulpit <dział>”. Pokazuje najważniejsze liczby z modułów działu (np. w IT liczbę numerów telefonów i otwartych zgłoszeń, w HR zespół i urlopy do akceptacji, w Finance faktury do opłacenia i zaległe), listę „Wymaga uwagi”, projekty działu z postępem i skróty do modułów. Dotknięcie liczby otwiera odpowiedni moduł. Widzisz tylko liczby z modułów, do których masz dostęp. Projekt trafia na pulpit działu, gdy w jego ustawieniach wybierzesz obszar tego działu. R&D i Production nie mają jeszcze własnych danych, więc pokazują tylko projekty.
+W menu każdego działu (np. IT, HR, Finanse) pierwszą pozycją jest „Pulpit <dział>”. Pokazuje najważniejsze liczby z modułów działu (np. w IT liczbę numerów telefonów i otwartych zgłoszeń, w HR zespół i urlopy do akceptacji, w Finance faktury do opłacenia i zaległe), listę „Wymaga uwagi”, projekty działu z postępem i skróty do modułów. Dotknięcie liczby otwiera odpowiedni moduł. Widzisz tylko liczby z modułów, do których masz dostęp. Projekt trafia na pulpit działu, gdy w jego ustawieniach wybierzesz obszar tego działu. R&D i Production nie mają jeszcze własnych danych, więc pokazują tylko projekty.
 
 ## Samochody: koszty
 W module Samochody przełącznik „Pojazdy / Koszty” pokazuje koszty wszystkich pojazdów. Możesz filtrować po rodzaju (np. tylko paliwo albo naprawy), po pojeździe i po okresie, zobaczyć sumy według rodzaju i wyeksportować dokładnie to, co widzisz (Word, PDF, Excel, CSV).
 
 ## Faktury, Towary i statystyki, Należności
-To trzy osobne moduły w dziale Finance, każdy z własnym uprawnieniem. Faktury edytujesz bez przycisku „Edytuj”: otwórz fakturę i zmień pola, a zapis zatwierdź przyciskiem „Zapisz”. Filtr KSeF (wszystkie, tylko KSeF, bez KSeF) jest w „Filtry”.
+To trzy osobne moduły w dziale Finanse, każdy z własnym uprawnieniem. Faktury edytujesz bez przycisku „Edytuj”: otwórz fakturę i zmień pola, a zapis zatwierdź przyciskiem „Zapisz”. Filtr KSeF (wszystkie, tylko KSeF, bez KSeF) jest w „Filtry”.
 
 ## Płynne przejścia
 Przy przejściu do innego modułu stary ekran łagodnie przenika w nowy (ok. 0,3 s), zamiast przebudowywać się na oczach. Lewe menu zachowuje swoje przewinięcie. Jeśli w systemie włączono „ogranicz ruch”, zostaje tylko krótkie przenikanie bez przesuwania.
@@ -305,3 +311,6 @@ Aplikacja sama robi na urządzeniu **kopię dobową** (przy pierwszym otwarciu p
 - **Po odświeżeniu strony (F5).** Przez pierwszą minutę po odblokowaniu aplikacja nie pyta o PIN ponownie. Dłużej niż minutę w tle, zależnie od ustawionego czasu autoblokady, wymaga PIN-u.
 - **Stary PIN z tego telefonu.** Pojedynczy PIN ustawiony w poprzedniej wersji jest przejęty raz: zostaje PIN-em Twojej roli (przy dwóch rolach: roli pracownika, bezpieczniej) i potem możesz go zmienić.
 - **Czego to nie robi.** PIN i hasło zasłaniają ekran, nie szyfrują danych zapisanych w przeglądarce. Role (administrator, pracownik) to ustawienia widoku, a nie zabezpieczenie danych: dane w folderze firmy zabezpiecza wyłącznie jego udostępnienie.
+
+## Test na prawdziwych kontach
+Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIACH.md`.

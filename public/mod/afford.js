@@ -48,6 +48,7 @@
     '.clk{cursor:pointer;transition:box-shadow .18s,border-color .18s,background-color .18s,transform .18s}',
     '@media(hover:hover){.clk:hover{border-color:var(--bdr-h)!important;box-shadow:0 2px 12px rgba(0,0,0,.1)}tr.clk:hover>td{background:var(--acs)}}',
     '.clk:active{transform:scale(.992)}tr.clk:active{transform:none}',
+    '.kpi.clk>span:first-child{display:block;padding-right:16px}',
     '.kpi.clk,.card.clk,.tk.clk{position:relative}.kpi.clk::after{content:"›";position:absolute;right:14px;top:10px;font-size:22px;line-height:1;color:var(--mut)}',
     '@media(hover:hover){.kpi.clk:hover::after{color:var(--ac)}}',
     '@media(prefers-reduced-motion:reduce){html body .btn:active:not(:disabled),.clk:active,details.ap-scope>summary:active,.ap-menu>summary:active{transform:none}}'

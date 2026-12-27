@@ -68,8 +68,8 @@
     if (e.st === 'Do otrzymania') return ['Do odebrania', 'inf'];
     if (e.st === 'Do wymiany') return ['Do wymiany', 'warn'];
     if (e.st === 'Do zwrotu') return ['Do zwrotu', 'warn'];
-    if (d !== null && d < 0) return ['Po terminie (' + (-d) + ' dni)', 'bad'];
-    if (d !== null && d <= 30) return ['Wymiana za ' + d + ' dni', 'warn'];
+    if (d !== null && d < 0) return ['Po terminie (' + ile((-d),'d')+')', 'bad'];
+    if (d !== null && d <= 30) return ['Wymiana za ' + ile(d,'d'), 'warn'];
     return ['Posiadam', 'ok'];
   }
   function eqCard(e, i, can) {
@@ -159,9 +159,9 @@
   function stLic(x) {
     var d = days(x.exp);
     if (d === null) return ['Bezterminowe', 'ok'];
-    if (d < 0) return ['Wygasło ' + (-d) + ' dni temu', 'bad'];
+    if (d < 0) return ['Wygasło ' + ile((-d),'d')+' temu', 'bad'];
     if (d === 0) return ['Wygasa dziś', 'bad'];
-    if (d <= 30) return ['Wygasa za ' + d + ' dni', 'warn'];
+    if (d <= 30) return ['Wygasa za ' + ile(d,'d'), 'warn'];
     return ['Ważne do ' + fd(x.exp), 'ok'];
   }
   function licForm(p, id) {

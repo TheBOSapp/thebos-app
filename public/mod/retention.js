@@ -23,9 +23,9 @@
       if (!(amt > 0)) return null;
       if (rec && rec.paid) { st = 'done'; note = 'Zwrócono ' + K.date(rec.paid); }
       else if (!from) { st = 'wait'; note = n === 1 ? 'Wpisz datę odbioru końcowego' : 'Wpisz datę odbioru końcowego, żeby policzyć termin'; }
-      else if (from > TODAY) { st = 'wait'; note = 'Wniosek można złożyć od ' + K.date(from) + ' (za ' + diff(from) + ' dni)'; }
+      else if (from > TODAY) { st = 'wait'; note = 'Wniosek można złożyć od ' + K.date(from) + ' (za ' + ile(diff(from),'d')+')'; }
       else if (!(rec && rec.req)) { st = 'claim'; note = 'Można składać wniosek o zwrot (od ' + K.date(from) + '). Termin zwrotu wg umowy: ' + K.date(due); }
-      else if (due < TODAY) { st = 'late'; note = 'Wniosek z ' + K.date(rec.req) + ', termin zwrotu minął ' + K.date(due) + ' (' + -diff(due) + ' dni temu)'; }
+      else if (due < TODAY) { st = 'late'; note = 'Wniosek z ' + K.date(rec.req) + ', termin zwrotu minął ' + K.date(due) + ' (' + ile(-diff(due),'d')+' temu)'; }
       else { st = 'sent'; note = 'Wniosek z ' + K.date(rec.req) + ', zwrot do ' + K.date(due); }
       return { n: n, amt: amt, from: from, due: due, st: st, note: note, rec: rec || {} };
     };
@@ -151,7 +151,7 @@
     var head = '<div class="bos-line"><b>' + esc(x.name) + '</b><b>' + (p.total ? K.zl(p.total) : 'brak kaucji') + '</b></div>';
     var info = '<small style="color:var(--mut)">' + (p.total ? (Math.round((p.q1 + p.q2) * 100) / 100) + '% z ' + K.zl(x.base) + ' (' + p.q1 + '% po odbiorze + ' + p.q2 + '% po gwarancji)' + ' · ' + esc(x.kg.form || FORMS[0]) : (sub ? '' : 'Ustaw wysokość kaucji z umowy')) + (p.acc ? ' · odbiór ' + K.date(p.acc) + ', koniec gwarancji ' + K.date(p.end) : '') + '</small>';
     var warn = '';
-    if (inst(x.kg) && x.kg.gexp) { var dl = diff(x.kg.gexp); if (dl < 0) warn = '<div class="bad" role="alert">⚠ Gwarancja zabezpieczająca wygasła ' + K.date(x.kg.gexp) + '</div>'; else if (dl <= 60) warn = '<div class="bad" role="status">⚠ Gwarancja zabezpieczająca wygasa za ' + dl + ' dni (' + K.date(x.kg.gexp) + ')</div>'; }
+    if (inst(x.kg) && x.kg.gexp) { var dl = diff(x.kg.gexp); if (dl < 0) warn = '<div class="bad" role="alert">⚠ Gwarancja zabezpieczająca wygasła ' + K.date(x.kg.gexp) + '</div>'; else if (dl <= 60) warn = '<div class="bad" role="status">⚠ Gwarancja zabezpieczająca wygasa za ' + ile(dl,'d')+' (' + K.date(x.kg.gexp) + ')</div>'; }
     var parts = p.parts.map(function (q) {
       return '<div class="bos-line" style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px"><span>Część ' + q.n + ': <b>' + K.zl(q.amt) + '</b><br><small>' + esc(q.note) + '</small></span><span><span class="pill ' + CLASS[q.st] + '">' + LABEL[q.st] + '</span><br>' + (q.st !== 'wait' ? '<button class="btn sm' + (q.st === 'claim' || q.st === 'late' ? '' : ' g') + '" data-kp="' + idx + ':' + q.n + '" style="margin-top:6px">' + (q.st === 'done' ? 'Podgląd' : q.st === 'sent' || q.st === 'late' ? 'Aktualizuj' : 'Przygotuj zwrot') + '</button>' : '') + '</span></div>';
     }).join('');
@@ -171,7 +171,7 @@
     el.innerHTML = '<h2>Kaucje i gwarancje</h2><div class="kpis">' + kpi('Kaucje zatrzymane przez inwestorów', K.zl(held)) + kpi('Można już wnioskować o zwrot', K.zl(parts(A, ['claim'])), 'ok') + kpi('Po terminie zwrotu', K.zl(late), late ? 'bad' : '') + kpi('Zatrzymane podwykonawcom', K.zl(owed)) + '</div>' +
       '<h3 class="sec">Od inwestorów (nasze kaucje)</h3><div class="bos-list">' + (A.length ? A.map(function (x, i) { return card(x, redo, 'a' + i); }).join('') : '<div class="empty">Brak projektów budowlanych.</div>') + '</div>' +
       '<h3 class="sec">Dla podwykonawców (zatrzymujemy my)</h3><div class="bos-list">' + (B.length ? B.map(function (x, i) { return card(x, redo, 'b' + i); }).join('') : '<div class="empty">Brak podwykonawców z kaucją. Dodasz je w „Kosztorys i płatności → Podwykonawcy”.</div>') + '</div>' +
-      '<h3 class="sec">Gwarancje</h3><div class="bos-list"><div class="chart">' + sites().filter(function (p) { return p.kg && p.kg.acc; }).map(function (p) { var e = plan(p.kg, 0, 0).end; return '<div class="bos-line"><span>' + esc(p.name) + '<br><small style="color:var(--mut)">nasza gwarancja dla inwestora</small></span><span class="' + (e < TODAY ? '' : diff(e) <= 90 ? 'bad' : '') + '">do ' + K.date(e) + '<br><small>' + (e < TODAY ? 'zakończona' : 'za ' + diff(e) + ' dni') + '</small></span></div>'; }).join('') +
+      '<h3 class="sec">Gwarancje</h3><div class="bos-list"><div class="chart">' + sites().filter(function (p) { return p.kg && p.kg.acc; }).map(function (p) { var e = plan(p.kg, 0, 0).end; return '<div class="bos-line"><span>' + esc(p.name) + '<br><small style="color:var(--mut)">nasza gwarancja dla inwestora</small></span><span class="' + (e < TODAY ? '' : diff(e) <= 90 ? 'bad' : '') + '">do ' + K.date(e) + '<br><small>' + (e < TODAY ? 'zakończona' : 'za ' + ile(diff(e),'d')) + '</small></span></div>'; }).join('') +
       (soon.length ? '<h3 class="sec">Gwarancje na wyroby kończące się w 90 dni</h3>' + soon.map(function (w) { return '<div class="bos-line"><span>' + esc(w.t) + '<br><small style="color:var(--mut)">' + esc(w.pr || '') + '</small></span><span>' + K.date(wrEnd(w)) + '</span></div>'; }).join('') : '') +
       '<div class="row" style="margin-top:10px"><button class="btn g sm" id="kgW">Wszystkie gwarancje na wyroby</button></div></div></div>' +
       '<div class="bos-note" style="font-size:13px;margin-top:14px"><b>Jak liczone są terminy.</b> Procenty obu części możesz ustawić samodzielnie (np. 4% po odbiorze i 3% po 3 latach). Bez własnych procentów: pierwsza część (70% kaucji) wraca do 30 dni po odbiorze końcowym, reszta do 15 dni po końcu gwarancji. Tak ustawia to Pzp (art. 453) w zamówieniach publicznych. W umowach prywatnych kaucja wynika wyłącznie z umowy, więc terminy popraw w „Ustawieniach kaucji”. To narzędzie pomocnicze, nie porada prawna.</div>';

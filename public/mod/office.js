@@ -6,7 +6,7 @@
   K.watch(function () {
     if (!K.ready()) return;
     var v = K.el('view');
-    if (S.panel === 'inv' && !K.el('bosKs')) v.insertAdjacentHTML('afterbegin', '<div class="bos-note" id="bosKs"><b>KSeF:</b> od 1 stycznia 2027 r. obowiązek wystawiania faktur w KSeF obejmuje ostatnią grupę firm. Faktury KSeF oznaczasz przyciskiem „Wystaw fakturę KSeF”. Bezpośrednia wysyłka do KSeF nie jest jeszcze dostępna. Wystaw fakturę w programie z KSeF lub u księgowej, a potem wpisz jej numer w oknie faktury.</div>');
+    if (S.panel === 'inv' && !K.el('bosKs')) v.insertAdjacentHTML('afterbegin', '<div class="bos-note" id="bosKs"><b>KSeF:</b> ' + (window.bosKsef && window.bosKsef.required() ? 'faktury dla firm wystawia się w KSeF.' : 'od 1 stycznia 2027 r. faktury dla firm wystawia się w KSeF, także w najmniejszych firmach.') + ' Faktury KSeF oznaczasz przyciskiem „Wystaw fakturę KSeF”. Bezpośrednia wysyłka do KSeF nie jest jeszcze dostępna. Wystaw fakturę w programie z KSeF lub u księgowej, a potem wpisz jej numer w oknie faktury.</div>');
     var add = K.el('pwi+');
     if (add && !K.el('bosTr')) {
       add.parentElement.insertAdjacentHTML('beforeend', '<button type="button" class="btn g sm" id="bosTr">Transza wg postępu</button>');

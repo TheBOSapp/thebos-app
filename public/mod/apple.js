@@ -50,7 +50,7 @@
     "@media(max-width:820px){html body.bos-tbp:has(#fab) #view::after{content:'';display:block;height:calc(84px + env(safe-area-inset-bottom,0px));pointer-events:none}}",
     '#bosKs{cursor:pointer}#bosKs .ap-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#bosKs.ap-open .ap-clamp{display:block;overflow:visible}',
     '@media(max-width:560px){.ap-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.ap-kpis .kpi{padding:14px!important}.ap-kpis .kpi b{font-size:18px}}',
-    '@media(max-width:560px){.ap-tools #ia{flex:1 1 100%}.ap-tools #iks,.ap-tools .ap-menu{flex:1 1 calc(50% - 4px)}.ap-tools .ap-menu>summary{width:100%;justify-content:center}.ap-tools #iks{justify-content:center}.ap-bar input[type=search]{flex:1 1 100%}.ap-bar .btn{flex:1 1 auto}}',
+    '@media(max-width:560px){.ap-tools #ia{flex:1 1 100%}.ap-tools #iks,.ap-tools .ap-menu{flex:1 1 calc(50% - 4px)}.ap-tools .ap-menu>summary{width:100%;justify-content:center}.ap-tools #iks{justify-content:center}html .ap-bar input[type=search]{flex:1 1 90px}html .ap-bar .sel,html .ap-bar select{flex:0 1 96px}html .ap-bar .btn{flex:0 0 auto}html .ap-bar [data-xp]{font-size:0;margin-left:auto}html .ap-bar [data-xp]::after{content:"Eksport";font-size:14px}}',
     '@media(max-width:820px){#tbar nav.bc{min-width:0;flex:1 1 auto}#tbar nav.bc b{min-width:0;max-width:100%;flex:0 1 auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.15;font-size:clamp(13px,4vw,16px)}}',
     '#view small{max-width:100%;overflow-wrap:anywhere}',
     '#view div[title][style*="ellipsis"]{overflow-wrap:anywhere;font-size:10px!important;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
@@ -146,16 +146,24 @@
       cx.classList.add('ap-done');
       var act = cx.querySelector('.seg .btn:not(.g)');
       var d = document.createElement('details'); d.className = 'ap-scope';
-      var sm = document.createElement('summary'); sm.innerHTML = 'Zakres <b></b>'; var fixed = !act && cx.querySelector('b'); sm.querySelector('b').textContent = '· ' + (act ? act.textContent : fixed ? fixed.textContent : 'Wszystkie');
+      var sm = document.createElement('summary'); sm.innerHTML = 'Zakres <b></b>'; var fixed = !act && cx.querySelector('b'); var zk = act ? act.textContent : fixed ? fixed.textContent : 'Wszystkie'; sm.querySelector('b').textContent = '· ' + zk; if (zk.trim() === 'Wszystkie') sm.querySelector('b').className = 'all';
       var pop = document.createElement('div'); pop.className = 'ly-pop'; while (cx.firstChild) pop.appendChild(cx.firstChild); d.appendChild(sm); d.appendChild(pop); cx.appendChild(d);
     }
     /* Faktury: jeden przycisk główny, reszta w menu */
     var ia = document.getElementById('ia');
     if (ia && !ia.closest('.ap-tools')) {
       var row = ia.parentElement, ids = ['kiB', 'ioff', 'iu', 'ip'].map(function (i) { return document.getElementById(i); });
-      var iks = document.getElementById('iks'); if (iks) iks.classList.add('g');
+      var iks = document.getElementById('iks'), ksef = iks && window.bosKsef && window.bosKsef.required();
       var t = document.createElement('div'); t.className = 'ap-tools';
-      row.parentElement.insertBefore(t, row); t.appendChild(ia); if (iks) t.appendChild(iks); t.appendChild(menu('Inne sposoby', ids));
+      row.parentElement.insertBefore(t, row);
+      if (ksef) {
+        /* od 1.01.2027: faktura KSeF jest główna, obok zakupowa; sprzedaż poza KSeF tylko z menu */
+        var io = document.getElementById('ioff'); t.appendChild(iks); if (io) t.appendChild(io);
+        ia.classList.add('g'); t.appendChild(menu('Inne sposoby', ids.filter(function (b) { return b !== io; }).concat(ia)));
+      } else {
+        if (iks) iks.classList.add('g');
+        t.appendChild(ia); if (iks) t.appendChild(iks); t.appendChild(menu('Inne sposoby', ids));
+      }
       var f = document.getElementById('ifile'); if (f) t.appendChild(f);
       if (!row.children.length) row.remove();
     }
