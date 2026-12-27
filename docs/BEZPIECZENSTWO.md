@@ -1,6 +1,6 @@
 # Bezpieczeństwo aplikacji The BOS
 
-Stan na 13.12.2026. To opis tego, co aplikacja robi i czego nie może zrobić. Nie jest audytem bezpieczeństwa ani poradą prawną.
+Stan na 28.12.2026. To opis tego, co aplikacja robi i czego nie może zrobić. Nie jest audytem bezpieczeństwa ani poradą prawną.
 
 ## Jak jest zbudowana (i co z tego wynika)
 
@@ -11,7 +11,7 @@ Stan na 13.12.2026. To opis tego, co aplikacja robi i czego nie może zrobić. N
 
 ## Co zostało dodane w partii #55
 
-1. **Polityka CSP** w `bos.html` (tag `<meta http-equiv="Content-Security-Policy">`). Dopuszcza tylko własne pliki i wymienione hosty: cdnjs i jsDelivr (biblioteki), kafelki map OpenStreetMap i ArcGIS, API pogody (met.no), kursów NBP, wyszukiwarkę adresów Nominatim i dane OCR (tessdata). Blokuje `object`, obce ramki formularzy i `base`. Test: wszystkie ~100 paneli otwarte bez naruszeń; przykładowy obcy host jest blokowany.
+1. **Polityka CSP** w `bos.html` (tag `<meta http-equiv="Content-Security-Policy">`). Dopuszcza tylko własne pliki i wymienione hosty: cdnjs i jsDelivr (biblioteki), kafelki map OpenStreetMap i ArcGIS, API pogody (met.no), kursów NBP, wyszukiwarkę adresów Nominatim, dane OCR (tessdata) i wykaz podatników VAT Ministerstwa Finansów (`wykazpodatnikowvat.mf.gov.pl`; wysyłany jest tylko NIP i data, i tylko po kliknięciu „Pobierz dane”). Blokuje `object`, obce ramki formularzy i `base`. Test: wszystkie ~100 paneli otwarte bez naruszeń; przykładowy obcy host jest blokowany.
    - **Ograniczenie:** CSP jest w tagu meta, więc działa tylko dla `bos.html`, a nie dla powłoki React. Zawiera `'unsafe-inline'` w skryptach i stylach, bo aplikacja ma dużo kodu w jednym pliku. To osłabia ochronę przed XSS, ale wciąż blokuje ładowanie obcych skryptów i wysyłanie danych na obce hosty. `frame-ancestors` nie działa w meta.
    - Naruszenia CSP trafiają bez powiadomień do IT › Błędy aplikacji (wpis „CSP: zablokowano …”).
 2. **`referrer`: `strict-origin-when-cross-origin`**, żeby adres z ewentualnymi parametrami nie wychodził do obcych hostów.

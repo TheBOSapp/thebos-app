@@ -6,6 +6,8 @@
 3. Przycisk **‹ Cofnij** wraca do wyboru online/lokalnie. Działa tak samo za każdym razem (także po Demo, „Stwórz konto”, „Zaloguj się” i „Mam zaproszenie”).
 
 ## Faktury i KSeF
+- **Formularz faktury ma cztery kroki:** Kontrahent, Pozycje, Płatność, Przegląd. Przechodzisz przyciskiem **Dalej** albo wybierasz krok u góry. Zapisać możesz w każdym kroku.
+- **Pobierz dane:** wpisz NIP i wybierz **Pobierz dane**. Aplikacja najpierw sprawdza dane firmy już wpisane w aplikacji, potem wykaz podatników VAT (biała lista). Uzupełnia tylko puste pola. Przy fakturze zakupowej sprawdza też, czy rachunek jest na białej liście. Potrzebny jest internet; wykaz ma dzienny limit zapytań. Gdy nie odpowiada, wpisz dane ręcznie.
 - Numeracja jest automatyczna. W ustawieniach faktur można ustawić wzorzec i osobne serie (np. FS dla zaliczkowych).
 - Faktura zaliczkowa i końcowa (z odliczeniem zaliczek), rabat, odwrotne obciążenie, MPP i biała lista: aplikacja podpowiada, kiedy są wymagane.
 - Faktury z KSeF importujesz z pliku. Aplikacja **nie wysyła** niczego do KSeF.

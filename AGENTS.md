@@ -295,3 +295,9 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - **Telefon ≤560 px** (`layout.js`): w `.ly-act` główny przycisk i jedno „Więcej” (gdy reszty jest więcej niż jedna pozycja), okienka na szerokość rzędu, niskie kafelki.
 - **Menu ≤820 px** (`sidebar.js`): pozycje przed „Sferami” w dwóch kolumnach (`.sb-2`), kolejność bez zmian.
 - **Strona sfery w historii:** `window.bosSphere` (`bos.html`) + tracker `SV` w `navhist.js`. Dolny pasek i logo zamykają stronę sfery.
+
+## Formularz faktury (`mod/invform.js`)
+- Układ formularza faktury (4 kroki: Kontrahent, Pozycje, Płatność, Przegląd) ustala TYLKO `mod/invform.js`. Jego wrapper `invForm` ma być najbardziej zewnętrzny, więc moduł ładuje się po wszystkich, które dokładają pola. Nowe pole: dodaj je w swoim module jak dotąd i dopisz jego `data-h` do listy w `arrange()`; nierozpoznane trafiają do „Przegląd”.
+- Ukryte kroki zostają w DOM, więc `rd()` i `readForm()` czytają wszystkie pola.
+- Jedno pole na jedną informację: podzielona płatność to `mpp` ('tak'/'', stare 'Tak'/'Nie' czytaj wyrażeniem `/^(tak|true|1|mpp)/i`), rachunek to `iban` (stare `v.bank` tylko gdy `iban` nie istnieje).
+- „Pobierz dane” (NIP): najpierw `v14all()`, potem `https://wykazpodatnikowvat.mf.gov.pl/api/search/nip/{nip}?date=…` (host w CSP). Uzupełnia tylko puste pola. **Niesprawdzone z prawdziwym wykazem** (w środowisku testowym host jest zablokowany), w tym czy wykaz pozwala na zapytania z przeglądarki (CORS).

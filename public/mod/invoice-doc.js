@@ -61,7 +61,7 @@
     add(L.length > 0 && Math.abs(sums(L).t.gross - (+v.gross || sums(L).t.gross)) < 0.02, 'Suma netto, kwota VAT i kwota należności zgadzają się');
     var ex = L.some(function (l) { return l.vr === 'zw'; });
     if (ex) add(!!String(v.exm || '').trim(), 'Zwolnienie z VAT: podstawa prawna');
-    if (sale && +v.gross >= 15000) add(!!v.mpp, 'Od 15 000 zł brutto w obrocie wymienionym w załączniku 15 do ustawy: adnotacja „mechanizm podzielonej płatności”', true);
+    if (sale && +v.gross >= 15000) add(/^(tak|true|1|mpp)/i.test(String(v.mpp || '')), 'Od 15 000 zł brutto w obrocie wymienionym w załączniku 15 do ustawy: adnotacja „mechanizm podzielonej płatności”', true);
     if (isKs(v)) add(!!(v.ksef || (v.ks && v.ks.hash)), 'KSeF: numer KSeF i kod QR (wgraj plik XML z KSeF)');
     return out;
   }
@@ -109,13 +109,13 @@
       return '<tr><td>' + it.n + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.u) + '</td><td>' + it.q + '</td><td>' + money(it.p) + '</td><td>' + money(it.net) + '</td><td>' + esc(it.vr) + (isNaN(+it.vr) ? '' : '%') + '</td><td>' + money(it.vat) + '</td><td>' + money(it.gross) + '</td></tr>';
     }).join('');
     var ann = [];
-    if (v.mpp) ann.push('Mechanizm podzielonej płatności'); if (v.cash) ann.push('Metoda kasowa'); if (v.rc) ann.push('Odwrotne obciążenie'); if (v.self) ann.push('Samofakturowanie'); if (v.adv === 'zaliczkowa') ann.push('Faktura zaliczkowa'); if (v.adv === 'końcowa' && v.advOf) ann.push('Faktura końcowa, rozliczone zaliczki: ' + esc(v.advOf));
+    if (/^(tak|true|1|mpp)/i.test(String(v.mpp || ''))) ann.push('Mechanizm podzielonej płatności'); if (v.cash) ann.push('Metoda kasowa'); if (v.rc) ann.push('Odwrotne obciążenie'); if (v.self) ann.push('Samofakturowanie'); if (v.adv === 'zaliczkowa') ann.push('Faktura zaliczkowa'); if (v.adv === 'końcowa' && v.advOf) ann.push('Faktura końcowa, rozliczone zaliczki: ' + esc(v.advOf));
     if (L.some(function (l) { return l.vr === 'zw'; })) ann.push('Zwolnienie z VAT' + (v.exm ? ': ' + esc(v.exm) : ''));
     var url = qrUrl(v), qr = '';
     if (isKs(v)) {
       qr = url && window.bosQrSvg ? '<div class="iv-q">' + bosQrSvg(url, 130) + '<b>' + esc(v.ksef || 'oczekuje na numer KSeF') + '</b></div>' : '<div class="iv-q" style="color:#a00">Kod QR KSeF pojawi się po wgraniu pliku XML z KSeF' + (digits(c.nip).length === 10 ? '' : ' i wpisaniu NIP sprzedawcy') + '.</div>';
     }
-    var meth = { przelew: 'przelew', gotówka: 'gotówka', karta: 'karta', inna: 'inna' }[v.meth] || v.meth || t.meth || 'przelew', bank = v.bank || t.bank;
+    var meth = { przelew: 'przelew', gotówka: 'gotówka', karta: 'karta', inna: 'inna' }[v.meth] || v.meth || t.meth || 'przelew', bank = (v.iban != null ? v.iban : v.bank) || t.bank;
     return '<div class="iv">' + (edit ? '<datalist id="ivR">' + RATES.map(function (r) { return '<option>' + r + '</option>'; }).join('') + '</datalist>' : '') +
       '<div class="iv-h"><div>' + (t.logo && sale ? '<img class="iv-logo" src="' + esc(t.logo) + '" alt="Logo firmy">' : '') + '<div style="font-size:15px"><b>' + esc(sale ? (c.name || S.biz.name || '') : (v.party || '')) + '</b></div></div><div><div class="iv-t">' + esc(v.kor ? 'Faktura korygująca' : (t.title || 'Faktura VAT')) + '</div>' +
       '<div class="iv-m">Nr: <b>' + E('id', v.id, 'text', '170px') + '</b><br>Data wystawienia: ' + date('issue') + '<br>Data sprzedaży: ' + date('sale') + '<br>Termin płatności: ' + date('due') + '</div></div></div>' +
@@ -126,7 +126,7 @@
       '<tr><td><b>Razem</b></td><td><b>' + money(S2.t.net) + '</b></td><td><b>' + money(S2.t.vat) + '</b></td><td><b>' + money(S2.t.gross) + '</b></td></tr></table></div><div>' + qr + '</div></div>' +
       '<div class="iv-tot">Do zapłaty: ' + money(S2.t.gross) + '</div></div>' +
       '<div class="iv-a">Forma płatności: ' + (edit ? '<select class="iv-i" data-vf="meth" style="width:auto">' + ['przelew', 'gotówka', 'karta', 'inna'].map(function (m) { return '<option' + (m === meth ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select>' : esc(meth)) +
-      (bank || edit ? '<br>Rachunek: ' + E('bank', bank, 'text', '320px') : '') +
+      (bank || edit ? '<br>Rachunek: ' + E('iban', bank, 'text', '320px') : '') +
       (sale && v.ksef && meth === 'przelew' ? '<br>W tytule przelewu podaj numer KSeF: <b>' + esc(v.ksef) + '</b>' : '') + '</div>' + '<div data-calc="ann">' + (ann.length ? '<div class="iv-a"><b>Adnotacje:</b> ' + ann.join('; ') + '</div>' : '') + '</div>' +
       (t.footer ? '<div class="iv-f">' + esc(t.footer) + '</div>' : '') + '</div>';
   }
@@ -243,7 +243,7 @@
     var items = [];
     sh.querySelectorAll('[data-i]').forEach(function (e) { var it = items[+e.dataset.i] = items[+e.dataset.i] || {}; it[e.dataset.k] = e.type === 'number' ? +e.value || 0 : e.value; });
     v.items = items.filter(Boolean); v.rate = +v.rate;
-    ['mpp', 'cash', 'rc', 'self'].forEach(function (k) { if (v[k] === 'nie') v[k] = ''; });
+    ['mpp', 'cash', 'rc', 'self'].forEach(function (k) { if (/^nie$/i.test(v[k])) v[k] = ''; });
     totals(v); return v;
   }
   var prevForm = window.invForm;
@@ -252,10 +252,10 @@
     if (idx >= 0 && INV()[idx]) delete LAST[INV()[idx].id];
     prevForm(v, idx);
     var sh = document.getElementById('sheetc'), g = sh && sh.querySelector('.fg'); if (!g || sh.querySelector('[data-h="baddr"]')) return;
-    var o = Object.assign({}, orig), sel = function (k, l) { return '<div><label>' + l + '</label><select data-h="' + k + '"><option value="">Nie</option><option value="tak"' + (o[k] ? ' selected' : '') + '>Tak</option></select></div>'; };
+    var o = Object.assign({}, orig), sel = function (k, l) { return '<div><label>' + l + '</label><select data-h="' + k + '"><option value="">Nie</option><option value="tak"' + (/^(tak|true|1|mpp)/i.test(String(o[k] || '')) ? ' selected' : '') + '>Tak</option></select></div>'; };
     var det = document.createElement('details'); det.style.margin = '12px 0'; det.open = !!(o.baddr || o.bank || o.mpp || o.exm);
     det.innerHTML = '<summary style="cursor:pointer;font-weight:600;padding:6px 0">Dane wymagane na fakturze</summary><div class="fg"><div><label>Adres nabywcy</label><input data-h="baddr" value="' + esc(o.baddr || '') + '"></div><div><label>Forma płatności</label><select data-h="meth">' + ['przelew', 'gotówka', 'karta', 'inna'].map(function (m) { return '<option' + (m === (o.meth || tpl().meth) ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
-      '<div><label>Rachunek bankowy</label><input data-h="bank" value="' + esc(o.bank || tpl().bank || '') + '"></div>' + sel('mpp', 'Mechanizm podzielonej płatności') + sel('cash', 'Metoda kasowa') + sel('rc', 'Odwrotne obciążenie') + sel('self', 'Samofakturowanie') +
+      sel('mpp', 'Mechanizm podzielonej płatności') + sel('cash', 'Metoda kasowa') + sel('rc', 'Odwrotne obciążenie') + sel('self', 'Samofakturowanie') +
       '<div><label>Podstawa zwolnienia z VAT (gdy stawka „zw”)</label><input data-h="exm" value="' + esc(o.exm || '') + '"></div></div>';
     g.insertAdjacentElement('afterend', det);
     /* dodatkowe kolumny pozycji: miara i stawka VAT */
