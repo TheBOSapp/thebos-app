@@ -174,7 +174,8 @@
     if (field && today) order.push(today);
     if (empty()) { var c = document.createElement('div'); c.className = 'dg-on'; c.innerHTML = '<b>Zacznij od pierwszej faktury. Pulpit wypełni się liczbami.</b><button type="button" class="btn sm">Wystaw fakturę</button>'; c.querySelector('button').onclick = function () { K.go('inv'); }; order.push(c); }
     order = order.concat(grp);
-    if (k) order.push(k); if (team) order.push(team); if (sc) order.push(sc);
+    var charts = window.bosCharts && window.bosCharts.dash(v);
+    if (k) order.push(k); if (charts) order.push(charts); if (team) order.push(team); if (sc) order.push(sc);
     if (!field && today) order.push(today);
     var seen = [].slice.call(v.children).filter(function (x) { return order.indexOf(x) < 0 && !x.classList.contains('dg-tip') && !(x.tagName === 'P' && /Wskazówka/.test(x.textContent)); });
     order = order.concat(seen);

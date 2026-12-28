@@ -315,3 +315,8 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 
 ## Menu bez powtórzeń
 - „Działalność bieżąca” działu (`gn_*`) nie ma pozycji w menu (to odnośniki do modułów obok). Panele istnieją nadal; w menu jest tylko „Cała działalność bieżąca”. Zapisane menu czyści `v36cut` (flaga `S.biz.noGnM`).
+
+## Wykresy i karta budowy (`mod/charts.js`)
+- Wykresy na Pulpicie (gotówka na 90 dni, budżet i koszty budów) i sekcje budżetu oraz „Na budowie” w widoku całego projektu rysuje TYLKO `mod/charts.js` (ładowany przed `dash.js`, który ustawia `#dwk` pod kafelkami).
+- Stan gotówki `S.biz.cash` jest w tys. zł, faktury w zł (stąd mnożenie przez 1000). Prognoza liczy tylko niezapłacone faktury według terminu; zaległości klientów nie są wpływem, własne zaległe płatności liczą się od razu. Płace i podatki nie są uwzględnione.
+- Uprawnienia: gotówka `fin`, budżety na Pulpicie `rnt`; w projekcie pieniądze `rnt`/`fin`/Kierownik projektu, faktury `inv`. Bez dostępu do podglądu projektu klik w budowę otwiera `rnt`.

@@ -320,3 +320,9 @@ Aplikacja sama robi na urządzeniu **kopię dobową** (przy pierwszym otwarciu p
 
 ## Test na prawdziwych kontach
 Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIACH.md`.
+
+## Wykresy na Pulpicie i karta budowy
+- **Gotówka: najbliższe 90 dni** pokazuje, jak zmieni się stan gotówki, jeśli faktury zostaną opłacone w terminie. Nie obejmuje płac, podatków ani kosztów bez faktury, a zaległości klientów nie są liczone jako wpływ.
+- **Budżet i koszty budów** pokazuje, ile wydano i ile wyniesie koszt na koniec. Czerwony kolor oznacza, że budżet zostanie przekroczony. Wybierz budowę, aby ją otworzyć.
+- W projekcie budowlanym (widok „Cały projekt”) sekcje **Budżet i koszty** oraz **Na budowie** zbierają kwoty, usterki i faktury zakupu z przyciskami do szczegółów.
+- To, co widzisz, zależy od uprawnień Twojej roli.
