@@ -312,3 +312,6 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Telefon: przesunięcie wiersza w prawo otwiera, w lewo wywołuje „Wpłata” lub „Otwórz”. Przesunięcie nie zmienia danych bez potwierdzenia. „+” chowa się przy przewijaniu w dół.
 - Szczegóły faktury to panel z boku (`#sheet.side`), nie rozwijany wiersz.
 - Okładka projektu bez zdjęcia ma jeden spokojny kolor (bez gradientu).
+
+## Menu bez powtórzeń
+- „Działalność bieżąca” działu (`gn_*`) nie ma pozycji w menu (to odnośniki do modułów obok). Panele istnieją nadal; w menu jest tylko „Cała działalność bieżąca”. Zapisane menu czyści `v36cut` (flaga `S.biz.noGnM`).

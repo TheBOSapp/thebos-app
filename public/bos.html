@@ -4589,11 +4589,11 @@ UI.onView(m=>{S.whv=m;save();wvPick()});$('#wa').onclick=addWh}
 /* ---- v20: menu jako drzewo: grupy, podgrupy i moduły na dowolną głębokość, zmiana nazw ---- */
 const mnId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
 mnPr=a=>a.filter(n=>n.k==='g'?(n.c=mnPr(n.c||[]),true):PANELS.some(p=>p[0]===n.p)),
-mnNodes=()=>mnAz(mnNodes0()),mnNodes0=sh=>{const m=sh?S.biz.menu:mnCur(),t=m?mnPr(m.t):mnPr(mnDef()),h=m?m.h:[],pl=new Set(),w=a=>a.forEach(n=>n.k==='p'?pl.add(n.p):w(n.c));w(t);return[...t,...PANELS.filter(p=>!pl.has(p[0])&&!h.includes(p[0])).map(p=>({id:'p_'+p[0],k:'p',p:p[0],n:p[1]}))]},
+mnNodes=()=>mnAz(mnNodes0()),mnNodes0=sh=>{const m=sh?S.biz.menu:mnCur(),t=m?mnPr(m.t):mnPr(mnDef()),h=m?m.h:[],pl=new Set(),w=a=>a.forEach(n=>n.k==='p'?pl.add(n.p):w(n.c));w(t);return[...t,...PANELS.filter(p=>!pl.has(p[0])&&!h.includes(p[0])&&!/^gn_/.test(p[0])).map(p=>({id:'p_'+p[0],k:'p',p:p[0],n:p[1]}))]},
 mnVis=(n,al)=>n.k==='p'?(al.includes(n.p)||(mnLkOn()&&!allowed().includes(n.p))):n.c.some(x=>mnVis(x,al)),mnHas=(n,p)=>n.c.some(x=>x.k==='p'?x.p===p:mnHas(x,p)),
 mnFind=(a,p)=>{for(const n of a){if(n.k==='p'&&n.p===p)return n;if(n.k==='g'){const r=mnFind(n.c,p);if(r)return r}}},
 mnHtml=(a,al,d)=>a.filter(n=>mnVis(n,al)).map(n=>{const pd=`style="padding-left:${12+d*14}px"`;if(n.k==='p')return al.includes(n.p)?`<button class="nav ${S.panel===n.p?'on':''}" data-p="${n.p}" ${pd}>${esc(n.n)}</button>`:`<button class="nav" data-lk="${n.p}" aria-disabled="true" title="Brak uprawnień" ${pd.replace(/"$/,';opacity:.6"')}>${tic('lock')} ${esc(n.n)}</button>`;
-const so=(S.mnO||{})[n.id],o=so!==undefined?so:(mnForce||mnHas(n,S.panel));return`<button class="nav" data-mg="${n.id}" aria-expanded="${!!o}" ${pd}>${o?'▾':'▸'} ${esc(n.n)}</button>${o?mnHtml(n.c,al,d+1):''}`}).join('');
+const so=(S.mnO||{})[n.id],o=so!==undefined?so:(mnForce||mnHas(n,S.panel));return`<button class="nav" data-mg="${n.id}" aria-expanded="${!!o}" ${pd}>${esc(n.n)}</button>${o?mnHtml(n.c,al,d+1):''}`}).join('');
 {const o=renderApp;renderApp=function(){o();if(S.setup)return;const side=$('#side');if(!side)return;const navs=[...side.querySelectorAll(':scope>.nav[data-p]')];if(!navs.length)return;const T=mnNodes();
 navs[0].insertAdjacentHTML('beforebegin','<div id="mntree">'+mnHtml(T,mnAlVis(),0)+'</div>');navs.forEach(b=>b.remove());
 const t=$('#mntree');t.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.panel=b.dataset.p;save();renderApp()});
@@ -5193,7 +5193,7 @@ const pjA=id=>PJA.find(a=>a[0]===id),pjAp=id=>{const a=pjA(id);return!a?'Cała f
 pjReal=fn=>typeof CXREAL==='function'?CXREAL(fn):fn(),pjAll=()=>{const a=spMine('prj');return pjReal(()=>(S.biz.prj||[]).slice()).filter(r=>a.projects==null||a.projects.includes(r.id))},
 pjNorm=b=>{(b.prj||[]).forEach(p=>{if(p.area===undefined)p.area=''})};
 /* menu: węzły w sferach, nazwy i kolejność zakładek globalnych, migracja zapisanych menu */
-function v35tree(t){const has=(a,p)=>a.some(n=>n.k==='p'?n.p===p:has(n.c||[],p)),ins=a=>a.forEach(n=>{if(n.k==='g'){if(pjA(n.id)){const add=[];if(!has(n.c,'pj_'+n.id))add.push({id:'p_pj_'+n.id,k:'p',p:'pj_'+n.id,n:'Projekty'});if(!has(n.c,'gn_'+n.id))add.push({id:'p_gn_'+n.id,k:'p',p:'gn_'+n.id,n:'Działalność bieżąca'});n.c=add.concat(n.c)}ins(n.c||[])}});ins(t);
+function v35tree(t){const has=(a,p)=>a.some(n=>n.k==='p'?n.p===p:has(n.c||[],p)),ins=a=>a.forEach(n=>{if(n.k==='g'){if(pjA(n.id)){const add=[];if(!has(n.c,'pj_'+n.id))add.push({id:'p_pj_'+n.id,k:'p',p:'pj_'+n.id,n:'Projekty'});n.c=add.concat(n.c)}ins(n.c||[])}});ins(t);
 if(!has(t,'wsz')){const i=t.findIndex(n=>n.k==='p'&&n.p==='mtk');t.splice(i>=0?i+1:Math.min(4,t.length),0,{id:'p_wsz',k:'p',p:'wsz',n:'Wszystkie prace'})}return t}
 const v35ren=t=>{const w=a=>a.forEach(n=>{if(n.k==='p'){if(n.p==='prj')n.n='Wszystkie projekty';else if(n.p==='gen')n.n='Cała działalność bieżąca'}else w(n.c||[])});w(t);return t};
 PJA.forEach(a=>{PANELS.push(['pj_'+a[0],'Projekty · '+pjAp(a[0]),1],['gn_'+a[0],'Działalność bieżąca · '+pjAp(a[0]),1]);CXPK['pj_'+a[0]]=['prj'];CXAREA['pj_'+a[0]]=a[0];if(typeof SPSHELL!=='undefined')SPSHELL.push('pj_'+a[0],'gn_'+a[0])});
@@ -5202,7 +5202,11 @@ const v35roles=A=>{if(!Array.isArray(A))return;if(A.includes('prj'))PJA.forEach(
 Object.keys(ROLES).forEach(r=>v35roles(ROLES[r]));
 /* Nazwy działów po polsku: w zapisanych menu zmienia tylko dawne nazwy domyślne (nazwy nadane przez użytkownika zostają). */
 const DZ_PL={'Finance':'Finanse','Legal':'Prawo','Purchasing':'Zakupy','Admin / Management':'Administracja','Fulfilment':'Realizacja','After Sales':'Obsługa posprzedażowa','Production':'Produkcja','Intelligence':'Wywiad gospodarczy'},dzPL=a=>a.forEach(n=>{if(n.k==='g'){if(DZ_PL[n.n]&&/^a_/.test(n.id||''))n.n=DZ_PL[n.n];dzPL(n.c||[])}else if(/^(dd|pj|gn)_a_/.test(n.p||''))Object.keys(DZ_PL).forEach(k=>{if(String(n.n).endsWith(' '+k))n.n=n.n.slice(0,-k.length)+DZ_PL[k]})});
+/* „Działalność bieżąca” działu to tylko odnośniki do modułów wymienionych tuż obok, więc nie ma jej w menu
+   (zostaje „Cała działalność bieżąca”). Usuwamy też z menu zapisanych wcześniej. */
+const v36cut=t=>{const w=a=>a.filter(n=>!(n.k==='p'&&/^gn_/.test(n.p))).map(n=>{if(n.c)n.c=w(n.c);return n});const r=w(t);t.length=0;t.push(...r);return t};
 {const o=mnDef;mnDef=function(){return v35ren(v35tree(o()))}}
+{const o=renderApp;renderApp=function(){const B=S&&S.biz;if(B&&!S.setup&&!B.noGnM){[B.menu].concat(Object.values(B.mnu||{})).forEach(t=>{if(Array.isArray(t))v36cut(t)});B.noGnM=1}o()}}
 {const o=renderApp;renderApp=function(){const B=S&&S.biz;if(B&&!S.setup){pjNorm(B);Object.keys(B.acl||{}).forEach(r=>v35roles(B.acl[r]));if(B.v35M!==1){[B.menu].concat(Object.values(B.mnu||{})).forEach(m=>{if(m&&Array.isArray(m.t))v35ren(v35tree(m.t))});B.v35M=1}if(B.dzPL!==1){[B.menu].concat(Object.values(B.mnu||{})).forEach(m=>{if(m&&Array.isArray(m.t))dzPL(m.t)});B.dzPL=1}}o();
 return;/* widok łączony usunięty: zamiast niego „Wszystkie prace” */const on=S.panel==='wsz',s=$('#tbs')||$('#tblk');if(!s)return;s.insertAdjacentHTML('beforebegin',`<button class="btn g tbi" id="tbcm" title="Widok łączony (Moje sfery)" aria-label="Widok łączony (Moje sfery)" aria-pressed="${on}" ${on?'style="outline:2px solid var(--ac)"':''}>⧉</button>`);
 $('#tbcm').onclick=e=>{e.stopPropagation();if(S.panel==='wsz'){S.panel=V35.prev&&allowed().includes(V35.prev)?V35.prev:'dash'}else{V35.prev=S.panel;S.panel='wsz'}S.ctx=null;S.cxLast=undefined;save();renderApp()}}}
