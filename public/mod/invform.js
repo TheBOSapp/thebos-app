@@ -12,6 +12,7 @@
     '.ivf-sum{display:flex;flex-wrap:wrap;gap:8px 28px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px}.ivf-sum span{display:block;font-size:12px;color:var(--mut)}.ivf-sum b{font-size:19px;font-variant-numeric:tabular-nums}' +
     '.ivf-nip{display:flex;gap:6px}.ivf-nip input{flex:1;min-width:0}.ivf-msg{display:block;font-size:12px;margin-top:4px}' +
     '.ivf-act{position:sticky;bottom:-1px;background:var(--sf,#fff);padding:10px 0;border-top:1px solid var(--line);z-index:2}' +
+    '.ivf-tabs>button i{font-style:normal}' +
     '@media(min-width:641px){#sheetc .fg>.ivf-nipbox{grid-column:span 2}}' +
     '@media(max-width:640px){.ivf-act{position:static}.ivf-s{min-height:0}.ivf-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}html body .ivf-tabs>button{font-size:12px;padding:6px 0;line-height:1.35}.ivf-tabs>button i{display:block;font-style:normal;font-size:15px}}';
   document.head.appendChild(st);

@@ -306,3 +306,9 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Na ekranie jest jeden górny pasek `#tbar`: ☰, ‹ ›, ścieżka, ☆, potem Asystent, ⓘ, powiadomienia, zgłoszenie błędu, „+”, awatar. Przenosi je `pageBar()` w `mod/layout.js`; `.main>.top` zostaje dla tytułu (czytniki) i dodatków modułów, a gdy nic w nim nie widać, dostaje `ly-void`.
 - Telefon (≤820 px): bez ☰ (menu otwiera „Więcej” na dole) i bez „Dalej”; na wąskich ekranach bez ☆ lub ⓘ, żeby zmieścił się tytuł.
 - Ikony przycisków: `tic('nazwa')` z `bos.html` (tabela `TIC`), linia 1,8. Nie używaj emoji jako ikon.
+
+## Wiersze list (`mod/rows.js`)
+- Tabele `.tb` w `#view` (bez pól formularza): dotknięcie wiersza wywołuje „Szczegóły”, a gdy ich nie ma, „Otwórz/Edytuj/Podgląd”. Gdy w komórce są co najmniej 2 przyciski, pierwszy zostaje, reszta trafia pod „⋯”. Przenoszone są prawdziwe przyciski, więc obsługa na kontenerze działa dalej.
+- Telefon: przesunięcie wiersza w prawo otwiera, w lewo wywołuje „Wpłata” lub „Otwórz”. Przesunięcie nie zmienia danych bez potwierdzenia. „+” chowa się przy przewijaniu w dół.
+- Szczegóły faktury to panel z boku (`#sheet.side`), nie rozwijany wiersz.
+- Okładka projektu bez zdjęcia ma jeden spokojny kolor (bez gradientu).

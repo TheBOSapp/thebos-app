@@ -60,6 +60,8 @@ HR lub Struktura organizacyjna → **Zaproś osobę**. W demo zaproszenia nie dz
 Kółko w prawym górnym rogu: status (Dostępny, Zajęty, Nie przeszkadzać, Poza biurem, z opisem i czasem wygaśnięcia) widzi cała firma. To tylko informacja, nic nie wycisza. Postać zmieniasz w „Zmień postać lub zdjęcie”. Poza biurem ustawia się samo podczas zatwierdzonego urlopu.
 
 ## Tabele
+- Dotknięcie lub kliknięcie wiersza otwiera pozycję (w Fakturach: szczegóły w panelu z boku). Pozostałe działania są pod **⋯**.
+- Na telefonie przesuń wiersz w prawo, aby otworzyć, albo w lewo, aby przejść do działania (np. wpłaty). Nic nie zapisze się bez potwierdzenia.
 
 Tabel nie trzeba przewijać w bok. Aplikacja sama dopasowuje je do miejsca na ekranie:
 
