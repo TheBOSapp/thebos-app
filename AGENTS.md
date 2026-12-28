@@ -301,3 +301,8 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Ukryte kroki zostają w DOM, więc `rd()` i `readForm()` czytają wszystkie pola.
 - Jedno pole na jedną informację: podzielona płatność to `mpp` ('tak'/'', stare 'Tak'/'Nie' czytaj wyrażeniem `/^(tak|true|1|mpp)/i`), rachunek to `iban` (stare `v.bank` tylko gdy `iban` nie istnieje).
 - „Pobierz dane” (NIP): najpierw `v14all()`, potem `https://wykazpodatnikowvat.mf.gov.pl/api/search/nip/{nip}?date=…` (host w CSP). Uzupełnia tylko puste pola. **Niesprawdzone z prawdziwym wykazem** (w środowisku testowym host jest zablokowany), w tym czy wykaz pozwala na zapytania z przeglądarki (CORS).
+
+## Jeden górny pasek i ikony
+- Na ekranie jest jeden górny pasek `#tbar`: ☰, ‹ ›, ścieżka, ☆, potem Asystent, ⓘ, powiadomienia, zgłoszenie błędu, „+”, awatar. Przenosi je `pageBar()` w `mod/layout.js`; `.main>.top` zostaje dla tytułu (czytniki) i dodatków modułów, a gdy nic w nim nie widać, dostaje `ly-void`.
+- Telefon (≤820 px): bez ☰ (menu otwiera „Więcej” na dole) i bez „Dalej”; na wąskich ekranach bez ☆ lub ⓘ, żeby zmieścił się tytuł.
+- Ikony przycisków: `tic('nazwa')` z `bos.html` (tabela `TIC`), linia 1,8. Nie używaj emoji jako ikon.

@@ -46,7 +46,7 @@
     var pin = document.createElement('div'); pin.className = 'row'; pin.style.marginTop = '12px'; pin.innerHTML = '<button class="btn g sm" id="pwpin" type="button"></button>'; box.appendChild(pin);
     var key = S.uid || ('role:' + S.role), L = function () { var a = S.biz.pins = S.biz.pins || {}; return a[key] = a[key] || []; };
     var on = function () { return L().some(function (x) { return x.k === 'prj' && x.id === p.id; }); };
-    var b = pin.firstChild, paint = function () { b.textContent = on() ? '📌 Odepnij z paska bocznego' : '📌 Przypnij do paska bocznego'; };
+    var b = pin.firstChild, paint = function () { b.textContent = on() ? 'Odepnij z paska bocznego' : 'Przypnij do paska bocznego'; };
     paint(); b.onclick = function () { var l = L(), j = l.findIndex(function (x) { return x.k === 'prj' && x.id === p.id; }); if (j >= 0) l.splice(j, 1); else l.push({ k: 'prj', id: p.id }); save(); toast(j >= 0 ? 'Odpięto z paska bocznego' : 'Przypięto do paska bocznego'); paint(); try { renderApp(); } catch (e) {} };
   }
 

@@ -39,17 +39,20 @@
   var css = document.createElement('style'); css.id = 'bosLayout';
   css.textContent = [
     'html body [data-ly-src],html body [data-ly-empty],html body [data-ly-off]{display:none!important}',
-    /* pasek strony */
-    'html .main>.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start!important;column-gap:8px;row-gap:6px}',
-    '.main>.top>div:first-child{order:1;flex:0 0 auto!important;display:flex;align-items:center}',
-    '.main>.top>div:nth-child(2){order:2}',
-    '.main>.top>.ly-sp{order:3;flex:1 1 0;min-width:0}',
-    '.main>.top .bos-star{margin-left:2px}',
-    '@media(max-width:360px){html .main>.top{column-gap:4px!important}html .main>.top>.ly-sp{display:none}.main>.top>#lyHelp{margin-left:auto}}',
-    '@media(max-width:560px){html .main>.top{column-gap:6px}html .main>.top>.ly-sp{flex-basis:0}}',
-    '#lyHelp{order:5;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--sf);color:var(--ac);font:italic 700 17px/1 Georgia,serif;cursor:pointer}',
-    '#lyHelp[aria-expanded="true"]{background:var(--ac);border-color:var(--ac);color:#fff}',
-    '@media(pointer:coarse){#lyHelp{width:44px;height:44px}}',
+    /* jeden górny pasek: historia i ulubione obok ścieżki, pomoc przy powiadomieniach */
+    'html .main>.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end!important;column-gap:8px;row-gap:6px}',
+    'html .main>.top.ly-void{display:none!important}',
+    'html body #tbar>.bc{flex:0 1 auto!important;min-width:0}',
+    '#tbar>.ly-sp{flex:1 1 0;min-width:0}',
+    '#tbar>#bosNav{flex:none}',
+    'html body #tbar>.bos-star{flex:none;margin:0;min-width:36px;min-height:40px}',
+    '#tbar>.pill{flex:none}@media(max-width:1100px){#tbar>.pill{display:none}}',
+    '#lyHelp{flex:none}#lyHelp[aria-expanded="true"]{background:var(--ac);border-color:var(--ac);color:#fff}',
+    '@media(max-width:820px){html body #tbar>.bc{flex:1 1 0!important}#tbar>.ly-sp,#tbar #bosNavF{display:none}html body:has(.bnav) #tbar>#tbm{display:none}',
+    'html body #tbar{gap:2px}html body #tbar .btn,html body #tbar #bosNav button{min-width:40px;width:40px;padding:0;justify-content:center}html body #tbar>.bos-star{min-width:32px;width:32px;padding:0}}',
+    '@media(max-width:430px){html body:not(:has(#fab)) #tbar>.bos-star{display:none}html body #tbar>.bc b{font-size:15px}}',
+    '@media(max-width:359px){html body:not(:has(#fab)) #tbar>#lyHelp{display:none}}',
+    '@media(max-width:359px){html body #tbar>.bos-star{display:none}html body #tbar{gap:1px}html body #tbar .btn,html body #tbar #bosNav button,html body #tbar .avb{min-width:36px;width:36px}}',
     '#lyTip{position:fixed;z-index:60;box-sizing:border-box;width:360px;max-width:calc(100vw - 24px);max-height:60vh;overflow:auto;padding:14px 16px;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.2);font-size:14px;line-height:1.5}',
     '#lyTip p{margin:6px 0 12px}#lyTip .row{margin:0;gap:8px}',
     /* rząd zakładek */
@@ -333,14 +336,24 @@
     tipFor = S.panel; h.setAttribute('aria-expanded', 'true'); place();
   }
   function pageBar() {
-    var top = document.querySelector('.main>.top'); if (!top) return;
-    if (!top.querySelector(':scope>.ly-sp')) top.appendChild(mk('span', 'ly-sp'));
-    if (!top.querySelector(':scope>#lyHelp')) {
-      var h = mk('button', '', 'i'); h.id = 'lyHelp'; h.type = 'button'; h.title = 'Jak działa ten panel';
+    var top = document.querySelector('.main>.top'), bar = K.el('tbar'); if (!top || !bar) return;
+    var bc = bar.querySelector(':scope>.bc'); if (!bc) return;
+    var h = K.el('lyHelp');
+    if (!h) {
+      h = mk('button', 'btn g tbi'); h.innerHTML = tic('info'); h.id = 'lyHelp'; h.type = 'button'; h.title = 'Jak działa ten panel';
       h.setAttribute('aria-label', 'Jak działa ten panel'); h.setAttribute('aria-expanded', K.el('lyTip') ? 'true' : 'false');
       h.onclick = function () { if (K.el('lyTip')) closeHelp(true); else openHelp(); };
-      top.appendChild(h);
     }
+    /* kolejność: ☰ ‹ › ścieżka ☆ … Asystent ⓘ powiadomienia */
+    var nav = K.el('bosNav'); if (nav && nav.nextElementSibling !== bc) bar.insertBefore(nav, bc);
+    var star = document.querySelector('.main .bos-star'); if (star && bc.nextElementSibling !== star) bar.insertBefore(star, bc.nextSibling);
+    var sp = bar.querySelector(':scope>.ly-sp'); if (!sp) sp = mk('span', 'ly-sp');
+    var last = star || bc; if (last.nextElementSibling !== sp) bar.insertBefore(sp, last.nextSibling);
+    var pill = top.querySelector(':scope .pill'); if (pill && !bar.querySelector(':scope>.pill')) bar.insertBefore(pill, sp.nextSibling);
+    var ref = K.el('tbs') || K.el('tbp'); if (ref && h.previousElementSibling !== ref) bar.insertBefore(h, ref.nextSibling);
+    var used = $$('button,select,a,input', top).some(function (e) { return e.id !== 'mn' && e.offsetParent !== null; });
+    if (!used && !top.classList.contains('ly-void')) { top.classList.add('ly-void'); }
+    else if (top.classList.contains('ly-void') && $$('button,select,a,input', top).some(function (e) { return e.id !== 'mn' && getComputedStyle(e).display !== 'none'; })) top.classList.remove('ly-void');
   }
   function firstVisit() {
     if (tipFor && tipFor !== S.panel) closeHelp(false);

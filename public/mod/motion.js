@@ -1,4 +1,4 @@
-/* Ruch (partia 4): przejścia widoków z kaskadą 40 ms, animacja układu listy (FLIP, sprężyna 400/28),
+/* Ruch (partia 4): przejścia widoków z kaskadą 20 ms, animacja układu listy (FLIP, sprężyna 400/28),
    toczące się cyfry w kafelkach KPI i saldach, wyjście okna (150 ms), wspólny element (okładka projektu → nagłówek),
    morf przycisku (etykieta → spinner → ✓ → etykieta) i „pop” przełączników.
    Tylko transform i opacity (wyjątek: jeden klon okładki animuje rozmiar). Przy „ograniczeniu ruchu” zamiast
@@ -70,7 +70,7 @@
     return S.panel + '|' + [].map.call(v.querySelectorAll('[data-ui-tab]:not(.g)'), function (b) { return b.textContent.trim(); }).join('/');
   }
 
-  /* ---------- wejście widoku: kaskada co 40 ms (max 12 elementów), przy ograniczeniu ruchu sam fade ---------- */
+  /* ---------- wejście widoku: kaskada co 20 ms (max 8 elementów), przy ograniczeniu ruchu sam fade ---------- */
   function isGrid(c) {
     if (!c.children || c.children.length < 2 || c.children.length > 16) return false;
     var d = getComputedStyle(c).display; return d === 'grid' || /\b(kpis|cards)\b/.test(c.className);
@@ -95,15 +95,15 @@
     if (!canAnim()) return;
     if (reduced()) { v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' }); entering = 0; return; }
     var us = units(v), n = 0, vh = innerHeight, i, el, rc;
-    for (i = 0; i < us.length && n < 12; i++) {
+    for (i = 0; i < us.length && n < 8; i++) {
       el = us[i]; rc = el.getBoundingClientRect();
       if (rc.bottom < 0 || rc.top > vh) continue;
       el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 300, delay: n * 40, easing: EASE, fill: 'backwards' });
+        { duration: 220, delay: n * 20, easing: EASE, fill: 'backwards' });
       n++;
     }
     if (!n) v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
-    entering = 300 + n * 40;
+    entering = 220 + n * 20;
   }
 
   /* ---------- układ listy (FLIP): reszta elementów przesuwa się na miejsce, nowe się pojawiają ---------- */

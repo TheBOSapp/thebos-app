@@ -70,6 +70,7 @@ Tabel nie trzeba przewijać w bok. Aplikacja sama dopasowuje je do miejsca na ek
 Po schowaniu paska bocznego albo powiększeniu okna tabela od razu się poszerza. Na telefonie listy są zawsze kartami. Kalendarze miesięczne także mieszczą się w całości. Wykres Gantta i tablica zadań z kolumnami nie są tabelami i nadal przesuwa się je palcem lub myszą.
 
 ## Stały układ ekranu
+- U góry jest jeden pasek: ‹ › (cofnij, dalej), nazwa miejsca i gwiazdka (ulubione), a po prawej pomoc ⓘ, powiadomienia, zgłoszenie błędu i konto. Na telefonie menu otwierasz przyciskiem **Więcej** na dole.
 
 Na każdym ekranie te same rzeczy są w tym samym miejscu:
 

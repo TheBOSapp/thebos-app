@@ -193,7 +193,7 @@
     var as = document.createElement('button'); as.type = 'button'; as.id = 'sbAsy'; as.className = 'nav sb-2'; as.setAttribute('title', 'Asystent: szuka w całej aplikacji i podpowiada, co zrobić (Ctrl K)');
     as.innerHTML = spark + '<span class="sb-l">Asystent</span><kbd>Ctrl K</kbd>'; as.onclick = function () { openSearch(); closeDrawer(); };
     if (lab) tree.insertBefore(as, lab); else tree.appendChild(as);
-    var tbs = K.el('tbs'); if (tbs && !tbs.dataset.asy) { tbs.dataset.asy = '1'; tbs.innerHTML = tbs.innerHTML.replace('🔍', '✦').replace('Szukaj', 'Asystent'); tbs.setAttribute('aria-label', 'Asystent (Ctrl K)'); }
+    var tbs = K.el('tbs'); if (tbs && !tbs.dataset.asy) { tbs.dataset.asy = '1'; tbs.innerHTML = tic('spark') + ' Asystent <small>Ctrl+K</small>'; tbs.setAttribute('aria-label', 'Asystent (Ctrl K)'); }
     var cm = K.el('bosCm'); if (cm) cm.remove();
     var foot = document.querySelector('#side .sidefoot'), st = K.el('appSettings');
     if (foot && st) { if (!st.dataset.sbi) { st.dataset.sbi = '1'; st.innerHTML = gear + '<span class="sb-l">Ustawienia aplikacji</span>'; } if (foot.lastElementChild !== st) foot.appendChild(st); }

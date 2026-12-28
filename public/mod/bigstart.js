@@ -29,11 +29,11 @@
     var site = (function () { var p = K.el('bosP'); return p && p.options[p.selectedIndex] ? p.options[p.selectedIndex].text : ''; })();
     var working = !!(t && /Zakończ/.test(t.textContent));
     var pool = {
-      work: t && { id: 'work', ic: working ? '⏹' : '▶', tt: working ? 'Zakończ pracę' : 'Rozpocznij pracę',
+      work: t && { id: 'work', ic: tic(working ? 'stop' : 'play'), tt: working ? 'Zakończ pracę' : 'Rozpocznij pracę',
         hint: working ? 'Trwa: ' + ((t.querySelector('small') || {}).textContent || '') : (site ? 'Budowa: ' + site : 'Zacznij liczyć godziny'),
         cls: working ? 'stop' : 'go', f: function () { var e = K.el('bosT'); if (e) e.click(); } },
-      tasks: K.can('mtk') && { id: 'tasks', ic: '✅', tt: 'Moje zadania', hint: 'Co mam do zrobienia', f: function () { K.go('mtk'); } },
-      photo: d && { id: 'photo', ic: '📷', tt: 'Dodaj zdjęcie', hint: 'Wpis do dziennika budowy', f: function () { var e = K.el('bosD'); if (e) e.click(); } },
+      tasks: K.can('mtk') && { id: 'tasks', ic: tic('doc'), tt: 'Moje zadania', hint: 'Co mam do zrobienia', f: function () { K.go('mtk'); } },
+      photo: d && { id: 'photo', ic: tic('camera'), tt: 'Dodaj zdjęcie', hint: 'Wpis do dziennika budowy', f: function () { var e = K.el('bosD'); if (e) e.click(); } },
       leave: K.can('lve') && { id: 'leave', ic: '🌴', tt: 'Urlop / wniosek', hint: 'Złóż wniosek', f: function () { K.go('lve'); } },
       terms: K.can('trm') && { id: 'terms', ic: '📅', tt: 'Terminy', hint: 'Co jest zaplanowane', f: function () { K.go('trm'); } }
     };

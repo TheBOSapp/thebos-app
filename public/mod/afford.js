@@ -1,6 +1,6 @@
 /* Wyraźnie klikalne i nieklikalne elementy („affordance”).
-   - Główny przycisk: wypełniony akcentem, uniesiony (cień), po dotknięciu wciska się.
-   - Przycisk pomocniczy (.btn.g): białe tło, ramka, cień i tekst w kolorze akcentu, więc różni się od plakietek.
+   - Główny przycisk: wypełniony akcentem, z lekkim cieniem, po dotknięciu wciska się.
+   - Przycisk pomocniczy (.btn.g): białe tło, cienka ramka i tekst w kolorze akcentu, więc różni się od plakietek.
    - Plakietki (.pill) i etykiety są płaskie: bez ramki i cienia, bez efektu najechania.
    - Rozwijane menu (summary) wyglądają jak przyciski pomocnicze ze strzałką.
    - Karty, kafelki KPI i wiersze, które reagują na kliknięcie, dostają klasę .clk (obwódka i cień przy najechaniu,
@@ -12,14 +12,14 @@
   'use strict';
   var css = document.createElement('style');
   css.textContent = [
-    ':root{--bdr:color-mix(in srgb,var(--mut) 42%,transparent);--bdr-h:color-mix(in srgb,var(--ac) 65%,transparent);--raise:0 1px 1px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.09)}',
+    ':root{--bdr:color-mix(in srgb,var(--mut) 28%,transparent);--bdr-h:color-mix(in srgb,var(--ac) 65%,transparent);--raise:0 1px 1px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.09)}',
     '@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bdr:color-mix(in srgb,var(--mut) 55%,transparent);--raise:0 1px 1px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.45)}}',
     ':root[data-theme="dark"]{--bdr:color-mix(in srgb,var(--mut) 55%,transparent);--raise:0 1px 1px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.45)}',
     /* przycisk główny */
-    'html body .btn:not(.g):not(.del):not(:disabled){box-shadow:0 1px 2px rgba(0,0,0,.22),0 4px 12px color-mix(in srgb,var(--ac) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}',
-    'html body .btn.del:not(:disabled){box-shadow:0 1px 2px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.2)}',
+    'html body .btn:not(.g):not(.del):not(:disabled){box-shadow:0 1px 2px rgba(0,0,0,.16)}',
+    'html body .btn.del:not(:disabled){box-shadow:0 1px 2px rgba(0,0,0,.16)}',
     /* przycisk pomocniczy */
-    'html body .btn.g,html body .btn.sm.g{background:var(--sf);color:var(--acp);border:1px solid var(--bdr);box-shadow:var(--raise);font-weight:600}',
+    'html body .btn.g,html body .btn.sm.g{background:var(--sf);color:var(--acp);border:1px solid var(--bdr);box-shadow:none;font-weight:600}',
     '@media(hover:hover){html body .btn.g:hover:not(:disabled){background:var(--acs);border-color:var(--bdr-h)}html body .btn:not(.g):not(.del):hover:not(:disabled){filter:brightness(1.07)}}',
     'html body .btn:active:not(:disabled){transform:scale(.97);filter:brightness(.93)}html body .btn.g:active:not(:disabled){background:var(--acs);box-shadow:none}',
     'html body .btn:disabled,html body .btn[disabled]{opacity:.45;box-shadow:none;cursor:not-allowed}html body .btn.g:disabled,html body .btn.g[disabled]{background:transparent;color:var(--mut)}',
@@ -30,7 +30,7 @@
     'html body .seg .btn{box-shadow:none!important}html body .seg .btn:not(.g),html body .seg .btn[aria-pressed="true"],html body .seg .btn[aria-selected="true"]{box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)!important}',
     'html body .ap-chip button{box-shadow:none}',
     /* menu rozwijane i filtry */
-    'details.ap-scope>summary,details.ap-filters>summary,.ap-menu>summary{background:var(--sf)!important;color:var(--acp)!important;border:1px solid var(--bdr);box-shadow:var(--raise);font-weight:600}',
+    'details.ap-scope>summary,details.ap-filters>summary,.ap-menu>summary{background:var(--sf)!important;color:var(--acp)!important;border:1px solid var(--bdr);box-shadow:none;font-weight:600}',
     'details.ap-scope>summary b{color:var(--acp)}',
     '@media(hover:hover){details.ap-scope>summary:hover,details.ap-filters>summary:hover,.ap-menu>summary:hover{background:var(--acs)!important;border-color:var(--bdr-h)}}',
     'details.ap-scope>summary:active,details.ap-filters>summary:active,.ap-menu>summary:active{transform:scale(.97)}',
