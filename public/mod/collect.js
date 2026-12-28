@@ -1,7 +1,7 @@
 /* Windykacja: przeterminowane należności, pisma do klientów, import wyciągu bankowego z dopasowaniem do faktur. */
 (function () {
   var K = window.bosK;
-  var zl = function (x) { return (+x || 0).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł'; };
+  var zl = function (x) { return (+x || 0).toLocaleString('pl-PL', {useGrouping:'always', minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł'; };
   var r2 = function (x) { return Math.round((+x || 0) * 100) / 100; };
   var cfg = function () { var d = S.biz.dun = Object.assign({ rate: 14, eur: 4.3, days: 7 }, S.biz.dun || {}); d.fx = d.fx || {}; d.cases = d.cases || {}; d.plans = d.plans || {}; d.bankMap = d.bankMap || {}; return d; };
   var paidSum = function (v) { return r2((v.part || []).reduce(function (s, x) { return s + (+x.amt || 0); }, 0)); };

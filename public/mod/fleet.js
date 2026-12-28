@@ -22,8 +22,8 @@
   var plateFmt = function (p) { return String(p || '').toUpperCase().replace(/\s+/g, ' ').trim(); };
   var days = function (d) { return d ? Math.round((new Date(d + 'T12:00:00') - new Date(TODAY + 'T12:00:00')) / 864e5) : null; };
   var fd = function (d) { return d ? d.split('-').reverse().join('.') : ''; };
-  var km = function (n) { return (+n || 0).toLocaleString('pl-PL') + ' km'; };
-  var zl = function (n) { return (Math.round((+n || 0) * 100) / 100).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł'; };
+  var km = function (n) { return (+n || 0).toLocaleString('pl-PL',{useGrouping:'always'}) + ' km'; };
+  var zl = function (n) { return (Math.round((+n || 0) * 100) / 100).toLocaleString('pl-PL', {useGrouping:'always', minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł'; };
   var find = function (id) { return list().filter(function (x) { return x.id === id; })[0]; };
   var audit = function (a, o) { K.audit('Zmiana', 'Samochody: ' + a, o); };
   var log = function (v, x) { v.log = v.log || []; v.log.unshift({ d: TODAY, w: me(), x: x }); if (v.log.length > 80) v.log.length = 80; };

@@ -3,6 +3,7 @@
    - Cyfry: font-variant-numeric: tabular-nums w widoku, oknach, pasku górnym i dolnym, więc kolumny kwot, liczniki
      i czasy nie „tańczą”. Kolumny tabel, w których prawie wszystkie komórki to liczby lub kwoty, są wyrównane do prawej
      (nagłówek też; pomijane są kolumny typu telefon, NIP, numer, IBAN, VIN, kod).
+   - Daty: na ekranie zawsze DD.MM.RRRR (w danych RRRR-MM-DD).
    - Stan pusty (.empty albo .dis zaczynające się od „Brak…”): tytuł = pierwsze zdanie, podpowiedź = reszta (albo
      „Gdy coś dodasz, zobaczysz to tutaj.”), a jeśli w widoku jest przycisk główny typu „Dodaj/Nowy/Wystaw/Utwórz”,
      pod spodem pojawia się jego odpowiednik jako jedyny następny krok.
@@ -101,10 +102,25 @@
     });
   }
 
+  /* ---- jeden format dat ---- */
+  /* Dane trzymają daty jako RRRR-MM-DD; na ekranie wszędzie DD.MM.RRRR. Zmienia tylko tekst widoczny (nie pola,
+     listy wyboru ani treści do edycji). Daty sklejone z nazwą (np. plik kopia-2026-12-28) zostają. */
+  var ISO = /(^|[^\w\/.-])(20\d\d)-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(?![\w\/-])/g;
+  var NOFMT = 'script,style,textarea,select,option,input,[contenteditable],pre,code';
+  var fmtText = function (t) { return t.replace(ISO, '$1$4.$3.$2'); };
+  function dates() {
+    ['view', 'sheetc'].forEach(function (id) {
+      var root = document.getElementById(id); if (!root) return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, list = [];
+      while ((n = w.nextNode())) { ISO.lastIndex = 0; if (ISO.test(n.nodeValue) && !n.parentElement.closest(NOFMT)) list.push(n); }
+      list.forEach(function (x) { x.nodeValue = fmtText(x.nodeValue); });
+    });
+  }
+
   var pend = 0;
-  function run() { pend = 0; try { numcols(); emptyUp(); } catch (e) { if (window.console) console.warn('polish', e); } }
+  function run() { pend = 0; try { dates(); numcols(); emptyUp(); } catch (e) { if (window.console) console.warn('polish', e); } }
   function sched() { if (!pend) { pend = 1; (window.requestAnimationFrame || setTimeout)(run, 80); } }
   /* #view jest odtwarzany przy każdym renderze, więc obserwujemy body (z ograniczeniem do jednej klatki) */
   new MutationObserver(sched).observe(document.body, { childList: true, subtree: true }); sched();
-  window.bosPolish = { numcols: numcols, emptyUp: emptyUp };
+  window.bosPolish = { numcols: numcols, emptyUp: emptyUp, dates: dates, fmtText: fmtText };
 })();

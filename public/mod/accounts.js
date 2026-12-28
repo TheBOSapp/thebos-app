@@ -19,7 +19,7 @@
   var canEdit = function () { return !S.pv && ['Administrator', 'Prezes', 'Dyrektor finansowy'].indexOf(S.role) >= 0; };
   var esc2 = function (s) { return typeof esc === 'function' ? esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fd = function (d) { return d ? d.split('-').reverse().join('.') : ''; };
-  var money = function (n, c) { return (Math.round((+n || 0) * 100) / 100).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (c || 'PLN'); };
+  var money = function (n, c) { return (Math.round((+n || 0) * 100) / 100).toLocaleString('pl-PL', {useGrouping:'always', minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (c || 'PLN'); };
   var audit = function (a, o) { K.audit(/odsłonięto|błędne hasło/i.test(a) ? 'Dostęp' : 'Zmiana', 'Konta i gotówka: ' + a, o); };
   var me = function () { try { return (typeof window.me === 'function' && window.me() && window.me().n) || S.role; } catch (e) { return S.role; } };
   var log = function (a, x) { a.log = a.log || []; a.log.unshift({ d: TODAY, w: me(), x: x }); if (a.log.length > 60) a.log.length = 60; };

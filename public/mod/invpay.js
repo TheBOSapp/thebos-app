@@ -1,5 +1,5 @@
 /* UWAGA: przyciski w tym oknie nie mogą zaczynać się od „Usuń” (heurystyka rxsheet w bos.html zamieniłaby okno w podgląd tylko do odczytu).
-   Wpłaty od klientów w Faktury: przycisk „Wpłata” przy fakturach sprzedażowych (kwota, data, sposób),
+   Wpłaty częściowe w Faktury (sprzedażowe i zakupowe): przycisk „Wpłata” (kwota, data, sposób),
    historia wpłat z możliwością usunięcia i cofnięcia oznaczenia „opłacona”.
    Dane: v.part = [{d, amt, note}] (to samo pole co w Windykacji), v.st === 'opłacona' po pełnej wpłacie.
    Nic nie jest wysyłane na zewnątrz. */
@@ -7,13 +7,13 @@
   'use strict';
   var K = window.bosK;
   var r2 = function (x) { return Math.round((+x || 0) * 100) / 100; };
-  var zl = function (x) { return (+x || 0).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł'; };
+  var zl = function (x) { return (+x || 0).toLocaleString('pl-PL', {useGrouping:'always', minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł'; };
   var paid = function (v) { return r2((v.part || []).reduce(function (s, x) { return s + (+x.amt || 0); }, 0)); };
   var rem = function (v) { return Math.max(0, r2((+v.gross || 0) - paid(v))); };
   var METHODS = ['Przelew', 'Gotówka', 'Karta', 'Kompensata', 'Inny sposób'];
 
-  function eligible(v) { return v && v.type === 'sprzedażowa' && !v.draft && !(+v.gross < 0); }
-  function refresh() { try { if (typeof invoices === 'function') invoices(); } catch (e) { console.error('wpłaty', e); } }
+  function eligible(v) { return v && (v.type === 'sprzedażowa' || v.type === 'zakupowa') && !v.draft && !(+v.gross < 0); }
+  function refresh() { try { if (S.panel === 'pay') payments(); else if (typeof invoices === 'function') invoices(); } catch (e) { console.error('wpłaty', e); } }
 
   function dialog(i) {
     var L = INV(), v = L[i];
@@ -24,7 +24,7 @@
         return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><span>' + K.date(x.d) + ': <b>' + zl(x.amt) + '</b>' + (x.note ? ' · ' + esc(x.note) : '') + '</span><button type="button" class="btn g sm" data-rmp="' + k + '" aria-label="Cofnij wpłatę z ' + esc(K.date(x.d)) + '">Cofnij</button></div>';
       }).join('') + '</div>'
       : '';
-    var info = '<div class="bos-note" style="font-size:13px">Nabywca: <b>' + esc(v.party || '—') + '</b>. Brutto: <b>' + zl(v.gross) + '</b>' +
+    var info = '<div class="bos-note" style="font-size:13px">' + (v.type === 'zakupowa' ? 'Sprzedawca' : 'Nabywca') + ': <b>' + esc(v.party || '—') + '</b>. Brutto: <b>' + zl(v.gross) + '</b>' +
       (pd > 0 ? ', wpłacono: <b>' + zl(pd) + '</b>' : '') + (full ? '. Faktura jest oznaczona jako <b>opłacona</b>' + (v.pd ? ' (' + K.date(v.pd) + ')' : '') + '.' : ', do opłacenia: <b>' + zl(r) + '</b>.') + '</div>';
     var form = full
       ? (P.length ? '' : '<div class="row" style="margin-top:12px"><button class="btn g" id="pyUn" type="button">Cofnij oznaczenie jako opłacona</button></div>')

@@ -121,7 +121,7 @@
     (S.biz.eq || []).forEach(function (x) { put(x.next, 'Sprzęt', 'Przegląd: ' + x.n, 'ph_pr3'); });
     (S.biz.contracts || []).forEach(function (x) { if (!/zako|rozwi/i.test(x.st || '')) put(x.end, 'Umowy', 'Koniec umowy: ' + x.t, 'leg'); });
     (S.biz.wr || []).forEach(function (x) { if (!x.s || !x.m) return; var d = new Date(x.s + 'T12:00:00'); d.setMonth(d.getMonth() + +x.m); put(K.local(d), 'Gwarancje', 'Koniec gwarancji: ' + x.t, 'war'); });
-    if (K.can('inv') || K.can('pay')) (S.biz.inv || []).forEach(function (x) { if (x.st !== 'opłacona' && !x.draft) put(x.due, 'Płatności', (x.type === 'zakupowa' ? 'Zapłać: ' : 'Należność: ') + x.party + ', ' + x.id + ', ' + K.zl(x.gross), 'inv'); });
+    if (K.can('inv') || K.can('pay')) (S.biz.inv || []).forEach(function (x) { if (x.st !== 'opłacona' && !x.draft) put(x.due, 'Płatności', (x.type === 'zakupowa' ? 'Zapłać: ' : 'Należność: ') + x.party + ', ' + x.id + ', ' + K.zl(bosLogic.remaining(x)), 'inv'); });
     PR().forEach(function (p) {
       if (K.can('rnt')) (B(p).inv || []).forEach(function (x) { if (x.st !== 'Opłacona') put(x.d, 'Płatności', 'Etap „' + x.n + '” (' + p.name + '): ' + K.zl(x.a), 'prj'); });
       (B(p).sub || []).forEach(function (u) {

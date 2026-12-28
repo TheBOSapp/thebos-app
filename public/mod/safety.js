@@ -119,13 +119,13 @@
     var cl = K.el('ekCl'); if (cl) cl.onclick = function () { K.set(LOGK, '[]'); view(h); };
     list().then(function (a) {
       var box = K.el('ekV'); if (!box) return;
-      box.innerHTML = a.length ? '<table class="tb"><tr><th>Kiedy</th><th>Powód</th><th>Rozmiar</th><th></th></tr>' + a.map(function (x) { return '<tr><td>' + new Date(x.t).toLocaleString('pl-PL') + '</td><td>' + esc(x.why) + '</td><td>' + Math.round(x.json.length / 1024) + ' KB</td><td><button type="button" class="btn g sm" data-rs="' + x.t + '">Przywróć</button></td></tr>'; }).join('') + '</table>' : '<div style="color:var(--mut)">Brak zapisanych wersji. Pierwsza zapisze się po kilku minutach pracy.</div>';
+      box.innerHTML = a.length ? '<table class="tb"><tr><th>Kiedy</th><th>Powód</th><th>Rozmiar</th><th></th></tr>' + a.map(function (x) { return '<tr><td>' + new Date(x.t).toLocaleString('pl-PL',{useGrouping:'always'}) + '</td><td>' + esc(x.why) + '</td><td>' + Math.round(x.json.length / 1024) + ' KB</td><td><button type="button" class="btn g sm" data-rs="' + x.t + '">Przywróć</button></td></tr>'; }).join('') + '</table>' : '<div style="color:var(--mut)">Brak zapisanych wersji. Pierwsza zapisze się po kilku minutach pracy.</div>';
       box.querySelectorAll('[data-rs]').forEach(function (b) {
         b.onclick = function () {
           var x = a.filter(function (y) { return String(y.t) === b.dataset.rs; })[0]; if (!x) return;
           var chk; try { chk = Lg.check(JSON.parse(x.json)); } catch (e) { chk = null; }
           if (chk && chk.status === 'newer') { alert('Ta wersja pochodzi z nowszej wersji aplikacji (wersja danych ' + chk.ver + ', ta aplikacja rozumie ' + chk.app + '). Zaktualizuj aplikację, aby ją przywrócić. Nic nie zostało zmienione.'); return; }
-          if (!confirm('Przywrócić dane z ' + new Date(x.t).toLocaleString('pl-PL') + '? Obecny stan zostanie zapisany jako wersja, więc można wrócić.')) return;
+          if (!confirm('Przywrócić dane z ' + new Date(x.t).toLocaleString('pl-PL',{useGrouping:'always'}) + '? Obecny stan zostanie zapisany jako wersja, więc można wrócić.')) return;
           snap('przed przywróceniem', true).then(function () {
             try { S.biz = Lg.migrate(JSON.parse(x.json)); save(); renderApp(); toast('Przywrócono wersję'); } catch (e) { toast('Nie udało się przywrócić wersji'); }
           });

@@ -201,6 +201,10 @@ Biznes › Operacje › Samochody: rejestr pojazdów (numer rejestracyjny, VIN, 
 - **Pełny numer karty** możesz zapisać opcjonalnie. Jest szyfrowany Twoim hasłem (min. 10 znaków) na tym urządzeniu: samej aplikacji nie da się go odczytać bez hasła, a zapomnianego hasła nie da się odzyskać (zapisz numer ponownie). Po 5 błędnych hasłach jest minuta przerwy, a odsłonięty numer znika po 30 sekundach. CVV i PIN nigdy nie są zapisywane. Każde odsłonięcie jest w audycie (bez numeru).
 
 ## Płatności: dane do przelewu i plik do banku
+- Faktury do zapłaty są w trzech grupach: **Zaległe i na dziś**, **W ciągu 7 dni** i **Później**, każda z sumą na górze.
+- Zaznacz faktury w kolumnie „Wybór” i kliknij **Plik przelewów: N zaznaczone**, żeby przygotować jeden plik tylko z nimi.
+- **Wpłata częściowa** działa też przy fakturach zakupu: wszędzie w aplikacji liczy się potem tylko pozostała kwota.
+- Termin zapłaty zmienisz w menu „⋯” → **Termin zapłaty**.
 - Przy każdej fakturze do zapłaty jest **Dane do przelewu**: odbiorca, numer rachunku (sprawdzany), kwota, tytuł, data i konto do obciążenia, każde pole z „Kopiuj” oraz „Kopiuj wszystko”. Przy podzielonej płatności (MPP) są też kwota VAT, NIP i numer faktury. Powyżej 15 000 zł aplikacja przypomina o białej liście VAT. Brakujący numer rachunku można wpisać na miejscu.
 - **Numer KSeF w przelewie.** Od 1 stycznia 2027 r. przy przelewie za fakturę z KSeF trzeba podać jej numer KSeF. W „Dane do przelewu” numer faktury i numer KSeF są osobno, każdy ze swoim „Kopiuj”. Aplikacja stawia numer KSeF na początku tytułu przelewu (także w pliku dla banku), a w przelewie MPP od 2027 r. wpisuje go w miejsce numeru faktury. Liczy się dzień przelewu. Jeśli numeru brakuje albo ma błąd, zobaczysz ostrzeżenie i możesz go wpisać na miejscu.
 - **Kilka faktur jednym przelewem:** aplikacja przygotowuje osobny przelew za każdą fakturę. Jeśli łączysz płatności sam w banku, potrzebujesz zbiorczego identyfikatora z KSeF (aplikacja go nie tworzy).

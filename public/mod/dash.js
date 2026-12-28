@@ -112,7 +112,7 @@
       if (/ponad budżet/i.test(lb) && /^0$/.test(val)) { c.remove(); return; }
       var m = /^(\d[\d\s ]*)(?:,(\d+))?\s*zł$/.exec(val);
       if (b && m) { var n = parseFloat(m[1].replace(/[\s ]/g, '') + '.' + (m[2] || '0')); /* kafelek to przegląd: duże kwoty skrócone tak samo jak pozostałe, dokładna wartość zostaje w podpowiedzi i etykiecie */
-        var short = n >= 1e6 ? (n / 1e6).toFixed(2).replace('.', ',') + ' mln zł' : n >= 1e5 ? Math.round(n / 1e3).toLocaleString('pl-PL') + ' tys. zł' : n >= 1e4 ? Math.round(n).toLocaleString('pl-PL') + ' zł' : '';
+        var short = n >= 1e6 ? (n / 1e6).toFixed(2).replace('.', ',') + ' mln zł' : n >= 1e5 ? Math.round(n / 1e3).toLocaleString('pl-PL',{useGrouping:'always'}) + ' tys. zł' : n >= 1e4 ? Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'}) + ' zł' : '';
         if (short) { b.title = val; b.textContent = short; } }
       var p = ''; KP.some(function (r) { if (r[0].test(lb)) { p = r[1]; return true; } });
       if (p && K.can(p)) {

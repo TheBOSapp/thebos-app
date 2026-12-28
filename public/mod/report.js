@@ -38,9 +38,9 @@
     try { cur = S.panel; } catch (e) {}
     for (i = TRAIL.length - 1; i >= 0; i--) { var id = (TRAIL[i].match(/\(([^)]+)\)$/) || [])[1]; if (id && id !== cur) { prev = TRAIL[i].replace(/^\S+ /, '').replace(/ \([^)]+\)$/, ''); break; } }
     var dark = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'ciemny (system)' : 'jasny (system)');
-    var lm = ''; try { lm = new Date(document.lastModified).toLocaleString('pl-PL'); } catch (e) {}
+    var lm = ''; try { lm = new Date(document.lastModified).toLocaleString('pl-PL',{useGrouping:'always'}); } catch (e) {}
     var o = {
-      at: new Date().toLocaleString('pl-PL'), how: how || 'przycisk',
+      at: new Date().toLocaleString('pl-PL',{useGrouping:'always'}), how: how || 'przycisk',
       screen: crumbs(), screenName: panelName(cur), panel: cur, prev: prev,
       tabs: tabs.join(' / '), sheet: sh ? cut(sh.textContent, 60) : '',
       role: '', mode: '', firm: '',

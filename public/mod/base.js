@@ -18,7 +18,7 @@ window.bosK = (function () {
     boss: function () { return ['Administrator', 'Prezes'].indexOf(S.role) >= 0; },
     role: function () { return [].slice.call(arguments).indexOf(S.role) >= 0; },
     can: function (id) { try { return allowed().indexOf(id) >= 0; } catch (e) { return false; } },
-    zl: function (n) { return Math.round(+n || 0).toLocaleString('pl-PL') + ' zł'; },
+    zl: function (n) { return Math.round(+n || 0).toLocaleString('pl-PL',{useGrouping:'always'}) + ' zł'; },
     num: function (v) { return Number(String(v).replace(/\s/g, '').replace(',', '.')); },
     date: function (d) { return d ? d.split('-').reverse().join('.') : '—'; },
     id: function (x) { return x + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); },

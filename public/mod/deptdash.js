@@ -33,7 +33,7 @@
   var esc2 = function (s) { return typeof esc === 'function' ? esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var arr = function (k) { var v = S.biz && S.biz[k]; return Array.isArray(v) ? v.filter(function (x) { return x && typeof x === 'object'; }) : []; };
   var num = function (x) { return +x || 0; };
-  var zl = function (n) { return (Math.round(num(n))).toLocaleString('pl-PL') + ' zł'; };
+  var zl = function (n) { return (Math.round(num(n))).toLocaleString('pl-PL',{useGrouping:'always'}) + ' zł'; };
   var pl = function (n, a, b, c) { n = Math.abs(n); var m = n % 10, m100 = n % 100; return n === 1 ? a : (m >= 2 && m <= 4 && !(m100 >= 12 && m100 <= 14)) ? b : c; };
   var diff = function (d) { return d ? Math.round((new Date(String(d).slice(0, 10) + 'T12:00:00') - new Date(TODAY + 'T12:00:00')) / 864e5) : null; };
   var fd = function (d) { return d ? String(d).slice(0, 10).split('-').reverse().join('.') : ''; };

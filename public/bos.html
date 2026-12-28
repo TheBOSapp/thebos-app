@@ -1151,7 +1151,7 @@ function soon(){
 }
 
 /* ---- finanse ---- */
-const fm=n=>Math.round(n).toLocaleString('pl-PL')+' tys. zł',pc=n=>(n*100).toFixed(1).replace('.',',')+'%';
+const fm=n=>Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'})+' tys. zł',pc=n=>(n*100).toFixed(1).replace('.',',')+'%';
 function finOv(){
   const b=S.biz,sum=a=>a.reduce((x,y)=>x+y,0),rev=sum(b.rev),cost=sum(b.cost);
   if(!rev&&!cost){ $('#fv').innerHTML=`<div class="empty"><h3>Brak danych finansowych</h3>Dodaj pierwszą fakturę w panelu Faktury (część 2), a wskaźniki obliczą się automatycznie.</div>`+online();return}
@@ -1188,7 +1188,7 @@ function online(){return `<h3 class="sec">Czego aplikacja jeszcze nie robi</h3><
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('on')};
 
 /* ---- wspólne ---- */
-const TODAY=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date()),D=s=>new Date(s+'T12:00:00Z'),iso=d=>d.toISOString().slice(0,10),zl=n=>Number(n||0).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
+const TODAY=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date()),D=s=>new Date(s+'T12:00:00Z'),iso=d=>d.toISOString().slice(0,10),zl=n=>Number(n||0).toLocaleString('pl-PL',{useGrouping:'always',minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
 /* Odmiana po liczbie: ile(2,'fk') → „2 faktury”. Formy: 1 / 2–4 (bez 12–14) / reszta. */
 const ODM={d:['dzień','dni','dni'],dg:['dnia','dni','dni'],fk:['faktura','faktury','faktur'],fka:['fakturę','faktury','faktur'],fkz:['faktura zakupowa','faktury zakupowe','faktur zakupowych'],zd:['zadanie','zadania','zadań'],zdg:['zadania','zadań','zadań'],poz:['pozycja','pozycje','pozycji'],prj:['projekt','projekty','projektów'],ppr:['podprojekt','podprojekty','podprojektów'],wp:['wpis','wpisy','wpisów'],os:['osoba','osoby','osób'],dok:['dokument','dokumenty','dokumentów'],pl:['półka','półki','półek'],kl:['klient','klientów','klientów'],wnu:['wniosek urlopowy czeka','wnioski urlopowe czekają','wniosków urlopowych czeka']};
 const odm=(n,a,b,c)=>{const x=Math.abs(+n),d=x%10,h=x%100;return x===1?a:Number.isInteger(x)&&d>=2&&d<=4&&(h<12||h>14)?b:c},ile=(n,k)=>n+' '+odm(n,...ODM[k]);
@@ -1540,7 +1540,7 @@ const payPost=(v,rev)=>{const a=v.type==='zakupowa'?['500','100']:['100','200'];
 const TH=()=>{try{return localStorage.getItem('awth')||''}catch(e){return ''}};
 const setTh=t=>{try{localStorage.setItem('awth',t)}catch(e){}if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};
 function alerts(){const A=[],b=S.biz,wk=iso(new Date(D(TODAY).getTime()+7*864e5)),op=INVA().filter(v=>v.type==='zakupowa'&&v.st!=='opłacona');
-op.filter(v=>v.due<TODAY).forEach(v=>A.push(['pay','Zaległa płatność: '+v.id+', '+v.party+', '+zl(v.gross),1]));
+op.filter(v=>v.due<TODAY).forEach(v=>A.push(['pay','Zaległa płatność: '+v.id+', '+v.party+', '+zl(bosLogic.remaining(v)),1]));
 op.filter(v=>v.due>=TODAY&&payDate(v)<=wk).forEach(v=>A.push(['pay','Do zapłaty w 7 dni: '+v.id+', '+v.party,0]));
 IT().filter(x=>x.qty<x.min).forEach(x=>A.push(['wh','Niski stan: '+x.name+' ('+x.qty+' z min. '+x.min+')',1]));
 PO().filter(o=>o.st!=='Dostarczone'&&o.eta<TODAY).forEach(o=>A.push(['buy','Opóźnione zamówienie '+o.id+' ('+o.sup+')',1]));
@@ -1850,10 +1850,15 @@ $('#iv').innerHTML=`<div class="row"><select class="sel" id="tw"><option value="
 $('#tw').onchange=e=>{IF.tw=e.target.value;tow()};$('#td').onchange=e=>{IF.dr=e.target.checked;tow()}}
 /* płatności */
 function payDate(v){if(v.pay)return v.pay;const r=(RU()[v.party]||'last')==='now'?'now':(RU()[v.party]||'last');if(r==='now')return TODAY;if(r==='mid')return iso(new Date((D(v.issue||v.due).getTime()+D(v.due).getTime())/2));return v.due}
-function payments(){const A=INV().map((v,i)=>({v,i})).filter(o=>!o.v.draft&&o.v.type==='zakupowa'),op=A.filter(o=>o.v.st!=='opłacona').map(o=>({...o,d:payDate(o.v)})).sort((a,b)=>a.d<b.d?-1:1),pd=A.filter(o=>o.v.st==='opłacona').sort((a,b)=>(b.v.pd||'')<(a.v.pd||'')?-1:1),wk=iso(new Date(D(TODAY).getTime()+7*864e5)),sum=op.filter(x=>x.d<=wk).reduce((s,x)=>s+x.v.gross,0),can=['Administrator','Prezes'].includes(S.role),dr=INV().filter(v=>v.draft).length;
-$('#view').innerHTML=(dr?`<div class="dis">Faktury robocze (${dr}) nie są tu uwzględniane. Zatwierdź je w panelu Faktury.</div>`:'')+`<div class="kpis" style="margin:14px 0"><div class="kpi"><span>Do zapłaty w 7 dni</span><b>${zl(sum)}</b></div><div class="kpi"><span>Faktur do opłacenia</span><b>${op.length}</b></div><div class="kpi"><span>Zapłacone</span><b>${pd.length}</b></div></div><h3 class="sec" style="margin-top:6px">Do zapłaty</h3>`+(op.length?`<div class="chart"><table class="tb"><tr><th>Zapłać dnia</th><th>Kontrahent</th><th>Faktura</th><th>Kwota</th><th>Reguła</th><th>Termin ustalony przez prezesa</th><th></th></tr>${op.map(x=>`<tr><td class="${x.d<=TODAY?'bad':''}">${x.d}${x.v.pay?' (ustalony)':''}${x.d<=TODAY?' (dziś lub zaległe)':''}</td><td>${esc(x.v.party)}</td><td>${esc(x.v.id)}${x.v.ksef?`<br><small>KSeF: ${esc(x.v.ksef)}</small>`:''}</td><td>${zl(x.v.gross)}</td><td><select class="sel" data-r="${esc(x.v.party)}">${[['now','Od razu'],['mid','W połowie terminu'],['last','W ostatnim dniu']].map(o=>`<option value="${o[0]}" ${(RU()[x.v.party]||'last')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></td><td>${can?`<input class="sel" type="date" data-pz="${x.i}" value="${x.v.pay||''}">`:(x.v.pay||'\u2014')}</td><td><button class="btn g sm" data-pay="${x.i}">Opłacona</button></td></tr>`).join('')}</table></div>`:`<div class="empty"><h3>Nic do zapłaty</h3>Zatwierdzone faktury zakupowe pojawią się tu z terminami.</div>`)+`<h3 class="sec">Zapłacone</h3>`+(pd.length?`<div class="chart"><table class="tb"><tr><th>Faktura</th><th>Kontrahent</th><th>Kwota</th><th>Zapłacono dnia</th><th>Planowano</th><th>Różnica</th></tr>${pd.map(x=>{const pl=payDate(x.v),df=x.v.pd?Math.round((D(x.v.pd)-D(pl))/864e5):null;return `<tr><td>${esc(x.v.id)}</td><td>${esc(x.v.party)}</td><td>${zl(x.v.gross)}</td><td><input class="sel" type="date" data-pd="${x.i}" value="${x.v.pd||''}"></td><td>${pl}</td><td class="${df>0?'bad':''}">${df===null?'\u2014':ile(df,'d')}</td></tr>`}).join('')}</table></div>`:`<div class="empty"><h3>Brak zapłaconych faktur</h3>Po oznaczeniu faktury jako opłaconej zobaczysz tu datę zapłaty.</div>`);
-document.querySelectorAll('select[data-r]').forEach(s=>s.onchange=()=>{RU()[s.dataset.r]=s.value;save();payments()});document.querySelectorAll('[data-pz]').forEach(i=>i.onchange=()=>{INV()[i.dataset.pz].pay=i.value;save();payments();toast(i.value?'Termin ustalony':'Termin wyczyszczony')});
+function payments(){const A=INV().map((v,i)=>({v,i})).filter(o=>!o.v.draft&&o.v.type==='zakupowa'),due=v=>bosLogic.remaining(v),op=A.filter(o=>o.v.st!=='opłacona').map(o=>({...o,d:payDate(o.v),a:due(o.v)})).sort((a,b)=>a.d<b.d?-1:1),pd=A.filter(o=>o.v.st==='opłacona').sort((a,b)=>(b.v.pd||'')<(a.v.pd||'')?-1:1),wk=iso(new Date(D(TODAY).getTime()+7*864e5)),add=L=>L.reduce((s,x)=>s+x.a,0),can=['Administrator','Prezes'].includes(S.role),dr=INV().filter(v=>v.draft).length;
+const G=[['Zaległe i na dziś',op.filter(x=>x.d<=TODAY),'bad'],['W ciągu 7 dni',op.filter(x=>x.d>TODAY&&x.d<=wk),''],['Później',op.filter(x=>x.d>wk),'']];
+const tab=L=>`<div class="chart"><table class="tb"><tr><th>Wybór</th><th>Kontrahent i faktura</th><th>Zapłać dnia</th><th>Do zapłaty</th><th></th></tr>${L.map(x=>`<tr><td><input type="checkbox" data-ps="${x.i}" aria-label="Wybierz fakturę ${esc(x.v.id)}"></td><td><b>${esc(x.v.party)}</b><br><small>${esc(x.v.id)}${x.v.ksef?` · KSeF: ${esc(x.v.ksef)}`:''}</small></td><td class="${x.d<=TODAY?'bad':''}">${x.d}${x.v.pay?' <small>(ustalony)</small>':''}</td><td>${zl(x.a)}${x.a<(+x.v.gross||0)?`<br><small>z ${zl(x.v.gross)}</small>`:''}</td><td><button class="btn g sm" data-pay="${x.i}">Opłacona</button> <button class="btn g sm" data-pyi="${x.i}">Wpłata częściowa</button> <button class="btn g sm" data-pt="${x.i}">Termin zapłaty</button></td></tr>`).join('')}</table></div>`;
+$('#view').innerHTML=(dr?`<div class="dis">Faktury robocze (${dr}) nie są tu uwzględniane. Zatwierdź je w panelu Faktury.</div>`:'')+`<div class="kpis" style="margin:14px 0">${G.map(g=>`<div class="kpi"><span>${g[0]}</span><b class="${g[2]&&g[1].length?'bad':''}">${zl(add(g[1]))}</b><em>${ile(g[1].length,'fk')}</em></div>`).join('')}</div><h3 class="sec" style="margin-top:6px">Do zapłaty</h3>`+(op.length?G.filter(g=>g[1].length).map(g=>`<h4 style="margin:14px 0 6px">${g[0]}</h4>${tab(g[1])}`).join(''):`<div class="empty"><h3>Nic do zapłaty</h3>Zatwierdzone faktury zakupowe pojawią się tu z terminami.</div>`)+`<h3 class="sec">Zapłacone</h3>`+(pd.length?`<div class="chart"><table class="tb"><tr><th>Faktura</th><th>Kontrahent</th><th>Kwota</th><th>Zapłacono dnia</th><th>Planowano</th><th>Różnica</th></tr>${pd.map(x=>{const pl=payDate(x.v),df=x.v.pd?Math.round((D(x.v.pd)-D(pl))/864e5):null;return `<tr><td>${esc(x.v.id)}</td><td>${esc(x.v.party)}</td><td>${zl(x.v.gross)}</td><td><input class="sel" type="date" data-pd="${x.i}" value="${x.v.pd||''}"></td><td>${pl}</td><td class="${df>0?'bad':''}">${df===null?'\u2014':ile(df,'d')}</td></tr>`}).join('')}</table></div>`:`<div class="empty"><h3>Brak zapłaconych faktur</h3>Po oznaczeniu faktury jako opłaconej zobaczysz tu datę zapłaty.</div>`);
+document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>payTerm(+b.dataset.pt,can));
 document.querySelectorAll('[data-pd]').forEach(i=>i.onchange=()=>{INV()[i.dataset.pd].pd=i.value;save();payments()});document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const v=INV()[b.dataset.pay];v.st='opłacona';v.pd=TODAY;payPost(v);save();payments();toast('Oznaczono jako opłaconą')})}
+function payTerm(i,can){const v=INV()[i],r=RU()[v.party]||'last';
+open(`<h3>Termin zapłaty: ${esc(v.id)}</h3><div data-keep><label for="ptR">Kiedy płacić temu kontrahentowi (${esc(v.party)})</label><select id="ptR">${[['now','Od razu'],['mid','W połowie terminu'],['last','W ostatnim dniu']].map(o=>`<option value="${o[0]}" ${r===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>${can?`<label for="ptD">Stały termin tylko dla tej faktury</label><input id="ptD" type="date" value="${v.pay||''}">`:''}</div><div class="row" style="margin-top:16px"><button class="btn" id="ptOk">Zapisz</button><button class="btn g" id="ptX">Anuluj</button></div>`);
+$('#ptX').onclick=close;$('#ptOk').onclick=()=>{RU()[v.party]=$('#ptR').value;if(can)v.pay=$('#ptD').value;save();close();payments();toast('Zapisano termin zapłaty')}}
 {const o=finOv;finOv=function(){o();const ap=INVA(),dr=INV().filter(v=>v.draft),s=a=>a.reduce((x,v)=>x+(+v.gross||0),0);$('#fv').insertAdjacentHTML('afterbegin',`<div class="dis">Do VAT, płatności i księgi wliczane są tylko zatwierdzone faktury (${ap.length}, ${zl(s(ap))}). Faktury robocze: ${dr.length}, ${zl(s(dr))}, niewliczone.</div>`)}}
 
 /* ---- v5: widełki i ocena wskaźników ---- */
@@ -2122,7 +2127,7 @@ if(has(/wypowiedzeni/))return{say:'Otwieranie rejestru umów.',act:go('leg',()=>
 if(has(/(zaplanuj|dodaj|nowy)\s+post/))return{say:'Otwieranie nowego posta.',act:go('mkt',()=>{MV.t='Social';mktp();edt('posts',-1)})};
 const pn=PANELS.find(p=>has(new RegExp('(pokaz|otworz|idz do|przejdz do|wejdz w)\\s+(.*)?'+nrm(p[1]).replace(/[()]/g,'')))&&allowed().includes(p[0]));if(pn)return{say:'Otwieranie: '+pn[1]+'.',act:go(pn[0])};
 if(has(/(za ile|ile).*(kupil|kupi|wydal|wydan|zaplacil|zakup)/)){let inc=has(/material/);const base=INVA().filter(v=>v.type==='zakupowa'&&(!pm||v.party===pm)),mt=v=>/material/.test(nrm((v.cat||'')+' '+(v.items||[]).map(i=>i.cat).join(' ')));let L=inc?base.filter(mt):base,note='';if(inc&&!L.length&&base.length){L=base;inc=false;note=' Brak faktur oznaczonych kategorią „materiały”, dlatego uwzględniono wszystkie zakupy.'}const net=L.reduce((s,v)=>s+(+v.net||0),0),gr=L.reduce((s,v)=>s+(+v.gross||0),0);return{say:`Zatwierdzone faktury zakupowe${pm?' od '+pm:''}${inc?' (materiały)':''}: ${L.length}. Netto ${money(net)}, brutto ${money(gr)}.${note}${INV().some(v=>v.draft)?' Faktury robocze nie są wliczone.':''}`}}
-if(has(/(ile|kwota).*(winn|do zaplaty|zaleg)/)){const L=INVA().filter(v=>v.type==='zakupowa'&&v.st!=='opłacona'&&(!pm||v.party===pm));return{say:`Do zapłaty${pm?' dla '+pm:''}: ${money(L.reduce((s,v)=>s+v.gross,0))} (faktur: ${L.length}).`}}
+if(has(/(ile|kwota).*(winn|do zaplaty|zaleg)/)){const L=INVA().filter(v=>v.type==='zakupowa'&&v.st!=='opłacona'&&(!pm||v.party===pm));return{say:`Do zapłaty${pm?' dla '+pm:''}: ${money(L.reduce((s,v)=>s+bosLogic.remaining(v),0))} (faktur: ${L.length}).`}}
 if(has(/gotowk|stan konta|ile mamy pieniedzy/))return{say:'Gotówka: '+fm(B.cash)+'.'};
 if(has(/ile.*pracownik/))return{say:'Liczba pracowników: '+PE().length+'.'};
 if(has(/ile.*(faktur).*robocz/))return{say:'Faktur roboczych: '+INV().filter(v=>v.draft).length+'.'};
@@ -2198,7 +2203,7 @@ if(ty==='Zdjęcia')imgUp(f,1000,add);else{if(f.size>(window.bosBigFiles?8e6:1.2e
 else return;save();projects()})}}
 
 /* ---- v5: umowy i płatności ---- */
-const v5ac=()=>['Administrator','Prezes'].includes(S.role)&&!S.pv,v5ct=c=>+c.val>0&&['Obowiązuje','Wypowiedziana'].includes(c.st),v5mo=k=>{const y=+TODAY.slice(0,4),m=+TODAY.slice(5,7);return iso(new Date(Date.UTC(y,m-1+k,1))).slice(0,7)},v5n=a=>Math.round(a).toLocaleString('pl-PL'),v5dd=s=>Math.round((D(s)-D(TODAY))/864e5);
+const v5ac=()=>['Administrator','Prezes'].includes(S.role)&&!S.pv,v5ct=c=>+c.val>0&&['Obowiązuje','Wypowiedziana'].includes(c.st),v5mo=k=>{const y=+TODAY.slice(0,4),m=+TODAY.slice(5,7);return iso(new Date(Date.UTC(y,m-1+k,1))).slice(0,7)},v5n=a=>Math.round(a).toLocaleString('pl-PL',{useGrouping:'always'}),v5dd=s=>Math.round((D(s)-D(TODAY))/864e5);
 function v5pay(c,m){if(!v5ct(c))return null;const s=c.start||TODAY,ee=c.nend||c.end,dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),pad=n=>String(Math.min(+n||1,dim)).padStart(2,'0');let day;
 if(c.per==='jednorazowo'){if(s.slice(0,7)!==m)return null;day=s}
 else if(c.per==='rok'){if(s.slice(5,7)!==m.slice(5,7)||m<s.slice(0,7))return null;day=m+'-'+pad(c.pd||s.slice(8))}
@@ -2230,7 +2235,7 @@ if(FT!=='Umowy'){o();const r=$('#view .row');if(r){r.insertAdjacentHTML('beforee
 $('#view').innerHTML=`<div class="row">${UI.tabs('ft',tabs,FT)}</div><div id="fv"></div>`;bind();v5fin()}}
 let v5pm=TODAY.slice(0,7);
 {const o=payments;payments=function(){o();const v=$('#view');if(!v)return;const [y,mo]=v5pm.split('-').map(Number),dn=new Date(Date.UTC(y,mo,0)).getUTCDate(),off=(D(v5pm+'-01').getUTCDay()+6)%7,M={},add=(d,x)=>{if(d&&d.slice(0,7)===v5pm)(M[d]=M[d]||[]).push(x)};
-INV().filter(x=>!x.draft&&x.st!=='opłacona').forEach(x=>x.type==='zakupowa'?add(payDate(x),{n:x.party,a:-x.gross}):add(x.due,{n:x.party,a:x.gross}));
+INV().filter(x=>!x.draft&&x.st!=='opłacona').forEach(x=>x.type==='zakupowa'?add(payDate(x),{n:x.party,a:-bosLogic.remaining(x)}):add(x.due,{n:x.party,a:bosLogic.remaining(x)}));
 CT().forEach(c=>{const p=v5pay(c,v5pm);if(p)add(p.day,{n:c.t,a:(c.dir==='przychód'?1:-1)*p.amt})});
 const all=Object.values(M).flat(),out=-all.filter(x=>x.a<0).reduce((s,x)=>s+x.a,0),inn=all.filter(x=>x.a>0).reduce((s,x)=>s+x.a,0),
 cells=[...Array(off).fill('<div></div>'),...Array.from({length:dn},(_,k)=>{const d=v5pm+'-'+String(k+1).padStart(2,'0'),L=M[d]||[];return `<div style="min-height:70px;padding:4px;border:1px solid var(--line);border-radius:8px;${d===TODAY?'outline:2px solid var(--ac)':''}"><small style="color:var(--mut)">${k+1}</small>${L.slice(0,2).map(x=>`<div style="font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:${x.a<0?(d<TODAY?'var(--bad)':'var(--ink)'):'var(--ok)'}" title="${esc(x.n)}">${v5n(x.a)} ${esc(x.n)}</div>`).join('')}${L.length>2?`<small>+${L.length-2}</small>`:''}</div>`})];
@@ -2359,7 +2364,7 @@ document.querySelectorAll('[data-v11i]').forEach(i=>i.onchange=e=>{const f=e.tar
 {const o=renderApp;renderApp=function(){o();if(S.biz&&!S.setup&&S.biz!==v11ref){v11ref=S.biz;v11snap=v11sn()}if(S.setup||!v8adm()||S.pv)return;const a=$('#acl');if(!a||$('#v11a'))return;a.insertAdjacentHTML('afterend','<button class="nav" id="v11a">Dziennik zmian</button><button class="nav" id="v11d">Eksport i import</button>');$('#v11a').onclick=v11log;$('#v11d').onclick=v11data}}
 
 /* ---- v12: faktury: numeracja, korekty, należności i przypomnienia ---- */
-const v12m=n=>(+n||0).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł',
+const v12m=n=>(+n||0).toLocaleString('pl-PL',{useGrouping:'always',minimumFractionDigits:2,maximumFractionDigits:2})+' zł',
 v12pd=v=>(v.part||[]).reduce((z,x)=>z+(+x.amt||0),0),v12rm=v=>Math.max(0,(+v.gross||0)-v12pd(v)),v12od=v=>-v5dd(v.due),v12un=t=>INV().filter(v=>v.type===t&&!v.draft&&v.st!=='opłacona'),
 v12next=()=>{const y=TODAY.slice(0,4);let n=0;INV().forEach(v=>{const m=/^FV\/(\d+)\/(\d{4})$/.exec(v.id||'');if(m&&m[2]===y)n=Math.max(n,+m[1])});return 'FV/'+String(n+1).padStart(3,'0')+'/'+y};
 {const o=invForm;invForm=function(v,idx){o(v,idx);const Sh=$('#sheetc'),id=Sh&&Sh.querySelector('[data-h="id"]');if(!id)return;const w=id.parentElement,ex=idx>=0&&v&&!String(v.id||'').endsWith('/K');
@@ -2411,7 +2416,7 @@ function v14all(){const M=new Map(),NN={},lc=n=>String(n||'').trim().toLowerCase
 const g=(n,nip)=>{if(!n)return null;nip=nip||NN[lc(n)]||'';const k=v14k(n,nip);let c=M.get(k);if(!c){c={key:k,name:n,nip,role:{},inv:[],po:[],deals:[],sales:0,buys:0,open:0,last:'',city:''};M.set(k,c)}return c};
 v14CT().forEach(x=>{const c=g(x.name,x.nip);if(!c)return;c.card=x;if(x.type!=='dostawca')c.role.klient=1;if(x.type!=='klient')c.role.dostawca=1});
 CL().forEach(x=>{const c=g(x.n,x.nip);if(c){c.role.klient=1;c.city=x.city||c.city}});
-INV().forEach((v,i)=>{const c=g(v.party,v.nip);if(!c)return;const s=v.type==='sprzedażowa';c.inv.push(i);c.role[s?'klient':'dostawca']=1;if(!v.draft){if(s)c.sales+=+v.net||0;else c.buys+=+v.net||0;if(v.st!=='opłacona')c.open+=(s?1:-1)*(+v.gross||0)}const d=v.issue||v.sale||'';if(d>c.last)c.last=d});
+INV().forEach((v,i)=>{const c=g(v.party,v.nip);if(!c)return;const s=v.type==='sprzedażowa';c.inv.push(i);c.role[s?'klient':'dostawca']=1;if(!v.draft){if(s)c.sales+=+v.net||0;else c.buys+=+v.net||0;if(v.st!=='opłacona')c.open+=(s?1:-1)*bosLogic.remaining(v)}const d=v.issue||v.sale||'';if(d>c.last)c.last=d});
 PO().forEach(o=>{const c=g(o.sup);if(c){c.role.dostawca=1;c.po.push(o)}});
 DL().forEach(d=>{const c=g(d.client);if(c){c.role.klient=1;c.deals.push(d)}});
 return [...M.values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'))}
@@ -2489,7 +2494,7 @@ function pnew(){const W=WH(),row=()=>`<div class="fg pl" style="margin-top:8px">
 }
 /* ---- faza D: pulpity per rola, raporty, alerty ---- */
 {
-const sm=a=>a.reduce((x,y)=>x+y,0),f1=n=>(Math.round(n*10)/10).toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:1}),fk=n=>Math.round(n).toLocaleString('pl-PL'),
+const sm=a=>a.reduce((x,y)=>x+y,0),f1=n=>(Math.round(n*10)/10).toLocaleString('pl-PL',{useGrouping:'always',minimumFractionDigits:1,maximumFractionDigits:1}),fk=n=>Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'}),
 pcost=p=>(sm(p.tasks.map(t=>sm((t.lg||[]).map(l=>+l.h||0))))+bosXh(p))*(+p.rate||0),
 op=v=>v.st!=='opłacona',SAL=()=>INVA().filter(v=>v.type!=='zakupowa'),PUR=()=>INVA().filter(v=>v.type==='zakupowa'),
 in30=()=>iso(new Date(D(TODAY).getTime()+30*864e5));
@@ -2706,7 +2711,7 @@ function edp(){const A=vis();if(!OK()&&!me()){$('#view').innerHTML='<div class="
 /* ---- F1: wyszukiwarka (strzałki, kontrahenci, podświetlenie) i centrum powiadomień ---- */
 {const st=document.createElement('style');st.textContent='mark{background:var(--acs);color:var(--ink);border-radius:3px;padding:0 2px}.v15r[aria-selected=true]{outline:2px solid var(--ac);background:var(--acs)!important}';document.head.appendChild(st)}
 {const o=openSearch;openSearch=function(){o();const q=$('#qs'),box=$('#qr');if(!q||!box)return;
-const al=allowed().filter(p=>v8lv(p)!=='none'),X=[],fm=n=>(+n||0).toLocaleString('pl-PL',{maximumFractionDigits:0})+' zł';
+const al=allowed().filter(p=>v8lv(p)!=='none'),X=[],fm=n=>(+n||0).toLocaleString('pl-PL',{useGrouping:'always',maximumFractionDigits:0})+' zł';
 INV().forEach(v=>X.push(['inv','Faktura',v.id+' '+v.party,fm(v.gross)+' · '+(v.draft?'robocza':v.st||'')]));IT().forEach(x=>X.push(['wh','Towar',x.name+' '+x.sku,'stan '+x.qty]));PE().forEach(x=>X.push(['hr','Pracownik',x.n+' '+(x.role||''),x.dept||'']));DL().forEach(d=>X.push(['sal','Szansa',d.name+' '+d.client,fm(d.val)]));CL().forEach(c=>X.push(['crm','Klient',c.n+' '+(c.nip||''),c.city||'']));CT().forEach(c=>X.push(['leg','Umowa',c.t+' '+c.party,'do '+(c.end||'')]));LC().forEach(c=>X.push(['lrn','Kurs',c.t,'']));MK().forEach(c=>X.push(['mkt','Kampania',c.n,'']));PO().forEach(p=>X.push(['buy','Zamówienie',p.id+' '+p.sup,fm(p.amt)]));PR().forEach(p=>{X.push(['prj','Projekt',p.name,'']);(p.tasks||[]).forEach(t=>X.push(['prj','Zadanie',t.name,p.name]))});
 v14all().forEach(c=>X.push(['ctr','Kontrahent',c.name+' '+c.nip+' '+((c.card||{}).email||''),c.nip||'bez NIP']));
 let sel=-1,R=[];const hl=(s,t)=>{const i=s.toLowerCase().indexOf(t);return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+t.length))+'</mark>'+esc(s.slice(i+t.length))},
@@ -2718,12 +2723,12 @@ box.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>go(R[+e.dataset.i]))};
 q.oninput=()=>{sel=-1;draw()};const ok=q.onkeydown;
 q.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!R.length)return;e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+R.length)%R.length;draw();const s=box.querySelector('[aria-selected=true]');if(s)s.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&sel>=0){e.preventDefault();go(R[sel])}else if(ok)ok(e)}}}
 const v15key=()=>'awsnz:'+(S.id||'demo')+':'+(S.acct||''),v15sn=()=>{try{return JSON.parse(localStorage.getItem(v15key()))||{}}catch(e){return{}}},v15ss=m=>{try{localStorage.setItem(v15key(),JSON.stringify(m))}catch(e){}};
-function v15alerts(all){const al=allowed().filter(p=>v8lv(p)!=='none'),A=[],m=me(),sn=v15sn(),M=n=>(+n||0).toLocaleString('pl-PL',{maximumFractionDigits:0})+' zł',add=(p,k,l,t,lv,nt)=>{if(!al.includes(p)&&!nt)return;if(!all&&(sn[k]||'')>=TODAY)return;A.push({p,k,l,t,lv,nt})};
+function v15alerts(all){const al=allowed().filter(p=>v8lv(p)!=='none'),A=[],m=me(),sn=v15sn(),M=n=>(+n||0).toLocaleString('pl-PL',{useGrouping:'always',maximumFractionDigits:0})+' zł',add=(p,k,l,t,lv,nt)=>{if(!al.includes(p)&&!nt)return;if(!all&&(sn[k]||'')>=TODAY)return;A.push({p,k,l,t,lv,nt})};
 (S.biz.nt=S.biz.nt||[]).filter(n=>!n.r&&(!m||n.to===m.n)).forEach(n=>A.push({p:'dash',k:'nt:'+n.d+n.msg,l:'Wiadomość',t:n.msg,lv:1,nt:n}));
 if(m)GT().filter(t=>t.who===m.n&&t.st!=='Gotowe'&&t.due&&v5dd(t.due)>=0&&v5dd(t.due)<=2).forEach(t=>add('dash','gt:'+t.id+t.due,'Zadanie','Termin '+(v5dd(t.due)?'za '+ile(v5dd(t.due),'d'):'dzisiaj')+': '+t.t,1));
 if(v8adm()){const z=GT().filter(t=>t.st!=='Gotowe'&&t.due&&v5dd(t.due)<0);if(z.length)add('dash','gl:'+z.length,'Zadania','Zaległe zadania zespołu: '+z.length,2)}
-const ov=INV().filter(v=>v.type==='sprzedażowa'&&!v.draft&&v.st!=='opłacona'&&v5dd(v.due)<0);if(ov.length)add('inv','ov:'+ov.length+':'+ov.reduce((s,v)=>s+(+v.gross||0),0),'Faktury','Przeterminowane faktury sprzedażowe: '+ov.length+' na kwotę '+M(ov.reduce((s,v)=>s+(+v.gross||0),0)),2);
-const pz=INV().filter(v=>v.type==='zakupowa'&&!v.draft&&v.st!=='opłacona'&&v5dd(v.due)>=0&&v5dd(v.due)<=7);if(pz.length)add('inv','pz:'+pz.length,'Płatności','Do zapłaty w ciągu 7 dni: '+ile(pz.length,'fkz')+' na '+M(pz.reduce((s,v)=>s+(+v.gross||0),0)),1);
+const ov=INV().filter(v=>v.type==='sprzedażowa'&&!v.draft&&v.st!=='opłacona'&&v5dd(v.due)<0);if(ov.length)add('inv','ov:'+ov.length+':'+ov.reduce((s,v)=>s+bosLogic.remaining(v),0),'Faktury','Przeterminowane faktury sprzedażowe: '+ov.length+' na kwotę '+M(ov.reduce((s,v)=>s+bosLogic.remaining(v),0)),2);
+const pz=INV().filter(v=>v.type==='zakupowa'&&!v.draft&&v.st!=='opłacona'&&v5dd(v.due)>=0&&v5dd(v.due)<=7);if(pz.length)add('inv','pz:'+pz.length,'Płatności','Do zapłaty w ciągu 7 dni: '+ile(pz.length,'fkz')+' na '+M(pz.reduce((s,v)=>s+bosLogic.remaining(v),0)),1);
 const ls=IT().filter(x=>x.qty<x.min);if(ls.length)add('wh','ls:'+ls.length,'Magazyn','Towary poniżej minimum: '+ls.length,2);
 const lp=PO().filter(o=>o.st!=='Dostarczone'&&o.eta&&o.eta<TODAY);if(lp.length)add('buy','lp:'+lp.length,'Zakupy','Opóźnione dostawy: '+lp.length,2);
 const ce=CT().filter(c=>c.end&&!['Zakończona','Rozwiązana'].includes(c.st)&&v5dd(c.end)>=0&&v5dd(c.end)<=30);if(ce.length)add('leg','ce:'+ce.length,'Umowy','Umowy kończące się w 30 dni: '+ce.length,1);
@@ -2805,7 +2810,7 @@ function rejp(){const P=PRF();if(!P.length){$('#view').innerHTML='<div class="em
 }
 /* ---- Portfel 3: analiza (budżet, ryzyka, szanse, zasoby, priorytety) ---- */
 {
-const sm=a=>a.reduce((x,y)=>x+y,0),fk=n=>Math.round(n).toLocaleString('pl-PL')+' zł',lg=t=>sm((t.lg||[]).map(l=>+l.h||0)),
+const sm=a=>a.reduce((x,y)=>x+y,0),fk=n=>Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'})+' zł',lg=t=>sm((t.lg||[]).map(l=>+l.h||0)),
 rem=t=>t.st==='Gotowe'?0:t.h?Math.max(0,t.h-lg(t)):t.dur*8,
 fin=p=>{pnorm(p);const ts=p.tasks,cost=sm(ts.map(lg))*p.rate,est=sm(ts.map(t=>t.h)),pc=ts.length?ts.filter(t=>t.st==='Gotowe').length/ts.length:0,
  eac=est?cost+sm(ts.filter(t=>t.st!=='Gotowe').map(t=>t.h?Math.max(0,t.h-lg(t)):0))*p.rate:(pc>0?cost/pc:cost);return{p,cost,eac,rem:sm(ts.map(rem)),m:p.rev-eac}},
@@ -3081,7 +3086,7 @@ KPIX.Harmonogram=(P,one)=>{const M=P.map(mt),K=(a,v,e,c)=>`<div class="kpi"><spa
 }
 /* ---- Analityka budowy: zakładka Budżet ---- */
 {
-const sm=a=>a.reduce((x,y)=>x+y,0),fk=n=>Math.round(n).toLocaleString('pl-PL')+' zł',ad=(d,n)=>iso(new Date(D(d).getTime()+n*864e5)),
+const sm=a=>a.reduce((x,y)=>x+y,0),fk=n=>Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'})+' zł',ad=(d,n)=>iso(new Date(D(d).getTime()+n*864e5)),
 CAT=['Materiały','Podwykonawcy','Sprzęt','Usługi','Inne'],EK=['Poniesiony','Zaangażowany','Wpływ'],CHS=['Zgłoszona','Zatwierdzona','Odrzucona'],
 ms=n=>iso(new Date(Date.UTC(+TODAY.slice(0,4),+TODAY.slice(5,7)-1+n,1))).slice(0,7),
 bm=p=>{pnorm(p);const ts=p.tasks,W=ts.filter(t=>+t.dur>0),tw=sm(W.map(t=>t.dur))||1,ev=sm(W.map(t=>t.dur*(t.st==='Gotowe'?1:t.st==='W toku'?.5:0)))/tw,
@@ -3196,7 +3201,7 @@ KPIX['Wykonawcy']=(P,one)=>{const F=DF(P),names=new Set(),pvT=(p,t)=>{const x=p.
 /* ---- Obszar budowy: tryb budowy, przełączniki, szybkie wyszukiwanie, widoki ról, rysunki, mapa ---- */
 {
 const BVS=['Kierownik budowy','Kierownik robót','Inwestor','Wykonawca','Recenzent dokumentów','Inspektor jakości'],
-sm=a=>a.reduce((x,y)=>x+y,0),pc=n=>Math.round(n*100)+'%',fk=n=>Math.round(n).toLocaleString('pl-PL')+' zł',
+sm=a=>a.reduce((x,y)=>x+y,0),pc=n=>Math.round(n*100)+'%',fk=n=>Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'})+' zł',
 K=(a,v,e,c)=>`<div class="kpi"><span>${a}</span><b class="${c||''}">${v}</b>${e?`<em>${e}</em>`:''}</div>`,
 op=d=>d.st==='Otwarta'||d.st==='W naprawie',
 row=(t,s,b)=>`<div class="dis" style="color:var(--ink);flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${t}</b><div style="font-size:13px;color:var(--mut)">${s}</div></div>${b||''}</div>`;
@@ -3265,7 +3270,7 @@ can=(res,min,proj)=>LVL.indexOf(eff(S.role,res,proj)[0])>=LVL.indexOf(min),
 HIER=()=>S.biz.hier=S.biz.hier||[{role:'Kierownik projektu',max:10000},{role:'Dyrektor finansowy',max:50000},{role:'Prezes',max:null}],
 need=a=>{const H=HIER();return(H.find(h=>h.max==null||a<=h.max)||H[H.length-1]).role},rank=r=>TOP.includes(r)?99:HIER().findIndex(h=>h.role===r),
 canAp=(r,q)=>TOP.includes(S.role)||rank(S.role)>=rank(q.need),
-fk=n=>Math.round(n).toLocaleString('pl-PL')+' zł',AREAS=['Zmiana kosztowa','Wniosek zakupowy','Faktura','Dokument','Reklamacja','Inne'];
+fk=n=>Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'})+' zł',AREAS=['Zmiana kosztowa','Wniosek zakupowy','Faktura','Dokument','Reklamacja','Inne'];
 let GTB='Role i dostęp',GR='Księgowy',GP='',AF='Wszystkie',lastP='',obs=null,busy=0;
 PANELS.splice(PANELS.findIndex(p=>p[0]==='bud')+1,0,['gov','Nadzór i uprawnienia',1]);
 {const o=PRF;PRF=function(){const L=o();return S.biz.sa?L:L.filter(p=>!p.arch)}}
@@ -3761,7 +3766,7 @@ function after(){if(S.setup||!S.biz)return;const P=S.panel;if(P==='prj'||/^pj_/.
 var NVORD=['Biznes → Finanse','Biznes → Zakupy','Biznes → Prawo','Biznes → HR','Biznes → Operacje','Biznes → Administracja','Klient → Sprzedaż','Klient → Marketing','Produkt → Realizacja'];
 function nvGenInd(id){const g=k=>ctxList(k,'general'),pl=D(TODAY).getTime(),d=n=>iso(new Date(pl+n*864e5)),open=v=>v.st!=='opłacona';
  switch(id){
- case'inv':case'pay':{const L=g('inv').filter(open),od=L.filter(v=>v.due&&v.due<TODAY).length,s=L.reduce((a,v)=>a+(+v.gross||0),0);return id==='pay'?`Do zapłaty w 7 dni: ${L.filter(v=>v.due>=TODAY&&v.due<=d(7)).length}`:`Do zapłaty: ${L.length} (${Math.round(s).toLocaleString('pl-PL')} zł)${od?` · <span class="bad">po terminie: ${od}</span>`:''}`}
+ case'inv':case'pay':{const L=g('inv').filter(open),od=L.filter(v=>v.due&&v.due<TODAY).length,s=L.reduce((a,v)=>a+(+v.gross||0),0);return id==='pay'?`Do zapłaty w 7 dni: ${L.filter(v=>v.due>=TODAY&&v.due<=d(7)).length}`:`Do zapłaty: ${L.length} (${Math.round(s).toLocaleString('pl-PL',{useGrouping:'always'})} zł)${od?` · <span class="bad">po terminie: ${od}</span>`:''}`}
  case'buy':return`W realizacji lub do zatwierdzenia: ${g('po').filter(x=>x.st!=='Dostarczone').length}`;
  case'leg':{const n=g('contracts').filter(c=>c.end&&c.end<=d(90)&&c.st!=='Zakończona').length;return`Kończą się w 90 dni: ${n}`}
  case'tsk':{const L=g('gt').filter(t=>t.st!=='Gotowe'),od=L.filter(t=>t.due&&t.due<TODAY).length;return`Otwarte: ${L.length}${od?` · <span class="bad">po terminie: ${od}</span>`:''}`}
@@ -3784,7 +3789,7 @@ function nvGenHtml(){const al=allowed(),rows=NVGEN.filter(id=>PANELS.some(p=>p[0
  const grp={};rows.forEach(id=>{const p=NVPATH[id]||'Inne';(grp[p]=grp[p]||[]).push(id)});
  const keys=Object.keys(grp).sort((a,b)=>(NVORD.indexOf(a)<0?99:NVORD.indexOf(a))-(NVORD.indexOf(b)<0?99:NVORD.indexOf(b)));
  return`<p style="color:var(--mut)">Wpisy ogólne firmy, czyli niezwiązane z żadnym projektem (np. faktura za oprogramowanie biurowe, koszty stałe, sprawy administracyjne).</p>`+
- (rows.length?`<div class="kpis">${K('Faktury ogólne po terminie',od.length,od.length?Math.round(od.reduce((a,v)=>a+(+v.gross||0),0)).toLocaleString('pl-PL')+' zł':'brak',od.length?'bad':'')}${K('Zadania ogólne po terminie',ot.length,'',ot.length?'bad':'')}${K('Umowy kończące się w 90 dni',ct.length)}${K('Dokumenty kadrowe wygasające',ed.length,'w 30 dni')}</div>
+ (rows.length?`<div class="kpis">${K('Faktury ogólne po terminie',od.length,od.length?Math.round(od.reduce((a,v)=>a+(+v.gross||0),0)).toLocaleString('pl-PL',{useGrouping:'always'})+' zł':'brak',od.length?'bad':'')}${K('Zadania ogólne po terminie',ot.length,'',ot.length?'bad':'')}${K('Umowy kończące się w 90 dni',ct.length)}${K('Dokumenty kadrowe wygasające',ed.length,'w 30 dni')}</div>
  <div class="row"><input id="gsq" data-keep="1" placeholder="Szukaj modułu" autocomplete="off" aria-label="Szukaj modułu"></div>`+keys.map(p=>`<h3 class="sec gsec">${esc(p)}</h3><div class="fg">${grp[p].map(id=>{const k=SPPN[id],n=(PANELS.find(x=>x[0]===id)||[])[1],c=k?g(k).length:'',ind=nvGenInd(id);return`<div class="dis gcard" data-gn="${esc(n.toLowerCase())}" style="color:var(--ink);flex-direction:column;align-items:stretch;margin-top:10px"><b>${esc(n)}</b>${ind?`<small>${ind}</small>`:''}${c!==''?`<small style="color:var(--mut)">Wpisy ogólne: ${c}</small>`:''}<div><button class="btn sm" data-gen="${id}">Otwórz</button></div></div>`}).join('')}</div>`).join(''):'<p style="color:var(--mut)">Brak modułów dostępnych w działalności bieżącej dla Twojej roli.</p>')}
 {const o=soon;soon=function(){o();if(S.panel==='gen'){const q=$('#gsq');if(q)q.oninput=()=>{const t=q.value.trim().toLowerCase();document.querySelectorAll('.gcard').forEach(c=>{c.style.display=!t||c.dataset.gn.includes(t)?'':'none'})}}}}
 /* ---- Kontekst danych 6: Panel Projektów, moduły w kontekście projektu ---- */
@@ -3804,7 +3809,7 @@ function phSel(p,k,r,sel){const v=phOf(p,k,r);return sel==='none'?v==='':v===sel
 function phName(p,id){return id?((p.phases||[]).find(f=>f.id===id)||{name:'(usunięta faza)'}).name:'Bez fazy'}
 function cxPath(r,k){if(r.scope!=='project')return'Przedsiębiorstwo › Działalność bieżąca';const p=ctxProj(r.projectId);return'Przedsiębiorstwo › Projekty › '+(p?p.name:'(usunięty projekt)')+' › '+(p?phName(p,phOf(p,k,r)):'Bez fazy')}
 function cxTitle(k,r){const m={inv:r.id+' · '+(r.party||''),po:r.id+' · '+(r.sup||''),contracts:r.t,gt:r.t,tm:(r.who||'')+' · '+(r.h||0)+' h',lv:(r.who||'')+' · '+(r.from||''),ed:r.title,rc:r.name,ob:r.name,wr:r.t,cli:r.n||r.name,deals:r.name,camps:r.n,risks:r.n,okr:r.t,procs:r.n,je:r.desc,fa:r.n,items:r.name,wh:r.n,courses:r.t,wlog:r.t||r.n,df:r.t,ins:r.t,dk:r.t,dw:r.t,cx:r.t,chg:r.t,iss:r.t,dec:r.t,apr:r.t,nt:r.t};return String(m[k]||r.t||r.n||r.name||r.desc||r.id||'(bez nazwy)')}
-function cxAmt(r){const v=r.gross!=null?r.gross:r.amt!=null?r.amt:r.val!=null?r.val:r.net;return v!=null&&v!==''?Math.round(+v).toLocaleString('pl-PL')+' zł':''}
+function cxAmt(r){const v=r.gross!=null?r.gross:r.amt!=null?r.amt:r.val!=null?r.val:r.net;return v!=null&&v!==''?Math.round(+v).toLocaleString('pl-PL',{useGrouping:'always'})+' zł':''}
 var CXLAB={id:'Numer',party:'Kontrahent',sup:'Dostawca',net:'Netto',vat:'VAT',gross:'Brutto',issue:'Wystawiono',sale:'Sprzedaż',due:'Termin',st:'Status',cat:'Kategoria',items:'Pozycje',lines:'Pozycje',t:'Tytuł',name:'Nazwa',n:'Opis',desc:'Opis',who:'Osoba',d:'Data',h:'Godziny',amt:'Kwota',eta:'Dostawa',end:'Koniec',nip:'NIP',type:'Rodzaj',po:'Zamówienie',invId:'Faktura',pr:'Priorytet',cx:'Wykonawca',sev:'Waga',loc:'Lokalizacja',note:'Uwagi',res:'Rozwiązanie',from:'Od',to:'Do',exp:'Ważny do',val:'Wartość',stage:'Etap',pos:'Stanowisko'};
 function cxVal(v){if(v==null||v==='')return'—';if(Array.isArray(v))return v.length?v.map(x=>x&&typeof x==='object'?[x.n||x.name||x.t||x.id,x.qty!=null?x.qty+' szt.':'',x.price!=null?x.price+' zł':''].filter(Boolean).join(' · '):String(x)).join('; '):'—';if(typeof v==='object')return JSON.stringify(v);return String(v)}
 function cxAssign(k,r,scope,pid,phase){if(scope==='project'){if(!ctxProj(pid)){toast('Wybierz projekt');return false}if(!ctxSet(k,r,{project:pid}))return false;if(phase==='')delete r.phaseId;else r.phaseId=phase==='none'?'-':phase;return true}
@@ -3849,7 +3854,7 @@ function pfeTask(p,t){const c=cpm(p.tasks||[]),a=phAdd(p.start,c.es[t.id]||0),b=
 function pfep(){const st=S.pfe=S.pfe||{},a=spMine('prj'),L=PR().filter(p=>a.projects==null||a.projects.includes(p.id));
  if(!L.length){$('#view').innerHTML='<div class="empty"><h3>Brak projektów</h3>Nie masz dostępnych projektów.</div>';return}
  const p=L.find(x=>x.id===st.pid)||L[0];st.pid=p.id;const mods=st.mods||[],ph=st.phase||'',all=pfeItems(p,ph,[]),M=pfeItems(p,ph,mods).sort((x,y)=>st.asc?(x.date||'9').localeCompare(y.date||'9'):(y.date||'').localeCompare(x.date||'')),
- cnt=k=>all.filter(i=>i.k===k).length,sum=(k,f)=>all.filter(i=>i.k===k).reduce((s,i)=>s+(+f(i.r)||0),0),zl=n=>Math.round(n).toLocaleString('pl-PL')+' zł',
+ cnt=k=>all.filter(i=>i.k===k).length,sum=(k,f)=>all.filter(i=>i.k===k).reduce((s,i)=>s+(+f(i.r)||0),0),zl=n=>Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'})+' zł',
  K=(t,v,e,c)=>`<div class="kpi"><span>${t}</span><b class="${c||''}">${v}</b>${e?`<em>${e}</em>`:''}</div>`,
  names=[['pt','Harmonogram']].concat(PFEK.map(e=>[e[0],e[1]]),PFEN),chips=names.filter(n=>cnt(n[0])).map(n=>`<button class="btn sm ${mods.includes(n[0])?'':'g'}" data-pfc="${n[0]}" aria-pressed="${mods.includes(n[0])}">${esc(n[1])} (${cnt(n[0])})</button>`).join(''),
  opW=all.filter(i=>i.k==='df'&&(i.r.st==='Otwarta'||i.r.st==='W naprawie')).length;let last='',rows='';
@@ -4338,7 +4343,7 @@ const V20T={},V20S=['Przygotowanie','Realizacja','Zawieszony','Zakończony'],V20
 v20id=p=>p.uid=p.uid||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
 v20P=()=>{const t=typeof dtarget==='function'?dtarget():'';return PR().filter(p=>!t||pdept(p,t))},
 v20hc=h=>h==null?'var(--mut)':h>=75?'var(--ok)':h>=50?'#e08a00':'var(--bad)',v20hl=h=>h==null?'—':h>=75?'Dobry':h>=50?'Uwaga':'Zły',
-v20z=n=>(+n||0).toLocaleString('pl-PL',{maximumFractionDigits:0})+' zł';
+v20z=n=>(+n||0).toLocaleString('pl-PL',{useGrouping:'always',maximumFractionDigits:0})+' zł';
 function v20m(p){pnorm(p);const ts=p.tasks||[],c=cpm(ts),L=ts.filter(t=>!kids(p,t).length),open=L.filter(t=>t.st!=='Gotowe'),prog=pprog(p),end=ts.length?addD(p.start,c.T):p.start,
 od=open.filter(t=>pdue(p,t,c)<TODAY),odc=od.filter(t=>c.cr[t.id]),
 auto=(!ts.length||(p.start>TODAY&&!ts.some(t=>t.st!=='Do zrobienia')))?'Przygotowanie':(L.length&&!open.length?'Zakończony':'Realizacja'),
@@ -4404,7 +4409,7 @@ document.querySelectorAll('[data-v21k]').forEach(b=>b.onclick=()=>{V21F.k=b.data
 /* ---- v22: projekt: zakładka Fazy: stepper etapów, karty z postępem i rozwijane szczegóły ---- */
 {const st=document.createElement('style');st.textContent='.v22h{display:flex;width:100%;gap:12px;align-items:center;padding:14px 16px;min-height:56px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;text-align:left}.v22h:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}.v22st{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 10px}.v22st .btn{flex:none;max-width:100%}.v22f{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0 12px}.v22f div{background:var(--line);border-radius:10px;padding:8px 10px}.v22f small{display:block;color:var(--mut);font-size:12px}.v22r{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.v22r .sel{max-width:170px}.v22d{width:10px;height:10px;border-radius:50%;flex:none}details.v22x>summary{cursor:pointer;color:var(--mut);padding:8px 0;font-size:13px}';document.head.appendChild(st)}
 const V22O={},V22C={'Zakończona':'var(--ok)','W toku':'var(--ac)','Zaplanowana':'var(--mut)','Pusta':'var(--mut)'};
-function v22f(p,ts){const ph=p.phases=p.phases||[],c=cpm(ts),st=p.start||TODAY,ro=S.pv||v8lv('prj')==='view',mg=!ro,fin=allowed().includes('fin'),N=PE().map(q=>q.n),dd=s=>s?s.slice(8,10)+'.'+s.slice(5,7):'—',zl=x=>(+x||0).toLocaleString('pl-PL',{maximumFractionDigits:0})+' zł',mu='color:var(--mut)';
+function v22f(p,ts){const ph=p.phases=p.phases||[],c=cpm(ts),st=p.start||TODAY,ro=S.pv||v8lv('prj')==='view',mg=!ro,fin=allowed().includes('fin'),N=PE().map(q=>q.n),dd=s=>s?s.slice(8,10)+'.'+s.slice(5,7):'—',zl=x=>(+x||0).toLocaleString('pl-PL',{useGrouping:'always',maximumFractionDigits:0})+' zł',mu='color:var(--mut)';
 const info=L=>{const pct=v6pct(L),dn=L.filter(t=>t.st==='Gotowe').length,op=L.filter(t=>t.st!=='Gotowe'),od=op.filter(t=>pdue(p,t,c)<TODAY).length,pr=op.filter(t=>t.st!=='Do zrobienia').length,
 s=!L.length?'Pusta':pct===100?'Zakończona':(pr||pct>0)?'W toku':'Zaplanowana',a=L.length?v5d(st,Math.min(...L.map(t=>c.es[t.id]||0))):'',b=L.length?L.map(t=>pdue(p,t,c)).sort().pop():'';
 return{pct,dn,n:L.length,od,pr,s,a,b,h:L.reduce((x,t)=>x+hrs(t),0),who:[...new Set(L.flatMap(t=>t.who||[]))]}},
@@ -4459,7 +4464,7 @@ ${ro?'':`<label for="v23s">Status dokumentu</label><select id="v23s" style="max-
 <h3 class="sec">${v30dt(c)==='Umowa'?'Zapisy umowy':'Treść dokumentu'}</h3>${c.hd?`<p>${v23hl(c.hd,T)}</p>`:''}${(c.cl||[]).length?c.cl.map((x,i)=>`<div style="margin:0 0 12px"><b>§${i+1}. ${v23hl(x.t,T)}</b><p style="margin:4px 0 0">${v23hl(x.x,T)}</p></div>`).join(''):`<p style="${mu}">Brak zapisów. Umowa z kreatora zapisuje się z pełnymi zapisami, a w pozostałych możesz je wpisać lub wkleić.</p>`}<div class="row">${(c.cl||[]).length?'<button class="btn g sm" id="v23cp">Kopiuj zapisy</button>':''}${ro?'':'<button class="btn g sm" id="v23ec">Edytuj zapisy</button>'}</div>
 <h3 class="sec">Podpisana umowa, skany i zdjęcia (${F.length})</h3>${F.map(fc).join('')||`<p style="${mu}">Nie dodano jeszcze skanu, zdjęcia ani PDF.</p>`}${ro?'':`<div class="row"><select class="sel" id="v23k" aria-label="Rodzaj dokumentu">${V23K.map(o=>`<option>${o}</option>`).join('')}</select><label class="btn g sm v23l">Dodaj skan lub PDF<input type="file" id="v23f" accept="application/pdf,image/*"></label><label class="btn g sm v23l">Zrób zdjęcie<input type="file" id="v23p" accept="image/*" capture="environment"></label></div><p style="${mu};font-size:12px">PDF do ${window.bosBigFiles?8:1.2} MB, zdjęcia są zmniejszane automatycznie. Pliki zapisują się w pamięci przeglądarki.</p>`}
 <h3 class="sec">Powiązania</h3>${c.ref?'<div class="dis"><button class="btn g sm" id="v30o">Otwórz umowę, której dotyczy</button></div>':''}<div class="dis" style="gap:10px;flex-wrap:wrap"><span style="flex:1">Kontrahent: ${esc(c.party||'—')}${k?'':` <small style="${mu}">(nie ma w bazie kontrahentów)</small>`}</span>${k?'<button class="btn g sm" id="v23k1">Karta kontrahenta</button>':(!ro&&c.party&&allowed().includes('ctr')?'<button class="btn g sm" id="v23k2">Dodaj do kontrahentów</button>':'')}</div>${c.prj?`<div class="dis">Projekt: <b>${esc(c.prj)}</b></div>`:''}
-<h3 class="sec">Historia zmian</h3>${(c.hist||[]).length?c.hist.slice(0,10).map(h=>`<div class="dis"><span style="flex:1">${esc(h.m)}</span><small style="${mu}">${new Date(h.ts).toLocaleString('pl-PL')} · ${esc(h.u)}</small></div>`).join(''):`<p style="${mu}">Brak wpisów.</p>`}`;
+<h3 class="sec">Historia zmian</h3>${(c.hist||[]).length?c.hist.slice(0,10).map(h=>`<div class="dis"><span style="flex:1">${esc(h.m)}</span><small style="${mu}">${new Date(h.ts).toLocaleString('pl-PL',{useGrouping:'always'})} · ${esc(h.u)}</small></div>`).join(''):`<p style="${mu}">Brak wpisów.</p>`}`;
 $('#v23b').onclick=()=>{LD.id=null;reg()};if($('#v23e'))$('#v23e').onclick=()=>v23edit(c,false);if($('#v23ec'))$('#v23ec').onclick=()=>v23cl(c);
 if($('#v23s'))$('#v23s').onchange=e=>{v23h(c,'Status: '+(c.st||'—')+' → '+e.target.value);c.st=e.target.value;save();reg()};
 if($('#v23cp'))$('#v23cp').onclick=async()=>{const s=(c.hd?c.hd+'\n\n':'')+c.cl.map((x,i)=>`§${i+1}. ${x.t}\n${x.x}`).join('\n\n');try{await navigator.clipboard.writeText(s);toast('Skopiowano zapisy umowy')}catch(e){toast('Kopiowanie jest zablokowane w tej przeglądarce')}};
@@ -4675,7 +4680,7 @@ function calGroups(L,today){const wk=v5d(today,7),tm=v5d(today,1),T=x=>!x.done,G
 return G.map(g=>({n:g[0],L:L.filter(g[1]).sort((a,b)=>(a.d||'9999').localeCompare(b.d||'9999')||(a.time||'').localeCompare(b.time||'')||a.t.localeCompare(b.t,'pl'))}))}
 function calItems(){const n=(me()||{}).n,al=allowed(),L=[];calMy().forEach(e=>L.push({d:e.d||'',t:e.t,time:e.time||'',src:'Własny wpis',id:e.id,done:!!e.done,own:1}));
 if(n)PR().forEach((p,pi)=>{const c=cpm(p.tasks),st=p.start||TODAY;p.tasks.forEach(t=>{if((t.who||[]).includes(n)&&t.st!=='Gotowe')L.push({d:v5d(st,(c.es[t.id]||0)+(+t.dur||0)),t:t.name,src:'Zadanie · '+p.name,pi})})});
-if(al.includes('pay'))INVA().filter(v=>v.type==='zakupowa'&&v.st!=='opłacona').forEach(v=>L.push({d:payDate(v),t:'Zapłać: '+v.party+' '+zl(v.gross),src:'Płatność',go:'pay'}));
+if(al.includes('pay'))INVA().filter(v=>v.type==='zakupowa'&&v.st!=='opłacona').forEach(v=>L.push({d:payDate(v),t:'Zapłać: '+v.party+' '+zl(bosLogic.remaining(v)),src:'Płatność',go:'pay'}));
 if(al.includes('leg'))CT().filter(c=>c.st==='Obowiązuje'&&c.end).forEach(c=>L.push({d:c.end,t:'Koniec umowy: '+c.t,src:'Umowa',go:'leg'}));
 const k=(S.uid||S.role)+'|',P=LP();Object.keys(P).filter(x=>x.startsWith(k)&&P[x]>0&&P[x]<100).forEach(x=>{const c=LC().find(q=>q.id===x.slice(k.length));if(c)L.push({d:'',t:'Dokończ kurs: '+c.t,src:'Kurs',go:'lrn'})});return L}
 function calp(){const L=calItems(),ed=!S.pv,today=TODAY,G=calGroups(L,today),cnt=n=>(G.find(g=>g.n===n)||{L:[]}).L.length,
@@ -5029,7 +5034,7 @@ function gphDraw(){const c=$('#gph');if(!c)return;const b=S.biz,ph=b.gph=b.gph||
    close();R()}})}
 {const o=soon;soon=function(){o();if(S.panel!=='gen')return;const v=$('#view');if(!v||$('#gph'))return;v.insertAdjacentHTML('beforeend','<div id="gph"></div>');gphDraw()}}
 /* ---- v34: zadania: rozliczenie (czas, koszt, problemy, historia) ---- */
-const V34={p:null,t:null},v34z=n=>(+n||0).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł',v34d=s=>s?String(s).slice(0,10):'—',v34dd=(a,b)=>Math.round((D(String(b).slice(0,10))-D(String(a).slice(0,10)))/864e5);
+const V34={p:null,t:null},v34z=n=>(+n||0).toLocaleString('pl-PL',{useGrouping:'always',minimumFractionDigits:2,maximumFractionDigits:2})+' zł',v34d=s=>s?String(s).slice(0,10):'—',v34dd=(a,b)=>Math.round((D(String(b).slice(0,10))-D(String(a).slice(0,10)))/864e5);
 function v34stamp(t){if(!t||typeof t!=='object')return;if(t._ls===undefined){t._ls=t.st;return}if(t._ls===t.st)return;const n=new Date().toISOString(),pv=t._ls;(t.sh=t.sh||[]).push({s:t.st,at:n});t._ls=t.st;if(pv==='Do zrobienia'&&t.st!=='Do zrobienia'&&!t.t0)t.t0=n;if(t.st==='Gotowe')t.t1=n;else if(pv==='Gotowe'){delete t.t1;t.ro=(t.ro||0)+1}}
 {const o=setSt;setSt=function(p,t,s){v34stamp(t);o(p,t,s);v34stamp(t)}}
 {const o=renderApp;renderApp=function(){try{if(S&&S.biz&&!S.setup){(S.biz.prj||[]).forEach(p=>(p.tasks||[]).forEach(v34stamp));(S.biz.gt||[]).forEach(v34stamp)}}catch(e){}o()}}
@@ -5841,7 +5846,7 @@ tdet = function (project, id) {
   document.head.appendChild(st);
 
   const baseRole = () => { const c = (S.biz && S.biz.cr || []).find(r => r.n === S.role); return c && c.base ? c.base : S.role; };
-  const money = n => (+n || 0).toLocaleString('pl-PL', { maximumFractionDigits: 0 }) + ' zł';
+  const money = n => (+n || 0).toLocaleString('pl-PL', {useGrouping:'always', maximumFractionDigits: 0 }) + ' zł';
   const kpi = (a, v, e, bad) => '<div class="kpi"><span>' + a + '</span><b' + (bad ? ' class="bad"' : '') + '>' + v + '</b>' + (e ? '<em>' + e + '</em>' : '') + '</div>';
   const okP = p => allowed().includes(p) && v8lv(p) !== 'none';
 
@@ -6117,7 +6122,7 @@ tdet = function (project, id) {
   const num = x => { const y = x.replace(/[\u00a0\s]/g, '').replace(/(zł|PLN|%|€|\$|szt\.?|dni)$/i, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(y) ? parseFloat(y) : null; };
   const isTot = r => /^(Razem|Suma|Ogółem|Łącznie)\b/i.test(cellTxt(r.cells[0] || r));
   const cmp = (c, d) => (a, b) => {
-    const x = cellTxt(a.cells[c]), y = cellTxt(b.cells[c]), nx = num(x), ny = num(y);
+    const srt = t => t.replace(/^(\d\d)\.(\d\d)\.(\d{4})/, '$3-$2-$1'), x = srt(cellTxt(a.cells[c])), y = srt(cellTxt(b.cells[c])), nx = num(x), ny = num(y);
     if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1;
     return d * (nx !== null && ny !== null ? nx - ny : x.localeCompare(y, 'pl', { numeric: true, sensitivity: 'base' }));
   };
@@ -6670,7 +6675,7 @@ tdet = function (project, id) {
     ] : [];
     return S.biz.wnk;
   };
-  const zl = n => Math.round(n).toLocaleString('pl-PL') + ' zł';
+  const zl = n => Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'}) + ' zł';
   const sum = w => [w.k, w.t, w.amt ? zl(w.amt) : '', w.from ? (w.to && w.to !== w.from ? w.from + ' – ' + w.to : w.from) : '', w.days ? ile(w.days,'d')+' rob.' : ''].filter(Boolean).map(esc).join(' · ');
   const lvRow = l => ({ id: 'lv:' + l.id, lv: l, own: '', who: l.who, ty: 'urlop', k: l.type, from: l.from, to: l.to, days: l.days, x: l.note, d: '', st: l.st, by: l.by, att: l.att });
   const mine = () => { const m = me(), lv = LVA(); return [...L().filter(w => w.own === key()), ...(m && lv ? lv.filter(l => l.who === m.n).map(lvRow) : [])] };
@@ -6893,7 +6898,7 @@ const PWM=[['dash','Pulpit'],['tsk','Zadania'],['str','Struktura'],['fin','Finan
 window.__PW={PW,PWM};
 const uid=x=>x+Date.now().toString(36)+Math.floor(Math.random()*1e3);
 const ad=(d,n)=>{const x=new Date((d||TODAY)+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
-const zl=n=>Math.round(+n||0).toLocaleString('pl-PL')+' zł';
+const zl=n=>Math.round(+n||0).toLocaleString('pl-PL',{useGrouping:'always'})+' zł';
 const pid=p=>p.id=p.id||uid('p');
 const subs=p=>PR().filter(x=>x.par&&x.par===p.id);
 const mods=p=>{const off=p.pwOff||[];return PWM.filter(m=>!off.includes(m[0]))};
@@ -7166,8 +7171,8 @@ function pw_czas(p,el){
   const sum=L.reduce((s,x)=>s+(+x.h||0),0),by={};L.forEach(x=>{by[x.n]=(by[x.n]||0)+(+x.h||0)});const tn=id=>(p.tasks.find(t=>t.id===id)||{}).name||'—';
   const nm=new Date(PW.tm+'-01T00:00:00Z').toLocaleDateString('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'}),pp=pw_ppl2(p);
   el.innerHTML=`<div class="chart" data-keep><h3 style="margin:0 0 8px">Szybki wpis godzin</h3><div class="fg"><div><label for="pwhd">Data</label><input id="pwhd" type="date" value="${TODAY}"></div><div><label for="pwhn">Pracownik</label><select id="pwhn">${pp.map(n=>`<option ${n===pw_me()?'selected':''}>${esc(n)}</option>`).join('')}</select></div><div><label for="pwhh">Godziny</label><input id="pwhh" type="number" min="0.5" max="24" step="0.5" value="8"></div><div><label for="pwht">Zadanie</label><select id="pwht"><option value="">— ogólne —</option>${tsk.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div></div><div class="row" style="margin:10px 0 0"><button class="btn sm" id="pwhk">Zapisz godziny</button></div></div>
-  <div class="row"><button class="btn g sm" id="pwhp" aria-label="Poprzedni miesiąc">‹</button><b style="min-width:150px;text-align:center">${nm}</b><button class="btn g sm" id="pwhx" aria-label="Następny miesiąc">›</button><span style="margin-left:auto"><b>${sum.toLocaleString('pl-PL')} h</b> łącznie</span></div>
-  ${Object.keys(by).length?`<div class="chart"><h3 style="margin:0 0 8px">Podsumowanie osób</h3>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,h])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line,#eee)"><span>${esc(n)}</span><b>${h.toLocaleString('pl-PL')} h</b></div>`).join('')}</div>
+  <div class="row"><button class="btn g sm" id="pwhp" aria-label="Poprzedni miesiąc">‹</button><b style="min-width:150px;text-align:center">${nm}</b><button class="btn g sm" id="pwhx" aria-label="Następny miesiąc">›</button><span style="margin-left:auto"><b>${sum.toLocaleString('pl-PL',{useGrouping:'always'})} h</b> łącznie</span></div>
+  ${Object.keys(by).length?`<div class="chart"><h3 style="margin:0 0 8px">Podsumowanie osób</h3>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,h])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line,#eee)"><span>${esc(n)}</span><b>${h.toLocaleString('pl-PL',{useGrouping:'always'})} h</b></div>`).join('')}</div>
   <div class="chart"><table class="tb"><tr><th>Data</th><th>Pracownik</th><th>Godz.</th><th>Zadanie</th><th></th></tr>${L.map(x=>`<tr><td>${fd(x.d)}</td><td>${esc(x.n)}</td><td>${x.h}</td><td>${esc(x.t?tn(x.t):'—')}</td><td><button class="btn g sm" data-pwhr="${x.id}" aria-label="Usuń wpis">✕</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Brak godzin w tym miesiącu.</div>'}`;
   const sh=n=>{const d=new Date(PW.tm+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);PW.tm=d.toISOString().slice(0,7);projects()};
   $('#pwhp').onclick=()=>sh(-1);$('#pwhx').onclick=()=>sh(1);
@@ -7671,7 +7676,7 @@ function tidy(){
     if(!can('fin'))v.querySelectorAll('.kpi').forEach(k=>{if(/Marża|Zużycie budżetów|ponad budżet/.test(k.textContent))k.remove()});
     v.querySelectorAll('.kpi').forEach(k=>{const t=k.querySelector('span'),n=k.querySelector('b'),e=k.querySelector('em');
       if(t&&t.textContent==='Marża portfela'){t.textContent='Przychód minus praca';if(e)e.textContent='Bez materiałów, sprzętu i podwykonawców';
-        const x=Number(n.textContent.replace(/[^\d,-]/g,'').replace(',','.'));if(Math.abs(x)>=1e6)n.textContent=(x/1e6).toLocaleString('pl-PL',{maximumFractionDigits:1})+' mln zł'}});
+        const x=Number(n.textContent.replace(/[^\d,-]/g,'').replace(',','.'));if(Math.abs(x)>=1e6)n.textContent=(x/1e6).toLocaleString('pl-PL',{useGrouping:'always',maximumFractionDigits:1})+' mln zł'}});
     if(!document.getElementById('bosToday'))today(v);
   }
   const side=document.getElementById('side'),cm=document.getElementById('tbcm');

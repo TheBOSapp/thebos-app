@@ -9,7 +9,7 @@
   document.head.appendChild(css);
 
   function pl(n, f) { var a = Math.abs(n), m10 = a % 10, m100 = a % 100; return n + ' ' + (a === 1 ? f[0] : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? f[1] : f[2])); }
-  function zl(n) { return (Math.round(n) || 0).toLocaleString('pl-PL', { maximumFractionDigits: 0 }) + ' zł'; }
+  function zl(n) { return (Math.round(n) || 0).toLocaleString('pl-PL', {useGrouping:'always', maximumFractionDigits: 0 }) + ' zł'; }
   function tile(a, b, c, cls) { return '<div class="kpi"><span>' + a + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + b + '</b><em>' + (c || '') + '</em></div>'; }
 
   /* ---- dane do kafelków (ten sam widok danych co panel) ---- */

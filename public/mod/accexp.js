@@ -20,7 +20,7 @@
   var esc2 = function (s) { return typeof esc === 'function' ? esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var pl = function (n, f) { var a = Math.abs(n), m10 = a % 10, m100 = a % 100; return n + ' ' + (a === 1 ? f[0] : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? f[1] : f[2])); };
   var r2 = function (n) { return Math.round((+n || 0) * 100) / 100; };
-  var fm = function (n) { return r2(n).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var fm = function (n) { return r2(n).toLocaleString('pl-PL', {useGrouping:'always', minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var num = function (n) { return r2(n).toFixed(2).replace('.', ','); };
   var cell = function (v) { var s = String(v == null ? '' : v).replace(/[\r\n]+/g, ' '); return /[;"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 

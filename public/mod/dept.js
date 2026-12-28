@@ -11,7 +11,7 @@
   if (!K || !DEPTS || typeof SMD === 'undefined' || typeof smHtml !== 'function' || typeof stHtml !== 'function' || typeof dxBind !== 'function' || typeof mnDef !== 'function') return;
 
   var slug = function (n) { return String(n || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); };
-  var Z = function (n) { return Math.round(n).toLocaleString('pl-PL') + ' zł'; };
+  var Z = function (n) { return Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'}) + ' zł'; };
   var P = function (n) { return n.toFixed(1).replace('.', ',') + '%'; };
   var N = function (n, d) { return (+n).toFixed(d || 0).replace('.', ','); };
 

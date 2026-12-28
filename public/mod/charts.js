@@ -6,11 +6,11 @@
   var K = window.bosK;
   if (!K) return;
   var DAYS = 90, WEEKS = 13;
-  var zl = function (x) { return Math.round(x).toLocaleString('pl-PL') + ' zł'; };
+  var zl = function (x) { return Math.round(x).toLocaleString('pl-PL',{useGrouping:'always'}) + ' zł'; };
   var short = function (x) {
     var a = Math.abs(x), s = x < 0 ? '−' : '';
     if (a >= 1e6) return s + (a / 1e6).toFixed(2).replace('.', ',') + ' mln zł';
-    if (a >= 1e4) return s + Math.round(a / 1e3).toLocaleString('pl-PL') + ' tys. zł';
+    if (a >= 1e4) return s + Math.round(a / 1e3).toLocaleString('pl-PL',{useGrouping:'always'}) + ' tys. zł';
     return s + zl(a);
   };
 
