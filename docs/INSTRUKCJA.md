@@ -326,3 +326,7 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 - **Budżet i koszty budów** pokazuje, ile wydano i ile wyniesie koszt na koniec. Czerwony kolor oznacza, że budżet zostanie przekroczony. Wybierz budowę, aby ją otworzyć.
 - W projekcie budowlanym (widok „Cały projekt”) sekcje **Budżet i koszty** oraz **Na budowie** zbierają kwoty, usterki i faktury zakupu z przyciskami do szczegółów.
 - To, co widzisz, zależy od uprawnień Twojej roli.
+
+## Koszty budowy i przewidywany zysk
+- Te same koszty widać w projekcie (zakładka Finanse), na Pulpicie i w Rentowności budów: praca, wpisane wydatki i koszty oraz zapłaty dla podwykonawców.
+- **Przewidywany zysk** to wartość umowy minus koszt na koniec budowy (budżet albo wyższa prognoza).

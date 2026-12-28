@@ -320,3 +320,7 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Wykresy na Pulpicie (gotówka na 90 dni, budżet i koszty budów) i sekcje budżetu oraz „Na budowie” w widoku całego projektu rysuje TYLKO `mod/charts.js` (ładowany przed `dash.js`, który ustawia `#dwk` pod kafelkami).
 - Stan gotówki `S.biz.cash` jest w tys. zł, faktury w zł (stąd mnożenie przez 1000). Prognoza liczy tylko niezapłacone faktury według terminu; zaległości klientów nie są wpływem, własne zaległe płatności liczą się od razu. Płace i podatki nie są uwzględnione.
 - Uprawnienia: gotówka `fin`, budżety na Pulpicie `rnt`; w projekcie pieniądze `rnt`/`fin`/Kierownik projektu, faktury `inv`. Bez dostępu do podglądu projektu klik w budowę otwiera `rnt`.
+
+## Koszt projektu i przewidywany zysk
+- Koszt poniesiony liczy TYLKO `bosLogic.actualCost(p, praca, faza)` (`mod/logic.js`): praca, wpisy `p.cx` („Poniesiony”), wydatki `p.pwEx` i zapłaty podwykonawców. Używają go budżet (`bm`), zakładka Finanse projektu, podgląd projektu i Rentowność budów. Nie sumuj kosztów osobno w nowych miejscach.
+- Rentowność budów: przewidywany zysk = umowa z aneksami − koszt na koniec (większa z kwot: budżet ze zmianami, prognoza, koszty poniesione).

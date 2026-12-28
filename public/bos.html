@@ -3086,7 +3086,7 @@ CAT=['Materiały','Podwykonawcy','Sprzęt','Usługi','Inne'],EK=['Poniesiony','Z
 ms=n=>iso(new Date(Date.UTC(+TODAY.slice(0,4),+TODAY.slice(5,7)-1+n,1))).slice(0,7),
 bm=p=>{pnorm(p);const ts=p.tasks,W=ts.filter(t=>+t.dur>0),tw=sm(W.map(t=>t.dur))||1,ev=sm(W.map(t=>t.dur*(t.st==='Gotowe'?1:t.st==='W toku'?.5:0)))/tw,
  lg=t=>sm((t.lg||[]).map(l=>+l.h||0)),lab=sm(ts.map(lg))*p.rate,est=sm(ts.map(t=>t.h)),remH=sm(ts.filter(t=>t.st!=='Gotowe').map(t=>t.h?Math.max(0,t.h-lg(t)):0)),
- X=p.cx=p.cx||[],C=p.chg=p.chg||[],act=lab+sm(X.filter(x=>x.k==='Poniesiony').map(x=>+x.amt)),com=sm(X.filter(x=>x.k==='Zaangażowany').map(x=>+x.amt)),
+ X=p.cx=p.cx||[],C=p.chg=p.chg||[],act=bosLogic.actualCost(p,pcost(p)).total,com=sm(X.filter(x=>x.k==='Zaangażowany').map(x=>+x.amt)),
  chB=sm(C.filter(c=>c.st==='Zatwierdzona').map(c=>+c.amt)),chP=sm(C.filter(c=>c.st==='Zgłoszona').map(c=>+c.amt)),chC=sm(X.filter(x=>x.ch&&x.k!=='Wpływ').map(x=>+x.amt)),
  appr=(+p.bud||0)+chB,etc=est>0?remH*p.rate:ev>.05?(act+com)*(1/ev-1):Math.max(0,appr-act-com),eac=act+com+etc,
  cpi=act>0?ev*appr/act:null;return{p,ev,lab,act,com,appr,eac,rem:appr-act-com,v:appr-eac,cpi,chB,chP,chC,X,C,remH}}
@@ -6990,7 +6990,7 @@ function pw_attn(p,ts,dt){
   const od=ts.filter(t=>t.st!=='Gotowe'&&dt[t.id]&&dt[t.id][1]<TODAY);if(od.length)A.push(['bad',`${zd(od.length)} po terminie`,od.slice(0,3).map(t=>t.name).join(', '),go('tsk')]);
   const nw=ts.filter(t=>t.st!=='Gotowe'&&!(t.who||[]).length&&!ts.some(x=>x.par===t.id));if(nw.length)A.push(['',`${zd(nw.length)} bez przypisanej osoby`,nw.slice(0,3).map(t=>t.name).join(', '),go('tsk')]);
   if(PW.scope==='all'){(p.phases||[]).forEach(f=>{const i=phInfo(p,f,dt);if(i.late)A.push(['bad',`Faza „${f.name}” jest opóźniona`,'Planowany koniec: '+fd(i.to),go('str')])})}
-  const rate=p.rate||100,h=t=>(t.lg||[]).reduce((a,x)=>a+(+x.h||0),0),bud=PW.scope==='all'?(+p.bud||0):(+((p.pwPb||{})[PW.scope])||0),spent=ts.reduce((a,t)=>a+h(t),0)*rate+(p.pwEx||[]).filter(x=>PW.scope==='all'||x.ph===PW.scope).reduce((a,x)=>a+(+x.a||0),0);
+  const rate=p.rate||100,h=t=>(t.lg||[]).reduce((a,x)=>a+(+x.h||0),0),bud=PW.scope==='all'?(+p.bud||0):(+((p.pwPb||{})[PW.scope])||0),spent=bosLogic.actualCost(p,PW.scope==='all'?pcost(p):ts.reduce((a,t)=>a+h(t),0)*rate,PW.scope==='all'?'':PW.scope).total;
   if(bud&&spent>bud)A.push(['bad','Budżet przekroczony',`Wydano ${zl(spent)} z ${zl(bud)}`,go('fin')]);else if(bud&&spent>bud*.85)A.push(['','Budżet prawie wykorzystany',`Wydano ${Math.round(spent/bud*100)}%`,go('fin')]);
   const ids=new Set(ts.map(t=>t.id));(p.whs||[]).filter(w=>PW.scope==='all'||w.o==='f:'+PW.scope||(w.o.startsWith('t:')&&ids.has(w.o.slice(2)))).forEach(w=>{const e=w.items.filter(i=>!(+i.q));if(e.length)A.push(['',`Brak w magazynie: ${w.n}`,e.slice(0,3).map(i=>i.n).join(', '),go('wh',w.o)])});
   pw_cAttn(p,A);if(window.pd_attn)window.pd_attn(p,A);
@@ -7051,8 +7051,8 @@ function pw_str(p,el){
 }
 
 function pw_fin(p,el){
-  const ts=scT(p),rate=p.rate||100,h=t=>(t.lg||[]).reduce((a,x)=>a+(+x.h||0),0),cost=ts.reduce((s,t)=>s+h(t),0)*rate,ex=(p.pwEx||[]).filter(x=>PW.scope==='all'||x.ph===PW.scope),exs=ex.reduce((s,x)=>s+(+x.a||0),0),tot=cost+exs,bud=PW.scope==='all'?(+p.bud||0):(+((p.pwPb||{})[PW.scope])||0);
-  el.innerHTML=`<div class="kpis"><div class="kpi"><span>Budżet</span><b>${zl(bud)}</b></div><div class="kpi"><span>Koszt pracy</span><b>${zl(cost)}</b></div><div class="kpi"><span>Wydatki</span><b>${zl(exs)}</b></div><div class="kpi"><span>Pozostało</span><b>${zl(bud-tot)}</b></div>${PW.scope==='all'?`<div class="kpi"><span>Przychód projektu</span><b>${zl(p.rev)}</b></div>`:''}</div>
+  const ts=scT(p),rate=p.rate||100,h=t=>(t.lg||[]).reduce((a,x)=>a+(+x.h||0),0),cost=PW.scope==='all'?pcost(p):ts.reduce((s,t)=>s+h(t),0)*rate,ac=bosLogic.actualCost(p,cost,PW.scope==='all'?'':PW.scope),exs=ac.cx+ac.ex,tot=ac.total,ex=(p.pwEx||[]).filter(x=>PW.scope==='all'||x.ph===PW.scope).concat(PW.scope==='all'?(p.cx||[]).filter(x=>x.k==='Poniesiony').map(x=>({d:x.d,n:x.t||x.cat||'Koszt',a:x.amt})):[]).sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))),bud=PW.scope==='all'?(+p.bud||0):(+((p.pwPb||{})[PW.scope])||0);
+  el.innerHTML=`<div class="kpis"><div class="kpi"><span>Budżet</span><b>${zl(bud)}</b></div><div class="kpi"><span>Koszt pracy</span><b>${zl(cost)}</b></div><div class="kpi"><span>Wydatki</span><b>${zl(exs)}</b></div>${PW.scope==='all'?`<div class="kpi"><span>Podwykonawcy (zapłacono)</span><b>${zl(ac.sub)}</b></div>`:''}<div class="kpi"><span>Pozostało</span><b>${zl(bud-tot)}</b></div>${PW.scope==='all'?`<div class="kpi"><span>Przychód projektu</span><b>${zl(p.rev)}</b></div>`:''}</div>
   ${bud?`${bar(Math.min(100,Math.round(tot/bud*100)))}<p style="color:var(--mut);margin:-6px 0 14px">Wykorzystano ${Math.round(tot/bud*100)}% budżetu</p>`:''}
   <div class="row"><button class="btn sm" id="pwbud">Ustaw budżet</button><button class="btn g sm" id="pwex">Dodaj wydatek</button></div>
   ${PW.scope==='all'&&(p.phases||[]).length?`<h3 class="sec">Koszty według faz</h3><div class="chart"><table class="tb"><tr><th>Faza</th><th>Budżet</th><th>Koszt pracy</th><th>Wydatki</th></tr>${p.phases.map(f=>`<tr><td>${esc(f.name)}</td><td>${zl((p.pwPb||{})[f.id])}</td><td>${zl((p.tasks||[]).filter(t=>t.ph===f.id).reduce((s,t)=>s+h(t),0)*rate)}</td><td>${zl((p.pwEx||[]).filter(x=>x.ph===f.id).reduce((s,x)=>s+(+x.a||0),0))}</td></tr>`).join('')}</table></div>`:''}

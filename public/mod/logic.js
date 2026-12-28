@@ -290,6 +290,18 @@
   /* Numer KSeF w płatnościach (art. 108g ustawy o VAT): obowiązkowy dla przelewów od 1.01.2027.
      Budowa wg dokumentacji MF: NIP-RRRRMMDD-12 znaków HEX-suma CRC-8, razem 35 znaków. */
   var KSEF_PAY_FROM = '2027-01-01';
+  /* Jedno wyliczenie kosztu poniesionego projektu: praca (podaje wywołujący), wpisy kosztowe (p.cx),
+     wydatki z zakładki Finanse (p.pwEx) i zapłacone kwoty podwykonawców. phase: tylko wydatki tej fazy. */
+  function actualCost(p, lab, phase) {
+    var add = function (L, f) { return (L || []).reduce(function (s, x) { return s + (+f(x) || 0); }, 0); };
+    var amt = function (x) { return x.a; };
+    var ex = add((p.pwEx || []).filter(function (x) { return !phase || x.ph === phase; }), amt);
+    var cx = phase ? 0 : add((p.cx || []).filter(function (x) { return x.k === 'Poniesiony'; }), function (x) { return x.amt; });
+    var subs = (p.pwB && p.pwB.sub) || [];
+    var sub = phase ? 0 : subs.length ? add(subs, function (u) { return add(u.pay, amt); }) : add(p.b_sub, function (u) { return u.pd; });
+    var work = +lab || 0;
+    return { lab: work, cx: cx, ex: ex, sub: sub, total: r2(work + cx + ex + sub) };
+  }
   function ksefNo(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase(); }
   function ksefOk(s) {
     var n = ksefNo(s); if (!/^\d{10}-\d{8}-[0-9A-F]{12}-[0-9A-F]{2}$/.test(n)) return false;
@@ -313,5 +325,5 @@
     return (person && person.acc) || 'Pracownik';
   }
 
-  return { AUDIT: AUDIT, audSnap: audSnap, audDiff: audDiff, audPlan: audPlan, audOrder: audOrder, audSame: same, audErase: audErase, audMentions: audMentions, onlineAccess: onlineAccess, onlineRole: onlineRole, personByEmail: personByEmail, r2: r2, KSEF_PAY_FROM: KSEF_PAY_FROM, ksefNo: ksefNo, ksefOk: ksefOk, payTitle: payTitle, parseMt940: parseMt940, interest: interest, remaining: remaining, measure: measure, csvCell: csvCell, invoiceCsv: invoiceCsv, migrate: migrate, check: check, SCHEMA: STEPS.length };
+  return { AUDIT: AUDIT, audSnap: audSnap, audDiff: audDiff, audPlan: audPlan, audOrder: audOrder, audSame: same, audErase: audErase, audMentions: audMentions, onlineAccess: onlineAccess, onlineRole: onlineRole, personByEmail: personByEmail, actualCost: actualCost, r2: r2, KSEF_PAY_FROM: KSEF_PAY_FROM, ksefNo: ksefNo, ksefOk: ksefOk, payTitle: payTitle, parseMt940: parseMt940, interest: interest, remaining: remaining, measure: measure, csvCell: csvCell, invoiceCsv: invoiceCsv, migrate: migrate, check: check, SCHEMA: STEPS.length };
 });

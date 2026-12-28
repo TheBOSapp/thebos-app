@@ -9,15 +9,19 @@
     pnorm(p);
     var b = B(p);
     var extra = sum((b.anx || []).filter(function (a) { return a.st === 'Zaakceptowany' && !a.s; }), function (a) { return a.a; });
-    var subPaid = (b.sub || []).length ? sum(b.sub, function (u) { return sum(u.pay, function (x) { return x.a; }); }) : sum(p.b_sub, function (u) { return u.pd; });
-    var other = sum((p.cx || []).filter(function (x) { return x.k === 'Poniesiony'; }), function (x) { return x.amt; });
+    var ac = bosLogic.actualCost(p, pcost(p));
+    var subPaid = ac.sub, other = ac.cx + ac.ex;
     var f = { rev: (+p.rev || 0) + extra, work: pcost(p), sub: subPaid, other: other, bud: +p.bud || 0, prog: pprog(p), paid: sum((b.inv || []).filter(function (x) { return x.st === 'Opłacona'; }), function (x) { return x.a; }) };
-    f.cost = f.work + f.sub + f.other;
-    f.margin = f.rev - f.cost;
+    f.cost = ac.total;
+    /* zysk liczony od kosztu na koniec: budżet albo wyższa prognoza, nigdy od samych kosztów poniesionych */
+    var m = null; try { m = KPIX._bm(p); } catch (e) {}
+    f.end = Math.max(m ? m.appr : f.bud, m ? m.eac : 0, f.cost);
+    f.margin = f.rev - f.end;
     f.warn = [];
+    if (!f.bud) f.warn.push('Brak budżetu kosztów: zysk może być zawyżony');
     if (f.bud && f.cost > f.bud) f.warn.push('Koszty przekroczyły budżet o ' + K.zl(f.cost - f.bud));
     else if (f.bud && f.cost / f.bud * 100 > f.prog + 15) f.warn.push('Zużyte ' + Math.round(f.cost / f.bud * 100) + '% budżetu przy postępie ' + f.prog + '%');
-    if (f.rev && f.margin < 0) f.warn.push('Koszty są wyższe niż przychód z umowy');
+    if (f.rev && f.margin < 0) f.warn.push('Przewidywany koszt jest wyższy niż przychód z umowy');
     if (!f.rev) f.warn.push('Brak wartości umowy');
     return f;
   }
@@ -36,10 +40,10 @@
     var F = L.map(figures), money = K.zl;
     var kpi = function (t, v, bad) { return '<div class="kpi"><span>' + t + '</span><b' + (bad ? ' class="bad"' : '') + '>' + v + '</b></div>'; };
     var margin = sum(F, function (f) { return f.margin; });
-    view.innerHTML = '<h2>Rentowność budów</h2><div class="kpis">' + kpi('Przychód z umów', money(sum(F, function (f) { return f.rev; }))) + kpi('Koszty poniesione', money(sum(F, function (f) { return f.cost; }))) + kpi('Przychód minus koszty', money(margin), margin < 0) + '</div><div class="bos-list">' +
+    view.innerHTML = '<h2>Rentowność budów</h2><div class="kpis">' + kpi('Przychód z umów', money(sum(F, function (f) { return f.rev; }))) + kpi('Koszty do tej pory', money(sum(F, function (f) { return f.cost; }))) + kpi('Przewidywany koszt na koniec', money(sum(F, function (f) { return f.end; }))) + kpi('Przewidywany zysk', money(margin), margin < 0) + '</div><div class="bos-list">' +
       (L.length ? L.map(function (p, i) {
         var f = F[i];
-        return '<div class="chart"><div class="bos-line"><b>' + esc(p.name) + '</b><b class="' + (f.margin < 0 ? 'bad' : 'ok') + '">' + money(f.margin) + '</b></div>' +
+        return '<div class="chart"><div class="bos-line"><b>' + esc(p.name) + '</b><b class="' + (f.margin < 0 ? 'bad' : 'ok') + '">' + money(f.margin) + '</b></div><p style="color:var(--mut);margin:0 0 6px;font-size:12.5px">Przewidywany zysk: umowa minus koszt na koniec (' + money(f.end) + ', budżet albo wyższa prognoza).</p>' +
           f.warn.map(function (w) { return '<div class="bad" role="alert">⚠ ' + esc(w) + '</div>'; }).join('') +
           '<table class="tb"><tr><td>Umowa z aneksami</td><td>' + money(f.rev) + '</td></tr><tr><td>Opłacone przez inwestora</td><td>' + money(f.paid) + '</td></tr><tr><td>Robocizna (godziny × stawka ' + money(p.rate) + ')</td><td>' + money(f.work) + '</td></tr><tr><td>Podwykonawcy (zapłacono)</td><td>' + money(f.sub) + '</td></tr><tr><td>Materiały, sprzęt i inne (wpisane koszty)</td><td>' + money(f.other) + '</td></tr><tr><td>Budżet kosztów / postęp prac</td><td>' + money(f.bud) + ' / ' + f.prog + '%</td></tr></table>' +
           '<div class="row" style="margin-top:8px"><button class="btn sm" data-brc="' + i + '">Dodaj koszt</button><button class="btn g sm" data-bro="' + i + '">Kosztorys i płatności</button></div></div>';

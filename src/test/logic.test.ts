@@ -11,6 +11,7 @@ type Logic = {
   invoiceCsv: (l: Record<string, unknown>[]) => string;
   migrate: (b: Record<string, unknown>) => Record<string, unknown>;
   SCHEMA: number;
+  actualCost: (p: Record<string, unknown>, lab: number, phase?: string) => { lab: number; cx: number; ex: number; sub: number; total: number };
   ksefNo: (s: unknown) => string;
   ksefOk: (s: unknown) => boolean;
   payTitle: (v: Record<string, unknown>, date: string) => string;
@@ -166,5 +167,20 @@ describe("numer KSeF w płatnościach", () => {
     expect(L.payTitle(mpp, "2026-12-31")).toBe("/VAT/230,00/IDC/5265877635/INV/FV/1/2027/TXT/Zapłata za fakturę");
     expect(L.payTitle(mpp, "2027-01-01")).toBe("/VAT/230,00/IDC/5265877635/INV/" + K + "/TXT/Faktura FV/1/2027");
     expect(L.payTitle({ ...mpp, ksef: "" }, "2027-01-01")).toContain("/INV/FV/1/2027/");
+  });
+});
+
+describe("actualCost", () => {
+  const p = {
+    cx: [{ k: "Poniesiony", amt: 100 }, { k: "Zaangażowany", amt: 50 }],
+    pwEx: [{ a: 20, ph: "f1" }, { a: 5 }],
+    pwB: { sub: [{ pay: [{ a: 7 }, { a: 3 }] }] },
+    b_sub: [{ pd: 999 }],
+  };
+  it("sumuje pracę, koszty, wydatki i podwykonawców", () => {
+    expect(L.actualCost(p, 1000)).toEqual({ lab: 1000, cx: 100, ex: 25, sub: 10, total: 1135 });
+  });
+  it("dla fazy liczy tylko pracę i wydatki tej fazy", () => {
+    expect(L.actualCost(p, 40, "f1").total).toBe(60);
   });
 });
