@@ -222,6 +222,7 @@
       return;
     }
     if (k === idx) { if (hadGuard) later(0); return; }
+    window.bosNavDir = k < idx ? -1 : 1;   /* kierunek dla przejścia ekranu (pagefx.js) */
     idx = k;
     restore(entries[k]);
     later(0);

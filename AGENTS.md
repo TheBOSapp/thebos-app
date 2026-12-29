@@ -350,3 +350,4 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Menu i sekcje (`mod/motion.js`): `details.ap-menu` i `details.ap-scope` wyrastają z przycisku i zamykają się płynnie (`bosMotion.closeMenu(d)` zamiast `d.open=false`), pozostałe `details` rozsuwają wysokość. Nie dodawaj własnych animacji rozwijania.
 - Okno na telefonie można zsunąć w dół za uchwyt lub nagłówek (górne 64 px).
 - „Dodaj” (+) to jedno menu (`bosAdd()` w `bos.html`, „UX część 2”): pozycje „W firmie” (lista `QA`, wg uprawnień) i „W projekcie” (`bosKS`). `#fab` jest tylko ukrytą lub telefoniczną kotwicą; dawny drugi przycisk `#qa` usunięty.
+- Przejścia i wskaźniki: kierunek przejścia ekranu na telefonie bierze się z `window.bosNavDir` (ustawia `navhist.js` przy „Wstecz/Dalej”, czyta `pagefx.js`). Przesuwające się podświetlenie zakładek, dolnego paska i menu bocznego to jedna warstwa `.mo-pill` w `motion.js`; nie animuj osobno aktywnej pozycji w modułach.

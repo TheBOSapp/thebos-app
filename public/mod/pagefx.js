@@ -25,10 +25,14 @@
     if (quick || !nv || !nv.isConnected) { done(); return; }
     var d = RM.matches ? 140 : 240;
     try {
-      var a = nv.animate(RM.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: d, easing: EASE });
+      var a = nv.animate(RM.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: t.from }, { opacity: 1, transform: 'none' }], { duration: d, easing: EASE });
       nv.style.opacity = ''; nv.style.transform = '';     /* animacja przejmuje; stan końcowy to zwykły stan elementu */
       a.onfinish = a.oncancel = done;
-      if (ov) ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(d * .75), easing: 'ease-out', fill: 'forwards' });
+      if (ov) {
+        ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(d * .75), easing: 'ease-out', fill: 'forwards' });
+        /* telefon: stara treść odsuwa się w przeciwną stronę */
+        if (t.dir && !RM.matches && ov.firstChild && ov.firstChild.animate) ov.firstChild.animate([{ transform: 'none' }, { transform: 'translateX(' + (-t.dir * 24) + 'px)' }], { duration: Math.round(d * .75), easing: 'ease-in', fill: 'forwards' });
+      }
     } catch (e) { done(); }
   }
 
@@ -52,7 +56,7 @@
   function hold(t) {   /* nowa treść ukryta do ustabilizowania się układu */
     var nv = view(); if (!nv) return;
     t.nv = nv;
-    nv.style.opacity = '0'; if (!RM.matches) nv.style.transform = 'translateY(8px)'; nv.style.willChange = 'opacity,transform';
+    nv.style.opacity = '0'; if (!RM.matches) nv.style.transform = t.from; nv.style.willChange = 'opacity,transform';
     try { t.mo && t.mo.disconnect(); } catch (e) { }
     var go = function () { finish(t); };
     var bump = function () { clearTimeout(t.q); t.q = setTimeout(go, 70); };
@@ -72,7 +76,10 @@
     }
     if (!nav || !v || S.setup || !on() || !document.getElementById('side')) { if (cur) finish(cur, true); return orn.apply(this, arguments); }
     if (cur) finish(cur, true);
-    var ov = snap(v), t = cur = { ov: ov, dead: false };
+    /* telefon: nowy ekran wsuwa się z prawej, a po „Wstecz” z lewej; na komputerze delikatnie od dołu */
+    var dir = window.innerWidth <= 820 ? (window.bosNavDir || 1) : 0;
+    window.bosNavDir = 0;
+    var ov = snap(v), t = cur = { ov: ov, dead: false, dir: dir, from: dir ? 'translateX(' + (dir * 32) + 'px)' : 'translateY(8px)' };
     var ret;
     try { ret = orn.apply(this, arguments); }
     catch (e) { finish(t, true); throw e; }

@@ -341,6 +341,54 @@
     });
   }, true);
 
+  /* ---------- zakładki i dolny pasek: podświetlenie przesuwa się ze starej pozycji na nową ---------- */
+  var ACTIVE = '.btn[aria-selected="true"],.btn[aria-pressed="true"],.btn:not(.g):not([aria-pressed="false"])';
+  var segKey = function (g) { return [].map.call(g.querySelectorAll('button'), function (b) { return (b.textContent || '').replace(/[\d()]+/g, '').trim(); }).join('|'); };
+  function slide(from, el, radius, color, shadow) {
+    var to = el.getBoundingClientRect();
+    if (!to.width || (Math.abs(to.left - from.left) < 2 && Math.abs(to.top - from.top) < 2)) return;
+    var p = document.createElement('div');
+    p.setAttribute('aria-hidden', 'true'); p.className = 'mo-pill';
+    p.style.cssText = 'position:fixed;pointer-events:none;z-index:5;left:' + to.left + 'px;top:' + to.top + 'px;width:' + to.width + 'px;height:' + to.height + 'px;transform-origin:0 0;border-radius:' + radius + ';background:' + color + ';box-shadow:' + shadow;
+    quiet(function () { document.body.appendChild(p); });
+    var a = p.animate([{ transform: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + (from.width / to.width) + ',' + (from.height / to.height) + ')', opacity: .9 }, { transform: 'none', opacity: .9, offset: .8 }, { transform: 'none', opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.3,.8,.25,1)' });
+    var rm = function () { quiet(function () { p.remove(); }); };
+    a.onfinish = rm; setTimeout(rm, 500);
+  }
+  var tint = 'color-mix(in srgb,var(--ac) 16%,transparent)';
+  document.addEventListener('click', function (e) {
+    if (reduced() || !document.body.animate) return;
+    var b = e.target.closest && e.target.closest('.seg button,#bnav button,#side .nav[data-p]'); if (!b) return;
+    var seg = b.closest('.seg'), nav = b.closest('#bnav'), old, find;
+    if (seg) {
+      old = seg.querySelector(ACTIVE); var key = segKey(seg);
+      find = function () { var g = [].filter.call(document.querySelectorAll('.seg'), function (x) { return x.getClientRects().length && segKey(x) === key; })[0]; return g && g.querySelector(ACTIVE); };
+    } else if (nav) {
+      old = nav.querySelector('button.on'); find = function () { return document.querySelector('#bnav button.on'); };
+    } else {
+      old = document.querySelector('#side .nav.on'); find = function () { return document.querySelector('#side .nav.on'); };
+    }
+    if (!old || old === b) return;
+    var from = old.getBoundingClientRect(); if (!from.width) return;
+    setTimeout(function () {
+      var now = find(); if (!now) return;
+      slide(from, now, getComputedStyle(now).borderRadius || '12px', tint, 'none');
+    }, 40);
+  }, true);
+
+  /* ---------- menu boczne: rozwinięte pozycje wchodzą po kolei ---------- */
+  document.addEventListener('click', function (e) {
+    var h = e.target.closest && e.target.closest('#mntree [data-mg]'); if (!h || reduced()) return;
+    var shown = function () { return [].filter.call(document.querySelectorAll('#mntree .nav'), function (x) { return x.getClientRects().length; }); };
+    var name = function (x) { return x.dataset.p || x.dataset.mg || x.textContent; };
+    var before = {}; shown().forEach(function (x) { before[name(x)] = 1; });
+    setTimeout(function () {
+      shown().filter(function (x) { return !before[name(x)] && x.animate; }).slice(0, 14).forEach(function (x, i) {
+        x.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, delay: i * 18, easing: 'ease-out', fill: 'backwards' });
+      });
+    }, 0);
+  }, true);
+
   /* ---------- okno na telefonie: chwyć za górę i zsuń w dół, żeby zamknąć ---------- */
   (function sheetDrag() {
     var y0 = null, dy = 0, box = null, t0 = 0;
