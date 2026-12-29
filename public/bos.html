@@ -5708,6 +5708,7 @@ tdet = function (project, id) {
     '.bnav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}' +
     '.bnav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.bnav button.on{color:var(--ac)}' +
+    'body:has(.bnav [data-bn=_new]) #fab{display:none!important}.bnav [data-bn=_new] svg{box-sizing:content-box;width:20px;height:20px;padding:2px;border-radius:50%;background:var(--ac);color:#fff;stroke-width:2.4}body:has(#fab[style*="display: none"]) .bnav [data-bn=_new]{display:none}' +
     '.bnav button:active{background:color-mix(in srgb,var(--ac) 12%,transparent)}' +
     '.bnav button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}' +
     '.app>.main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}' +
@@ -5729,6 +5730,7 @@ tdet = function (project, id) {
     inv: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
     def: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
     more: '<path d="M4 7h16M4 12h16M4 17h16"/>'
   };
   const NAMES = { dash: 'Pulpit', cal: 'Kalendarz', prj: 'Projekty', fin: 'Finanse', sal: 'Sprzedaż', crm: 'CRM', wh: 'Magazyn', hr: 'HR', leg: 'Prawny', mkt: 'Marketing', prc: 'Procesy', inv: 'Faktury', org: 'Struktura', lrn: 'Nauka', wtd: 'Zrób', pay: 'Płatności', buy: 'Zakupy' };
@@ -5748,6 +5750,8 @@ tdet = function (project, id) {
       const nm = NAMES[p] || ((PANELS.find(x => x[0] === p) || [0, p])[1]);
       return '<button type="button" data-bn="' + p + '"' + (cur === p ? ' class="on" aria-current="page"' : '') + '>' + svg(p) + '<span>' + nm + '</span></button>';
     });
+    /* „+” na telefonie jest na dolnym pasku, a nie pływa nad kwotami */
+    if (al.some(x => x === 'prj' || x === 'por')) items.splice(Math.min(2, items.length), 0, '<button type="button" data-bn="_new" aria-label="Szybkie tworzenie">' + svg('plus') + '<span>Dodaj</span></button>');
     items.push('<button type="button" data-bn="_search">' + svg('search') + '<span>Szukaj</span></button>');
     /* stałe miejsca na dolnym pasku; panel spoza nich podświetla „Więcej” */
     items.push('<button type="button" data-bn="_more"' + (slots.slice(0, 3).includes(cur) ? '' : ' class="on" aria-current="page"') + '>' + svg('more') + '<span>Więcej</span></button>');
@@ -5755,6 +5759,7 @@ tdet = function (project, id) {
     app.querySelectorAll('#bnav [data-bn]').forEach(b => {
       b.onclick = () => {
         const k = b.dataset.bn;
+        if (k === '_new') { const f = document.getElementById('fab'); if (f) f.click(); return; }
         if (k === '_search') { openSearch(); return; }
         if (k === '_more') { const m = document.getElementById('mn'); if (m) m.click(); return; }
         if (k === S.panel) { const mn = document.querySelector('.main'); if (mn) mn.scrollTo({ top: 0, behavior: 'smooth' }); return; }

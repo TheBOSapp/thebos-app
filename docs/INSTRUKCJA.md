@@ -340,3 +340,7 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 - W kalendarzu projektu każde zadanie to jeden pasek od początku do końca. Kliknij pasek, żeby otworzyć zadanie.
 - Na liście zadań kliknij wiersz, żeby otworzyć zadanie. **+ Podzadanie** i **Magazyn zadania** są w menu „⋯”.
 - **Finanse → Przegląd** pokazuje 6 najważniejszych kwot i wykres. Kliknij kwotę, żeby zobaczyć, skąd się bierze. Pozostałe wskaźniki są niżej.
+
+## Na telefonie
+- Listy (np. Faktury) pokazują po dwa pola w rzędzie, więc na ekranie mieści się więcej pozycji.
+- Przycisk **Dodaj** („+”) jest na dolnym pasku.

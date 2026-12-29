@@ -16,6 +16,11 @@
   var css = document.createElement('style');
   css.textContent = [
     '#view,#sheetc,#tbar,.bnav,#prcT,.sb-n,.sb-n2,.kpi,td,th{font-variant-numeric:tabular-nums}',
+    /* jedna skala: karty 16 px, pola i przyciski 12 px, nagłówek sekcji 17 px z tym samym odstępem */
+    'html body #view .kpi,html body #view .chart,html body #view .card,html body #view .dis,html body #view .empty,html body #view table.fit-c tr{border-radius:16px}',
+    'html body #view .btn:not(.seg>.btn),html body #sheetc .btn:not(.seg>.btn),html body #view select,html body #sheetc select,html body #view input:not([type=checkbox]):not([type=radio]):not([type=range]),html body #sheetc input:not([type=checkbox]):not([type=radio]):not([type=range]),html body #view textarea,html body #sheetc textarea{border-radius:12px}',
+    'html body #view h3.sec{font-size:17px;font-weight:600;margin:24px 0 10px;line-height:1.3}',
+    'html body #view h3.sec:first-child{margin-top:0}',
     'table.tb th.num,table.tb td.num,.tb th.num,.tb td.num{text-align:right}',
     /* stan pusty z następnym krokiem */
     '.es-h{display:block;font-weight:700;font-size:16px;color:var(--ink);margin:0 0 4px}.es-p{display:block;color:var(--mut);max-width:42ch;margin:0 auto}',

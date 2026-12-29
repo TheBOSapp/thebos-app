@@ -335,3 +335,8 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Kalendarz projektu (`pw_cal`): jeden rząd na tydzień, zadanie to jeden ciągły pasek `.pwbar` (najwyżej 3 w tygodniu, reszta jako „+N”); kliknięcie otwiera kartę zadania.
 - Lista zadań (`pw_tsk`): wiersz otwiera zadanie, „+ Podzadanie” i „Magazyn zadania” są pod „⋯”.
 - Finanse → Przegląd (`finOv`): 6 kafli (Gotówka, Zysk netto, Przychody, Koszty z danych firmy; Do otrzymania i Do zapłaty z zatwierdzonych faktur przez `bosLogic.remaining`), każdy mówi, skąd jest kwota; reszta w „Pozostałe wskaźniki”. Dane firmy `S.biz.*` są w tys. zł, na tym ekranie pokazuj pełne złote. Nie wstawiaj zmyślonych porównań (usunięto stałe „rok do roku +18%”).
+
+## Telefon i spójność wyglądu
+- Karty tabel na telefonie (`mod/fit.js`): dwa pola w rzędzie, etykieta nad wartością; puste „—” ukryte (`fit-nil`), długie i działania na całą szerokość (`fit-wide`).
+- „+” (szybkie tworzenie) na telefonie jest pozycją dolnego paska (`data-bn="_new"`), a pływający `#fab` ukryty, więc nic nie zasłania kwot.
+- Skala (w `mod/polish.js`): karty 16 px zaokrąglenia, pola i przyciski 12 px, `h3.sec` 17 px z odstępem 24/10 px. Nowe widoki nie ustawiają własnych.

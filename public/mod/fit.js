@@ -38,6 +38,23 @@
     C + ' td:empty{display:none}',
     C + ' td[data-l]:not([data-l=""]) input:not([type=checkbox]):not([type=radio]),' + C + ' td[data-l]:not([data-l=""]) select{width:58%!important;max-width:58%!important}',
     'html body .chart:has(>table.fit-c){background:none;border:0;padding:0;box-shadow:none}',
+    /* telefon: zwarte karty, po dwa pola w rzędzie, mała etykieta nad wartością; puste „—” ukryte */
+    '@media(max-width:820px){' +
+      C + ' tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;position:relative;padding:8px 12px;align-content:start}' +
+      C + ' tr.rch,' + C + ' tr[hidden]{display:none!important}' +
+      C + ' th,' + C + ' td{padding:3px 0!important;align-self:start}' +
+      C + ' td[data-l]:not([data-l=""]){text-align:left;font-size:14px}' +
+      C + ' td[data-l]:not([data-l=""])::before{float:none;display:block;max-width:none;margin:0;font-size:11px;line-height:1.3}' +
+      C + ' td[data-l]:not([data-l=""]) input:not([type=checkbox]):not([type=radio]),' + C + ' td[data-l]:not([data-l=""]) select{width:100%!important;max-width:100%!important}' +
+      C + ' td.fit-t.fit-t,' + C + ' td.fit-wide,' + T + '.fit-c tr.fit-full>*{grid-column:1/-1}' +
+      C + ' td.fit-t.fit-t{padding-bottom:6px!important;margin-bottom:2px}' +
+      C + ' td.fit-t.fit-t::before{display:none}' +
+      C + ' td[data-l=""]:has(button){order:9;padding-top:6px!important}' +
+      C + ' td.fit-nil{display:none}' +
+      C + ' td.fit-chk{float:none;position:absolute;left:12px;top:8px;margin:0}' +
+      C + ' td.fit-chk::before{display:none!important}' +
+      C + ' tr:has(>.fit-chk)>.fit-t{padding-left:34px!important;min-height:34px}' +
+    '}',
     /* okna z tabelą korzystają z szerszego miejsca na komputerze */
     '@media(min-width:821px){html body .sheet>div:has(table.tb),html body .sheet>div:has(.iv){width:min(960px,94vw)}}'
   ].join('\n');
@@ -68,6 +85,10 @@
         if (!title && txt && !ctl && c.cellIndex < 2) title = c;
         if (!title && c.cellIndex === 0 && c.querySelector('input[type=checkbox]')) c.classList.add('fit-chk');
         if (c.tagName === 'TD' && !ctl) { c.classList.toggle('nw', txt.length <= 24 && NUM.test(txt)); c.classList.toggle('lw', LONG.test(txt)); }
+        if (c.tagName === 'TD') {
+          c.classList.toggle('fit-nil', /^[—–-]?$/.test(txt) && !c.querySelector('button,a,input,select,textarea,img,svg'));
+          c.classList.toggle('fit-wide', !c.classList.contains('fit-chk') && (!c.getAttribute('data-l') || txt.length > 26 && !ctl || c.querySelectorAll('button').length > 1));
+        }
       });
       if (title && !r.querySelector(':scope>.fit-t')) title.classList.add('fit-t');
     });
