@@ -70,7 +70,7 @@
     return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Saldo gotówki przez 90 dni: od ' + zl(f.start) + ' do ' + zl(f.end) + ', najniżej ' + zl(f.min) + '">' +
       '<line x1="6" x2="' + (w - 6) + '" y1="' + y(0).toFixed(1) + '" y2="' + y(0).toFixed(1) + '" stroke="var(--mut)" stroke-opacity=".35" stroke-dasharray="3 4"/>' +
       '<path d="' + d + 'L' + x(WEEKS) + ' ' + y(0) + 'L' + x(0) + ' ' + y(0) + 'Z" fill="' + col + '" fill-opacity=".08"/>' +
-      '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path pathLength="1" d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linejoin="round"/>' +
       '<circle cx="' + x(m).toFixed(1) + '" cy="' + y(f.min).toFixed(1) + '" r="4" fill="' + col + '"/>' + dots + '</svg>' +
       '<div class="ch-x" aria-hidden="true"><span>dziś</span><span>za 45 dni</span><span>za 90 dni</span></div>';
   }

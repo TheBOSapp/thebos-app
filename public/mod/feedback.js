@@ -31,6 +31,16 @@
     'dialog.ask input{box-sizing:border-box;width:100%;margin:0 0 18px;min-height:44px}',
     'dialog.ask .row{justify-content:flex-end;gap:8px}dialog.ask .btn{min-height:44px}',
     'html dialog.ask .btn.danger{background:var(--bad,#c62828);color:#fff}',
+    /* pola formularzy */
+    '.fb-note{margin:4px 2px 0;font-size:12.5px;line-height:1.35;color:var(--bad,#c62828)}.fb-note.ok{color:#1a7f4b}',
+    'html body input.fb-bad,html body select.fb-bad,html body textarea.fb-bad{border-color:var(--bad,#c62828)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bad,#c62828) 18%,transparent)!important}',
+    'html body input.fb-ok{border-color:#1a7f4b!important}',
+    'input[type=checkbox]{-webkit-appearance:none;appearance:none;box-sizing:border-box;display:inline-grid;place-content:center;padding:0;border:1.6px solid color-mix(in srgb,var(--ink) 40%,transparent);border-radius:6px;background:var(--sf);cursor:pointer;vertical-align:middle;transition:background-color .15s,border-color .15s,transform .12s}',
+    'input[type=checkbox]::before{content:"";width:10px;height:5px;margin-top:-2px;border-left:2.2px solid #fff;border-bottom:2.2px solid #fff;transform:rotate(-45deg) scale(0);transition:transform .18s cubic-bezier(.2,.9,.3,1.6)}',
+    'input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background:var(--ac);border-color:var(--ac)}input[type=checkbox]:checked::before{transform:rotate(-45deg) scale(1)}input[type=checkbox]:indeterminate::before{height:0;margin-top:0;border-left:0;transform:scale(1)}',
+    'input[type=checkbox]:active{transform:scale(.88)}input[type=checkbox]:disabled{opacity:.5;cursor:default}',
+    'input[type=checkbox]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}',
+    '@media(prefers-reduced-motion:reduce){input[type=checkbox],input[type=checkbox]::before{transition:none}}',
     /* przyciski */
     'html .btn,html .bnav button,html #tbar button{transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .18s,border-color .18s,box-shadow .18s,opacity .18s,filter .18s;-webkit-tap-highlight-color:transparent}',
     'html .btn:active,html #side .nav:active,html .bnav button:active,html #tbar button:active{transform:scale(.96)}',
@@ -98,10 +108,60 @@
     t.addEventListener('pointermove', function (e) { if (sx === null) return; dx = e.clientX - sx; t.style.transform = 'translateX(' + dx + 'px)'; t.style.opacity = Math.max(.3, 1 - Math.abs(dx) / 240); });
     var end = function () { if (sx === null) return; sx = null; if (Math.abs(dx) > 80) drop(t, dx > 0 ? 1 : -1); else { t.style.transform = t.style.opacity = ''; go(); } };
     t.addEventListener('pointerup', end); t.addEventListener('pointercancel', end);
-    if (type === 'err' && Date.now() - lastAt < 500) shake(lastBtn);
+    if (type === 'err' && Date.now() - lastAt < 500) { shake(lastBtn); markField(d.message); }
     return t;
   }
   window.bosToast = toast;
+
+  /* ---------- formularze: błąd pod polem, zielony znacznik przy poprawnym numerze ---------- */
+  var SKIPW = /^(wpisz|podaj|wybierz|uzupełnij|zaznacz|popraw|brak|najpierw|nieprawidłow|niepoprawn|przynajmniej|większ|mniejsz|oraz|albo|jest|pole)/;
+  function labelOf(f) {
+    var l = f.id && document.querySelector('label[for="' + f.id + '"]');
+    if (!l) l = f.closest('label') || (f.previousElementSibling && f.previousElementSibling.tagName === 'LABEL' ? f.previousElementSibling : f.parentNode.querySelector(':scope>label'));
+    return ((l && l.textContent) || f.getAttribute('aria-label') || f.placeholder || '').toLowerCase();
+  }
+  function note(f, text, ok) {
+    var n = f.__note;
+    if (!text) { if (n) n.remove(); f.__note = null; f.classList.remove('fb-bad', 'fb-ok'); f.removeAttribute('aria-invalid'); return; }
+    if (!n || !n.isConnected) { n = f.__note = document.createElement('div'); f.insertAdjacentElement('afterend', n); }
+    n.className = 'fb-note' + (ok ? ' ok' : ''); n.textContent = (ok ? '✓ ' : '') + text;
+    f.classList.toggle('fb-bad', !ok); f.classList.toggle('fb-ok', !!ok);
+    if (ok) f.removeAttribute('aria-invalid'); else f.setAttribute('aria-invalid', 'true');
+  }
+  function fields() {
+    var root = document.querySelector('#sheet.on #sheetc') || document.getElementById('view');
+    return root ? [].filter.call(root.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),select,textarea'), function (f) { return f.getClientRects().length && !f.disabled; }) : [];
+  }
+  /* pole wskazujemy tylko wtedy, gdy jego podpis pasuje do treści komunikatu */
+  function markField(message) {
+    var stems = String(message).toLowerCase().split(/[^a-ząćęłńóśźż-]+/).filter(function (w) { return w.length >= 3 && !SKIPW.test(w); }).map(function (w) { return w.slice(0, Math.min(6, Math.max(3, w.length - 2))); });
+    if (!stems.length) return;
+    var wrong = /popraw|nieprawidłow|niepoprawn/i.test(message), best = null, score = 0;
+    fields().forEach(function (f) {
+      if (String(f.value).trim() && !wrong) return;
+      var l = labelOf(f), n = stems.filter(function (s) { return l.indexOf(s) > -1; }).length;
+      if (n > score) { score = n; best = f; }
+    });
+    if (!best) return;
+    note(best, message);
+    best.focus({ preventScroll: true }); best.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' });
+    anim(best.__note, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 180 });
+  }
+  var CHECKS = [
+    [/\bnip\b/, function (v) { var d = v.replace(/[\s-]/g, ''); if (!/^\d{10}$/.test(d)) return false; var w = [6, 5, 7, 2, 3, 4, 5, 6, 7], s = 0; for (var i = 0; i < 9; i++) s += w[i] * d[i]; return s % 11 === +d[9]; }, 'NIP poprawny', 'Sprawdź NIP: cyfra kontrolna się nie zgadza.', function (v) { return /^[\d\s-]+$/.test(v); }],
+    [/rachunek|iban|konto bankowe|nr konta|numer konta/, function (v) { return !!(window.bosIban && window.bosIban.check(v)); }, 'Numer rachunku poprawny', 'Sprawdź numer rachunku: suma kontrolna się nie zgadza.', function (v) { return /^(PL)?[\d\s]+$/i.test(v); }],
+    [/e-?mail/, function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }, 'Adres poprawny', 'Sprawdź adres e-mail.', function () { return true; }]
+  ];
+  document.addEventListener('input', function (e) { var f = e.target; if (f.__note) note(f, ''); }, true);
+  document.addEventListener('change', function (e) {
+    var f = e.target; if (!f.matches || !f.matches('input[type=text],input[type=email],input:not([type]),textarea,select')) return;
+    var v = String(f.value).trim(); if (!v) return note(f, '');
+    var l = labelOf(f);
+    for (var i = 0; i < CHECKS.length; i++) {
+      var c = CHECKS[i];
+      if (c[0].test(l) && c[4](v)) { var ok = c[1](v); return note(f, ok ? c[2] : c[3], ok); }
+    }
+  }, true);
   window.bosToastMute = function (on) { muted = !!on; };
 
   /* ---------- własne okna zamiast systemowych ---------- */

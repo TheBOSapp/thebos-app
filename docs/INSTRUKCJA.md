@@ -41,6 +41,10 @@
 - **Dodaj** (+) otwiera listę przy przycisku: „W firmie” (np. nowa faktura, klient, towar) i „W projekcie” (np. zadanie, spotkanie, notatka). Widzisz tylko to, do czego masz uprawnienia.
 - Okno na telefonie zamkniesz, zsuwając je w dół za uchwyt lub tytuł.
 
+## Formularze
+- Gdy czegoś brakuje, aplikacja zaznacza pole na czerwono i pisze pod nim, co poprawić.
+- Po wpisaniu NIP, numeru rachunku lub adresu e-mail widać od razu, czy zapis jest poprawny.
+
 ## Cofanie zamiast „Na pewno?”
 Usunięcie wykonuje się od razu, a przez 8 sekund widać powiadomienie z przyciskiem **Cofnij** (na komputerze działa też Ctrl+Z).
 

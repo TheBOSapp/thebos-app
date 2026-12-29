@@ -94,6 +94,8 @@
   function enter(v) {
     if (!canAnim()) return;
     if (reduced()) { v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' }); entering = 0; return; }
+    /* wykresy i paski postępu rysują się przy pierwszym wejściu; klasa działa też na to, co dojdzie chwilę później */
+    v.classList.add('mo-draw'); setTimeout(function () { v.classList.remove('mo-draw'); }, 1300);
     var us = units(v), n = 0, vh = innerHeight, i, el, rc;
     for (i = 0; i < us.length && n < 8; i++) {
       el = us[i]; rc = el.getBoundingClientRect();
@@ -123,6 +125,8 @@
       if (skip) continue;
       sig = ch[0].tagName + '.' + ch[0].className; if (SKIP_TAG.test(ch[0].tagName) || /\bkpi\b/.test(ch[0].className)) continue;
       same = [].filter.call(ch, function (x) { return x.tagName + '.' + x.className === sig; });
+      /* w tabeli liczą się wiersze danych: nagłówek i klasy dokładane przez inne moduły nie mogą ich wykluczyć */
+      if (c.tagName === 'TBODY') same = [].filter.call(ch, function (x) { return !x.querySelector(':scope>th'); });
       if (same.length < 3) continue;
       for (n = 0; n < same.length; n++) picked.push(same[n]);
       if (picked.length > 120) return null;
@@ -158,7 +162,14 @@
     });
     var existed = L.length && Object.keys(old).some(function (kk) { return now[kk]; });
     if (existed) {
-      L.forEach(function (o) { if (!old[o.k]) o.el.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: EASE }); });
+      var fresh = L.filter(function (o) { return !old[o.k]; }), gone = Object.keys(old).some(function (kk) { return !now[kk]; });
+      fresh.forEach(function (o) { o.el.animate([{ opacity: 0, transform: 'translateY(-8px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: EASE }); });
+      /* pojedyncza dopisana pozycja na chwilę się podświetla (nie przy zmianie filtra, która wymienia całą listę) */
+      if (fresh.length <= 2 && !gone) fresh.forEach(function (o) {
+        var tint = 'color-mix(in srgb,var(--ac) 18%,transparent)', ring = 'inset 0 0 0 2px color-mix(in srgb,var(--ac) 45%,transparent)';
+        var cells = o.el.tagName === 'TR' && o.el.offsetHeight < 90 ? [].slice.call(o.el.cells) : [o.el];
+        cells.forEach(function (c) { c.animate(cells.length > 1 ? [{ backgroundColor: tint }, { backgroundColor: tint, offset: .4 }, { backgroundColor: 'transparent' }] : [{ boxShadow: ring }, { boxShadow: ring, offset: .4 }, { boxShadow: 'inset 0 0 0 2px transparent' }], { duration: 1600, easing: 'ease-out' }); });
+      });
       for (k in old) {
         if (now[k] || old[k].tr) continue; removed++;
         ghost(old[k], sc);
@@ -266,6 +277,8 @@
     if (v) for (i = 0; i < recs.length; i++) {
       r = recs[i];
       if ((r.addedNodes.length || r.removedNodes.length) && (r.target === v || v.contains(r.target))) { pendingView = true; break; }
+      /* cały ekran złożony od nowa (#view przyszedł w dodanym fragmencie) */
+      if ([].some.call(r.addedNodes, function (n) { return n.nodeType === 1 && (n === v || n.contains(v)); })) { pendingView = true; break; }
     }
     if ((pendingView || shared) && !raf) raf = requestAnimationFrame(tick);
   }
@@ -340,6 +353,12 @@
       menuIn(p, up);
     });
   }, true);
+
+  var drawCss = document.createElement('style');
+  drawCss.textContent = '@keyframes mo-grow{from{transform:scaleX(0)}}@keyframes mo-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes mo-fade{from{opacity:0}}' +
+    '.mo-draw .ch-bar>*,.mo-draw .bar>i{transform-origin:left;animation:mo-grow .6s cubic-bezier(.3,.8,.3,1) .15s backwards}' +
+    '.mo-draw svg path[pathLength]{stroke-dasharray:1;animation:mo-line .8s ease-out .15s backwards}.mo-draw svg path[fill-opacity],.mo-draw svg circle[r="4"]{animation:mo-fade .5s ease-out .5s backwards}';
+  document.head.appendChild(drawCss);
 
   /* ---------- zakładki i dolny pasek: podświetlenie przesuwa się ze starej pozycji na nową ---------- */
   var ACTIVE = '.btn[aria-selected="true"],.btn[aria-pressed="true"],.btn:not(.g):not([aria-pressed="false"])';
