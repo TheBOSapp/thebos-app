@@ -1157,32 +1157,37 @@ function finOv(){
   if(!rev&&!cost){ $('#fv').innerHTML=`<div class="empty"><h3>Brak danych finansowych</h3>Dodaj pierwszą fakturę w panelu Faktury (część 2), a wskaźniki obliczą się automatycznie.</div>`+online();return}
   const cogs=rev*(S.biz.cogs||.55),gross=rev-cogs,op=rev-cost,dep=rev*.02,ebitda=op+dep,net=op>0?op*.81:op,eq=b.assets-b.liab,burn=cost/12;
   const l=b.rev.length-1,mom=b.rev[l]/b.rev[l-1]-1;
+  /* dane firmy (b.*) są w tys. zł; na tym ekranie pokazujemy pełne złote */
+  const z=v=>Math.round(v*1000).toLocaleString('pl-PL',{useGrouping:'always'})+' zł',al=allowed();
+  const open_=sale=>INVA().filter(v=>(v.type==='zakupowa')!==sale&&v.st!=='opłacona'),left=L=>L.reduce((a,v)=>a+bosLogic.remaining(v),0),IN=open_(true),OUT=open_(false);
+  /* 6 najważniejszych liczb: nazwa, kwota, skąd ona jest, wyjaśnienie, dokąd przejść */
+  const T=[
+   ['Gotówka',z(b.cash),burn?'Starczy na '+(b.cash/burn).toFixed(1).replace('.',',')+' mies. kosztów':'Z danych firmy','Środki na rachunkach i w kasie, z danych firmy. Aplikacja nie pobiera salda z banku. Wystarczalność: gotówka podzielona przez średni miesięczny koszt.'],
+   ['Zysk netto, rok',z(net),'Marża netto '+pc(rev?net/rev:0),'Przychody '+z(rev)+' minus koszty '+z(cost)+', po odjęciu 19% podatku od zysku (szacunek).'],
+   ['Przychody, rok',z(rev),'Z danych firmy, 12 miesięcy','Suma przychodów z 12 miesięcy z danych firmy. Miesiące pokazuje wykres poniżej.'],
+   ['Koszty, rok',z(cost),'Średnio '+z(burn)+' miesięcznie','Suma kosztów z 12 miesięcy z danych firmy. Miesiące pokazuje wykres poniżej.'],
+   ['Do otrzymania',zl(left(IN)),'Z faktur sprzedażowych: '+ile(IN.length,'fk'),'Niezapłacona część zatwierdzonych faktur sprzedażowych w panelu Faktury.',al.includes('inv')&&['inv','Otwórz Faktury']],
+   ['Do zapłaty',zl(left(OUT)),'Z faktur zakupowych: '+ile(OUT.length,'fk'),'Niezapłacona część zatwierdzonych faktur zakupowych w panelu Faktury.',al.includes('pay')&&['pay','Otwórz Płatności']]
+  ];
   const K=[
-   ['Całkowite przychody',fm(rev),'Suma wpływów ze sprzedaży w roku, przed odjęciem kosztów.'],
-   ['Całkowite koszty',fm(cost),'Wszystkie wydatki firmy w roku: produkcja, płace, marketing, administracja.'],
-   ['Zysk brutto',fm(gross),'Przychody minus koszt wytworzenia sprzedanych produktów lub usług (COGS).'],
-   ['Zysk operacyjny',fm(op),'Wynik z podstawowej działalności: przychody minus koszty operacyjne.'],
-   ['EBITDA',fm(ebitda),'Zysk przed odsetkami, podatkami i amortyzacją. Pokazuje, ile firma zarabia na samej działalności.'],
-   ['EBIT',fm(op),'Zysk przed odsetkami i podatkami. Tu równy zyskowi operacyjnemu.'],
-   ['Zysk netto',fm(net),'To, co zostaje po wszystkich kosztach i podatku (w demo 19% CIT).'],
-   ['Marża brutto',pc(gross/rev),'Jaka część przychodów zostaje po kosztach wytworzenia.'],
-   ['Marża netto',pc(net/rev),'Jaka część przychodów staje się zyskiem netto.'],
-   ['Stan gotówki',fm(b.cash),'Środki dostępne teraz na rachunkach i w kasie.'],
-   ['Cash flow',fm(net+dep),'Przepływ pieniędzy w roku: zysk netto powiększony o amortyzację, która nie jest wydatkiem gotówkowym.'],
-   ['Należności (AR)',fm(b.ar),'Kwoty, które klienci mają jeszcze zapłacić za wystawione faktury.'],
-   ['Zobowiązania (AP)',fm(b.ap),'Kwoty, które firma ma jeszcze zapłacić dostawcom.'],
-   ['Wartość aktywów',fm(b.assets),'Wszystko, co firma posiada: gotówka, należności, zapasy, środki trwałe.'],
-   ['Wartość zobowiązań',fm(b.liab),'Wszystko, co firma jest winna: kredyty, dostawcy, podatki.'],
-   ['Kapitał własny',fm(eq),'Aktywa minus zobowiązania. Wartość firmy należąca do właścicieli.'],
-   ['Burn rate',fm(burn)+'/mies.','Ile firma wydaje miesięcznie. W demo liczone jako średnie miesięczne koszty.'],
-   ['Zapas gotówki',(b.cash/burn).toFixed(1).replace('.',',')+' mies.','Na ile miesięcy wystarczy gotówki, gdyby przychody spadły do zera: gotówka podzielona przez miesięczne wydatki (burn rate).']
+   ['Zysk brutto',z(gross),'Przychody minus koszt wytworzenia sprzedanych produktów lub usług (COGS).'],
+   ['Zysk operacyjny (EBIT)',z(op),'Wynik z podstawowej działalności: przychody minus koszty operacyjne, przed odsetkami i podatkami.'],
+   ['EBITDA',z(ebitda),'Zysk przed odsetkami, podatkami i amortyzacją. Pokazuje, ile firma zarabia na samej działalności.'],
+   ['Marża brutto',pc(rev?gross/rev:0),'Jaka część przychodów zostaje po kosztach wytworzenia.'],
+   ['Cash flow',z(net+dep),'Zysk netto powiększony o amortyzację, która nie jest wydatkiem gotówkowym.'],
+   ['Należności wg danych firmy',z(b.ar),'Stan należności wpisany w danych firmy. Kwoty z bieżących faktur pokazuje kafel „Do otrzymania”.'],
+   ['Zobowiązania wg danych firmy',z(b.ap),'Stan zobowiązań wobec dostawców wpisany w danych firmy. Kwoty z bieżących faktur pokazuje kafel „Do zapłaty”.'],
+   ['Wartość aktywów',z(b.assets),'Wszystko, co firma posiada: gotówka, należności, zapasy, środki trwałe.'],
+   ['Wartość zobowiązań',z(b.liab),'Wszystko, co firma jest winna: kredyty, dostawcy, podatki.'],
+   ['Kapitał własny',z(eq),'Aktywa minus zobowiązania. Wartość firmy należąca do właścicieli.']
   ];
   const mx=Math.max(...b.rev,...b.cost),w=620,h=220,bw=w/12;
-  const bars=b.rev.map((r,i)=>{const x=i*bw+8,rh=r/mx*170,ch=b.cost[i]/mx*170;return `<rect x="${x}" y="${190-rh}" width="${bw/2-6}" height="${rh}" rx="4" fill="var(--ac)"/><rect x="${x+bw/2-4}" y="${190-ch}" width="${bw/2-6}" height="${ch}" rx="4" fill="var(--line)"/><text x="${x+bw/2-4}" y="210" text-anchor="middle" font-size="11" fill="var(--mut)">${MON[i]}</text>`}).join('');
-  $('#fv').innerHTML=`<div class="kpis">${K.map((k,i)=>`<button class="kpi" data-k="${i}"><span>${k[0]}</span><b>${k[1]}</b><em>Pokaż definicję</em></button>`).join('')}</div>
-  <h3 class="sec">Przychody i koszty</h3><div class="chart"><div class="leg"><span><i style="background:var(--ac)"></i>Przychody</span><span><i style="background:var(--line)"></i>Koszty</span></div><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Przychody i koszty miesięcznie">${bars}</svg></div>
-  <h3 class="sec">Porównania</h3><div class="kpis"><div class="kpi"><span>Miesiąc do miesiąca</span><b style="color:${mom>=0?'var(--ok)':'var(--bad)'}">${mom>=0?'+':''}${pc(mom)}</b><em>Zmiana przychodu względem poprzedniego miesiąca</em></div><div class="kpi"><span>Rok do roku</span><b style="color:var(--ok)">+18,0%</b><em>Dane demo</em></div></div>`+online();
-  document.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{const k=K[el.dataset.k];$('#sheetc').innerHTML=`<h3>${k[0]}</h3><b style="font-size:28px;display:block;margin:6px 0 10px">${k[1]}</b><p>${k[2]}</p><button class="btn" id="sx" style="margin-top:8px">Zamknij</button>`;$('#sheet').classList.add('on');$('#sx').onclick=()=>$('#sheet').classList.remove('on')});
+  const bars=b.rev.map((r,i)=>{const x=i*bw+8,rh=r/mx*170,ch=b.cost[i]/mx*170;return `<rect x="${x}" y="${190-rh}" width="${bw/2-6}" height="${rh}" rx="4" fill="var(--ac)"/><rect x="${x+bw/2-4}" y="${190-ch}" width="${bw/2-6}" height="${ch}" rx="4" fill="var(--line)"/><text x="${x+bw/2-4}" y="210" text-anchor="middle" font-size="${innerWidth<=560?18:11}" fill="var(--mut)">${MON[i]}</text>`}).join('');
+  const tile=(k,a,i)=>`<button class="kpi" data-k="${a}${i}"><span>${k[0]}</span><b>${k[1]}</b>${a==='t'?`<em>${k[2]}</em>`:''}</button>`;
+  $('#fv').innerHTML=`<div class="kpis six">${T.map((k,i)=>tile(k,'t',i)).join('')}</div>
+  <h3 class="sec">Przychody i koszty</h3><div class="chart"><div class="leg"><span><i style="background:var(--ac)"></i>Przychody</span><span><i style="background:var(--line)"></i>Koszty</span></div><svg viewBox="0 0 ${w} ${h}" style="min-width:0" role="img" aria-label="Przychody i koszty miesięcznie">${bars}</svg>${b.rev[l-1]?`<p style="color:var(--mut);margin:8px 0 0">Ostatni miesiąc: przychód ${mom>=0?'wyższy':'niższy'} o ${pc(Math.abs(mom))} niż miesiąc wcześniej.</p>`:''}</div>
+  <details style="margin:16px 0"><summary>Pozostałe wskaźniki (${K.length})</summary><div class="kpis" style="margin-top:12px">${K.map((k,i)=>tile(k,'k',i)).join('')}</div></details>`+online();
+  $('#fv').querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{const t=el.dataset.k[0]==='t',k=(t?T:K)[el.dataset.k.slice(1)],go=t&&k[4];$('#sheetc').innerHTML=`<h3>${k[0]}</h3><b style="font-size:28px;display:block;margin:6px 0 10px">${k[1]}</b><p>${t?k[3]:k[2]}</p><div class="row" style="margin-top:8px">${go?`<button class="btn" id="sgo">${go[1]}</button>`:''}<button class="btn${go?' g':''}" id="sx">Zamknij</button></div>`;$('#sheet').classList.add('on');$('#sx').onclick=()=>$('#sheet').classList.remove('on');if(go)$('#sgo').onclick=()=>{$('#sheet').classList.remove('on');S.panel=go[0];save();renderApp()}});
 }
 function online(){return `<h3 class="sec">Czego aplikacja jeszcze nie robi</h3><div class="dis">Integracja z bankami: aplikacja nie łączy się z bankiem.</div><div class="dis">Wysyłka do KSeF i JPK: niedostępna w aplikacji (numer KSeF można wpisać przy fakturze)</div><div class="dis">Synchronizacja między użytkownikami działa tylko po zalogowaniu kontem Microsoft.</div>`}
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('on')};
@@ -1859,7 +1864,7 @@ document.querySelectorAll('[data-pd]').forEach(i=>i.onchange=()=>{INV()[i.datase
 function payTerm(i,can){const v=INV()[i],r=RU()[v.party]||'last';
 open(`<h3>Termin zapłaty: ${esc(v.id)}</h3><div data-keep><label for="ptR">Kiedy płacić temu kontrahentowi (${esc(v.party)})</label><select id="ptR">${[['now','Od razu'],['mid','W połowie terminu'],['last','W ostatnim dniu']].map(o=>`<option value="${o[0]}" ${r===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>${can?`<label for="ptD">Stały termin tylko dla tej faktury</label><input id="ptD" type="date" value="${v.pay||''}">`:''}</div><div class="row" style="margin-top:16px"><button class="btn" id="ptOk">Zapisz</button><button class="btn g" id="ptX">Anuluj</button></div>`);
 $('#ptX').onclick=close;$('#ptOk').onclick=()=>{RU()[v.party]=$('#ptR').value;if(can)v.pay=$('#ptD').value;save();close();payments();toast('Zapisano termin zapłaty')}}
-{const o=finOv;finOv=function(){o();const ap=INVA(),dr=INV().filter(v=>v.draft),s=a=>a.reduce((x,v)=>x+(+v.gross||0),0);$('#fv').insertAdjacentHTML('afterbegin',`<div class="dis">Do VAT, płatności i księgi wliczane są tylko zatwierdzone faktury (${ap.length}, ${zl(s(ap))}). Faktury robocze: ${dr.length}, ${zl(s(dr))}, niewliczone.</div>`)}}
+{const o=finOv;finOv=function(){o();const ap=INVA(),dr=INV().filter(v=>v.draft),s=a=>a.reduce((x,v)=>x+(+v.gross||0),0);$('#fv').insertAdjacentHTML('beforeend',`<div class="dis">Do VAT, płatności i księgi wliczane są tylko zatwierdzone faktury (${ap.length}, ${zl(s(ap))}). Faktury robocze: ${dr.length}, ${zl(s(dr))}, niewliczone.</div>`)}}
 
 /* ---- v5: widełki i ocena wskaźników ---- */
 const BD0={cr:[1.2,2,'x'],qr:[1,1.5,'x'],cash:[.2,1,'x'],run:[6,null,'mies.'],dso:[null,45,'dni'],dpo:[30,60,'dni'],dio:[null,60,'dni'],ccc:[null,60,'dni'],gm:[.25,null,'%'],om:[.08,null,'%'],em:[.12,null,'%'],nm:[.05,null,'%'],roa:[.05,null,'%'],roe:[.1,null,'%'],roce:[.1,null,'%'],dr:[null,.6,'%'],de:[null,1.5,'x'],eq:[.4,null,'%'],nde:[null,3,'x'],icr:[3,null,'x'],hs:[70,null,'pkt']};
@@ -6864,7 +6869,16 @@ tdet = function (project, id) {
 .pwnav{display:flex;flex-wrap:wrap;gap:4px;padding:4px;margin:0 0 18px;background:var(--sf);border:1px solid var(--line);border-radius:14px}
 .pwnav button{flex:0 0 auto;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;padding:9px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .pwnav button.on{background:var(--ac);color:#fff}
-.pwnav button.pwset{color:var(--mut)}
+@media(min-width:821px){.kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pwnav.pw5{margin-bottom:8px}.pwnav.pw5 button{flex:1 1 0;font-weight:600;min-height:40px}
+html nav.pwnav.pw5{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+html nav.pwnav.pw5{grid-auto-columns:auto;justify-content:stretch}html nav.pwnav.pw5>button{overflow-wrap:normal;white-space:nowrap}
+@media(max-width:560px){html nav.pwnav.pw5{gap:0}html nav.pwnav.pw5>button{font-size:12px;padding:4px 2px;min-height:44px}}
+.pwhd .pwset{margin-left:auto;flex:0 0 auto;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--mut);font-size:18px;cursor:pointer}
+.pwsub{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.pwsub button{border:1px solid var(--line);background:var(--sf);color:var(--ink);font:inherit;font-size:13.5px;min-height:36px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.pwsub button.on{border-color:var(--ac);color:var(--acp);background:color-mix(in srgb,var(--ac) 12%,var(--sf));font-weight:600}
+@media(pointer:coarse){.pwsub button{min-height:44px}}
 .pwch{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0 24px}
 .pwch button{text-align:left;background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;color:var(--ink);font:inherit;box-shadow:var(--sh)}
 .pwch button:hover{border-color:var(--ac)}
@@ -6883,11 +6897,20 @@ select.pws.pws0{background:var(--line)!important;color:var(--ink)!important}sele
 .pwch .cur{border:2px solid var(--ac)}.pwch .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;margin:0 0 8px}
 .pwcont{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:var(--acs);border:0;border-radius:14px;padding:14px 16px;margin:4px 0 4px;color:var(--ac);font:inherit;cursor:pointer}
 .pwcont small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
-.pwcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.pwcal div{min-height:84px;background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:12px;overflow:hidden}
-.pwcal div.o{opacity:.45}.pwcal div.t{border-color:var(--ac)}
-.pwcal span{display:block;background:var(--acs);color:var(--ac);border-radius:6px;padding:1px 5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pwcal span.d{background:var(--bg);color:var(--mut);text-decoration:line-through}
+.pwcal{border:1px solid var(--line);border-radius:14px;background:var(--sf);overflow:hidden}
+.pwwh,.pwwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.pwwh b{font-size:12px;color:var(--mut);padding:8px 6px 4px}
+.pwwk{grid-template-rows:24px repeat(3,auto) auto;align-content:start;min-height:64px;row-gap:3px;border-top:1px solid var(--line);padding-bottom:4px}
+.pwwk i{grid-row:1;font-style:normal;font-size:12px;padding:4px 6px 0}
+.pwwk i.o{opacity:.4}
+.pwwk i.t{color:var(--acp);font-weight:700}
+.pwwk .pwbar{min-width:0;min-height:0;height:22px;margin:0 2px;padding:0 7px;border:0;border-radius:7px;background:var(--acs);color:var(--acp);font:inherit;font-size:12px;line-height:22px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.pwwk .pwbar.late{background:color-mix(in srgb,var(--bad) 14%,var(--sf));color:var(--bad)}
+.pwwk .pwbar.d{background:var(--bg);color:var(--mut);text-decoration:line-through}
+.pwwk .pwbar.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.pwwk .pwbar.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.pwwk small{font-size:11px;color:var(--mut);padding:0 6px}
+@media(max-width:560px){.pwwk .pwbar{padding:0 3px;font-size:11px}}
 </style>
 <script>
 /* ---- Przestrzeń robocza projektu: wybór zakresu, wewnętrzny pasek modułów ---- */
@@ -6909,6 +6932,9 @@ const prog=ts=>{const L=ts.filter(t=>!ts.some(x=>x.par===t.id));return L.length?
 const stc=(t,dt)=>t.st==='Gotowe'?'pws2':(dt&&dt[t.id]&&dt[t.id][1]<TODAY?'pwsl':t.st==='W toku'?'pws1':'pws0');
 const phInfo=(p,f,dt)=>{const L=(p.tasks||[]).filter(t=>t.ph===f.id),d=L.map(t=>dt[t.id]).filter(Boolean),from=d.length?d.map(x=>x[0]).sort()[0]:'',to=d.length?d.map(x=>x[1]).sort().pop():'',done=L.length&&L.every(t=>t.st==='Gotowe'),run=!done&&(L.some(t=>t.st!=='Do zrobienia'||(dt[t.id]&&dt[t.id][0]<=TODAY)));return{L,from,to,st:done?'Zakończona':run?'W toku':'Planowana',c:done?'pws2':run?'pws1':'pws0',late:!done&&to&&to<TODAY}};
 const fd=d=>d?new Date(d+'T00:00:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'short',timeZone:'UTC'}):'';
+/* 5 grup w pasku projektu; moduły grupy są w drugim, mniejszym rzędzie */
+const PWG=[['Przegląd',['dash','ppl','rej']],['Plan',['tsk','cal','str']],['Koszty',['fin','kos','mat','wh']],['Budowa',['bud','ust','czas','bhp','prot']],['Dokumenty',['dok','fil']]];
+const pwGroups=M=>{const known=PWG.flatMap(g=>g[1]);return PWG.map((g,i)=>[g[0],g[1].map(id=>M.find(m=>m[0]===id)).filter(Boolean).concat(i?[]:M.filter(m=>!known.includes(m[0])))]).filter(g=>g[1].length)};
 const MODN=id=>(PWM.find(m=>m[0]===id)||['',''])[1];
 const bar=n=>`<div class="bar"><i style="width:${n}%"></i></div>`;
 const V=()=>$('#view');
@@ -6937,8 +6963,11 @@ function pw_ws(p){
   pid(p);const M=mods(p);if(!M.find(m=>m[0]===PW.mod))PW.mod=(M[0]||['dash'])[0];
   if(!p.pwLast||p.pwLast.s!==PW.scope||p.pwLast.m!==PW.mod){p.pwLast={s:PW.scope,m:PW.mod};save()}
   const sc=PW.scope==='all'?'Cały projekt':'Faza: '+phN(p,PW.scope);
-  V().innerHTML=`<div class="pwhd"><button class="pwbk" id="pwb" aria-label="Zmień widok projektu" title="Zmień widok projektu">‹</button><h3 title="${esc(p.name)}">${esc(p.name)}<span class="pwsc">${esc(sc)}</span></h3></div>
-  <nav class="pwnav" aria-label="Moduły projektu">${M.map(m=>`<button class="${PW.mod===m[0]?'on':''}" data-pwm="${m[0]}">${m[1]}</button>`).join('')}<button class="pwset" id="pwset" aria-label="Ustawienia modułów">⚙ Ustawienia</button></nav><div id="pwv"></div>`;
+  const G=pwGroups(M),g=G.find(x=>x[1].some(m=>m[0]===PW.mod))||G[0];(PW.last=PW.last||{})[g[0]]=PW.mod;
+  V().innerHTML=`<div class="pwhd"><button class="pwbk" id="pwb" aria-label="Zmień widok projektu" title="Zmień widok projektu">‹</button><h3 title="${esc(p.name)}">${esc(p.name)}<span class="pwsc">${esc(sc)}</span></h3><button class="pwset" id="pwset" aria-label="Ustawienia modułów" title="Ustawienia modułów">⚙</button></div>
+  <nav class="pwnav pw5" aria-label="Części projektu">${G.map(x=>`<button class="${x===g?'on':''}"${x===g?' aria-current="true"':''} data-pwg="${x[0]}">${x[0]}</button>`).join('')}</nav>
+  ${g[1].length>1?`<div class="pwsub" role="group" aria-label="${g[0]}">${g[1].map(m=>`<button class="${PW.mod===m[0]?'on':''}" aria-pressed="${PW.mod===m[0]}" data-pwm="${m[0]}">${m[1]}</button>`).join('')}</div>`:''}<div id="pwv"></div>`;
+  V().querySelectorAll('[data-pwg]').forEach(b=>b.onclick=()=>{const x=G.find(y=>y[0]===b.dataset.pwg),l=(PW.last||{})[x[0]];PW.mod=x[1].some(m=>m[0]===l)?l:x[1][0][0];projects()});
   $('#pwb').onclick=()=>{PW.scope=null;projects()};
   $('#pwset').onclick=()=>pw_settings(p);
   V().querySelectorAll('[data-pwm]').forEach(b=>b.onclick=()=>{PW.mod=b.dataset.pwm;projects()});
@@ -7003,12 +7032,13 @@ function pw_attn(p,ts,dt){
 }
 function pw_tsk(p,el){
   const ts=scT(p),ids=new Set(ts.map(t=>t.id)),top=ts.filter(t=>!t.par||!ids.has(t.par)),dt=dates(p);
-  const row=(t,d)=>{const k=ts.filter(x=>x.par===t.id);return `<tr><td style="padding-left:${12+d*22}px">${d?'↳ ':''}<button class="pwbk" style="color:var(--ink);font-weight:600;text-align:left" data-pwto="${esc(t.id)}">${esc(t.name)}</button>${k.length?` <small style="color:var(--mut)">(${k.length} podzad.)</small>`:''}</td><td>${esc((t.who||[]).join(', ')||'—')}</td><td>${dt[t.id]?dt[t.id][1]:'—'}</td><td>${PW.scope==='all'?esc(t.ph?phN(p,t.ph):'—'):''}</td><td><select class="sel pws ${stc(t,dt)}" data-pwst="${esc(t.id)}" aria-label="Status">${ST.map(s=>`<option ${t.st===s?'selected':''}>${s}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="btn g sm" data-pwsub="${esc(t.id)}">+ Podzadanie</button> <button class="btn g sm" data-pwwh="t:${esc(t.id)}">Magazyn</button></td></tr>`+k.map(x=>row(x,d+1)).join('')};
+  const row=(t,d)=>{const k=ts.filter(x=>x.par===t.id);return `<tr class="rw" data-pwrow="${esc(t.id)}"><td style="padding-left:${12+d*22}px">${d?'↳ ':''}<button class="pwbk" style="color:var(--ink);font-weight:600;text-align:left" data-pwto="${esc(t.id)}">${esc(t.name)}</button>${k.length?` <small style="color:var(--mut)">(${k.length} podzad.)</small>`:''}</td><td>${esc((t.who||[]).join(', ')||'—')}</td><td>${dt[t.id]?dt[t.id][1]:'—'}</td><td>${PW.scope==='all'?esc(t.ph?phN(p,t.ph):'—'):''}</td><td><select class="sel pws ${stc(t,dt)}" data-pwst="${esc(t.id)}" aria-label="Status">${ST.map(s=>`<option ${t.st===s?'selected':''}>${s}</option>`).join('')}</select></td><td><details class="ap-menu rw-more"><summary aria-label="Więcej działań: ${esc(t.name)}" title="Więcej działań">⋯</summary><div><button class="btn g sm" type="button" data-pwsub="${esc(t.id)}">+ Podzadanie</button><button class="btn g sm" type="button" data-pwwh="t:${esc(t.id)}">Magazyn zadania</button></div></details></td></tr>`+k.map(x=>row(x,d+1)).join('')};
   el.innerHTML=`<form id="pwqf" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 10px"><input id="pwqa" placeholder="Wpisz zadanie i naciśnij Enter…" autocomplete="off" aria-label="Nazwa nowego zadania"><button class="btn sm" type="submit">Dodaj</button></form><div class="row"><button class="btn g sm" id="pwnt">Więcej opcji…</button><span style="color:var(--mut);font-size:14px">Zadania i podzadania: ${ts.length} · postęp ${prog(ts)}%</span></div>
   ${ts.length?`<div class="chart"><table class="tb"><tr><th>Zadanie</th><th>Osoby</th><th>Termin</th><th>${PW.scope==='all'?'Faza':''}</th><th>Status</th><th></th></tr>${top.map(t=>row(t,0)).join('')}</table></div>`:'<div class="dis">Brak zadań. Wpisz nazwę powyżej, aby dodać pierwsze.</div>'}`;
   $('#pwnt').onclick=()=>pw_taskDlg(p,null);
   $('#pwqf').onsubmit=e=>{e.preventDefault();const n=$('#pwqa').value.trim();if(!n){$('#pwqa').focus();return}const t={id:uid('t'),name:n,dur:1,dep:[],who:[],st:'Do zrobienia',imp:0,urg:0};if(PW.scope!=='all')t.ph=PW.scope;p.tasks.push(t);save();projects();toast('Dodano: '+n);const q=$('#pwqa');if(q)q.focus()};
   el.querySelectorAll('[data-pwto]').forEach(b=>b.onclick=()=>pw_tcard(p,b.dataset.pwto));
+  el.querySelectorAll('[data-pwrow]').forEach(r=>r.onclick=e=>{if(!e.target.closest('button,a,select,input,label,summary,details'))pw_tcard(p,r.dataset.pwrow)});
   el.querySelectorAll('[data-pwst]').forEach(s=>s.onchange=()=>{const t=p.tasks.find(x=>x.id===s.dataset.pwst);if(t){t.st=s.value;save();projects()}});
   el.querySelectorAll('[data-pwsub]').forEach(b=>b.onclick=()=>pw_taskDlg(p,p.tasks.find(x=>x.id===b.dataset.pwsub)));
   el.querySelectorAll('[data-pwwh]').forEach(b=>b.onclick=()=>{PW.wo=b.dataset.pwwh;PW.mod='wh';projects()});
@@ -7083,8 +7113,17 @@ function pw_cal(p,el){
   const m=PW.cm||TODAY.slice(0,7),ts=scT(p),dt=dates(p),f=new Date(m+'-01T00:00:00Z'),wd=(f.getUTCDay()+6)%7,s0=ad(m+'-01',-wd),days=[];
   for(let i=0;i<42;i++)days.push(ad(s0,i));
   const nm=f.toLocaleDateString('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'});
+  /* tydzień = jeden rząd; zadanie = jeden ciągły pasek od początku do końca, najwyżej 3 paski jeden pod drugim */
+  const T=ts.filter(t=>dt[t.id]).sort((a,b)=>dt[a.id][0]<dt[b.id][0]?-1:dt[a.id][0]>dt[b.id][0]?1:dt[a.id][1]>dt[b.id][1]?-1:1);
+  const week=W=>{const lanes=[],bars=[],more=Array(7).fill(0);T.forEach(t=>{const [f,to]=dt[t.id];if(to<W[0]||f>W[6])return;
+      const x=f<W[0]?0:W.indexOf(f),y=to>W[6]?6:W.indexOf(to);let l=0;while(lanes[l]!==undefined&&lanes[l]>=x)l++;
+      if(l>2){for(let i=x;i<=y;i++)more[i]++;return}lanes[l]=y;
+      bars.push(`<button type="button" class="pwbar${t.st==='Gotowe'?' d':to<TODAY?' late':''}${f<W[0]?' cl':''}${to>W[6]?' cr':''}" style="grid-column:${x+1}/${y+2};grid-row:${l+2}" data-pwcb="${esc(t.id)}" title="${esc(t.name)}" aria-label="${esc(t.name)}, od ${f} do ${to}">${esc(t.name)}</button>`)});
+    return `<div class="pwwk">${W.map((d,i)=>`<i class="${d.slice(0,7)!==m?'o':''}${d===TODAY?' t':''}" style="grid-column:${i+1}">${+d.slice(8)}</i>`).join('')}${bars.join('')}${more.map((n,i)=>n?`<small style="grid-column:${i+1};grid-row:5">+${n}</small>`:'').join('')}</div>`};
+  const weeks=[0,1,2,3,4,5].map(k=>days.slice(k*7,k*7+7)).filter(W=>W[0].slice(0,7)<=m);
   el.innerHTML=`<div class="row"><button class="btn g sm" id="pwcp" aria-label="Poprzedni miesiąc">‹</button><b style="min-width:150px;text-align:center">${nm}</b><button class="btn g sm" id="pwcn" aria-label="Następny miesiąc">›</button><button class="btn g sm" id="pwct">Dziś</button></div>
-  <div class="pwcal">${['pon','wt','śr','czw','pt','sob','nd'].map(d=>`<b style="font-size:12px;color:var(--mut);padding:0 6px">${d}</b>`).join('')}${days.map(d=>{const L=ts.filter(t=>dt[t.id]&&dt[t.id][0]<=d&&dt[t.id][1]>=d);return `<div class="${d.slice(0,7)!==m?'o':''} ${d===TODAY?'t':''}">${+d.slice(8)}${L.slice(0,3).map(t=>`<span class="${t.st==='Gotowe'?'d':''}" title="${esc(t.name)}">${esc(t.name)}</span>`).join('')}${L.length>3?`<small style="color:var(--mut)">+${L.length-3}</small>`:''}</div>`}).join('')}</div>`;
+  <div class="pwcal"><div class="pwwh">${['pon','wt','śr','czw','pt','sob','nd'].map(d=>`<b>${d}</b>`).join('')}</div>${weeks.map(week).join('')}</div>`;
+  el.querySelectorAll('[data-pwcb]').forEach(x=>x.onclick=()=>pw_tcard(p,x.dataset.pwcb));
   const sh=n=>{const d=new Date(m+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);PW.cm=d.toISOString().slice(0,7);projects()};
   $('#pwcp').onclick=()=>sh(-1);$('#pwcn').onclick=()=>sh(1);$('#pwct').onclick=()=>{PW.cm=null;projects()};
 }

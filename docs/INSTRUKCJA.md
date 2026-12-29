@@ -334,3 +334,9 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 ## Koszty budowy i przewidywany zysk
 - Te same koszty widać w projekcie (zakładka Finanse), na Pulpicie i w Rentowności budów: praca, wpisane wydatki i koszty oraz zapłaty dla podwykonawców.
 - **Przewidywany zysk** to wartość umowy minus koszt na koniec budowy (budżet albo wyższa prognoza).
+
+## Projekt, kalendarz i przegląd Finansów
+- W projekcie jest 5 części: **Przegląd, Plan, Koszty, Budowa, Dokumenty**. Pod nimi wybierasz moduł, a na liście **Widok** jego odmianę (np. Kanban albo Gantt). Ustawienia modułów są pod ikoną koła zębatego przy nazwie projektu.
+- W kalendarzu projektu każde zadanie to jeden pasek od początku do końca. Kliknij pasek, żeby otworzyć zadanie.
+- Na liście zadań kliknij wiersz, żeby otworzyć zadanie. **+ Podzadanie** i **Magazyn zadania** są w menu „⋯”.
+- **Finanse → Przegląd** pokazuje 6 najważniejszych kwot i wykres. Kliknij kwotę, żeby zobaczyć, skąd się bierze. Pozostałe wskaźniki są niżej.

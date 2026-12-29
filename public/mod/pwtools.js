@@ -65,8 +65,8 @@
       if (KEY !== p.id) { KEY = p.id; SEG = {}; }
       var names = (cfg.base ? [cfg.base] : []).concat(cfg.ex.map(function (x) { return x[0]; }));
       var cur = names.indexOf(SEG[m]) >= 0 ? SEG[m] : names[0];
-      el.innerHTML = '<div class="row pwsg">' + UI.tabs('pwsg', names, cur) + '</div><div id="pwsgc"></div>';
-      el.querySelectorAll('[data-pwsg]').forEach(function (b) { b.onclick = function () { SEG[m] = b.dataset.pwsg; projects(); }; });
+      el.innerHTML = (names.length > 1 ? '<div class="row pwsg"><label class="pwvw">Widok <select class="sel" id="pwvw">' + names.map(function (n) { return '<option' + (n === cur ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label></div>' : '') + '<div id="pwsgc"></div>';
+      var sv = el.querySelector('#pwvw'); if (sv) sv.onchange = function () { SEG[m] = sv.value; projects(); };
       var c = el.querySelector('#pwsgc');
       if (cfg.base && cur === cfg.base) { if (core) core(p, c); links(m, c); return; }
       var x = cfg.ex.filter(function (y) { return y[0] === cur; })[0];

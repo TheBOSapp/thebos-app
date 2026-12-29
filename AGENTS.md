@@ -329,3 +329,9 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - `payments()`: trzy grupy (Zaległe i na dziś / W ciągu 7 dni / Później) z kaflem sumy i osobną tabelą; pole wyboru `data-ps` zaznacza faktury do pliku przelewów (`mod/transfer.js` wstępnie zaznacza je w oknie pliku). Termin zapłaty zmienia okno `payTerm` (reguła dostawcy albo data dla Administratora i Prezesa), nie pola w wierszu.
 - Daty w danych: RRRR-MM-DD. Na ekranie: DD.MM.RRRR, zamienia je `mod/polish.js` (`dates()`), więc w nowych widokach nie formatuj ich osobno. Sortowanie tabel rozumie DD.MM.RRRR.
 - Kwoty: `toLocaleString('pl-PL', {useGrouping:'always', ...})`, żeby tysiące miały odstęp także przy czterech cyfrach.
+
+## Układ projektu, kalendarz projektu i przegląd Finansów
+- Pasek projektu (`pw_ws`): 5 grup `PWG` (Przegląd, Plan, Koszty, Budowa, Dokumenty), pod nim moduły wybranej grupy (`.pwsub`, `data-pwm`), a widoki modułu wybiera lista „Widok” (`#pwvw`, `mod/pwtools.js`). Nowy moduł dopisz do `PWG` (nieprzypisane trafiają do Przeglądu). Ustawienia modułów to `⚙` w nagłówku projektu.
+- Kalendarz projektu (`pw_cal`): jeden rząd na tydzień, zadanie to jeden ciągły pasek `.pwbar` (najwyżej 3 w tygodniu, reszta jako „+N”); kliknięcie otwiera kartę zadania.
+- Lista zadań (`pw_tsk`): wiersz otwiera zadanie, „+ Podzadanie” i „Magazyn zadania” są pod „⋯”.
+- Finanse → Przegląd (`finOv`): 6 kafli (Gotówka, Zysk netto, Przychody, Koszty z danych firmy; Do otrzymania i Do zapłaty z zatwierdzonych faktur przez `bosLogic.remaining`), każdy mówi, skąd jest kwota; reszta w „Pozostałe wskaźniki”. Dane firmy `S.biz.*` są w tys. zł, na tym ekranie pokazuj pełne złote. Nie wstawiaj zmyślonych porównań (usunięto stałe „rok do roku +18%”).
