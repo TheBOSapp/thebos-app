@@ -37,6 +37,10 @@
 - Komunikaty pokazują się jako karty (na telefonie nad dolnym paskiem, na komputerze w prawym dolnym rogu): zielona to potwierdzenie, czerwona to błąd, niebieska to informacja. Znikają same, a pasek na dole karty pokazuje, ile czasu zostało. Kartę zamkniesz przyciskiem **×** albo przesunięciem w bok; najechanie myszą zatrzymuje czas.
 - Gdy aplikacja pyta o decyzję, przycisk mówi, co się stanie, np. **Przywróć** albo **Dodaj mimo to**. **Anuluj**, klawisz Esc i Wstecz zamykają pytanie bez zmian.
 
+## Menu, „Dodaj” i okna
+- **Dodaj** (+) otwiera listę przy przycisku: „W firmie” (np. nowa faktura, klient, towar) i „W projekcie” (np. zadanie, spotkanie, notatka). Widzisz tylko to, do czego masz uprawnienia.
+- Okno na telefonie zamkniesz, zsuwając je w dół za uchwyt lub tytuł.
+
 ## Cofanie zamiast „Na pewno?”
 Usunięcie wykonuje się od razu, a przez 8 sekund widać powiadomienie z przyciskiem **Cofnij** (na komputerze działa też Ctrl+Z).
 

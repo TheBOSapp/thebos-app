@@ -41,7 +41,7 @@
     var w = box.offsetWidth, h = box.offsetHeight;
     var o = box.getBoundingClientRect();   /* przodek z transformacją przesuwa punkt odniesienia */
     box.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) - o.left + 'px';
-    box.style.top = (r.bottom + h + 8 > innerHeight ? r.top - h - 4 : r.bottom + 4) - o.top + 'px';
+    box.style.top = (r.bottom + h + 8 > innerHeight - (innerWidth <= 820 ? 72 : 0) ? r.top - h - 4 : r.bottom + 4) - o.top + 'px';
   }
   document.addEventListener('toggle', function (e) { var d = e.target; if (d.classList && d.classList.contains('rw-more') && d.open) place(d); }, true);
   var swiped = 0;

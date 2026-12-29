@@ -77,6 +77,7 @@
     /* modal i szuflada */
     '@media(max-width:820px){.sheet>div{border-radius:22px 22px 0 0}.fab,#fab{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;right:16px!important;width:56px;height:56px}.main{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}}',
     '@media(min-width:821px){.main{padding-bottom:110px}}',
+    'details.is-closing>summary::after{transform:rotate(45deg)!important}',
     '@keyframes ap-pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}',
     '.sheet.on>div,.sheet[style*="flex"]>div{animation:ap-pop .22s var(--ease)}',
     '@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}html .btn:active{transform:none}}'
@@ -125,7 +126,7 @@
     p.addEventListener('click', function (e) { if (e.target.closest('.btn')) d.open = false; });
     return d;
   }
-  document.addEventListener('click', function (e) { document.querySelectorAll('.ap-menu[open],details.ap-scope[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; }); });
+  document.addEventListener('click', function (e) { document.querySelectorAll('.ap-menu[open],details.ap-scope[open]').forEach(function (d) { if (d.contains(e.target)) return; if (window.bosMotion && window.bosMotion.closeMenu) window.bosMotion.closeMenu(d); else d.open = false; }); });
   function chrome() {
     var v = document.getElementById('view'); if (!v) return;
     /* zakładka bez atrybutu data-* dołączona obok segmentu (np. Należności) */

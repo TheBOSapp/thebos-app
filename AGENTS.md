@@ -347,3 +347,6 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Funkcja `async` z oknem pytającym: `preventDefault()` i `stopImmediatePropagation()` przed pierwszym `await`.
 - `\b` w wyrażeniach nie działa po polskich literach („Usuń”, „Usunąć”); użyj `(?![a-ząćęłńóśźż])` z flagą `i`.
 - Przyciski: najechanie, wciśnięcie i fala są w `feedback.js` (nie w `apple.js`). `.btn` z `onclick` zwracającym obietnicę sam pokazuje kółko. Drugie kliknięcie głównego przycisku w oknie w ciągu 500 ms jest pomijane.
+- Menu i sekcje (`mod/motion.js`): `details.ap-menu` i `details.ap-scope` wyrastają z przycisku i zamykają się płynnie (`bosMotion.closeMenu(d)` zamiast `d.open=false`), pozostałe `details` rozsuwają wysokość. Nie dodawaj własnych animacji rozwijania.
+- Okno na telefonie można zsunąć w dół za uchwyt lub nagłówek (górne 64 px).
+- „Dodaj” (+) to jedno menu (`bosAdd()` w `bos.html`, „UX część 2”): pozycje „W firmie” (lista `QA`, wg uprawnień) i „W projekcie” (`bosKS`). `#fab` jest tylko ukrytą lub telefoniczną kotwicą; dawny drugi przycisk `#qa` usunięty.

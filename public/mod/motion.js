@@ -277,6 +277,98 @@
   }
   start();
 
+  /* ---------- rozwijane menu i sekcje: wyrastają z przycisku, zamykają się płynnie ---------- */
+  var POPUP = 'details.ap-menu,details.ap-scope';
+  var panelOf = function (d) { return d.querySelector(':scope>.ap-pop,:scope>.ly-pop') || d.querySelector('.ap-pop,.ly-pop') || (d.classList.contains('rw-more') ? d.lastElementChild : null); };
+  function menuIn(el, up) {
+    if (!el || !el.animate || reduced()) return;
+    var y = up ? 10 : -10;
+    el.animate([{ opacity: 0, transform: 'translateY(' + y + 'px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.9,.25,1.12)' });
+    var kids = [].filter.call(el.children, function (c) { return c.getClientRects().length; });
+    kids.slice(0, 12).forEach(function (c, i) {
+      var n = up ? Math.min(kids.length, 12) - 1 - i : i;
+      c.animate([{ opacity: 0, transform: 'translateY(' + y / 2 + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 180, delay: 20 + n * 18, easing: 'ease-out', fill: 'backwards' });
+    });
+  }
+  function menuOut(el, done) {
+    var fired = false, end = function () { if (!fired) { fired = true; done(); } };
+    if (!el || !el.animate || reduced() || !el.getClientRects().length) return end();
+    var a = el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px) scale(.95)' }], { duration: 130, easing: 'ease-in', fill: 'forwards' });
+    a.onfinish = function () { end(); a.cancel(); }; setTimeout(end, 250);
+  }
+  function closeMenu(d) {
+    var p = panelOf(d);
+    if (d.__closing) return; d.__closing = 1;
+    d.classList.add('is-closing');
+    menuOut(p, function () { d.__closing = 0; d.classList.remove('is-closing'); d.open = false; });
+  }
+  /* sekcja <details>: wysokość rozsuwa się zamiast przeskakiwać */
+  function fold(d, open) {
+    var sum = d.querySelector(':scope>summary');
+    if (!sum || !d.animate || reduced()) { d.open = open; return; }
+    if (d.__fold) d.__fold.cancel();
+    var from = d.getBoundingClientRect().height;
+    d.open = true;
+    var full = d.getBoundingClientRect().height, to = full;
+    if (!open) { d.open = false; to = d.getBoundingClientRect().height; d.open = true; d.classList.add('is-closing'); }
+    var prev = d.style.overflow; d.style.overflow = 'hidden';
+    var a = d.__fold = d.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 220, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'forwards' });
+    var clean = function () { d.style.overflow = prev; d.classList.remove('is-closing'); d.__fold = null; };
+    a.onfinish = function () { if (!open) d.open = false; a.onfinish = a.oncancel = null; a.cancel(); clean(); };
+    a.oncancel = clean;
+  }
+  document.addEventListener('click', function (e) {
+    var sum = e.target.closest && e.target.closest('summary'), d = sum && sum.parentNode;
+    if (!d || d.tagName !== 'DETAILS' || e.defaultPrevented) return;
+    if (e.target !== sum && e.target.closest('button,a,input,select,label')) return;
+    if (d.matches(POPUP)) {
+      if (!d.open) return;               /* otwarcie: zdarzenie „toggle” niżej */
+      e.preventDefault(); closeMenu(d);
+    } else {
+      if (reduced()) return;
+      e.preventDefault(); fold(d, !d.open || d.classList.contains('is-closing'));
+    }
+  });
+  document.addEventListener('toggle', function (e) {
+    var d = e.target; if (!d || !d.matches || !d.matches(POPUP) || !d.open) return;
+    var p = panelOf(d); if (!p) return;
+    /* klatkę później, gdy menu jest już ustawione na miejscu */
+    requestAnimationFrame(function () {
+      if (!d.open) return;
+      var r = p.getBoundingClientRect(), s = d.getBoundingClientRect(), up = r.top < s.top;
+      p.style.transformOrigin = Math.max(0, Math.min(r.width, s.left + s.width / 2 - r.left)) + 'px ' + (up ? '100%' : '0');
+      menuIn(p, up);
+    });
+  }, true);
+
+  /* ---------- okno na telefonie: chwyć za górę i zsuń w dół, żeby zamknąć ---------- */
+  (function sheetDrag() {
+    var y0 = null, dy = 0, box = null, t0 = 0;
+    var reset = function () { if (box) { box.style.transform = ''; box.style.transition = ''; } y0 = null; box = null; dy = 0; };
+    document.addEventListener('touchstart', function (e) {
+      reset();
+      var b = e.target.closest && e.target.closest('#sheet.on>div');
+      if (!b || innerWidth > 820 || e.touches.length > 1 || b.scrollTop > 0) return;
+      /* tylko uchwyt i nagłówek okna, żeby przewijanie i pola działały jak dotąd */
+      if (e.touches[0].clientY - b.getBoundingClientRect().top > 64 || e.target.closest('input,select,textarea,button,a,canvas')) return;
+      box = b; y0 = e.touches[0].clientY; t0 = Date.now();
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (y0 === null) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy <= 0) { box.style.transform = ''; return; }
+      e.preventDefault(); box.style.transition = 'none'; box.style.transform = 'translateY(' + dy + 'px)';
+    }, { passive: false });
+    var end = function () {
+      if (y0 === null) return;
+      var go = dy > 110 || (dy > 40 && dy / Math.max(1, Date.now() - t0) > .5), b = box;
+      if (go) { y0 = null; try { close(); } catch (e) { } setTimeout(function () { b.style.transform = ''; b.style.transition = ''; }, 0); box = null; return; }
+      b.style.transition = 'transform .2s cubic-bezier(.3,.8,.3,1)'; b.style.transform = '';
+      y0 = null;
+    };
+    document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+  })();
+
   /* ---------- wyjście okna: fade + skala ~150 ms (klon, bo okno chowa się natychmiast) ---------- */
   (function sheetExit() {
     var sh = document.getElementById('sheet'); if (!sh || !window.MutationObserver) return;
@@ -352,5 +444,5 @@
     } catch (x) { }
   }, true);
 
-  window.bosMotion = { spring: SP, springCss: SPRING, morph: function (b) { morph(b, b.innerHTML, false); }, roll: rollEl, reduced: reduced };
+  window.bosMotion = { spring: SP, springCss: SPRING, morph: function (b) { morph(b, b.innerHTML, false); }, roll: rollEl, reduced: reduced, menuIn: menuIn, menuOut: menuOut, closeMenu: closeMenu };
 })();
