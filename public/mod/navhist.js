@@ -105,8 +105,8 @@
       close: function () { var m = K.el('avm'), b = K.el('avb'); if (m) m.hidden = true; if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); } } },
     { open: function () { return !!K.el('lyTip'); },
       close: function () { if (window.bosLayout) window.bosLayout.closeHelp(true); var h = K.el('lyHelp'); if (h) h.focus(); } },
-    { open: function () { return !!document.querySelector('.ap-menu[open],details.ap-scope[open]'); },
-      close: function () { var o = document.querySelector('.ap-menu[open],details.ap-scope[open]'); if (o) { if (window.bosMotion && window.bosMotion.closeMenu) window.bosMotion.closeMenu(o); else o.open = false; var m = o.querySelector('summary'); if (m) m.focus(); } } },
+    { open: function () { return !!document.querySelector('.ap-menu[open],details.ap-scope[open]') || window.matchMedia('(max-width:820px)').matches && !!document.querySelector('details.ap-filters[open]'); },
+      close: function () { var f = window.matchMedia('(max-width:820px)').matches && document.querySelector('details.ap-filters[open]'); if (f) { f.open = false; return; } var o = document.querySelector('.ap-menu[open],details.ap-scope[open]'); if (o) { if (window.bosMotion && window.bosMotion.closeMenu) window.bosMotion.closeMenu(o); else o.open = false; var m = o.querySelector('summary'); if (m) m.focus(); } } },
     { open: function () { var s = K.el('side'); return phone() && !!s && s.classList.contains('on'); },
       close: function () { var s = K.el('side'); if (s) s.classList.remove('on'); } }
   ];

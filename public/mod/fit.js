@@ -42,7 +42,7 @@
     '@media(max-width:820px){' +
       C + ' tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;position:relative;padding:8px 12px;align-content:start}' +
       C + ' tr.rch,' + C + ' tr[hidden]{display:none!important}' +
-      C + ' th,' + C + ' td{padding:3px 0!important;align-self:start}' +
+      C + ' th,' + C + ' td{padding:2px 0!important;align-self:start;line-height:1.3}' +
       C + ' td[data-l]:not([data-l=""]){text-align:left;font-size:14px}' +
       C + ' td[data-l]:not([data-l=""])::before{float:none;display:block;max-width:none;margin:0;font-size:11px;line-height:1.3}' +
       C + ' td[data-l]:not([data-l=""]) input:not([type=checkbox]):not([type=radio]),' + C + ' td[data-l]:not([data-l=""]) select{width:100%!important;max-width:100%!important}' +
@@ -50,10 +50,11 @@
       C + ' td.fit-t.fit-t{padding-bottom:6px!important;margin-bottom:2px}' +
       C + ' td.fit-t.fit-t::before{display:none}' +
       C + ' td[data-l=""]:has(button){order:9;padding-top:6px!important}' +
+      C + ' td[data-l=""] .btn{min-height:40px}' +
       C + ' td.fit-nil{display:none}' +
       C + ' td.fit-chk{float:none;position:absolute;left:12px;top:8px;margin:0}' +
       C + ' td.fit-chk::before{display:none!important}' +
-      C + ' tr:has(>.fit-chk)>.fit-t{padding-left:34px!important;min-height:34px}' +
+      C + ' tr:has(>.fit-chk)>.fit-t{padding-left:30px!important;min-height:26px}' +
     '}',
     /* okna z tabelą korzystają z szerszego miejsca na komputerze */
     '@media(min-width:821px){html body .sheet>div:has(table.tb),html body .sheet>div:has(.iv){width:min(960px,94vw)}}'

@@ -353,3 +353,11 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Przejścia i wskaźniki: kierunek przejścia ekranu na telefonie bierze się z `window.bosNavDir` (ustawia `navhist.js` przy „Wstecz/Dalej”, czyta `pagefx.js`). Przesuwające się podświetlenie zakładek, dolnego paska i menu bocznego to jedna warstwa `.mo-pill` w `motion.js`; nie animuj osobno aktywnej pozycji w modułach.
 - Formularze (`mod/feedback.js`): po błędzie z `toast` pole, którego podpis pasuje do treści, dostaje czerwoną ramkę i komunikat pod spodem (pisz komunikaty tak, żeby zawierały nazwę pola, np. „Podaj nazwę klienta”). NIP, numer rachunku i e-mail są sprawdzane po wyjściu z pola. Wygląd pól wyboru też jest tam; nie ustawiaj im własnego stylu.
 - Wykresy i paski rysują się przy wejściu na ekran (klasa `mo-draw` na `#view`; linia SVG potrzebuje `pathLength="1"`). Pojedynczy nowy wiersz listy podświetla się sam (`flip` w `motion.js`).
+
+## Ikony, powierzchnie i układy (`mod/polish.js`)
+
+- Przycisk z samym znakiem (⚙ ▲ ▼ ↑ ↓ ↑↓ ✕ × ☆ ★) dostaje cienką ikonę przez `data-ic`; tekst zostaje w DOM. Ikonę obok napisu daje `data-ico="play|pause|clock"`. Nie dopisuj znaków ▶ ⏸ ⏱ do napisów.
+- Pole wyboru ma stały rozmiar 20×20 (`mod/feedback.js`); nie zmieniaj go lokalnie.
+- Telefon: filtry `details.ap-filters` to arkusz od dołu (`.af-bg`, `.af-body` tworzone w `mod/apple.js`, warstwa „Wstecz” w `navhist.js`).
+- Tablet 821–1100 px: węższe menu (232 px), w pasku sama nazwa ekranu. Od 2000 px treść ma limit 1760 px.
+

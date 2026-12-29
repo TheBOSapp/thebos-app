@@ -338,7 +338,7 @@
       if (!d.open) return;               /* otwarcie: zdarzenie „toggle” niżej */
       e.preventDefault(); closeMenu(d);
     } else {
-      if (reduced()) return;
+      if (reduced() || d.matches('.ap-filters') && window.matchMedia('(max-width:820px)').matches) return;
       e.preventDefault(); fold(d, !d.open || d.classList.contains('is-closing'));
     }
   });

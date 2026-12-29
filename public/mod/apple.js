@@ -55,7 +55,7 @@
     '#view div[title][style*="ellipsis"]{overflow-wrap:anywhere;font-size:10px!important;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
     '.row>.seg+.btn{margin-left:4px}',
     '.empty{border:1px solid var(--hair,var(--line))!important;background:var(--sf)!important;border-radius:var(--r-card)!important;padding:36px 24px!important;box-shadow:var(--sh)}.empty::before{content:"";display:block;width:48px;height:48px;margin:0 auto 14px;border-radius:14px;background:var(--ctl) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%238e8e93\' stroke-width=\'1.8\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M3 13l3-8h12l3 8\'/%3E%3Cpath d=\'M3 13v6a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-6h-5l-1 2h-6l-1-2z\'/%3E%3C/svg%3E") center/24px no-repeat}.empty h3{font-size:17px;font-weight:650;margin:0 0 6px;color:var(--ink)}.empty{max-width:560px;margin-left:auto!important;margin-right:auto!important;font-size:14px;line-height:1.5}',
-    '@media(min-width:821px){#tbar nav.bc b{flex:none;white-space:nowrap}#tbar nav.bc .pre{min-width:0;flex:0 1 auto}}@media(min-width:821px) and (max-width:1100px){#tbar .tbs{min-width:44px!important;width:44px!important}}',
+    '@media(min-width:821px){#tbar nav.bc b{flex:none;white-space:nowrap}#tbar nav.bc .pre{min-width:0;flex:0 1 auto;overflow:hidden}}@media(max-width:1100px){html body #tbar nav.bc .pre{display:none}}@media(min-width:821px) and (max-width:1100px){#tbar .tbs{min-width:44px!important;width:44px!important}}',
     '.ui-vw.seg{display:inline-flex;flex:0 0 auto;max-width:100%}',
     '.bnav button{min-width:0;padding-left:2px;padding-right:2px}.bnav button span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.1}',
     'html body #view>:first-child{margin-top:0!important}',
@@ -203,6 +203,14 @@
     document.querySelectorAll('#view details:not(.ap-filters)').forEach(function (det) {
       var sm = det.querySelector(':scope>summary'); if (!sm || !/^(Wyszukiwanie i )?filtry/i.test((sm.textContent || '').trim())) return;
       det.classList.add('ap-filters');
+      var body = document.createElement('div'); body.className = 'af-body';
+      while (sm.nextSibling) body.appendChild(sm.nextSibling);
+      var bg = document.createElement('div'); bg.className = 'af-bg';
+      var head = document.createElement('div'); head.className = 'af-head';
+      head.innerHTML = '<b>Filtry</b><button type="button" class="btn sm">Gotowe</button>';
+      var shut = function () { det.open = false; };
+      bg.addEventListener('click', shut); head.querySelector('button').addEventListener('click', shut);
+      body.insertBefore(head, body.firstChild); det.appendChild(bg); det.appendChild(body);
       var box = document.createElement('div'); box.className = 'ap-chips'; det._apBox = box; det.parentNode.insertBefore(box, det.nextSibling);
       det.addEventListener('change', function () { setTimeout(function () { chipsFor(det, box); }, 0); });
       chipsFor(det, box);

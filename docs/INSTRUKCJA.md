@@ -356,3 +356,10 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 ## Na telefonie
 - Listy (np. Faktury) pokazują po dwa pola w rzędzie, więc na ekranie mieści się więcej pozycji.
 - Przycisk **Dodaj** („+”) jest na dolnym pasku.
+
+## Telefon, tablet i duży monitor
+
+- **Filtry na telefonie** otwierają się od dołu ekranu. Zamkniesz je przyciskiem „Gotowe”, dotknięciem przyciemnionego tła albo „Wstecz”.
+- **Na tablecie** menu boczne jest węższe, a górny pasek pokazuje samą nazwę ekranu.
+- **Małe przyciski z ikoną** (strzałki, koło zębate, krzyżyk, gwiazdka) działają jak dawniej; po najechaniu myszą lub w czytniku ekranu mają nazwę.
+

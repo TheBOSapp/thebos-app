@@ -4745,9 +4745,9 @@ $('#v28b').onclick=()=>{if(f==='app'){openApp()}else if(f==='demo'){typeScr('own
 const V29A=['Administrator','Prezes','HR','Kierownik projektu'];
 function v29n(msg){toast(msg);try{if('Notification' in window&&Notification.permission==='granted')new Notification('Czas pracy',{body:msg})}catch(e){}}
 function v29t(){const b=$('#v29w');if(!b||!S.biz||S.setup)return;const w=tmzWho(),s=w&&(S.biz.ts||{})[w],c=tmzCfg();
-const st=(t,a)=>{if(b.textContent!==t)b.textContent=t;if(b.dataset.act!==a)b.dataset.act=a};
-if(!s){st('▶ Start pracy','start');return}
-const n=Date.now(),brk=s.st==='break',wk=s.acc+(brk?0:n-s.seg),sb=brk?0:n-s.seg,left=c.shift*36e5-wk,toBr=c.after*36e5-sb,bel=brk?n-s.bAt:0;st(brk?'⏸ Przerwa '+tmzF(bel).slice(3):'⏱ '+tmzF(wk)+' · '+(left>=0?'zostało '+tmzF(left).slice(0,5):'nadgodziny +'+tmzF(-left).slice(0,5)),'open');
+const st=(t,a,i)=>{if(b.textContent!==t)b.textContent=t;if(b.dataset.act!==a)b.dataset.act=a;if(b.dataset.ico!==i)b.dataset.ico=i};
+if(!s){st('Start pracy','start','play');return}
+const n=Date.now(),brk=s.st==='break',wk=s.acc+(brk?0:n-s.seg),sb=brk?0:n-s.seg,left=c.shift*36e5-wk,toBr=c.after*36e5-sb,bel=brk?n-s.bAt:0;st(brk?'Przerwa '+tmzF(bel).slice(3):''+tmzF(wk)+' · '+(left>=0?'zostało '+tmzF(left).slice(0,5):'nadgodziny +'+tmzF(-left).slice(0,5)),'open',brk?'pause':'clock');
 let ch=false;if(!brk&&toBr<=0&&s.a1!==s.seg){s.a1=s.seg;ch=true;v29n('Czas na przerwę (przepracowano '+c.after+' h bez przerwy)')}
 if(!brk&&left<=0&&!s.a2){s.a2=1;ch=true;v29n('Koniec zmiany ('+c.shift+' h). Dalsza praca liczy się jako nadgodziny')}
 if(brk&&bel>c.blen*6e4&&s.a3!==s.bAt){s.a3=s.bAt;ch=true;v29n('Przerwa trwa dłużej niż '+c.blen+' min')}
