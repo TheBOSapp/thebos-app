@@ -94,6 +94,8 @@
 
   /* ---------- warstwy: okna i menu zamykane przed cofnięciem widoku ---------- */
   var layers = [
+    { open: function () { return !!document.querySelector('dialog.ask[open]'); },
+      close: function () { var d = document.querySelector('dialog.ask[open]'); if (d) d.dispatchEvent(new Event('cancel', { cancelable: true })); } },
     { open: function () { return !!K.el('bosPv'); }, close: function () { var b = K.el('pvX'); if (b) b.click(); else { var p = K.el('bosPv'); if (p) p.remove(); } } },
     { open: function () { var s = K.el('sheet'); return !!s && s.classList.contains('on'); },
       close: function () { try { close(); } catch (e) { var s = K.el('sheet'); if (s) s.classList.remove('on'); } } },

@@ -38,7 +38,7 @@
     K.el('bcAll').onclick = function () {
       names.forEach(function (n, i) { if ((!own.length || own.indexOf(n) >= 0) && !done[n]) document.querySelector('[data-bc="' + i + '"]').checked = true; });
     };
-    K.el('bcOk').onclick = function () {
+    K.el('bcOk').onclick = async function () {
       var d = K.el('bcD').value, std = K.num(K.el('bcH').value), rows = [], bad = false;
       names.forEach(function (n, i) {
         if (!document.querySelector('[data-bc="' + i + '"]').checked) return;
@@ -50,7 +50,7 @@
       if (bad) { toast('Sprawdź godziny: ' + bad + ' (razem najwyżej 24 h na dzień)'); return; }
       if (!rows.length) { toast('Zaznacz pracowników'); return; }
       var twice = rows.filter(function (r) { return done[r.n]; });
-      if (twice.length && !confirm('Te osoby mają już godziny w tym dniu: ' + twice.map(function (r) { return r.n; }).join(', ') + '. Dopisać kolejne?')) return;
+      if (twice.length && !await window.bosAsk('Te osoby mają już godziny w tym dniu: ' + twice.map(function (r) { return r.n; }).join(', ') + '. Dopisać kolejne?')) return;
       p.time = (p.time || []).concat(rows);
       save(); close(); renderApp(); toast('Zapisano godziny: ' + rows.length + ' os.');
     };

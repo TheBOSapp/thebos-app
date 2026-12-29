@@ -181,9 +181,9 @@
     var a = find(id); if (!a) return;
     open('<h3>Kasa: ' + esc2(a.n) + '</h3><p class="ac-m">Saldo teraz: <b>' + money(balance(a), a.cur) + '</b></p><div data-keep><div class="fg"><div><label for="mvT">Rodzaj</label><select id="mvT"><option value="1">Wpłata do kasy</option><option value="-1">Wypłata z kasy</option></select></div><div><label for="mvA">Kwota (' + esc2(a.cur || 'PLN') + ')</label><input id="mvA" type="number" inputmode="decimal" min="0" step="0.01"></div></div><div class="fg"><div><label for="mvD">Data</label><input id="mvD" type="date" value="' + TODAY + '"></div><div><label for="mvN">Opis</label><input id="mvN" placeholder="np. zakup materiałów"></div></div></div><div class="row" style="margin-top:14px"><button class="btn" id="mvK">Zapisz</button><button class="btn g" id="mvX">Anuluj</button></div>');
     K.el('mvX').onclick = close;
-    K.el('mvK').onclick = function () {
+    K.el('mvK').onclick = async function () {
       var x = K.num(K.el('mvA').value); if (!(x > 0)) { toast('Wpisz kwotę większą od zera'); return; }
-      var s = +K.el('mvT').value; if (s < 0 && x > balance(a) + 0.001 && !confirm('Wypłata (' + money(x, a.cur) + ') jest większa niż saldo kasy (' + money(balance(a), a.cur) + '). Zapisać mimo to?')) return;
+      var s = +K.el('mvT').value; if (s < 0 && x > balance(a) + 0.001 && !await window.bosAsk('Wypłata (' + money(x, a.cur) + ') jest większa niż saldo kasy (' + money(balance(a), a.cur) + '). Zapisać mimo to?')) return;
       a.mv = a.mv || []; a.mv.unshift({ id: K.id('mv'), d: K.el('mvD').value || TODAY, a: Math.round(s * x * 100) / 100, n: K.el('mvN').value.trim(), w: me() });
       log(a, (s > 0 ? 'Wpłata ' : 'Wypłata ') + money(x, a.cur) + (K.el('mvN').value.trim() ? ', ' + K.el('mvN').value.trim() : '')); audit('Ruch w kasie', a.n); save(); close(); view(K.el('view')); toast('Zapisano');
     };

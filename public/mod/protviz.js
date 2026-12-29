@@ -5,15 +5,15 @@
 
   function preview(fn, title) {
         /* pd_print żyje w osobnym zakresie, więc nie można jej podmienić: odczytujemy ramkę druku i wyłączamy samo drukowanie */
-    var html = '', st = window.setTimeout, tt = window.toast;
+    var html = '', st = window.setTimeout;
     window.setTimeout = function () { return 0; };
-    window.toast = function () {};
+    if (window.bosToastMute) window.bosToastMute(true);
     try {
       fn();
       var fr = document.getElementById('pdprint');
       if (fr && fr.contentDocument) html = '<!doctype html>' + fr.contentDocument.documentElement.outerHTML;
     } finally {
-      window.setTimeout = st; window.toast = tt;
+      window.setTimeout = st; if (window.bosToastMute) window.bosToastMute(false);
       var f2 = document.getElementById('pdprint'); if (f2) f2.remove();
     }
     if (!html) { toast('Nie udało się przygotować podglądu'); return; }

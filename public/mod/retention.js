@@ -136,10 +136,10 @@
     var ticks = function () { document.querySelectorAll('[data-kc]').forEach(function (c) { if (c.checked) done[c.dataset.kc] = 1; else delete done[c.dataset.kc]; }); };
     K.el('rcX').onclick = close;
     if (K.el('rcL')) K.el('rcL').onclick = function () { letter(x, part); };
-    K.el('rcOk').onclick = function () {
+    K.el('rcOk').onclick = async function () {
       var req = K.el('rcR').value, paid = K.el('rcP').value;
       if (paid && req && paid < req) { toast('Data zwrotu nie może być wcześniejsza niż data wniosku'); return; }
-      if (req && part.from && req < part.from && !confirm('Wniosek jest wcześniejszy niż termin, od którego można go złożyć (' + K.date(part.from) + '). Zapisać mimo to?')) return;
+      if (req && part.from && req < part.from && !await window.bosAsk('Wniosek jest wcześniejszy niż termin, od którego można go złożyć (' + K.date(part.from) + '). Zapisać mimo to?')) return;
       ticks(); rec.req = req; rec.paid = paid;
       save(); close(); redo();
     };

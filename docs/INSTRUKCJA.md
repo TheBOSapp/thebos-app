@@ -33,8 +33,12 @@
 - **Historia wersji**: automatyczne zapisy co 30 minut, ostatnie 12. Przywrócenie zapisuje wcześniej obecny stan.
 - **Dziennik błędów**: do skopiowania i wysłania osobie wspierającej.
 
+## Powiadomienia i pytania na ekranie
+- Komunikaty pokazują się jako karty (na telefonie nad dolnym paskiem, na komputerze w prawym dolnym rogu): zielona to potwierdzenie, czerwona to błąd, niebieska to informacja. Znikają same, a pasek na dole karty pokazuje, ile czasu zostało. Kartę zamkniesz przyciskiem **×** albo przesunięciem w bok; najechanie myszą zatrzymuje czas.
+- Gdy aplikacja pyta o decyzję, przycisk mówi, co się stanie, np. **Przywróć** albo **Dodaj mimo to**. **Anuluj**, klawisz Esc i Wstecz zamykają pytanie bez zmian.
+
 ## Cofanie zamiast „Na pewno?”
-Usunięcie wykonuje się od razu, a przez 10 sekund widać pasek **Cofnij**.
+Usunięcie wykonuje się od razu, a przez 8 sekund widać powiadomienie z przyciskiem **Cofnij** (na komputerze działa też Ctrl+Z).
 
 ## Zgłoszenia IT
 - Każdy pracownik: **Zgłoś problem** (menu IT → Zgłoszenia IT albo „Chcę zrobić”). Wybierasz: błąd lub pomysł w aplikacji albo sprawa IT w firmie (sprzęt, konto, sieć).

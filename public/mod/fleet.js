@@ -234,11 +234,11 @@
       '<div class="fg"><div><label for="gvO">Przebieg przy przekazaniu (km)</label><input id="gvO" type="number" inputmode="numeric" min="0" value="' + esc2(t.odo || '') + '"></div><div><label for="gvD">Data</label><input id="gvD" type="date" value="' + TODAY + '"></div></div></div>' +
       '<div class="row" style="margin-top:14px"><button class="btn" id="gvOk">Zapisz przekazanie</button><button class="btn g" id="gvX">Anuluj</button></div>');
     var sel = K.el('gvK'), shw = function () { K.el('gvNw').style.display = sel.value === '__other' ? '' : 'none'; }; sel.onchange = shw; K.el('gvX').onclick = close;
-    K.el('gvOk').onclick = function () {
+    K.el('gvOk').onclick = async function () {
       var w = sel.value, who = w && w !== '__other' ? w : '', whoN = w === '__other' ? K.el('gvN').value.trim() : '';
       if (w === '__other' && !whoN) { toast('Wpisz nazwę osoby'); return; }
       var o = K.el('gvO').value === '' ? t.odo : +K.el('gvO').value, was = driver(t) || 'brak';
-      if (o !== '' && t.odo !== '' && +o < +t.odo && !confirm('Podany przebieg (' + km(o) + ') jest mniejszy niż zapisany (' + km(t.odo) + '). Zapisać mimo to?')) return;
+      if (o !== '' && t.odo !== '' && +o < +t.odo && !await window.bosAsk('Podany przebieg (' + km(o) + ') jest mniejszy niż zapisany (' + km(t.odo) + '). Zapisać mimo to?')) return;
       t.who = who; t.whoN = whoN; if (o !== '') { t.odo = o; t.odoD = K.el('gvD').value || TODAY; }
       log(t, 'Przekazanie: ' + was + ' → ' + (who ? pName(who) : whoN || 'brak') + (o !== '' ? ', przebieg ' + km(o) : '') + ', ' + fd(K.el('gvD').value || TODAY)); audit('Przekazanie pojazdu', t.plate);
       save(); close(); view(K.el('view')); toast('Zapisano przekazanie');
@@ -249,9 +249,9 @@
     open('<h3>Przebieg ' + esc2(t.plate) + '</h3><p style="color:var(--mut)">Ostatni zapis: ' + (t.odo ? km(t.odo) + (t.odoD ? ', ' + fd(t.odoD) : '') : 'brak') + '</p><div data-keep><label for="odK">Aktualny przebieg (km)</label><input id="odK" type="number" inputmode="numeric" min="0" value="' + esc2(t.odo || '') + '"></div>' +
       '<div class="row" style="margin-top:14px"><button class="btn" id="odOk">Zapisz</button><button class="btn g" id="odX">Anuluj</button></div>');
     K.el('odX').onclick = close;
-    K.el('odOk').onclick = function () {
+    K.el('odOk').onclick = async function () {
       var n = K.el('odK').value; if (n === '' || +n < 0) { toast('Wpisz przebieg'); return; }
-      if (t.odo !== '' && +n < +t.odo && !confirm('Podany przebieg (' + km(n) + ') jest mniejszy niż zapisany (' + km(t.odo) + '). Zapisać mimo to?')) return;
+      if (t.odo !== '' && +n < +t.odo && !await window.bosAsk('Podany przebieg (' + km(n) + ') jest mniejszy niż zapisany (' + km(t.odo) + '). Zapisać mimo to?')) return;
       t.odo = +n; t.odoD = TODAY; log(t, 'Przebieg: ' + km(n)); save(); close(); view(K.el('view')); toast('Zapisano');
     };
   }

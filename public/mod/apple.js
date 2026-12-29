@@ -14,8 +14,7 @@
     'h1,h2,h3{letter-spacing:-.015em}',
     /* przyciski: akcent tylko dla głównego; reszta neutralna */
     'html .btn.g,html .btn.sm.g{background:var(--ctl);color:var(--ink);font-weight:500}html .btn.g:hover{background:var(--ctl-h)}',
-    'html .btn{border-radius:var(--r-ctl);transition:transform .18s var(--ease),background-color .18s,opacity .18s}',
-    'html .btn:active,#side .nav:active,.bnav button:active,.fab:active,#fab:active{transform:scale(.95)}',
+    'html .btn{border-radius:var(--r-ctl)}',
     /* karty i KPI */
     'html .card,html .chart,html .tk{border-radius:var(--r-card);border:1px solid var(--hair,var(--line));box-shadow:var(--sh)}',
     'html .card,html .chart{padding:20px}',

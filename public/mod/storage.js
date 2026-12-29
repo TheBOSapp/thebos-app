@@ -8,7 +8,7 @@
   function full() {
     if (Date.now() - warned < 30000) return;
     warned = Date.now();
-    setTimeout(function () { alert('Brak miejsca w pamięci urządzenia — ostatnia zmiana mogła się nie zapisać. Pobierz kopię zapasową i usuń zbędne pliki.'); }, 0);
+    setTimeout(function () { var m = 'Brak miejsca w pamięci urządzenia — ostatnia zmiana mogła się nie zapisać. Pobierz kopię zapasową i usuń zbędne pliki.'; if (window.bosNote) window.bosNote(m); else alert(m); }, 0);
   }
   Storage.prototype.getItem = function (k) {
     var v = get.call(this, k);

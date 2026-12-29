@@ -1,27 +1,6 @@
-/* UX: cofnij zamiast „Na pewno?”, kreator pierwszych kroków, ulubione i ostatnio otwarte panele, dostępność. */
+/* UX: kreator pierwszych kroków, ulubione i ostatnio otwarte panele, dostępność. */
 (function () {
   var K = window.bosK;
-
-  /* ---- usunięcie bez pytania: wykonuje się od razu, a pasek „Cofnij” przywraca poprzedni stan ---- */
-  var DEL = /^(Na pewno usunąć|Usunąć|Wycofać|Odrzucić)/i, nativeConfirm = window.confirm.bind(window), undoT;
-  window.confirm = function (msg) {
-    if (!DEL.test(String(msg)) || !K.ready() || !S.biz) return nativeConfirm(msg);
-    var before; try { before = JSON.stringify(S.biz); } catch (e) { return nativeConfirm(msg); }
-    var label = String(msg).replace(/\?.*$/, '').trim();
-    setTimeout(function () { undoBar(before, label); }, 0);
-    return true;
-  };
-  function undoBar(before, label) {
-    var n = K.el('bosUndo'); if (n) n.remove(); clearTimeout(undoT);
-    n = document.createElement('div'); n.id = 'bosUndo'; n.setAttribute('role', 'status');
-    n.innerHTML = '<span>Zrobione: ' + esc(label.charAt(0).toLowerCase() + label.slice(1)) + '</span><button type="button" class="btn sm" id="bosUndoB">Cofnij</button>';
-    document.body.appendChild(n);
-    K.el('bosUndoB').onclick = function () {
-      try { S.biz = JSON.parse(before); if (window.bosLogic) window.bosLogic.migrate(S.biz); save(); try { close(); } catch (e) {} renderApp(); toast('Cofnięto'); } catch (e) { toast('Nie udało się cofnąć'); }
-      n.remove();
-    };
-    undoT = setTimeout(function () { n.remove(); }, 10000);
-  }
 
   /* ---- kreator pierwszych kroków ---- */
   function steps() {
@@ -108,7 +87,6 @@
 
   var css = document.createElement('style');
   css.textContent = ':focus-visible{outline:3px solid var(--acc,#0071e3)!important;outline-offset:2px}' +
-    '#bosUndo{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;display:flex;gap:12px;align-items:center;padding:8px 8px 8px 16px;border-radius:14px;background:var(--ink,#111);color:var(--bg,#fff);box-shadow:0 6px 24px #0005;max-width:92vw}#bosUndo .btn{min-height:40px}' +
     '.bos-fhx{display:flex;align-items:center;justify-content:space-between}.bos-fx{border:0;background:none;color:var(--mut);cursor:pointer;min-width:32px;min-height:32px;border-radius:8px}.bos-fx:hover{background:rgba(0,0,0,.06)}#bosFav{margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--line,#ddd)}.bos-fh{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:6px 12px 2px}' +
     '.top .bos-star{flex:none}.bos-star{background:none;border:0;font-size:22px;line-height:1;margin-left:10px;cursor:pointer;color:var(--acc,#0071e3);min-width:40px;min-height:40px;vertical-align:middle}' +
     '@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}';

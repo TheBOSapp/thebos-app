@@ -34,15 +34,12 @@
   }
   document.addEventListener('click', guard, true);
   document.addEventListener('keydown', guard, true);
-  /* komunikat błędu pojawia się w #toast (toast to const, więc nie da się go opakować): licz porażki z jego treści */
-  (function watchToast() {
-    var t = document.getElementById('toast'); if (!t) { setTimeout(watchToast, 300); return; }
-    new MutationObserver(function () {
-      if (t.textContent === 'Nieprawidłowy login lub hasło' && curKey) {
-        fail(curKey); var s = left(curKey); if (s) t.textContent = msg(s);
-      }
-    }).observe(t, { childList: true, characterData: true, subtree: true });
-  })();
+  /* komunikat o błędnym haśle przechodzi przez powiadomienia (bos:toast): licz porażki i podmień treść */
+  document.addEventListener('bos:toast', function (e) {
+    if (e.detail.message === 'Nieprawidłowy login lub hasło' && curKey) {
+      fail(curKey); var s = left(curKey); if (s) e.detail.message = msg(s);
+    }
+  });
   (function hookAfter() {
     if (typeof afterLogin !== 'function') { setTimeout(hookAfter, 300); return; }
     var o = afterLogin;

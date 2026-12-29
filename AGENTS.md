@@ -340,3 +340,10 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Karty tabel na telefonie (`mod/fit.js`): dwa pola w rzędzie, etykieta nad wartością; puste „—” ukryte (`fit-nil`), długie i działania na całą szerokość (`fit-wide`).
 - „+” (szybkie tworzenie) na telefonie jest pozycją dolnego paska (`data-bn="_new"`), a pływający `#fab` ukryty, więc nic nie zasłania kwot.
 - Skala (w `mod/polish.js`): karty 16 px zaokrąglenia, pola i przyciski 12 px, `h3.sec` 17 px z odstępem 24/10 px. Nowe widoki nie ustawiają własnych.
+
+## Powiadomienia, okna i przyciski (`mod/feedback.js`)
+- Jedyne miejsce powiadomień: `toast(tekst, {type:'ok'|'err'|'info', action:{label, run}, ms, id})` (= `window.bosToast`). Bez `type` rodzaj wynika z treści. Karty układają się najwyżej po 3, ten sam tekst się nie powtarza. Nie dodawaj własnych pasków ani `#toast` w CSS. Kto chce zmienić treść, słucha `bos:toast` (`e.detail.message`, np. `lockout.js`); `bosToastMute(true)` wycisza (podgląd w `protviz.js`).
+- Nie używaj systemowych `confirm/alert/prompt`: `await bosAsk(pytanie, {ok, danger})`, `await bosNote(tekst)`, `await bosPrompt(pytanie, wartość)`. Napis przycisku wynika z czasownika w pytaniu. Wyjątek: `confirm('Usunąć…?')` (także Wycofać, Odrzucić, Skasować) zostaje, bo przechwytuje je „Cofnij” w `bos.html` i wykonuje od razu. To jedyny mechanizm cofania (usunięty drugi z `mod/ux.js`).
+- Funkcja `async` z oknem pytającym: `preventDefault()` i `stopImmediatePropagation()` przed pierwszym `await`.
+- `\b` w wyrażeniach nie działa po polskich literach („Usuń”, „Usunąć”); użyj `(?![a-ząćęłńóśźż])` z flagą `i`.
+- Przyciski: najechanie, wciśnięcie i fala są w `feedback.js` (nie w `apple.js`). `.btn` z `onclick` zwracającym obietnicę sam pokazuje kółko. Drugie kliknięcie głównego przycisku w oknie w ciągu 500 ms jest pomijane.

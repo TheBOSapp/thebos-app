@@ -13,7 +13,7 @@
       K.el('bosTr').onclick = tranche;
     }
   });
-  function tranche() {
+  async function tranche() {
     var p = PR()[PV.p]; if (!p || !p.pwB) return;
     var b = p.pwB, sum = function (L, f) { return (L || []).reduce(function (s, x) { return s + (+f(x) || 0); }, 0); };
     var contract = (+p.rev || 0) + sum((b.anx || []).filter(function (a) { return a.st === 'Zaakceptowany' && !a.s; }), function (a) { return a.a; });
@@ -22,7 +22,7 @@
     var billed = sum(b.inv, function (x) { return x.a; }), amount = Math.round(contract * prog / 100 - billed);
     if (!contract) { toast('Najpierw wpisz wartość umowy'); return; }
     if (amount <= 0) { toast('Przy postępie ' + prog + '% nie ma nic więcej do rozliczenia (etapy: ' + K.zl(billed) + ')'); return; }
-    if (!confirm('Postęp ' + prog + '% (' + (plan ? 'z kosztorysu' : 'z zadań') + '). Umowa ' + K.zl(contract) + ', w etapach już ' + K.zl(billed) + '.\n\nDodać etap „Rozliczenie wg postępu” na ' + K.zl(amount) + '? Kaucję i VAT sprawdź przed wystawieniem faktury.')) return;
+    if (!await window.bosAsk('Postęp ' + prog + '% (' + (plan ? 'z kosztorysu' : 'z zadań') + '). Umowa ' + K.zl(contract) + ', w etapach już ' + K.zl(billed) + '.\n\nDodać etap „Rozliczenie wg postępu” na ' + K.zl(amount) + '? Kaucję i VAT sprawdź przed wystawieniem faktury.')) return;
     b.inv.push({ id: K.id('i'), n: 'Rozliczenie wg postępu ' + prog + '%', a: amount, d: K.add(TODAY, 14), st: 'Planowana', ph: '' });
     save(); projects(); toast('Dodano etap płatności');
   }

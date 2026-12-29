@@ -86,7 +86,7 @@
   }
 
   /* ---- stany puste ---- */
-  var ACT = /^(\+\s*)?(Dodaj|Nowy|Nowa|Nowe|Wystaw|Utwórz|Zgłoś|Załóż)\b/i;
+  var ACT = /^(\+\s*)?(Dodaj|Nowy|Nowa|Nowe|Wystaw|Utwórz|Zgłoś|Załóż)(?![a-ząćęłńóśźż])/i;
   function mainAction(scope) {
     var b = [].slice.call((document.getElementById('view') || document).querySelectorAll('.btn:not(.g):not(.del):not(:disabled)')).filter(function (x) { return !x.closest('.empty,.dis.es') && ACT.test((x.textContent || '').trim()) && x.offsetParent; })[0];
     return b || null;

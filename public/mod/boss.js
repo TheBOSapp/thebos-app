@@ -104,13 +104,13 @@
     });
   });
   var pass = null;
-  document.addEventListener('click', function (e) {
+  document.addEventListener('click', async function (e) {
     var b = e.target.closest && e.target.closest('[data-pwup]'); if (!b || pass === b) { pass = null; return; }
     var s = findSub(b.dataset.pwup); if (!s) return;
     var m = missing(s.u); if (!m.length) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (!K.boss()) { alert('Płatność zablokowana. Brak dokumentu: ' + m.join(', ') + '. Uzupełnij je albo poproś administratora.'); return; }
-    if (confirm('Brak dokumentu: ' + m.join(', ') + '.\n\nDodać płatność mimo braków?')) { pass = b; b.click(); }
+    if (!K.boss()) { await window.bosNote('Płatność zablokowana. Brak dokumentu: ' + m.join(', ') + '. Uzupełnij je albo poproś administratora.'); return; }
+    if (await window.bosAsk('Brak dokumentu: ' + m.join(', ') + '.\n\nDodać płatność mimo braków?')) { pass = b; b.click(); }
   }, true);
 
   /* ---- terminy ---- */

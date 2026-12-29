@@ -149,8 +149,8 @@
     var on = function (id, f) { var b = K.el(id); if (b) b.onclick = f; };
     var go = function (kind) { return function () { act(o, kind); win(o); try { var b = K.el('pcDn') || K.el('pcNx'); if (b) b.focus(); } catch (e) { } }; };
     on('pcDn', go('done')); on('pcNx', go('next')); on('pcUn', go('undo'));
-    on('pcSk', function () { var S2 = stepsOf(o), st = load(o), i = cur(S2, st); if (i < 0) return; if (confirm('Pominąć pozostałe powtórzenia kroku „' + S2[i].t + '”?')) { act(o, 'skip'); win(o); } });
-    on('pcRs', function () { if (confirm('Zacząć procedurę od nowa? Dotychczasowy postęp zostanie skasowany.')) { reset(o); win(o); } });
+    on('pcSk', async function () { var S2 = stepsOf(o), st = load(o), i = cur(S2, st); if (i < 0) return; if (await window.bosAsk('Pominąć pozostałe powtórzenia kroku „' + S2[i].t + '”?')) { act(o, 'skip'); win(o); } });
+    on('pcRs', async function () { if (await window.bosAsk('Zacząć procedurę od nowa? Dotychczasowy postęp zostanie skasowany.')) { reset(o); win(o); } });
     on('pcX', close);
     on('pcTr', function () { try { localStorage.setItem(T_KEY, '1'); } catch (e) { } close(); setActive(o); track(true); });
     on('pcGo', function () { var S2 = stepsOf(o), i = cur(S2, load(o)); if (i < 0) return; var pid = S2[i].p; setActive(o); try { localStorage.setItem(T_KEY, '0'); } catch (e) { } close(); K.go(pid); });
