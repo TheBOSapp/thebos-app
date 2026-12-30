@@ -63,13 +63,20 @@ Usunięcie wykonuje się od razu, a przez 8 sekund widać powiadomienie z przyci
 Panel konta pokazuje, jakie konto Microsoft jest zapamiętane. **Usuń konto** (potrzebny internet) kasuje Twój profil w OneDrive (listę firm i zatwierdzone urządzenia) oraz wszystko, co aplikacja zapamiętała na tym urządzeniu; trzeba przepisać kod z okna. Po ponownym zalogowaniu lista organizacji jest pusta. **Firmy nie są usuwane**: ich dane zostają w OneDrive / SharePoint i inni dalej z nich korzystają. Jeśli jesteś właścicielem firmy, która ma zniknąć, najpierw usuń organizację (następny rozdział).
 
 ## Usuwanie organizacji
-Tylko właściciel firmy (online) albo administrator (lokalnie): menu profilu → **Administracja firmy** → **Usuń organizację…**. To osobna czynność od „Usuń konto”. W oknie zobaczysz, co zniknie (lokalnie: dane z tego urządzenia; OneDrive / SharePoint: foldery firmy, także poufny, dla wszystkich osób; serwer: aplikacja nie ma tam uprawnień, więc tylko usuwa firmę z Twojej listy, dane musi skasować administrator serwera). Wybierasz: **Pobierz wszystkie dane i usuń** (najpierw zapisze się plik z kopią, dopiero potem drugi przycisk usuwa) albo **Usuń bez pobierania**. Na koniec wpisujesz nazwę firmy. Foldery z OneDrive trafiają do kosza Microsoft, skąd administrator może je jeszcze przywrócić, ale tylko przez ograniczony czas; liczyć na to nie należy. Pozostali pracownicy po następnej synchronizacji zobaczą komunikat, że firma została usunięta, i będą mogli usunąć ją z listy. **Opuść / usuń z mojej listy** w „Organizacje” działa inaczej: tylko Ty przestajesz widzieć firmę, jej dane zostają.
+Tylko właściciel firmy (online) albo administrator (lokalnie): **Ustawienia** → **Firma** → **Usuń organizację…**. To osobna czynność od „Usuń konto”. W oknie zobaczysz, co zniknie (lokalnie: dane z tego urządzenia; OneDrive / SharePoint: foldery firmy, także poufny, dla wszystkich osób; serwer: aplikacja nie ma tam uprawnień, więc tylko usuwa firmę z Twojej listy, dane musi skasować administrator serwera). Wybierasz: **Pobierz wszystkie dane i usuń** (najpierw zapisze się plik z kopią, dopiero potem drugi przycisk usuwa) albo **Usuń bez pobierania**. Na koniec wpisujesz nazwę firmy. Foldery z OneDrive trafiają do kosza Microsoft, skąd administrator może je jeszcze przywrócić, ale tylko przez ograniczony czas; liczyć na to nie należy. Pozostali pracownicy po następnej synchronizacji zobaczą komunikat, że firma została usunięta, i będą mogli usunąć ją z listy. **Opuść / usuń z mojej listy** w „Organizacje” działa inaczej: tylko Ty przestajesz widzieć firmę, jej dane zostają.
 
 ## Zaproszenie pracownika
 HR lub Struktura organizacyjna → **Zaproś osobę**. W demo zaproszenia nie działają.
 
+## Profil i Ustawienia
+**Profil** (kółko w prawym górnym rogu) dotyczy tylko Ciebie: zdjęcie lub postać (dotknij kółka w menu), status, „Mój profil”, zmiana roli, stanowiska (demo) lub firmy, **Ustawienia** i **Wyloguj**.
+
+**Ustawienia** (z profilu albo na dole menu bocznego) mają części: **Wygląd** (motyw jasny, ciemny lub automatyczny), **Aplikacja** (aktualizacje, samouczki, przewodnik, instrukcja, skróty klawiszowe na komputerze), **Konto** (synchronizacja, logowanie Microsoft, usunięcie konta) i **Firma** (ustawienia i uprawnienia, prośby o dostęp, moduły i menu, historia, eksport, kopia, RODO, usunięcie organizacji). Część „Firma” i jej pozycje widzą tylko osoby z uprawnieniami.
+
+Kalendarz, urlopy i zgłoszenia IT są w menu bocznym; błąd zgłosisz ikoną na górnym pasku.
+
 ## Menu konta i status
-Kółko w prawym górnym rogu: status (Dostępny, Zajęty, Nie przeszkadzać, Poza biurem, z opisem i czasem wygaśnięcia) widzi cała firma. To tylko informacja, nic nie wycisza. Postać zmieniasz w „Zmień postać lub zdjęcie”. Poza biurem ustawia się samo podczas zatwierdzonego urlopu.
+Kółko w prawym górnym rogu: status (Dostępny, Zajęty, Nie przeszkadzać, Poza biurem, z opisem i czasem wygaśnięcia) widzi cała firma. To tylko informacja, nic nie wycisza. Postać lub zdjęcie zmienisz, dotykając dużego kółka w menu. Poza biurem ustawia się samo podczas zatwierdzonego urlopu.
 
 ## Tabele
 - Dotknięcie lub kliknięcie wiersza otwiera pozycję (w Fakturach: szczegóły w panelu z boku). Pozostałe działania są pod **⋯**.
@@ -147,7 +154,7 @@ Zmiany zapisują się na urządzeniu i wysyłają po powrocie sieci. Przy konfli
 - Przy logowaniu online zawsze wybierasz, którego e-maila Microsoft użyć.
 
 ## Wylogowanie i usuwanie konta
-W menu profilu (prawy górny róg) na dole jest „Wyloguj z…”: z aplikacji (konto Microsoft, wracasz do wyboru lokalnie/online), z organizacji (wybór firmy), z konta aplikacji (ekran logowania). „Usuń konto…” kasuje konto z urządzenia (firm nie usuwa; do tego służy „Usuń organizację…”). W „Konto i synchronizacja” → „Usuń konto” kasuje też profil w OneDrive. Zgody dla aplikacji cofniesz na stronie konta Microsoft (linki są w oknie).
+Menu profilu (kółko w prawym górnym rogu) → **Wyloguj**. Gdy możliwości jest więcej, aplikacja pyta, z czego: z firmy (wybór firmy), z konta aplikacji (ekran logowania) albo z aplikacji (konto Microsoft lub wybór lokalnie/online). „Usuń konto…” jest w **Ustawienia → Konto**: kasuje konto z urządzenia (firm nie usuwa; do tego służy „Usuń organizację…”). W „Konto i synchronizacja” → „Usuń konto” kasuje też profil w OneDrive. Zgody dla aplikacji cofniesz na stronie konta Microsoft (linki są w oknie).
 
 ## Inne zmiany
 - PDF z eksportu ma zaznaczalny tekst.
@@ -234,7 +241,7 @@ Naprawione: wpisy z nowych modułów (eksport Optima/Symfonia, telefony, konta i
 
 ## Historia zmian w kadrach i cofanie działań pracownika
 Widzą ją **Administrator** i **Prezes**. Otworzysz ją w trzech miejscach:
-- menu profilu → **Administracja firmy** → **Historia zmian i cofanie**,
+- **Ustawienia** → **Firma** → **Historia zmian i cofanie**,
 - Kadry → **Historia zmian**,
 - karta pracownika → **Cofnij działania tego pracownika** (od razu pokazuje zmiany zrobione przez tę osobę).
 
@@ -324,7 +331,7 @@ Dla osób, które słabo znają komputer: **Instrukcja krok po kroku** w kreator
 W kreatorze firmy karty są w dwóch grupach. **W chmurze Microsoft:** OneDrive (najprościej, wystarczy darmowe konto) i SharePoint (dla firm z Microsoft 365). **Na serwerze lub dysku firmy:** serwer firmowy z adresem na `https`; dysk sieciowy (Synology, QNAP, „dysk S:”) podłącza do serwera informatyk, bo przeglądarka sama nie sięga do takich dysków. Jest też trzecia możliwość poza kreatorem: na ekranie startowym **Lokalnie na tym urządzeniu**. Działa bez konta i bez internetu, ale dane są tylko w tej przeglądarce i nie ma wspólnej pracy, więc kopię zapasową zrób plikiem. Szczegóły krok po kroku: „Instrukcja krok po kroku” w kreatorze lub `docs/PODLACZENIE-KROK-PO-KROKU.md`.
 
 ## Kopie zapasowe: automatyczne i przed aktualizacją
-Aplikacja sama robi na urządzeniu **kopię dobową** (przy pierwszym otwarciu po północy, a gdy jest otwarta o północy, zaraz po niej) oraz **kopię przed każdą aktualizacją**. Trzyma 14 kopii dobowych i 5 przedaktualizacyjnych, a każda firma ma własne. Demo nie jest kopiowane. Listę kopii i przywracanie znajdziesz w panelu **Księgowość i kopie** → **Kopie zapasowe i historia wersji**. Dwa ograniczenia: przeglądarka nie uruchamia niczego, gdy jest zamknięta, więc kopia za noc powstanie dopiero po otwarciu; a kopie zapisane na urządzeniu nie pomogą, gdy zgubisz telefon, dlatego co jakiś czas pobierz też plik kopii (menu profilu → **Kopia zapasowa** → **Pobierz plik kopii**) i schowaj go poza urządzeniem.
+Aplikacja sama robi na urządzeniu **kopię dobową** (przy pierwszym otwarciu po północy, a gdy jest otwarta o północy, zaraz po niej) oraz **kopię przed każdą aktualizacją**. Trzyma 14 kopii dobowych i 5 przedaktualizacyjnych, a każda firma ma własne. Demo nie jest kopiowane. Listę kopii i przywracanie znajdziesz w panelu **Księgowość i kopie** → **Kopie zapasowe i historia wersji**. Dwa ograniczenia: przeglądarka nie uruchamia niczego, gdy jest zamknięta, więc kopia za noc powstanie dopiero po otwarciu; a kopie zapisane na urządzeniu nie pomogą, gdy zgubisz telefon, dlatego co jakiś czas pobierz też plik kopii (**Ustawienia** → **Firma** → **Kopia zapasowa** → **Pobierz plik kopii**) i schowaj go poza urządzeniem.
 
 ## Jedno logowanie online: konto Microsoft i PIN lub hasło
 - **Jak to działa.** Logujesz się kontem Microsoft (Twój login to e-mail), a aplikację na tym urządzeniu odblokowujesz PIN-em lub hasłem. Aplikacja nie zakłada osobnego konta ani hasła do organizacji. Kim jesteś w firmie, wynika z Twojego e-maila i z listy osób w Zespole.

@@ -196,7 +196,7 @@
     var tbs = K.el('tbs'); if (tbs && !tbs.dataset.asy) { tbs.dataset.asy = '1'; tbs.innerHTML = tic('spark') + ' Asystent <small>Ctrl+K</small>'; tbs.setAttribute('aria-label', 'Asystent (Ctrl K)'); }
     var cm = K.el('bosCm'); if (cm) cm.remove();
     var foot = document.querySelector('#side .sidefoot'), st = K.el('appSettings');
-    if (foot && st) { if (!st.dataset.sbi) { st.dataset.sbi = '1'; st.innerHTML = gear + '<span class="sb-l">Ustawienia aplikacji</span>'; } if (foot.lastElementChild !== st) foot.appendChild(st); }
+    if (foot && st) { if (!st.dataset.sbi) { st.dataset.sbi = '1'; st.innerHTML = gear + '<span class="sb-l">Ustawienia</span>'; } if (foot.lastElementChild !== st) foot.appendChild(st); }
     search();
   }
   /* Budowa: dokumenty przy projektach, Księgowość i kopie w Finansach (zamiast luźno pod sferami) */

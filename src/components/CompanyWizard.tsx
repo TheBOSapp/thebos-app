@@ -279,7 +279,7 @@ function PlaceStep({ session, intent, onPlace, onClose }: { session: CloudSessio
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            Nie chcesz korzystać z chmury ani serwera? Wróć i na ekranie wyboru wybierz „Lokalnie na tym urządzeniu”. Dane zostają wtedy tylko w tej przeglądarce, a kopię robisz plikiem (menu profilu, Kopia zapasowa).
+            Nie chcesz korzystać z chmury ani serwera? Wróć i na ekranie wyboru wybierz „Lokalnie na tym urządzeniu”. Dane zostają wtedy tylko w tej przeglądarce, a kopię robisz plikiem (Ustawienia → Firma → Kopia zapasowa).
           </p>
 
           {kind === "onedrive" && (

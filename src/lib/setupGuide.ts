@@ -265,7 +265,7 @@ export const GUIDES: Guide[] = [
     sections: [
       {
         steps: [
-          { title: "Najpierw upewnij się, że wszyscy pracownicy mają najnowszą wersję aplikacji.", text: "Gdy jest nowa wersja, aplikacja pokazuje przycisk **Zainstaluj aktualizację**. Poproś każdego, by go nacisnął. Można też wejść w **Ustawienia i narzędzia** i wybrać **Sprawdź aktualizacje**." },
+          { title: "Najpierw upewnij się, że wszyscy pracownicy mają najnowszą wersję aplikacji.", text: "Gdy jest nowa wersja, aplikacja pokazuje przycisk **Zainstaluj aktualizację**. Poproś każdego, by go nacisnął. Można też wejść w **Ustawienia** i wybrać **Sprawdź aktualizacje**." },
           { title: "Otwórz swoją firmę w aplikacji, potem dotknij ikony synchronizacji przy dzwonku." },
           { title: "W części **Firmy** znajdź ramkę **Dane poufne: finanse i kadry** i dotknij **Włącz folder poufny**.", text: "Aplikacja zapyta o potwierdzenie. Potwierdź." },
           { title: "W OneDrive (lub SharePoint) udostępnij folder „The BOS - POUFNE - …” tylko tym osobom, które mają widzieć finanse i kadry.", text: "Zrób to tak samo jak w części „OneDrive: udostępniam folder pracownikom”: **Udostępnij**, adres e-mail, **Może edytować**, **Wyślij**. Skrót do folderu jest w aplikacji: **Otwórz folder poufny w OneDrive**." },

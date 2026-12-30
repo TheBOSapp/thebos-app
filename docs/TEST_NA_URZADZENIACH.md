@@ -31,4 +31,4 @@ Użyj firmy testowej, nie prawdziwych danych. Przy każdym punkcie zaznacz, czy 
 - [ ] 17. „Utwórz firmę” z biblioteką SharePoint działa, a punkty 7 i 8 przechodzą tak samo.
 
 ## Po testach
-Usuń firmę testową: menu profilu → „Administracja firmy” → „Usuń organizację…”.
+Usuń firmę testową: Ustawienia → „Firma” → „Usuń organizację…”.

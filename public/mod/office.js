@@ -103,11 +103,5 @@
       close(); renderApp(); toast('Dane usunięte');
     };
   }
-  K.watch(function () {
-    var a = K.el('acl');
-    if (!K.ready() || !a || K.el('bosRo') || !K.boss() || S.pv) return;
-    a.insertAdjacentHTML('afterend', '<button class="nav" id="bosRo">RODO i bezpieczeństwo</button>');
-    K.el('bosRo').onclick = rodo;
-  });
   window.bosRodo = rodo;
 })();

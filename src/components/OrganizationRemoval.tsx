@@ -66,7 +66,7 @@ export function MissingOrganizationNotice({ session }: { session: CloudSession }
         Jej folder nie istnieje w OneDrive / SharePoint. Najczęściej oznacza to, że właściciel usunął organizację. Możesz usunąć ją ze swojej listy i z tego urządzenia.
       </p>
       <p className="text-xs text-muted-foreground">
-        Niewysłane zmiany z tego urządzenia zostaną wtedy usunięte. Jeśli chcesz je zachować, wybierz „Zostaw na razie” i pobierz kopię w aplikacji (Administracja firmy → Kopia zapasowa). Jeśli to pomyłka, poproś właściciela o nowe zaproszenie.
+        Niewysłane zmiany z tego urządzenia zostaną wtedy usunięte. Jeśli chcesz je zachować, wybierz „Zostaw na razie” i pobierz kopię w aplikacji (Ustawienia → Firma → Kopia zapasowa). Jeśli to pomyłka, poproś właściciela o nowe zaproszenie.
       </p>
       {error && <p role="status" className="rounded-md bg-muted p-2 text-xs">{error}</p>}
       <div className="flex flex-col gap-2 sm:flex-row-reverse">

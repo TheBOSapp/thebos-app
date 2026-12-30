@@ -1,6 +1,6 @@
 /* „Usuń organizację”: osobna czynność od „Usuń konto” i od „Opuść firmę / Usuń z listy”.
    - Usuń konto: osoba odchodzi, firmy zostają (panel konta w powłoce, w trybie lokalnym profile.js › delAcct).
-   - Usuń organizację: znika cała firma, dla wszystkich. Dostępne w „Administracja firmy” dla administratora, a online tylko dla właściciela firmy.
+   - Usuń organizację: znika cała firma, dla wszystkich. Dostępne w Ustawieniach (część Firma) dla administratora, a online tylko dla właściciela firmy.
    Dwa warianty: „Pobierz wszystkie dane i usuń” albo „Usuń bez pobierania”; zawsze trzeba wpisać nazwę firmy.
    Online: aplikacja pyta o potwierdzenie i robi pobranie, a usunięcie folderów w OneDrive / SharePoint i czyszczenie urządzenia robi powłoka
    (postMessage `bos-delete-org`, odpowiedź `bos-delete-org-result` tylko przy błędzie, bo po sukcesie widok aplikacji jest zamykany).
@@ -73,8 +73,7 @@
 
   /* ---- okno ---- */
   var css = document.createElement('style');
-  css.textContent = '#bosOrgDel[hidden]{display:none!important}#bosOrgDel{color:#c0392b!important}' +
-    '#bosOd .bos-odv{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:12px;cursor:pointer}' +
+  css.textContent = '#bosOd .bos-odv{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:12px;cursor:pointer}' +
     '#bosOd .bos-odv input{margin-top:3px;flex:none}#bosOd .bos-odv small{display:block;color:var(--mut)}#bosOd #bosOdG:disabled{opacity:.5}';
   document.head.appendChild(css);
 
@@ -142,10 +141,4 @@
   }
   window.bosOrg = { open: openDialog, allowed: allowed, purgeLocal: purgeLocal };
 
-  /* pozycja menu pojawia się tylko tam, gdzie czynność jest dozwolona (stan powłoki dochodzi z opóźnieniem) */
-  function sync() { var r = K.el('bosOrgDel'); if (r) r.hidden = !allowed(); }
-  K.watch(sync);
-  /* status z powłoki (rola w firmie) bywa jedyną zmianą, a ona nie rusza DOM: odśwież też przy wiadomości i otwarciu menu */
-  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'bos-status') setTimeout(sync, 0); });
-  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#avb')) setTimeout(sync, 0); }, true);
 })();

@@ -154,7 +154,7 @@ export function MicrosoftAccountPanel(props: {
                 <p className="rounded-md bg-muted p-2 text-xs">
                   <b>To nie usuwa firm.</b>{" "}
                   {owned.length > 0 ? (
-                    <>Jesteś właścicielem: <b>{owned.map((o) => o.name).join(", ")}</b>. Ich dane zostają w folderach OneDrive / SharePoint, a inni dalej z nich korzystają. Jeśli firma ma zniknąć, usuń ją najpierw w aplikacji: Administracja firmy → „Usuń organizację…”.</>
+                    <>Jesteś właścicielem: <b>{owned.map((o) => o.name).join(", ")}</b>. Ich dane zostają w folderach OneDrive / SharePoint, a inni dalej z nich korzystają. Jeśli firma ma zniknąć, usuń ją najpierw w aplikacji: Ustawienia → Firma → „Usuń organizację…”.</>
                   ) : (
                     <>Dane firm, w których pracujesz, zostają u ich właścicieli. Usuwa się tylko Twoje konto.</>
                   )}

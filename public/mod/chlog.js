@@ -319,18 +319,12 @@
     view();
   }
 
-  /* ---- wejścia: menu „Administracja firmy”, moduł Kadry, karta pracownika ---- */
+  /* ---- wejścia: Ustawienia → Firma, moduł Kadry, karta pracownika ---- */
   function button(id, label, cls, onClick) {
     var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = cls; b.textContent = label; b.onclick = onClick; return b;
   }
-  function closeAccountMenu() {
-    var m = K.el('avm'), b = K.el('avb'), d = K.el('avbd');
-    if (m) m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); if (d) d.style.display = 'none';
-  }
   K.watch(function () {
     if (!K.ready() || !K.boss() || S.pv) return;
-    var at = K.el('bosRo') || K.el('acl');
-    if (at && !K.el('bosHist')) at.parentNode.insertBefore(button('bosHist', 'Historia zmian i cofanie', 'nav', function () { closeAccountMenu(); openHistory(); }), at.nextSibling);
     var add = K.el('ea');
     if (add && S.panel === 'hr' && !K.el('bosHistHr')) add.parentNode.insertBefore(button('bosHistHr', 'Historia zmian', 'btn g sm', function () { openHistory(); }), add.nextSibling);
   });

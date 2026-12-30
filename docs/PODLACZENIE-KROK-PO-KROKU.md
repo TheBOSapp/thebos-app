@@ -192,7 +192,7 @@ Zaproszenie to link lub kod QR, który prowadzi pracownika od razu do Twojej fir
 
 Domyślnie każdy, kto ma dostęp do folderu firmy, widzi też finanse, faktury, rekrutację i dokumenty kadrowe. Możesz przenieść je do osobnego folderu i pokazać go tylko wybranym osobom, np. księgowej.
 
-1. **Najpierw upewnij się, że wszyscy pracownicy mają najnowszą wersję aplikacji.** Gdy jest nowa wersja, aplikacja pokazuje przycisk **Zainstaluj aktualizację**. Poproś każdego, by go nacisnął. Można też wejść w **Ustawienia i narzędzia** i wybrać **Sprawdź aktualizacje**.
+1. **Najpierw upewnij się, że wszyscy pracownicy mają najnowszą wersję aplikacji.** Gdy jest nowa wersja, aplikacja pokazuje przycisk **Zainstaluj aktualizację**. Poproś każdego, by go nacisnął. Można też wejść w **Ustawienia** i wybrać **Sprawdź aktualizacje**.
 2. **Otwórz swoją firmę w aplikacji, potem dotknij ikony synchronizacji przy dzwonku.**
 3. **W części Firmy znajdź ramkę Dane poufne: finanse i kadry i dotknij Włącz folder poufny.** Aplikacja zapyta o potwierdzenie. Potwierdź.
 4. **W OneDrive (lub SharePoint) udostępnij folder „The BOS - POUFNE - …” tylko tym osobom, które mają widzieć finanse i kadry.** Zrób to tak samo jak w części „OneDrive: udostępniam folder pracownikom”: **Udostępnij**, adres e-mail, **Może edytować**, **Wyślij**. Skrót do folderu jest w aplikacji: **Otwórz folder poufny w OneDrive**.

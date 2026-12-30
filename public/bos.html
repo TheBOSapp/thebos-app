@@ -1012,26 +1012,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   white-space: nowrap;
 }
 
-#side [data-ux-tool] {
-  display: none !important;
-}
-
-.settings-tools {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.settings-tools .nav {
-  display: flex;
-  min-height: 44px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  white-space: normal;
-}
-
 @media (max-width: 1100px) and (min-width: 821px) {
   #tbar .tbs {
     min-width: 44px;
@@ -1136,12 +1116,11 @@ function renderApp(){
   $('#app').innerHTML=`<aside class="side" id="side">${brandHtml()}
   ${PANELS.filter(p=>al.includes(p[0])).map(p=>`<button class="nav ${S.panel===p[0]?'on':''}" data-p="${p[0]}">${p[1]}${p[2]>1?`<small>część ${p[2]}</small>`:''}</button>`).join('')}
   <div style="flex:1"></div>
-  ${['Administrator','Prezes'].includes(S.role)?'<button class="nav" id="bs">Ustawienia firmy</button><button class="nav" id="acl">Uprawnienia</button>':''}${S.uid?'<button class="nav" id="myp">Mój profil</button>':''}<button class="nav" id="srch2">Szukaj <small>Ctrl+K</small></button><button class="nav" id="thm">Motyw: ${({'':'auto',light:'jasny',dark:'ciemny'})[TH()]}</button><button class="nav" id="bk">Kopia zapasowa</button><button class="nav" id="chg">Zmień stanowisko</button><button class="nav" id="home">Zmień firmę</button></aside>
+  <button class="nav" id="srch2">Szukaj <small>Ctrl+K</small></button></aside>
   <main class="main"><div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="btn g menu" id="mn" aria-label="Menu">Menu</button><div><h2>${PANELS.find(p=>p[0]===S.panel)[1]}</h2><div class="sub">${S.biz.name}${S.mode==='demo'?' · wersja demo':''}</div></div></div>${S.mode==='demo'?'<span class="pill">Demo</span>':''}</div><div id="view"></div></main>`;
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.panel=b.dataset.p;save();renderApp()});
   $('#mn').onclick=()=>$('#side').classList.toggle('on');$('.main').onclick=e=>{if(!e.target.closest('#mn'))$('#side').classList.remove('on')};
-  $('#srch2').onclick=openSearch;if($('#myp'))$('#myp').onclick=()=>pprof(S.uid);if($('#bs')){$('#bs').onclick=bset;$('#acl').onclick=aclSheet}$('#bk').onclick=backup;$('#thm').onclick=()=>{setTh({'':'light',light:'dark',dark:''}[TH()]);renderApp()};$('#chg').onclick=()=>{$('#app').hidden=true;roleScreen()};
-  $('#home').onclick=()=>{$('#app').hidden=true;startScreen()};
+  $('#srch2').onclick=openSearch;
   ({dash:dashp,wtd:wtdp,cal:calp,wyw:wywp,bb:bbp,fin:finance,inv:invoices,pay:payments,buy:purchases,prj:projects,org:orgp,hr:hrp,wh:whp,sal:salp,crm:crmp,leg:lawp,lrn:lrnp,mkt:mktp,prc:prcp}[S.panel]||soon)();
 }
 function soon(){
@@ -2116,7 +2095,7 @@ new MutationObserver(()=>{document.querySelectorAll('button').forEach(b=>{if(/^(
 function pvSheet(){const P=PP();open(`<h3>Podgląd jako…</h3><p style="color:var(--mut)">Zobaczysz aplikację tak, jak widzi ją wybrana osoba lub stanowisko. W podglądzie nie można niczego dodawać ani zmieniać.</p><h3 class="sec" style="margin-top:6px">Osoby</h3>${P.map(p=>`<button class="dis" style="width:100%;text-align:left;cursor:pointer;color:var(--ink)" data-pu="${p.id}">${esc(p.n)}, ${esc(p.role||'Pracownik')}</button>`).join('')||'<div class="dis">Brak osób.</div>'}<h3 class="sec">Stanowiska (bez przypisanej osoby)</h3>${Object.keys(ROLES).filter(r=>r!=='Administrator').map(r=>`<button class="dis" style="width:100%;text-align:left;cursor:pointer;color:var(--ink)" data-pr="${r}">${r}</button>`).join('')}<div class="row" style="margin-top:12px"><button class="btn g" id="pvx">Zamknij</button></div>`);$('#pvx').onclick=close;document.querySelectorAll('[data-pu]').forEach(b=>b.onclick=()=>{const p=P.find(x=>x.id===b.dataset.pu);startPv(p.acc,p.id)});document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>startPv(b.dataset.pr,null))}
 function startPv(role,uid){S.real={role:S.role,uid:S.uid};S.role=role;S.uid=uid;S.pv=1;close();document.body.classList.add('ro');S.panel=allowed()[0];renderApp()}
 function endPv(){S.role=S.real.role;S.uid=S.real.uid;S.pv=0;S.real=null;document.body.classList.remove('ro');S.panel='dash';renderApp()}
-document.addEventListener('click',e=>{if(!document.body.classList.contains('ro'))return;const t=e.target.closest('button,input,select,textarea');if(!t)return;if(t.matches('[data-p],[data-tb],[data-mt],[data-hv],[data-ft],[data-ov],[data-it],[data-lt],[data-v],[data-uv],[data-ws],[data-wy],[data-cv],[data-st],[data-og],#exitpv,#fab,#srch2,#qs')||/^Zamknij$/.test(t.textContent.trim()))return;if(t.closest('[data-pp],[data-cp]')&&!t.matches('button'))return;e.preventDefault();e.stopImmediatePropagation();toast('Tryb podglądu: edycja jest zablokowana.')},true);
+document.addEventListener('click',e=>{if(!document.body.classList.contains('ro'))return;const t=e.target.closest('button,input,select,textarea');if(!t)return;if(t.matches('[data-p],[data-tb],[data-mt],[data-hv],[data-ft],[data-ov],[data-it],[data-lt],[data-v],[data-uv],[data-ws],[data-wy],[data-cv],[data-st],[data-og],#exitpv,#fab,#srch2,#qs,#avb,#avset,[data-th],[data-set]')||/^Zamknij$/.test(t.textContent.trim()))return;if(t.closest('[data-pp],[data-cp]')&&!t.matches('button'))return;e.preventDefault();e.stopImmediatePropagation();toast('Tryb podglądu: edycja jest zablokowana.')},true);
 /* asystent (reguły, bez AI) */
 const money=n=>zl(n);
 function bot(q){const n=nrm(q).trim(),B=S.biz,go=(p,f)=>()=>{S.panel=p;save();renderApp();f&&f()},has=re=>re.test(n),names=[...new Set(INVA().map(v=>v.party))],pm=names.find(p=>n.includes(nrm(p)))||names.find(p=>nrm(p).split(/\s+/)[0].length>3&&n.includes(nrm(p).split(/\s+/)[0]));
@@ -2142,8 +2121,7 @@ if(has(/(stan|ile).*(magazyn|mamy|jest)/)){const it=IT().filter(x=>{const w=nrm(
 return{say:'Nie rozpoznano polecenia. Spróbuj np.: „dodaj fakturę”, „nowy projekt”, „napisz umowę”, „za ile kupiono materiałów od Drewno-Pol”, „ile do zapłaty”, „ile mamy cementu”, „stan gotówki”, „otwórz magazyn”.'}}
 {const o=openSearch;openSearch=function(){o();const h=$('#sheetc h3');h&&(h.textContent='Szukaj i asystent');$('#qs').placeholder='Szukaj albo napisz, co chcesz zrobić';$('#qs').insertAdjacentHTML('afterend','<div class="row" style="margin:10px 0 0"><button class="btn sm" id="qbt">Zapytaj asystenta</button></div><div id="qbo"></div>');const run=()=>{const v=$('#qs').value.trim();if(!v)return;const r=bot(v);if(r.act){close();r.act();toast(r.say)}else $('#qbo').innerHTML=`<div class="dis" style="margin-top:8px">${esc(r.say)}</div>`};$('#qbt').onclick=run;$('#qs').onkeydown=e=>{if(e.key==='Enter')run()}}}
 /* renderApp: FAB, podgląd, reset demo */
-{const o=renderApp;renderApp=function(){o();if(S.setup)return;if(!$('#fab'))$('#app').insertAdjacentHTML('beforeend','<button class="fab" id="fab" aria-label="Szukaj i asystent">Szukaj</button>');$('#fab').onclick=openSearch;const side=$('.side');
-if(side&&!S.pv){const ex=['Administrator','Prezes'].includes(S.role);if(ex&&!$('#pvb'))$('#chg').insertAdjacentHTML('beforebegin','<button class="nav" id="pvb">Podgląd jako…</button>');$('#pvb')&&($('#pvb').onclick=pvSheet);if(S.mode==='demo'&&!$('#rdm2'))$('#chg').insertAdjacentHTML('beforebegin','<button class="nav" id="rdm2">Resetuj dane demo</button>');$('#rdm2')&&($('#rdm2').onclick=resetDemo)}
+{const o=renderApp;renderApp=function(){o();if(S.setup)return;if(!$('#fab'))$('#app').insertAdjacentHTML('beforeend','<button class="fab" id="fab" aria-label="Szukaj i asystent">Szukaj</button>');$('#fab').onclick=openSearch;
 if(S.pv){const m=$('.main');m&&m.insertAdjacentHTML('afterbegin',`<div class="dis" style="margin-bottom:14px;justify-content:space-between"><span>Podgląd: widzisz aplikację jako <b>${esc(meLabel())}</b>. Edycja jest zablokowana.</span><button class="btn sm" id="exitpv">Wyjdź z podglądu</button></div>`);$('#exitpv').onclick=endPv;const sd=$('.side');sd&&sd.querySelectorAll('.nav:not([data-p])').forEach(b=>{if(b.id!=='srch2')b.remove()})}}}
 /* profile innych tylko do odczytu */
 {const o=pprof;pprof=function(id){o(id);const ex=['Administrator','Prezes'].includes(S.role)||S.role==='HR',own=S.uid===id,sh=$('#sheetc');if(!ex){['ea2','da','pa2','en2','et','es2','dn2'].forEach(k=>{const e=sh.querySelector('#'+k);e&&e.remove()});sh.querySelectorAll('[data-ed]').forEach(b=>b.remove());if(!own){sh.querySelectorAll('[data-er]').forEach(b=>b.remove());const pe=sh.querySelector('#pe2');pe&&pe.remove()}}}}
@@ -2168,9 +2146,6 @@ if(g('#rqa'))g('#rqa').onclick=()=>{const tx=g('#rqx').value.trim();if(!tx){toas
 if(v5ex()&&!S.pv){b.insertAdjacentHTML('beforebegin',`<button class="btn sm g" id="rqb">Wnioski (${n})</button>`);$('#rqb').onclick=v5req}
 if(HV==='Ranking'&&v5adm()){H.insertAdjacentHTML('afterbegin',`<div class="dis" style="gap:18px;flex-wrap:wrap"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cpc" style="width:auto" ${c.pc!==false?'checked':''}>Punkty za kursy</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cpt" style="width:auto" ${c.pt?'checked':''}>Punkty za staż (10 pkt za rok)</label></div>`);$('#cpc').onchange=e=>{c.pc=e.target.checked;save();hrp()};$('#cpt').onchange=e=>{c.pt=e.target.checked;save();hrp()}}
 if(HV==='Zespół')H.querySelectorAll('[data-pp]').forEach(e=>{const p=PP().find(x=>x.id===e.dataset.pp);p&&p.loc&&e.insertAdjacentHTML('beforeend',`<small style="display:block;color:var(--mut)">${esc(p.loc)}</small>`)})}}
-{const o=renderApp;renderApp=function(){o();if(S.setup||!S.biz)return;const T=v5tut(),k=S.uid||S.role,off=!!T.off[k];
-if($('.side')&&!S.pv&&!$('#tutb')&&$('#chg')){$('#chg').insertAdjacentHTML('beforebegin',`<button class="nav" id="tutb">Samouczki: ${off?'włącz':'wyłącz'}</button>`);$('#tutb').onclick=()=>{T.off[k]=!off;if(off)Object.keys(T.seen).forEach(x=>{if(x.startsWith(k+'|'))delete T.seen[x]});save();renderApp();toast(off?'Samouczki włączone':'Samouczki wyłączone')}}
-}}
 
 /* ---- v5: projekty ---- */
 ['Zespół','Kal. pracy','Gantt+kal.','Pliki','Powiązanie'].forEach(t=>{if(!TABS.includes(t))TABS.push(t)});
@@ -2365,7 +2340,7 @@ $('#v11x').onclick=close;$('#v11b').onclick=()=>saveFile((S.biz.name||'firma').r
 document.querySelectorAll('[data-v11e]').forEach(b=>b.onclick=()=>{const T=V11T[b.dataset.v11e];saveFile(b.dataset.v11e+'.csv',csvOf([T.h,...T.get()]))});
 $('#v11r').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async ()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!o.name||!Array.isArray(o.rev))throw 0;if(!await window.bosAsk('Wczytanie kopii zastąpi wszystkie dane tej firmy. Kontynuować?'))return;S.biz=Object.assign(JSON.parse(JSON.stringify(EMPTY)),o);(S.biz.audit=S.biz.audit||[]).unshift({t:new Date().toISOString().slice(0,16).replace('T',' '),w:v11who(),p:'',m:'Wczytano kopię z pliku'});save();close();renderApp();toast('Kopia wczytana')}catch(x){toast('To nie jest plik kopii The BOS')}};r.readAsText(f)};
 document.querySelectorAll('[data-v11i]').forEach(i=>i.onchange=e=>{const f=e.target.files[0],T=V11T[i.dataset.v11i];if(!f)return;const r=new FileReader();r.onload=()=>{const R=v11csv(r.result).slice(1);let n=0;R.forEach(x=>{try{n+=T.add(x)}catch(z){}});save();close();renderApp();toast(n?'Zaimportowano: '+n+' z '+R.length:'Nic nie zaimportowano. Sprawdź kolumny.')};r.readAsText(f)})}
-{const o=renderApp;renderApp=function(){o();if(S.biz&&!S.setup&&S.biz!==v11ref){v11ref=S.biz;v11snap=v11sn()}if(S.setup||!v8adm()||S.pv)return;const a=$('#acl');if(!a||$('#v11a'))return;a.insertAdjacentHTML('afterend','<button class="nav" id="v11a">Dziennik zmian</button><button class="nav" id="v11d">Eksport i import</button>');$('#v11a').onclick=v11log;$('#v11d').onclick=v11data}}
+{const o=renderApp;renderApp=function(){o();if(S.biz&&!S.setup&&S.biz!==v11ref){v11ref=S.biz;v11snap=v11sn()}}}
 
 /* ---- v12: faktury: numeracja, korekty, należności i przypomnienia ---- */
 const v12m=n=>(+n||0).toLocaleString('pl-PL',{useGrouping:'always',minimumFractionDigits:2,maximumFractionDigits:2})+' zł',
@@ -4607,8 +4582,7 @@ const so=(S.mnO||{})[n.id],o=so!==undefined?so:(mnForce||mnHas(n,S.panel));retur
 navs[0].insertAdjacentHTML('beforebegin','<div id="mntree">'+mnHtml(T,mnAlVis(),0)+'</div>');navs.forEach(b=>b.remove());
 const t=$('#mntree');t.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.panel=b.dataset.p;save();renderApp()});
 t.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{const m=S.mnO=S.mnO||{};m[b.dataset.mg]=b.getAttribute('aria-expanded')!=='true';renderApp()});
-const nd=mnFind(T,S.panel),h=$('.top h2');if(nd&&h)h.textContent=nd.n;
-if($('#bs')&&!$('#mne')&&!S.pv){$('#bs').insertAdjacentHTML('afterend','<button class="nav" id="mne">Edytuj menu</button>');$('#mne').onclick=mnEdit}}}
+const nd=mnFind(T,S.panel),h=$('.top h2');if(nd&&h)h.textContent=nd.n;}}
 function mnEdit(){const m=S.biz.menu=S.biz.menu||{t:[],h:[]};m.t=mnNodes0(1);m.h=m.h.filter(p=>PANELS.some(q=>q[0]===p));
 const rows=[],G=[],walk=(a,d)=>a.forEach((n,i)=>{rows.push({n,d,i,a});if(n.k==='g'){G.push({n,d});walk(n.c,d+1)}});walk(m.t,0);
 const de=n=>{const r=[n.id];(n.c||[]).forEach(c=>c.k==='g'&&r.push(...de(c)));return r},gl=ex=>G.filter(g=>!ex.includes(g.n.id)).map(g=>`<option value="${g.n.id}">${'— '.repeat(g.d)}${esc(g.n.n)}</option>`).join(''),
@@ -4639,7 +4613,6 @@ function mnAdd(){const m=S.biz.menu=S.biz.menu||{t:[],h:[]};m.t=mnNodes0(1);m.h=
 open(`<h3>Dodaj moduł</h3><label for="ma_k">Co dodajesz</label><select id="ma_k"><option value="p">Moduł z listy</option><option value="g">Nową grupę modułów</option></select><div id="ma_a"></div><label for="ma_w">Gdzie w menu</label><select id="ma_w"><option value="">Poziom główny</option>${G.map(g=>`<option value="${g.n.id}">${'— '.repeat(g.d)}${esc(g.n.n)}</option>`).join('')}</select><div class="row" style="margin:20px 0 0"><button class="btn" id="ma_ok">Dodaj</button><button class="btn g" id="ma_x">Anuluj</button></div>`);
 const draw=()=>{$('#ma_a').innerHTML=$('#ma_k').value==='p'?(m.h.length?`<label for="ma_p">Moduł</label><select id="ma_p">${m.h.map(p=>`<option value="${p}">${esc(pn(p))}</option>`).join('')}</select>`:'<p style="color:var(--mut)">Wszystkie moduły są już w menu. Możesz utworzyć nową grupę.</p>'):'<label for="ma_n">Nazwa grupy</label><input id="ma_n">'};draw();$('#ma_k').onchange=draw;$('#ma_x').onclick=close;
 $('#ma_ok').onclick=()=>{const to=$('#ma_w').value?fg(m.t,$('#ma_w').value).c:m.t;if($('#ma_k').value==='g'){const n=$('#ma_n').value.trim();if(!n){toast('Podaj nazwę grupy');return}to.push({id:mnId(),k:'g',n,c:[]})}else{const p=$('#ma_p')&&$('#ma_p').value;if(!p){toast('Brak modułów do dodania');return}m.h=m.h.filter(x=>x!==p);to.push({id:'p_'+p,k:'p',p,n:pn(p)})}save();close();renderApp();toast('Dodano do menu')}}
-{const o=renderApp;renderApp=function(){o();const t=$('#mntree');if(!t||S.pv||S.setup||!['Administrator','Prezes'].includes(S.role)||$('#mna'))return;t.insertAdjacentHTML('beforebegin','<button class="nav" id="mna" style="font-weight:600">+ Dodaj moduł</button>');$('#mna').onclick=mnAdd}}
 
 /* ---- v23: menu: sfery, działalności, moduły; wyszukiwarka modułów; własne zestawy ---- */
 let mnForce=false;
@@ -4660,7 +4633,7 @@ $s.querySelectorAll('[data-sm]').forEach(c=>c.onchange=()=>{cur.mods=c.checked?[
 $s.querySelectorAll('[data-sg]').forEach(c=>c.onchange=()=>{const L=c.dataset.sg.split(',');cur.mods=c.checked?[...new Set([...cur.mods,...L])]:cur.mods.filter(x=>!L.includes(x));ok();mnSetsUI(cur.id)});
 $('#ssu').onclick=()=>{T.act=cur.id;save();close();renderApp();toast('Zestaw: '+cur.n)};$('#ssd').onclick=()=>{T.L=T.L.filter(x=>x.id!==cur.id);if(T.act===cur.id)T.act='';save();renderApp();mnSetsUI()}}}
 {const o=renderApp;renderApp=function(){o();const t=$('#mntree');if(!t||S.setup||$('#mnbar'))return;const T=mnSets(),act=T.L.find(x=>x.id===T.act);if(T.act&&!act)T.act='';
-const first=$('#mna')||t;first.insertAdjacentHTML('beforebegin',`<div id="mnbar" style="padding:8px 10px;display:grid;gap:6px"><div style="display:flex;gap:6px"><select id="mnset" class="sel" style="flex:1;min-width:0" aria-label="Zestaw menu"><option value="">Pełne menu</option>${T.L.map(x=>`<option value="${x.id}" ${act&&act.id===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select><button class="btn g sm" id="mnsb" aria-label="Zarządzaj zestawami menu">Zestawy</button></div><input id="mnq" type="search" placeholder="Szukaj modułu" aria-label="Szukaj modułu w menu" autocomplete="off"></div>`);
+t.insertAdjacentHTML('beforebegin',`<div id="mnbar" style="padding:8px 10px;display:grid;gap:6px"><div style="display:flex;gap:6px"><select id="mnset" class="sel" style="flex:1;min-width:0" aria-label="Zestaw menu"><option value="">Pełne menu</option>${T.L.map(x=>`<option value="${x.id}" ${act&&act.id===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select><button class="btn g sm" id="mnsb" aria-label="Zarządzaj zestawami menu">Zestawy</button></div><input id="mnq" type="search" placeholder="Szukaj modułu" aria-label="Szukaj modułu w menu" autocomplete="off"></div>`);
 if(act){mnForce=true;t.innerHTML=mnHtml(mnNodes(),allowed().filter(p=>act.mods.includes(p)),0);mnForce=false;mnBind(t)}
 const full=t.innerHTML;$('#mnset').onchange=e=>{T.act=e.target.value;save();renderApp()};$('#mnsb').onclick=()=>mnSetsUI(act&&act.id);
 const q=$('#mnq'),M=mnMods();q.oninput=()=>{if(!q.value.trim()){t.innerHTML=full;mnBind(t);return}const R=mnFilt(M,q.value).slice(0,12);t.innerHTML=R.length?R.map(m=>`<button class="nav" data-p="${m.p}">${esc(m.n)}<small style="display:block;color:var(--mut)">${esc(m.path.join(' › '))}</small></button>`).join(''):'<div style="padding:10px 12px;color:var(--mut)">Brak wyników</div>';mnBind(t)};
@@ -4737,7 +4710,7 @@ matchMedia('(min-width:821px)').addEventListener('change',()=>v27u());
 document.addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='b'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName)){e.preventDefault();v27t()}});
 /* ---- v28: powrót z ekranu wyboru osoby (demo, zmiana osoby, kontynuacja) ---- */
 let v28f='home';
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('#chg,#d1,#d2,#s3,#s4,#s2,#k1'):null;if(!t)return;v28f=t.id==='chg'?'app':(t.id==='s2'||t.id==='k1')?'home':'demo'},true);
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('#d1,#d2,#s3,#s4,#s2,#k1'):null;if(!t)return;v28f=(t.id==='s2'||t.id==='k1')?'home':'demo'},true);
 {const o=roleScreen;roleScreen=function(){o();const s=$('#start'),f=v28f;if(!s)return;const lb={app:'← Wróć do aplikacji',demo:'← Wróć do wyboru demo',home:'← Wróć'}[f]||'← Wróć';
 (s.querySelector('.rs-a')||s.querySelector('.rs')||s).insertAdjacentHTML('afterbegin',`<div class="rs-back"><button class="btn g" id="v28b">${lb}</button></div>`);
 $('#v28b').onclick=()=>{if(f==='app'){openApp()}else if(f==='demo'){typeScr('owner')}else{homeScr()}}}}
@@ -4796,7 +4769,7 @@ ${G.map((g,gi)=>{const pa=g[0].split(' → '),c=SPC[pa[0]]||'var(--mut)',prev=gi
 const $s=$('#sheetc');$('#mox').onclick=close;$('#mr').onchange=e=>{B.modResp=e.target.value;save();toast('Zapisano')};
 $('#mta').onclick=()=>{const k=$('#mt').value;if(!k){toast('Wybierz typ firmy');return}B.mtype=k;B.modOff=[...MPRE[k]];save();renderApp();modEdit();toast('Zastosowano: '+k)};
 $s.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{const g=G[+b.dataset.mg],a=new Set(B.modOff||[]),on=g[1].every(p=>!a.has(p[0]));g[1].forEach(p=>on?a.add(p[0]):a.delete(p[0]));B.modOff=[...a];save();renderApp();modEdit()});$s.querySelectorAll('[data-mo]').forEach(c=>c.onchange=()=>{const a=new Set(B.modOff||[]);c.checked?a.delete(c.dataset.mo):a.add(c.dataset.mo);B.modOff=[...a];save();renderApp()})}
-{const o=renderApp;renderApp=function(){if(S.biz&&modOff().includes(S.panel))S.panel='dash';o();if(S.setup||!modEd())return;const a=$('#mne')||$('#bs');if(a&&!$('#mmo')){a.insertAdjacentHTML('afterend','<button class="nav" id="mmo">Moduły firmy</button>');$('#mmo').onclick=modEdit}}}
+{const o=renderApp;renderApp=function(){if(S.biz&&modOff().includes(S.panel))S.panel='dash';o()}}
 {const o=projects;projects=function(){const off=tabOff();if(off.includes(PV.tab))PV.tab='Pulpit';o();if(off.length)document.querySelectorAll('[data-tb]').forEach(b=>{if(off.includes(b.dataset.tb))b.remove()})}}
 
 /* ---- v28: układ magazynu i archiwum: półki z góry i z przodu, miejsca, dopasowanie, porządkowanie ---- */
@@ -4900,7 +4873,6 @@ document.querySelectorAll('[data-al]').forEach(i=>i.onchange=()=>{const p=P[+i.d
 document.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{delete P[+b.dataset.ad].acct;save();accEdit()});
 document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{const p=P[+b.dataset.ap];open(`<h3>Hasło: ${esc(p.n)}</h3><label for="pw1">Nowe hasło (min. 4 znaki)</label><input id="pw1" type="text" autocomplete="off" value="${rnd(8)}"><p style="color:var(--mut);font-size:13px">Przekaż je pracownikowi. Później zobaczysz tylko, że jest ustawione.</p><div class="row" style="margin:16px 0 0"><button class="btn" id="pw_ok">Zapisz</button><button class="btn g" id="pw_x">Anuluj</button></div>`);$('#pw_x').onclick=accEdit;
 $('#pw_ok').onclick=async()=>{const v=$('#pw1').value;if(v.length<4){toast('Minimum 4 znaki');return}p.salt=rnd(10);p.pwh=await pwh(v,p.salt);save();accEdit();toast('Hasło ustawione')}})}
-{const o=renderApp;renderApp=function(){o();if(S.setup||S.pv||!['Administrator','Prezes'].includes(S.role)||S.mode==='demo'||$('#mac')||(window.bosOnline&&window.bosOnline.on()))return;const a=$('#mmo')||$('#mne')||$('#bs');if(a){a.insertAdjacentHTML('afterend','<button class="nav" id="mac">Dostęp do organizacji</button>');$('#mac').onclick=accEdit}}}
 
 /* ---- v32: logowanie: dopełnienie (demo meblowe, loginy na żądanie, limit prób, sesja konta, lista organizacji, hasło konta, instrukcja dla pracownika) ---- */
 
@@ -5188,7 +5160,6 @@ function tic(k){return '<svg class="tic" viewBox="0 0 24 24" aria-hidden="true" 
  $('#tbs').onclick=openSearch;$('#tblk').onclick=e=>{e.stopPropagation();lockToggle()};const nb=$('#tbn');if(nb)nb.onclick=accList;
  $('#tbp').onclick=()=>{const f=$('#fab');if(f)f.click();else openSearch()};
  if(side){side.querySelectorAll('.nav').forEach(b=>{const t=b.textContent.replace(/[▾▸🔒]/g,'').trim();b.dataset.i=t.slice(0,2);if(!b.title)b.title=t});
-  if(accApprover()&&!$('#arl')&&$('#acl'))$('#acl').insertAdjacentHTML('afterend',`<button class="nav" id="arl">Prośby o dostęp${pend?' ('+pend+')':''}</button>`);if($('#arl'))$('#arl').onclick=accList;
   const t=$('#mntree');if(t){const depth=b=>{const m=/padding-left:\s*(\d+)px/.exec(b.getAttribute('style')||'');return m?+m[1]:0},kids=h=>{const d=depth(h),r=[];let x=h.nextElementSibling;while(x&&depth(x)>d){r.push(x);x=x.nextElementSibling}return r};
    [...t.querySelectorAll('[data-mg]')].forEach(h=>{const g=mnFindG(T,h.dataset.mg);if(!g||!gLocked(g))return;kids(h).forEach(x=>x.remove());if(!lon){h.remove();return}h.dataset.glk='1';h.setAttribute('aria-expanded','false');h.setAttribute('aria-disabled','true');h.title='Brak dostępu. Wybierz, aby poprosić o dostęp';h.style.opacity='.6';h.innerHTML=tic('lock')+' '+esc(g.n);h.onclick=()=>accAsk(g.id,true)});
    [...t.querySelectorAll('[data-p]')].forEach(b=>{if(!pScopeEmpty(b.dataset.p))return;if(!lon){b.remove();return}b.dataset.lk=b.dataset.p;b.removeAttribute('data-p');b.setAttribute('aria-disabled','true');b.style.opacity='.6';b.innerHTML=tic('lock')+' '+b.innerHTML})
@@ -5646,22 +5617,6 @@ function uxCrumbs(taskName) {
   });
 }
 
-function uxSettings() {
-  open('<h3>Ustawienia i narzędzia</h3><p style="color:var(--mut)">Funkcje administracyjne, personalizacja i kopie danych są zebrane w jednym miejscu.</p><div class="settings-tools" id="uxTools"></div><div class="row" style="margin-top:18px"><button class="btn g" id="uxClose">Zamknij</button></div>');
-  $('#uxClose').onclick = close;
-  const box = $('#uxTools');
-  const tools = document.querySelectorAll('#side [data-ux-tool]');
-  tools.forEach(original => {
-    const button = original.cloneNode(true);
-    button.removeAttribute('id');
-    button.removeAttribute('data-ux-tool');
-    button.hidden = false;
-    button.onclick = () => original.click();
-    box.appendChild(button);
-  });
-  if (!tools.length) box.innerHTML = '<p style="color:var(--mut)">Brak dodatkowych ustawień dla tej roli.</p>';
-}
-
 const uxRender = renderApp;
 renderApp = function () {
   uxRender();
@@ -5669,14 +5624,9 @@ renderApp = function () {
   document.documentElement.style.removeProperty('--sw');
   const footer = $('#side .sidefoot');
   if (footer && !$('#appSettings')) {
-    footer.insertAdjacentHTML('afterbegin', '<button class="nav" id="appSettings">Ustawienia i narzędzia</button>');
-    $('#appSettings').onclick = uxSettings;
+    footer.insertAdjacentHTML('afterbegin', '<button class="nav" id="appSettings">Ustawienia</button>');
+    $('#appSettings').onclick = () => window.bosSettings.open();
   }
-  const selectors = '#bs,#acl,#mne,#mna,#mmo,#v11a,#v11d,#arl,#myp,#thm,#bk,#navtg,#pvb,#rdm2,#tutb';
-  document.querySelectorAll(selectors).forEach(button => {
-    button.dataset.uxTool = '1';
-    button.hidden = true;
-  });
   uxCrumbs();
 };
 
@@ -6028,11 +5978,6 @@ tdet = function (project, id) {
     oT();
     try {
       if (S.setup || !S.biz) return;
-      const c = document.getElementById('chg');
-      if (c && !S.pv && !document.getElementById('tourb')) {
-        c.insertAdjacentHTML('beforebegin', '<button class="nav" id="tourb">Przewodnik po aplikacji</button>');
-        document.getElementById('tourb').onclick = () => { const sd = document.getElementById('side'); if (sd) sd.classList.remove('on'); tourOpen(0); };
-      }
       tourAuto();
     } catch (e) { console.error('tour', e); }
   };
@@ -6350,71 +6295,9 @@ tdet = function (project, id) {
     '.avh b{font-size:15px}.avh span{font-size:13px;color:var(--mut)}' +
     '.avm .nav{width:100%}.avm hr{border:0;border-top:1px solid var(--line);margin:6px 4px}';
   document.head.appendChild(st);
-  const KEYF = () => 'bosav|' + (S.acct || '') + '|' + (S.uid || S.role || '');
-  const gp = () => { try { return localStorage.getItem(KEYF()) || '' } catch (e) { return '' } };
-  const sp = v => { try { v ? localStorage.setItem(KEYF(), v) : localStorage.removeItem(KEYF()) } catch (e) { if (typeof toast === 'function') toast('Nie udało się zapisać zdjęcia') } };
-  const ini = () => { const p = (meLabel() || '?').split(',')[0].trim().split(/\s+/); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() };
-  const paint = el => { const p = gp(); el.style.backgroundImage = p ? 'url("' + p + '")' : ''; el.textContent = p ? '' : ini() };
-  const MOVE = ['myp', 'bs', 'acl', 'v11a', 'v11d', 'mne', 'mmo', 'mac', 'thm', 'bk', 'chg', 'home'];
-  const closeM = () => { const m = document.getElementById('avm'), b = document.getElementById('avb'); if (m) m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false') };
-  document.addEventListener('click', e => { if (!e.target.closest('#avm,#avb')) closeM() });
-  function resize(file, cb) {
-    const r = new FileReader();
-    r.onload = () => { const im = new Image(); im.onload = () => {
-      const n = 160, c = document.createElement('canvas'); c.width = c.height = n;
-      const m = Math.min(im.width, im.height), x = (im.width - m) / 2, y = (im.height - m) / 2;
-      c.getContext('2d').drawImage(im, x, y, m, m, 0, 0, n, n); cb(c.toDataURL('image/jpeg', .85)) };
-      im.src = r.result };
-    r.readAsDataURL(file);
-  }
-  function build() {
-    if (S.setup || !S.biz) return;
-    /* kółko konta siedzi w górnym pasku (zawsze na wierzchu, także na telefonie) */
-    const top = document.getElementById('tbar') || document.querySelector('.main .top');
-    if (!top || document.getElementById('avb')) return;
-    const b = document.createElement('button');
-    b.className = 'avb'; b.id = 'avb'; b.setAttribute('aria-label', 'Konto'); b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
-    paint(b); top.appendChild(b);
-    const m = document.createElement('div'); m.className = 'avm'; m.id = 'avm'; m.hidden = true;
-    const nm = (meLabel() || '').split(','), has = !!gp();
-    m.innerHTML = '<div class="avh"><button class="avb" id="avb2" aria-label="Zmień zdjęcie"></button><b></b><span></span></div>' +
-      '<button class="nav" id="avph"></button><button class="nav" id="avrm"' + (has ? '' : ' hidden') + '>Usuń zdjęcie</button><hr><div id="avit"></div>' +
-      '<input type="file" id="avf" accept="image/*" hidden>';
-    m.querySelector('b').textContent = nm[0].trim();
-    m.querySelector('.avh span').textContent = [nm.slice(1).join(',').trim(), S.biz.name].filter(Boolean).join(' · ');
-    m.querySelector('#avph').textContent = has ? 'Zmień zdjęcie' : 'Dodaj zdjęcie';
-    paint(m.querySelector('#avb2'));
-    document.body.appendChild(m);
-    const it = m.querySelector('#avit');
-    if (typeof accApprover === 'function' && accApprover() && !S.pv) {
-      const n = accPending().length, bt = document.createElement('button');
-      bt.className = 'nav'; bt.id = 'avacc';
-      bt.innerHTML = 'Prośby o dostęp' + (n ? ' <span class="pill">' + n + '</span>' : '');
-      bt.onclick = () => { closeM(); accList() };
-      it.appendChild(bt);
-    }
-    MOVE.forEach(id => { const el = document.getElementById(id); if (el && !m.contains(el)) { if (id === 'chg' && it.children.length) it.appendChild(document.createElement('hr')); it.appendChild(el) } });
-    const pick = () => m.querySelector('#avf').click();
-    m.querySelector('#avph').onclick = pick; m.querySelector('#avb2').onclick = pick;
-    m.querySelector('#avrm').onclick = () => { sp(''); renderApp() };
-    m.querySelector('#avf').onchange = e => { const fl = e.target.files[0]; if (!fl) return; resize(fl, d => { sp(d); renderApp() }) };
-    m.addEventListener('click', e => { if (e.target.closest('.nav') && !e.target.closest('#avph,#avrm')) closeM() });
-    b.onclick = () => {
-      if (!m.hidden) return closeM();
-      const r = b.getBoundingClientRect();
-      m.style.top = (r.bottom + 8) + 'px'; m.style.right = Math.max(12, innerWidth - r.right) + 'px';
-      m.hidden = false; b.setAttribute('aria-expanded', 'true');
-    };
-  }
-  const oAV = renderApp;
-  renderApp = function () {
-    const old = document.getElementById('avm'); if (old) old.remove();
-    oAV();
-    try { build() } catch (e) { console.error('avatar', e) }
-  };
 }
 
-/* ===== Dzwonek na górze = powiadomienia (prośby o dostęp są jednym z nich i są też w menu konta) ===== */
+/* ===== Dzwonek na górze = powiadomienia (prośby o dostęp są jednym z nich; są też w Ustawieniach) ===== */
 {
   const oal = v15alerts;
   v15alerts = function (all) {
@@ -7801,6 +7684,7 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/sidebar.js"></script>
 <script src="mod/online.js"></script>
 <script src="mod/shell.js"></script>
+<script src="mod/settings.js"></script>
 <script src="mod/nav.js"></script>
 <script src="mod/wtd.js"></script>
 <script src="mod/wtdue.js"></script>
