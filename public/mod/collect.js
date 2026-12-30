@@ -135,7 +135,7 @@
       '<label for="dsD">Termin zapłaty w piśmie (dni)</label><input id="dsD" type="number" value="' + c.days + '"><div class="row" style="margin-top:12px"><button class="btn" id="dsOk">Zapisz</button><button class="btn g" id="dsX">Anuluj</button></div>');
     K.el('dsX').onclick = close;
     K.el('dsN').onclick = function () { fetchFx(Object.keys(months), K.el('dsNs')); };
-    K.el('dsOk').onclick = function () { var d = cfg(); d.rate = +K.el('dsR').value || 0; d.eur = +K.el('dsE').value || 4.3; d.days = Math.max(1, +K.el('dsD').value || 7); save(); close(); view(K.el('view')); };
+    K.el('dsOk').onclick = function () { var d = cfg(); d.rate = +K.el('dsR').value || 0; d.eur = +K.el('dsE').value || 4.3; d.days = Math.max(1, +K.el('dsD').value || 7); save(); close(); toast('Zapisano ustawienia windykacji'); if (S.panel === 'wnd') view(K.el('view')); };
   }
   /* kurs średni NBP z ostatniego dnia roboczego miesiąca poprzedzającego miesiąc terminu (tylko odczyt, bez wysyłania danych firmy) */
   function fetchFx(list, out) {
@@ -261,7 +261,7 @@
       save(); close(); toast('Zaksięgowano wpłaty: ' + ile(n,'fk')); view(K.el('view'));
     };
   }
-  window.bosCollect = { parseMt940: parseMt940, rem: rem, applyPay: applyPay, match: match, parseBank: parseBank, guess: guess, letter: letter, interest: interest, eurFor: eurFor };
+  window.bosCollect = { settings: settings, parseMt940: parseMt940, rem: rem, applyPay: applyPay, match: match, parseBank: parseBank, guess: guess, letter: letter, interest: interest, eurFor: eurFor };
   /* przypomnienia wewnątrz aplikacji (zakładka Terminy i dzwonek): nic nie jest wysyłane na zewnątrz */
   (window.bosDeadlineHooks = window.bosDeadlineHooks || []).push(function (put) {
     if (!K.can('wnd')) return;

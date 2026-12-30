@@ -71,7 +71,16 @@ HR lub Struktura organizacyjna → **Zaproś osobę**. W demo zaproszenia nie dz
 ## Profil i Ustawienia
 **Profil** (kółko w prawym górnym rogu) dotyczy tylko Ciebie: zdjęcie lub postać (dotknij kółka w menu), status, „Mój profil”, zmiana roli, stanowiska (demo) lub firmy, **Ustawienia** i **Wyloguj**.
 
-**Ustawienia** (z profilu albo na dole menu bocznego) mają części: **Wygląd** (motyw jasny, ciemny lub automatyczny), **Aplikacja** (aktualizacje, samouczki, przewodnik, instrukcja, skróty klawiszowe na komputerze), **Konto** (synchronizacja, logowanie Microsoft, usunięcie konta) i **Firma** (ustawienia i uprawnienia, prośby o dostęp, moduły i menu, historia, eksport, kopia, RODO, usunięcie organizacji). Część „Firma” i jej pozycje widzą tylko osoby z uprawnieniami.
+**Ustawienia** (z profilu albo na dole menu bocznego) mają części:
+- **Wygląd:** motyw, rozmiar tekstu (zwykły lub większy), wysoki kontrast, na telefonie także tryb prosty. Rozmiar tekstu i kontrast dotyczą tylko tego urządzenia.
+- **Powiadomienia:** włączenie na tym urządzeniu, „Tylko pilne”, „Nie w nocy”, próbne powiadomienie.
+- **Bezpieczeństwo:** blokada PIN-em lub hasłem.
+- **Menu i Pulpit:** „Dostosuj menu” (także pokazywanie „Ostatnio”) i „Dostosuj pulpit”.
+- **Aplikacja:** aktualizacje, samouczki, przewodnik, instrukcja, skróty klawiszowe na komputerze.
+- **Konto:** synchronizacja, logowanie Microsoft, usunięcie konta.
+- **Firma:** **Dane firmy** (nazwa, NIP, adres, kontakt, rachunek, logo i kolor w jednym oknie), faktury, KSeF, windykacja, czas pracy, uprawnienia, prośby o dostęp, moduły i menu, historia, eksport, kopia, RODO, usunięcie organizacji.
+
+Każdy widzi tylko pozycje, do których ma uprawnienia.
 
 Kalendarz, urlopy i zgłoszenia IT są w menu bocznym; błąd zgłosisz ikoną na górnym pasku.
 
@@ -108,11 +117,11 @@ Na telefonie **dolny pasek** ma zawsze te same przyciski w tych samych miejscach
 
 ## Pasek boczny
 
-Na górze jest wyszukiwarka (Ctrl+K), pod nią przypięte moduły, potem Główne, Praca i Sfery, a na końcu ostatnio otwarte. Menu nie przeskakuje: wybrana pozycja zostaje w tym samym miejscu. Wybranie sfery zwija pozostałe. Przejście do modułu spoza menu rozwija jego sferę i nie zwija innych. Moduły, do których nie masz uprawnień, są ukryte; wiersz „Ukryte moduły… Pokaż” je odsłania. Strzałka u góry zwija menu do ikon. „Dostosuj menu” na dole zmienia układ i zestawy. Na telefonie menu otwiera się z lewej, zamkniesz je krzyżykiem, Esc, tłem lub przesunięciem w lewo.
+Na górze jest wyszukiwarka (Ctrl+K), pod nią przypięte moduły, potem Główne, Praca i Sfery, a na końcu ostatnio otwarte. Menu nie przeskakuje: wybrana pozycja zostaje w tym samym miejscu. Wybranie sfery zwija pozostałe. Przejście do modułu spoza menu rozwija jego sferę i nie zwija innych. Moduły, do których nie masz uprawnień, są ukryte; wiersz „Ukryte moduły… Pokaż” je odsłania. Strzałka u góry zwija menu do ikon. „Dostosuj menu” (w Ustawieniach) otwiera na dole menu układ i zestawy. Na telefonie menu otwiera się z lewej, zamkniesz je krzyżykiem, Esc, tłem lub przesunięciem w lewo.
 
 ## Pulpit
 
-Na górze widzisz datę i powitanie, potem „Wymaga uwagi”. Każdą sprawę otworzysz przyciskiem „Otwórz” lub odłożysz do jutra („Odłóż”). Odłożone wracają następnego dnia, a „Pokaż odłożone” przywraca je od razu. Pod listą są liczby (kliknięcie otwiera właściwy moduł), potem jeden rząd skrótów. „Dziś na budowie” jest zwinięte dla ról biurowych. „Dostosuj pulpit” jest w prawym górnym rogu powitania.
+Na górze widzisz datę i powitanie, potem „Wymaga uwagi”. Każdą sprawę otworzysz przyciskiem „Otwórz” lub odłożysz do jutra („Odłóż”). Odłożone wracają następnego dnia, a „Pokaż odłożone” przywraca je od razu. Pod listą są liczby (kliknięcie otwiera właściwy moduł), potem jeden rząd skrótów. „Dziś na budowie” jest zwinięte dla ról biurowych. Zawartość Pulpitu wybierzesz w **Ustawienia → Dostosuj pulpit**.
 
 ## Chcę zrobić, Kalendarz, Zadania, Wnioski
 
@@ -271,7 +280,7 @@ Warto wiedzieć:
 - **Konta i gotówka:** poprawka danych. Wcześniej rachunki trafiały do tablicy rozliczeń międzyokresowych. Aplikacja sama przenosi je do osobnej listy przy następnym odświeżeniu.
 
 ## Powiadomienia
-Dzwonek › „Powiadomienia systemowe” → **Włącz** (przeglądarka zapyta o zgodę). Aplikacja pokaże na telefonie lub komputerze najwyżej 3 najważniejsze alerty dziennie (każdy raz) i podsumowanie. **Tylko pilne** ogranicza do pilnych, **Nie w nocy** wycisza godziny 22–7, **Wyślij próbne** sprawdza, czy system pokazuje powiadomienia. Powiadomienia działają, gdy aplikacja jest otwarta lub działa w tle (zainstalowana jako aplikacja). Przy całkiem zamkniętej aplikacji nie przyjdą: to wymaga serwera. Treść to tylko tytuły alertów, bez kwot.
+**Ustawienia → Powiadomienia → Włącz** (przeglądarka zapyta o zgodę). Do tej części prowadzi też przycisk w oknie dzwonka. Aplikacja pokaże na telefonie lub komputerze najwyżej 3 najważniejsze alerty dziennie (każdy raz) i podsumowanie. **Tylko pilne** ogranicza do pilnych, **Nie w nocy** wycisza godziny 22–7, **Wyślij próbne** sprawdza, czy system pokazuje powiadomienia. Powiadomienia działają, gdy aplikacja jest otwarta lub działa w tle (zainstalowana jako aplikacja). Przy całkiem zamkniętej aplikacji nie przyjdą: to wymaga serwera. Treść to tylko tytuły alertów, bez kwot.
 
 ## Bezpieczeństwo logowania
 Po 5 błędnych hasłach logowanie blokuje się na 30 sekund, a kolejne błędy wydłużają blokadę (najwyżej 15 minut). Dotyczy lokalnych kont aplikacji (praca bez Microsoft). To samo dotyczy PIN-u i hasła blokady online: 5 prób, potem przerwy 30 s, 60 s i tak dalej (najwyżej 15 minut). Szczegóły i zalecenia dla organizacji: `docs/BEZPIECZENSTWO.md`.
@@ -305,7 +314,7 @@ Przy przejściu do innego modułu stary ekran łagodnie przenika w nowy (ok. 0,3
 - **Blokada: PIN lub hasło.** Online jest obowiązkowa: przy pierwszym wejściu ustawiasz PIN (4–8 cyfr) albo hasło (min. 6 znaków), a przy następnych wejściach go wpisujesz. Czas autoblokady i odcisk palca lub twarz (opcjonalnie) ustawisz w panelu konta › „Blokada aplikacji”. PIN lub hasło tylko zasłania ekran, nie szyfruje danych. Po 5 błędach aplikacja wprowadza coraz dłuższe przerwy. Zapomnianego PIN-u lub hasła pozbywasz się, logując się ponownie hasłem Microsoft („Nie pamiętam PIN-u ani hasła”). Pracując tylko na tym urządzeniu (bez Microsoft) blokada jest opcjonalna i można ją wyłączyć.
 - **„Pamiętaj mnie na tym telefonie”.** Aplikacja otwiera się od razu online, bez pytania „online czy lokalnie”. Dane i tak otwiera dopiero Twój PIN lub hasło. Logowanie Microsoft wygasa po ok. 24 godzinach; wtedy pokaże się baner „Zaloguj”, a do tego czasu aplikacja działa na danych zapisanych na telefonie.
 - **Instalacja w 3 krokach.** Ekran instalacji pokazuje trzy duże kroki dla iPhone’a, Androida i komputera.
-- **Tryb prosty (dla pracownika słabo ogarniającego telefon).** Na pulpicie są trzy duże przyciski: Rozpocznij / Zakończ pracę, Moje zadania i Dodaj zdjęcie. Urlop, usterki, materiały i raport dnia są pod „Więcej opcji”. „Pełna aplikacja” wyłącza tryb prosty.
+- **Tryb prosty (dla pracownika słabo ogarniającego telefon).** Na pulpicie są trzy duże przyciski: Rozpocznij / Zakończ pracę, Moje zadania i Dodaj zdjęcie. Urlop, usterki, materiały i raport dnia są pod „Więcej opcji”. Tryb włączysz i wyłączysz w **Ustawienia → Wygląd**; „Pełna aplikacja” na Pulpicie też go wyłącza.
 
 ## Zakładanie firmy i dołączanie (miejsce danych na początku)
 - **Utwórz firmę** (panel konta › Organizacja albo ekran „Zacznijmy od firmy” po pierwszym logowaniu). **Krok 1 z 2: gdzie będą dane firmy.** Wybierasz OneDrive, SharePoint albo serwer firmowy, a aplikacja od razu sprawdza, że miejsce działa. **Krok 2 z 2: nazwa i Twój tytuł.** Po „Utwórz firmę” aplikacja otwiera się już wewnątrz firmy, więc wszystko, co wpiszesz dalej, zapisuje się od razu w wybranym miejscu i widzą to inni.
@@ -322,7 +331,7 @@ Przy przejściu do innego modułu stary ekran łagodnie przenika w nowy (ok. 0,3
 Dzwonek, liczniki w menu i powiadomienia systemowe dotyczą wyłącznie prawdziwej firmy. W Demo na początku jest pusto: w oknie dzwonka dotknij **Pokaż przykładowe powiadomienia**, jeśli chcesz je przetestować. Przykłady widać do wyjścia z Dema.
 
 ## Liczba powiadomień przy ikonie (jak w komunikatorach)
-Zainstaluj aplikację na ekranie telefonu, otwórz dzwonek i dotknij **Włącz**. **iPhone** (iOS 16.4 i nowszy) pokazuje liczbę przy ikonie po instalacji i zgodzie na powiadomienia. **Android** nie pokazuje liczby, tylko kropkę. Aplikacja nie ma serwera, więc liczba odświeża się, gdy jest otwarta lub działa w tle. W Demo liczby nie ma.
+Zainstaluj aplikację na ekranie telefonu, otwórz **Ustawienia → Powiadomienia** i dotknij **Włącz**. **iPhone** (iOS 16.4 i nowszy) pokazuje liczbę przy ikonie po instalacji i zgodzie na powiadomienia. **Android** nie pokazuje liczby, tylko kropkę. Aplikacja nie ma serwera, więc liczba odświeża się, gdy jest otwarta lub działa w tle. W Demo liczby nie ma.
 
 ## Instrukcja krok po kroku (OneDrive, SharePoint, serwer)
 Dla osób, które słabo znają komputer: **Instrukcja krok po kroku** w kreatorze firmy, na ekranie instalacji, na ekranie logowania i w panelu konta. Obejmuje: konto Microsoft, instalację na iPhonie, Androidzie i komputerze, pierwsze logowanie, OneDrive (zakładanie firmy, udostępnianie folderu, dołączanie), zaproszenie linkiem i kodem QR, dane poufne, SharePoint, serwer firmowy (z gotową wiadomością do informatyka), dysk sieciowy, zgodę administratora i listę najczęstszych kłopotów. Ta sama treść jest w pliku `docs/PODLACZENIE-KROK-PO-KROKU.md`. Kroki w Microsoft, Apple i Google opisano według ich dokumentacji, nazwy przycisków mogą się nieco różnić.

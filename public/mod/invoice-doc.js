@@ -49,8 +49,8 @@
     add(!!v.issue, 'Data wystawienia');
     add(!!String(v.id || '').trim(), 'Kolejny numer faktury');
     var own = !!c.name && !!c.addr && nipOk(c.nip), their = !!String(v.party || '').trim() && !!String(v.baddr || '').trim();
-    add(sale ? own : their, 'Sprzedawca: nazwa, adres i NIP' + (sale ? ' (w „Wygląd i dane firmy”)' : ''));
-    add(sale ? their : own, 'Nabywca: nazwa i adres' + (sale ? '' : ' (w „Wygląd i dane firmy”)'));
+    add(sale ? own : their, 'Sprzedawca: nazwa, adres i NIP' + (sale ? ' (w „Dane firmy”)' : ''));
+    add(sale ? their : own, 'Nabywca: nazwa i adres' + (sale ? '' : ' (w „Dane firmy”)'));
     add(nipOk(v.nip), (sale ? 'NIP nabywcy (dla firm obowiązkowy)' : 'NIP sprzedawcy'), sale);
     add(!!v.sale, 'Data dostawy lub wykonania usługi (gdy inna niż data wystawienia)');
     add(L.length > 0 && L.every(function (l) { return l.name.trim(); }), 'Nazwa towaru lub usługi');
@@ -93,6 +93,7 @@
   }
   function docHtml(v, o) {
     o = o || {}; var t = tpl(), c = cfg(), L = lines(v), S2 = sums(L), edit = !!o.edit;
+    var lg = tpl().logo || (S.biz.brand || {}).logo || '';
     var E = function (k, val, type, w) { return edit ? '<input class="iv-i" data-vf="' + k + '" type="' + (type || 'text') + '" value="' + esc(val == null ? '' : val) + '"' + (w ? ' style="width:' + w + '"' : '') + '>' : esc(val == null ? '' : val); };
     var date = function (k) { return edit ? E(k, v[k], 'date') : esc(v[k] ? K.date(v[k]) : '—'); };
     var sale = v.type === 'sprzedażowa';
@@ -117,7 +118,7 @@
     }
     var meth = { przelew: 'przelew', gotówka: 'gotówka', karta: 'karta', inna: 'inna' }[v.meth] || v.meth || t.meth || 'przelew', bank = (v.iban != null ? v.iban : v.bank) || t.bank;
     return '<div class="iv">' + (edit ? '<datalist id="ivR">' + RATES.map(function (r) { return '<option>' + r + '</option>'; }).join('') + '</datalist>' : '') +
-      '<div class="iv-h"><div>' + (t.logo && sale ? '<img class="iv-logo" src="' + esc(t.logo) + '" alt="Logo firmy">' : '') + '<div style="font-size:15px"><b>' + esc(sale ? (c.name || S.biz.name || '') : (v.party || '')) + '</b></div></div><div><div class="iv-t">' + esc(v.kor ? 'Faktura korygująca' : (t.title || 'Faktura VAT')) + '</div>' +
+      '<div class="iv-h"><div>' + (lg && sale ? '<img class="iv-logo" src="' + esc(lg) + '" alt="Logo firmy">' : '') + '<div style="font-size:15px"><b>' + esc(sale ? (c.name || S.biz.name || '') : (v.party || '')) + '</b></div></div><div><div class="iv-t">' + esc(v.kor ? 'Faktura korygująca' : (t.title || 'Faktura VAT')) + '</div>' +
       '<div class="iv-m">Nr: <b>' + E('id', v.id, 'text', '170px') + '</b><br>Data wystawienia: ' + date('issue') + '<br>Data sprzedaży: ' + date('sale') + '<br>Termin płatności: ' + date('due') + '</div></div></div>' +
       '<div class="iv-p"><div><h4>Sprzedawca</h4>' + seller + '</div><div><h4>Nabywca</h4>' + buyer + '</div></div>' +
       korHtml(v) + '<div><table><tr><th>Lp.</th><th>Nazwa towaru lub usługi</th><th>Jm</th><th>Ilość</th><th>Cena netto</th><th>Wartość netto</th><th>VAT</th><th>Kwota VAT</th><th>Brutto</th>' + (edit ? '<th></th>' : '') + '</tr>' + rows + '</table></div>' +
@@ -160,7 +161,7 @@
       var y = ov.querySelector('#ivScroll'); y = y ? y.scrollTop : 0;
       var chk = legal(v), bad = chk.filter(function (x) { return !x.ok; });
       ov.innerHTML = '<style>' + css(tpl()) + '</style><div class="row" style="padding:10px 14px;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line,#ddd);background:var(--sf,#fff)">' +
-        '<button type="button" class="btn sm" id="ivBack">' + (back ? '‹ Wróć do formularza' : '✕ Zamknij') + '</button><button type="button" class="btn g sm" id="ivPrint">Drukuj / PDF</button><button type="button" class="btn g sm" id="ivTpl">Wygląd i dane firmy</button>' +
+        '<button type="button" class="btn sm" id="ivBack">' + (back ? '‹ Wróć do formularza' : '✕ Zamknij') + '</button><button type="button" class="btn g sm" id="ivPrint">Drukuj / PDF</button><button type="button" class="btn g sm" id="ivTpl">Wygląd i numeracja</button>' +
         (isKs(v) ? '<button type="button" class="btn g sm" id="ivXml">Wgraj plik XML z KSeF (kod QR)</button><input type="file" id="ivXf" accept=".xml,text/xml,application/xml" hidden>' : '') +
         '<span id="ivStat" style="margin-left:auto;font-size:13px" class="' + (bad.length ? 'bad' : 'ok') + '">' + (bad.length ? 'Do uzupełnienia: ' + bad.length : '✓ Wymagane elementy są') + '</span></div>' +
         (locked ? '<div class="dis" style="margin:8px 14px 0">Faktura jest zatwierdzona, więc widok jest tylko do odczytu. Cofnij zatwierdzenie w formularzu, aby ją zmienić.</div>' : '') +
@@ -199,39 +200,21 @@
   /* ---- szablon: logo, kolory, dane firmy ---- */
   function template(done) {
     var t = tpl(), c = cfg();
-    open('<h3>Wygląd faktury i dane firmy</h3><div class="bos-note" style="font-size:13px">Dane sprzedawcy (nazwa, NIP, adres) są wspólne z KSeF. Logo zapisuje się razem z danymi firmy.</div>' +
-      '<label for="itN">Nazwa firmy</label><input id="itN" value="' + esc(c.name || S.biz.name || '') + '"><label for="itP">NIP</label><input id="itP" value="' + esc(c.nip) + '" inputmode="numeric"><label for="itA">Adres (ulica, kod, miasto)</label><input id="itA" value="' + esc(c.addr) + '">' +
-      '<label for="itC">Kontakt na fakturze (telefon, e-mail, strona)</label><input id="itC" value="' + esc(t.contact) + '"><label for="itB">Domyślny rachunek bankowy</label><input id="itB" value="' + esc(t.bank) + '">' +
+    open('<h3>Wygląd i numeracja faktur</h3><div class="row" style="margin:0 0 8px"><button type="button" class="btn g sm" id="itFirm">Dane firmy (NIP, adres, rachunek, logo)</button></div>' +
       '<label for="itNS">Dodatkowe serie numeracji (jedna w linii: KOD = wzór, np. FS = FS/{NNN}/{RRRR})</label><textarea id="itNS" style="width:100%;min-height:60px">' + esc(((S.biz.invNum || {}).series || []).map(function (x) { return x.k + ' = ' + x.pat; }).join('\n')) + '</textarea>' +
       '<div class="fg"><div><label for="itN1">Wzór numeru faktury</label><input id="itN1" value="' + esc((S.biz.invNum || {}).inv || 'FV/{NNN}/{RRRR}') + '"></div><div><label for="itN2">Wzór numeru korekty</label><input id="itN2" value="' + esc((S.biz.invNum || {}).kor || 'KOR/{NNN}/{RRRR}') + '"></div></div><div style="font-size:12px;color:var(--mut)">{NNN} numer kolejny (liczba N = liczba cyfr), {RRRR} rok, {RR} rok dwucyfrowo, {MM} miesiąc.</div>' +
       '<label for="itT">Tytuł dokumentu</label><input id="itT" value="' + esc(t.title) + '"><div class="fg"><div><label for="itK">Kolor</label><input id="itK" type="color" value="' + esc(t.color) + '"></div><div><label for="itF">Czcionka</label><select id="itF"><option value="sans"' + (t.font === 'sans' ? ' selected' : '') + '>Bezszeryfowa</option><option value="serif"' + (t.font === 'serif' ? ' selected' : '') + '>Szeryfowa</option></select></div></div>' +
-      '<label for="itL">Logo</label><div class="row" style="gap:10px;align-items:center">' + (t.logo ? '<img id="itLp" src="' + esc(t.logo) + '" alt="Logo" style="max-height:50px;max-width:160px">' : '<span id="itLp" style="color:var(--mut)">brak</span>') + '<input type="file" id="itL" accept="image/png,image/jpeg,image/svg+xml,image/webp"><button type="button" class="btn g sm" id="itLx">Bez logo</button></div>' +
       '<label for="itR">Stopka (np. wpis do rejestru, kapitał, dane do przelewu)</label><textarea id="itR" style="width:100%;min-height:70px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">' + esc(t.footer) + '</textarea>' +
       '<div class="row" style="margin-top:14px"><button class="btn" id="itOk">Zapisz</button><button class="btn g" id="itX">Anuluj</button></div>');
-    var logo = t.logo || '';
     K.el('itX').onclick = function () { close(); if (done) done(); };
-    K.el('itLx').onclick = function () { logo = ''; K.el('itLp').outerHTML = '<span id="itLp" style="color:var(--mut)">brak</span>'; };
-    K.el('itL').onchange = function (e) {
-      var f = e.target.files[0]; if (!f) return;
-      if (f.size > 3e6) { toast('Logo jest za duże (limit 3 MB)'); return; }
-      var rd = new FileReader(); rd.onload = function () {
-        var im = new Image(); im.onload = function () {
-          var w = Math.min(420, im.width), h = Math.round(im.height * w / im.width), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-          cv.getContext('2d').drawImage(im, 0, 0, w, h); logo = cv.toDataURL(f.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', .9);
-          K.el('itLp').outerHTML = '<img id="itLp" src="' + logo + '" alt="Logo" style="max-height:50px;max-width:160px">';
-        }; im.onerror = function () { toast('Nie można odczytać obrazu'); }; im.src = rd.result;
-      }; rd.readAsDataURL(f);
-    };
+    K.el('itFirm').onclick = function () { window.bset(function () { template(done); }); };
     K.el('itOk').onclick = function () {
-      var nip = K.el('itP').value.trim();
-      if (nip && window.bosKsef && !bosKsef.nipOk(nip)) { toast('NIP ma niepoprawną sumę kontrolną'); return; }
-      Object.assign(cfg(), { name: K.el('itN').value.trim(), nip: nip, addr: K.el('itA').value.trim() });
       var n1 = K.el('itN1').value.trim(), n2 = K.el('itN2').value.trim();
       if (!/\{N+\}/.test(n1) || !/\{N+\}/.test(n2)) { toast('Wzór numeru musi zawierać {NNN}'); return; }
       var ser = K.el('itNS').value.split('\n').map(function (l) { var m = /^\s*([A-Za-z0-9_-]{1,12})\s*=\s*(.+?)\s*$/.exec(l); return m ? { k: m[1], pat: m[2] } : null; }).filter(Boolean);
       if (ser.some(function (x) { return !/\{N+\}/.test(x.pat); })) { toast('Każdy wzór serii musi zawierać {NNN}'); return; }
       S.biz.invNum = { inv: n1, kor: n2, series: ser };
-      Object.assign(tpl(), { contact: K.el('itC').value.trim(), bank: K.el('itB').value.trim(), title: K.el('itT').value.trim() || 'Faktura VAT', color: K.el('itK').value, font: K.el('itF').value, footer: K.el('itR').value, logo: logo });
+      Object.assign(tpl(), { title: K.el('itT').value.trim() || 'Faktura VAT', color: K.el('itK').value, font: K.el('itF').value, footer: K.el('itR').value });
       save(); close(); toast('Zapisano wygląd faktury'); if (done) done();
     };
   }
@@ -284,5 +267,5 @@
     seg.insertAdjacentHTML('beforeend', '<button type="button" class="btn g sm" id="ivSet">Wygląd faktury</button>');
     K.el('ivSet').onclick = function () { template(); };
   });
-  window.bosInvDoc = { readForm: readForm, docHtml: docHtml, fullHtml: fullHtml, viz: viz, legal: legal, qrUrl: qrUrl, sha256url: sha256url, template: template, lines: lines, sums: sums };
+  window.bosInvDoc = { readForm: readForm, docHtml: docHtml, fullHtml: fullHtml, viz: viz, legal: legal, qrUrl: qrUrl, sha256url: sha256url, template: template, firm: cfg, tpl: tpl, lines: lines, sums: sums };
 })();

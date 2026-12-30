@@ -34,7 +34,8 @@ Dostawca `manual` nie wysyła. Dostawca `api` ma ten kształt, ale `canSend=fals
 
 ## Wizualizacja faktury (`public/mod/invoice-doc.js`)
 - „Widok wizualny” w formularzu faktury: faktura jak na wydruku, pola edytowalne w miejscu, przycisk powrotu do zwykłego formularza, „Drukuj / PDF”.
-- „Wygląd i dane firmy”: logo, kolor, czcionka, tytuł, stopka, kontakt, domyślny rachunek, dane sprzedawcy.
+- „Dane firmy” (`mod/firm.js`): logo, kontakt, domyślny rachunek, dane sprzedawcy.
+- „Wygląd i numeracja”: kolor, czcionka, tytuł, stopka, wzory numerów.
 - Dodatkowe dane na fakturze: adres nabywcy, forma płatności, rachunek, MPP, metoda kasowa, odwrotne obciążenie, samofakturowanie, podstawa zwolnienia, miara i stawka VAT przy każdej pozycji (kilka stawek na jednej fakturze).
 - Lista wymaganych elementów wg art. 106e ustawy o VAT (pomoc, nie porada prawna).
 - **KOD I (QR)**: `{adres QR}/invoice/{NIP sprzedawcy}/{DD-MM-RRRR}/{SHA-256 pliku XML w Base64URL}`, pod kodem numer KSeF. Adresy: `qr-test.ksef.mf.gov.pl`, `qr-demo.ksef.mf.gov.pl`, `qr.ksef.mf.gov.pl`. Skrót liczy się z pliku XML, więc dla własnej faktury wgrywasz plik XML z KSeF („Wgraj plik XML z KSeF”).

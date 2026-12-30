@@ -384,8 +384,8 @@ export const GUIDES: Guide[] = [
         steps: [
           { title: "Zainstaluj aplikację na ekranie telefonu (część „Zainstaluj aplikację”)." },
           { title: "Otwórz aplikację z ikony, nie ze strony w przeglądarce." },
-          { title: "Dotknij dzwonka na górnym pasku." },
-          { title: "W oknie dotknij **Włącz** i zaakceptuj pytanie telefonu.", text: "Na iPhonie liczba przy ikonie pojawi się dopiero po tej zgodzie." },
+          { title: "Dotknij kółka w prawym górnym rogu i wybierz **Ustawienia**." },
+          { title: "W części **Powiadomienia** dotknij **Włącz** i zaakceptuj pytanie telefonu.", text: "Na iPhonie liczba przy ikonie pojawi się dopiero po tej zgodzie." },
           { title: "Zamknij aplikację. Liczba na ikonie pokaże, ile powiadomień czeka." },
         ],
       },

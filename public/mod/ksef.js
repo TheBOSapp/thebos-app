@@ -186,15 +186,14 @@
   function settings() {
     var c = cfg();
     open('<h3>Ustawienia KSeF</h3><div class="bos-note" style="font-size:13px">Dane sprzedawcy trafiają do danych faktury KSeF. <b>Aplikacja nie przechowuje haseł ani certyfikatów do KSeF.</b> Bezpośrednia wysyłka do KSeF nie jest jeszcze dostępna.</div>' +
-      '<label for="kcN">Nazwa Twojej firmy (sprzedawca)</label><input id="kcN" value="' + esc(c.name || S.biz.name || '') + '"><label for="kcP">NIP firmy</label><input id="kcP" value="' + esc(c.nip) + '" inputmode="numeric">' +
-      '<label for="kcA">Adres firmy</label><input id="kcA" value="' + esc(c.addr) + '"><label for="kcE">Środowisko KSeF</label><select id="kcE">' + Object.keys(ENV).map(function (k) { return '<option value="' + k + '"' + (k === c.env ? ' selected' : '') + '>' + ENV[k] + '</option>'; }).join('') + '</select>' +
+      '<div class="row" style="margin:8px 0 0"><button type="button" class="btn g sm" id="kcFirm">Dane firmy (nazwa, NIP, adres)</button></div>' +
+      '<label for="kcE">Środowisko KSeF</label><select id="kcE">' + Object.keys(ENV).map(function (k) { return '<option value="' + k + '"' + (k === c.env ? ' selected' : '') + '>' + ENV[k] + '</option>'; }).join('') + '</select>' +
       '<label for="kcM">Sposób wysyłki</label><select id="kcM">' + Object.keys(providers).map(function (k) { return '<option value="' + k + '"' + (k === c.provider ? ' selected' : '') + '>' + esc(providers[k].label) + '</option>'; }).join('') + '</select>' +
       '<div class="row" style="margin-top:14px"><button class="btn" id="kcOk">Zapisz</button><button class="btn g" id="kcX">Anuluj</button></div>');
     K.el('kcX').onclick = close;
+    K.el('kcFirm').onclick = function () { window.bset(settings); };
     K.el('kcOk').onclick = function () {
-      var nip = K.el('kcP').value.trim();
-      if (nip && !nipOk(nip)) { toast('NIP ma niepoprawną sumę kontrolną'); return; }
-      Object.assign(cfg(), { name: K.el('kcN').value.trim(), nip: nip, addr: K.el('kcA').value.trim(), env: K.el('kcE').value, provider: K.el('kcM').value });
+      Object.assign(cfg(), { env: K.el('kcE').value, provider: K.el('kcM').value });
       save(); close(); toast('Zapisano ustawienia KSeF');
     };
   }

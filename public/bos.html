@@ -1656,11 +1656,6 @@ function endSetup(){S.setup=false;S.panel='dash';save();renderApp();toast('Kreat
 /* marka firmy */
 function applyBrand(){const c=(S.biz.brand||{}).c,r=document.documentElement.style;if(c){r.setProperty('--ac',c);r.setProperty('--acs','color-mix(in srgb, '+c+' 14%, var(--sf))')}else{r.removeProperty('--ac');r.removeProperty('--acs')}}
 function brandHtml(){const b=S.biz.brand||{},n=esc(S.biz.name||'Firma');return `<div style="padding:4px 10px 18px"><div style="display:flex;align-items:center;gap:10px;font-weight:600">${b.logo?`<img src="${b.logo}" alt="" style="width:30px;height:30px;border-radius:9px;object-fit:cover">`:`<i style="width:30px;height:30px;border-radius:9px;background:${b.c||'var(--ink)'};color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700">${n.slice(0,2).toUpperCase()}</i>`}<span>${n}</span></div><small style="color:var(--mut);opacity:.7;font-size:11px;margin-left:40px">powered by The BOS</small></div>`}
-function bset(){const B=S.biz.brand=S.biz.brand||{};open(`<h3>Ustawienia firmy</h3><label>Nazwa firmy</label><input id="bn5" value="${esc(S.biz.name)}"><label>Logo firmy</label><input type="file" id="lf" accept="image/*"><div class="row" style="margin:10px 0 0">${B.logo?'<button class="btn g sm" id="lx">Usuń logo</button>':''}</div><label>Kolor firmy</label><div class="row" style="margin:0">${['#0071e3','#1f8f4e','#d33a2c','#8e5cf7','#e08a00','#0a7c86','#c2185b','#1d1d1f'].map(c=>`<button class="btn sm" data-cc="${c}" style="background:${c};min-width:34px;height:34px;padding:0" aria-label="Kolor ${c}"></button>`).join('')}<input type="color" id="cc5" value="${B.c||'#0071e3'}" style="width:48px;padding:2px"><button class="btn g sm" id="cr">Domyślny</button></div><div class="row" style="margin:20px 0 0"><button class="btn" id="bz">Zapisz</button></div>`);
-$('#bn5').onchange=e=>{const n=e.target.value.trim();if(n){S.biz.name=n;save();renderApp()}};const fin=()=>{save();applyBrand();renderApp();bset()};
-document.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{B.c=b.dataset.cc;fin()});$('#cc5').onchange=e=>{B.c=e.target.value;fin()};$('#cr').onclick=()=>{delete B.c;fin()};if($('#lx'))$('#lx').onclick=()=>{delete B.logo;fin()};
-$('#lf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,160/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);B.logo=c.toDataURL('image/png');fin()};im.src=r.result};r.readAsDataURL(f)};
-$('#bz').onclick=()=>{const n=$('#bn5').value.trim();if(n)S.biz.name=n;save();close();renderApp()}}
 /* uprawnienia */
 function aclSheet(){const A=S.biz.acl=S.biz.acl||{},cols=PANELS.filter(p=>!['dash','wtd','cal','mtk','wnk','myeq','mylic'].includes(p[0])),cur=r=>A[r]||(ROLES[r]==='all'?cols.map(p=>p[0]):ROLES[r]);
 open(`<h3>Uprawnienia do paneli</h3><p style="color:var(--mut)">Zaznacz panele dla każdego stanowiska. Prezes może odbierać panele i przekazywać je innym. Administrator zawsze ma wszystko i nie można mu tego odebrać.</p><div class="chart" style="border:0;padding:0"><table class="tb"><tr><th>Stanowisko</th>${cols.map(p=>`<th style="font-size:11px;white-space:normal">${p[1]}</th>`).join('')}</tr>${Object.keys(ROLES).map(r=>`<tr><td><b>${r}</b></td>${cols.map(p=>`<td><input type="checkbox" style="width:auto" data-ar="${r}|${p[0]}" ${r==='Administrator'||cur(r).includes(p[0])?'checked':''} ${r==='Administrator'?'disabled':''}></td>`).join('')}</tr>`).join('')}</table></div><button class="btn" id="ax" style="margin-top:12px">Gotowe</button>`);
@@ -3980,9 +3975,8 @@ $('#dwx').onclick=close;$('#dws').onclick=()=>{(S.biz.dw=S.biz.dw||{})[v12key()]
 $('#dwd').onclick=()=>{if(S.biz.dw)delete S.biz.dw[v12key()];save();close();renderApp()}}
 {const o=dashp;dashp=function(){o();const v=$('#view');if(!v)return;const k=v.querySelector('.kpis'),A=v12av(),ok=new Set(A.map(w=>w[2])),sel=v12sel(),
 mk=w=>{let r;try{r=w[3]()}catch(e){r=['—','']}return`<div class="kpi"><span>${w[1]}</span><b>${r[0]}</b>${r[1]?`<em>${r[1]}</em>`:''}</div>`};
-if(k){if(sel)k.innerHTML=sel.map(id=>A.find(w=>w[0]===id)).filter(Boolean).map(mk).join('')||'<div class="dis">Pulpit jest pusty. Wybierz informacje w „Dostosuj pulpit”.</div>';
-else{const M={'Gotówka':'fin','Aktywny lejek sprzedaży':'sal','Otwarte zadania':'prj','Towary poniżej minimum':'wh','Faktury do opłacenia':'inv'};k.querySelectorAll('.kpi').forEach(c=>{const l=(c.querySelector('span')||{}).textContent,pn=M[l];if(pn&&!ok.has(pn))c.remove();else if(l==='Otwarte zadania'){const b=c.querySelector('b');if(b)b.textContent=v12tk()}})}}
-if(!S.pv){v.insertAdjacentHTML('afterbegin','<div class="row"><button class="btn g sm" id="dwb">Dostosuj pulpit</button></div>');$('#dwb').onclick=v12cfg}}}
+if(k){if(sel)k.innerHTML=sel.map(id=>A.find(w=>w[0]===id)).filter(Boolean).map(mk).join('')||'<div class="dis">Pulpit jest pusty. Wybierz informacje w Ustawieniach: „Dostosuj pulpit”.</div>';
+else{const M={'Gotówka':'fin','Aktywny lejek sprzedaży':'sal','Otwarte zadania':'prj','Towary poniżej minimum':'wh','Faktury do opłacenia':'inv'};k.querySelectorAll('.kpi').forEach(c=>{const l=(c.querySelector('span')||{}).textContent,pn=M[l];if(pn&&!ok.has(pn))c.remove();else if(l==='Otwarte zadania'){const b=c.querySelector('b');if(b)b.textContent=v12tk()}})}}}}
 
 /* ---- v13: wywiad gospodarczy / business intelligence: Command Center ---- */
 const BIF=['Wiadomości biznesowe','Konkurencja','Zmiany rynkowe','Zmiany organizacyjne','Wydarzenia branżowe','Nowe dokumenty','Dane finansowe','Produkty','Inwestycje','Analizy','Systemowe'],
@@ -7685,6 +7679,7 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/online.js"></script>
 <script src="mod/shell.js"></script>
 <script src="mod/settings.js"></script>
+<script src="mod/firm.js"></script>
 <script src="mod/nav.js"></script>
 <script src="mod/wtd.js"></script>
 <script src="mod/wtdue.js"></script>

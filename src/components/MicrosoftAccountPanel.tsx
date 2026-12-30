@@ -20,6 +20,7 @@ export function MicrosoftAccountPanel(props: {
   /** The lock of the open role (signed in) or of work on this device only; null until a role is unlocked. */
   lockSlot?: string | null;
   lockRole?: string | undefined;
+  focusLock?: boolean;
   /** Id of the company whose invitation box opens at once. */
   openInvite?: string;
 }) {
@@ -35,6 +36,10 @@ export function MicrosoftAccountPanel(props: {
   const pairing = profile?.devicePairingCode ?? null;
   const remaining = pairing ? Math.max(0, Date.parse(pairing.expiresAt) - now) : 0;
 
+  // "Ustawienia → Blokada" opens this panel right at the lock section.
+  useEffect(() => {
+    if (props.focusLock) document.querySelector('[aria-label="Blokada aplikacji"]')?.scrollIntoView({ block: "start" });
+  }, [props.focusLock]);
   useEffect(() => {
     if (!pairing) return;
     setNow(Date.now());

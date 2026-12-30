@@ -50,8 +50,32 @@
     };
   }
 
+  /* „Dostosuj menu” żyje w menu bocznym (podgląd na żywo), stąd otwieramy je i rozwijamy tę sekcję. */
+  function menuCfg() {
+    var side = K.el('side'), c = K.el('sbCfg'); if (!side || !c) return;
+    document.body.classList.remove('sb-rail');
+    if (matchMedia('(max-width:820px)').matches) side.classList.add('on');
+    window.bosMenuCfgOpen = true; c.open = true; c.scrollIntoView({ block: 'nearest' });
+  }
+  function timeCfg() {
+    K.go('tms');
+    setTimeout(function () {
+      var d = [].slice.call(document.querySelectorAll('#view details')).filter(function (x) { return /Ustawienia czasu pracy/.test((x.querySelector('summary') || {}).textContent || ''); })[0];
+      if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); }
+    }, 350);
+  }
+  var simpleShown = function () { return !!window.bosSimple && (window.bosSimple.narrow() || window.bosSimple.active()); };
+  var inv = function () { return !S.pv && K.can('inv'); };
+
   /* [id, etykieta, kiedy widać, co robi, opcje] */
   var GROUPS = [
+    ['Bezpieczeństwo', [
+      ['setLock', 'Blokada PIN-em lub hasłem', function () { return embedded && !S.pv; }, function () { window.parent.postMessage({ type: 'bos-account', focus: 'lock' }, location.origin); }]
+    ]],
+    ['Menu i Pulpit', [
+      ['setMenu', 'Dostosuj menu', function () { return !S.pv && !!K.el('sbCfg') && !(window.bosSimple && window.bosSimple.active()); }, menuCfg],
+      ['setDash', 'Dostosuj pulpit', function () { return !S.pv && typeof v12cfg === 'function' && !(window.bosSimple && window.bosSimple.active()); }, function () { v12cfg(); }]
+    ]],
     ['Aplikacja', [
       ['setUpd', 'Sprawdź aktualizacje', function () { return true; }, update, { stay: 1 }],
       ['tutb', function () { return tutOff() ? 'Włącz samouczki' : 'Wyłącz samouczki'; }, function () { return !S.pv; }, toggleTut, { redraw: 1 }],
@@ -66,7 +90,11 @@
       ['setDelAcc', 'Usuń konto…', function () { return !!S.acct && !S.pv; }, delAcct, { danger: 1 }]
     ]],
     ['Firma', [
-      ['bs', 'Ustawienia firmy', chief, function () { bset(); }],
+      ['bs', 'Dane firmy', function () { return !!window.bset && (chief() || inv()); }, function () { window.bset(); }],
+      ['setInv', 'Faktury: wygląd i numeracja', function () { return inv() && !!window.bosInvDoc; }, function () { window.bosInvDoc.template(); }],
+      ['setKsef', 'KSeF', function () { return inv() && !!window.bosKsef; }, function () { window.bosKsef.settings(); }],
+      ['setDun', 'Windykacja: odsetki i terminy', function () { return !S.pv && K.can('wnd') && !!window.bosCollect; }, function () { window.bosCollect.settings(); }],
+      ['setTime', 'Czas pracy: zmiany i przerwy', function () { return !S.pv && K.can('tms') && typeof tmzApp === 'function' && tmzApp(); }, timeCfg],
       ['acl', 'Uprawnienia', chief, function () { aclSheet(); }],
       ['arl', function () { var n = pending(); return 'Prośby o dostęp' + (n ? ' (' + n + ')' : ''); }, function () { return !S.pv && accApprover(); }, function () { accList(); }],
       ['mac', 'Dostęp do organizacji', function () { return chief() && S.mode !== 'demo' && !(window.bosOnline && window.bosOnline.on()); }, function () { accEdit(); }],
@@ -84,16 +112,26 @@
     ]]
   ];
 
-  function theme() {
-    var now = typeof TH === 'function' ? TH() : '';
-    return '<div class="set-sec" role="group" aria-label="Wygląd"><h4>Wygląd</h4><div class="set-trow"><span>Motyw</span><div class="set-seg" role="radiogroup" aria-label="Motyw">' +
-      [['', 'Auto'], ['light', 'Jasny'], ['dark', 'Ciemny']].map(function (t) { return '<button type="button" role="radio" data-th="' + t[0] + '" aria-checked="' + (now === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div></div></div>';
+  function chk(id, label, on) { return '<label class="set-chk"><input type="checkbox" data-opt="' + id + '"' + (on ? ' checked' : '') + '> <span>' + label + '</span></label>'; }
+  function seg(label, attr, items, now) {
+    return '<div class="set-trow"><span>' + label + '</span><div class="set-seg" role="radiogroup" aria-label="' + label + '">' +
+      items.map(function (t) { return '<button type="button" role="radio" ' + attr + '="' + t[0] + '" aria-checked="' + (now === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div></div>';
+  }
+  function looks() {
+    return '<div class="set-sec" role="group" aria-label="Wygląd"><h4>Wygląd</h4>' +
+      seg('Motyw', 'data-th', [['', 'Auto'], ['light', 'Jasny'], ['dark', 'Ciemny']], typeof TH === 'function' ? TH() : '') +
+      seg('Rozmiar tekstu', 'data-fs', [['', 'Zwykły'], ['1', 'Większy']], K.get('bos_fs') === '1' ? '1' : '') +
+      chk('sun', 'Wysoki kontrast (praca w słońcu)', K.get('awsun') === '1') +
+      (simpleShown() ? chk('simple', 'Tryb prosty (duże przyciski)', window.bosSimple.active()) : '') + '</div>';
+  }
+  function notices() {
+    return window.bosNotify && window.bosNotify.row ? '<div class="set-sec" id="setNtf" role="group" aria-label="Powiadomienia"><h4>Powiadomienia</h4>' + window.bosNotify.row() + '</div>' : '';
   }
 
-  function show() {
+  function show(focus) {
     if (S.setup || !S.biz) return;
     var shown = [];
-    var html = theme() + GROUPS.map(function (g) {
+    var html = looks() + notices() + GROUPS.map(function (g) {
       var rows = g[1].filter(function (it) { return is(it[2]); });
       if (!rows.length) return '';
       return '<div class="set-sec" role="group" aria-label="' + g[0] + '"><h4>' + g[0] + '</h4><div class="set-list">' + rows.map(function (it) {
@@ -105,6 +143,15 @@
     var box = K.el('sheetc');
     K.el('setX').onclick = close;
     box.querySelectorAll('[data-th]').forEach(function (b) { b.onclick = function () { setTh(b.dataset.th); renderApp(); show(); }; });
+    box.querySelectorAll('[data-fs]').forEach(function (b) { b.onclick = function () { K.set('bos_fs', b.dataset.fs); document.body.classList.toggle('bos-big', b.dataset.fs === '1'); show(); }; });
+    box.querySelectorAll('[data-opt]').forEach(function (c) {
+      c.onchange = function () {
+        if (c.dataset.opt === 'sun') { K.set('awsun', c.checked ? '1' : '0'); document.body.classList.toggle('bos-sun', c.checked); }
+        else { close(); window.bosSimple.set(c.checked); }
+      };
+    });
+    if (K.el('setNtf')) window.bosNotify.wire();
+    if (focus === 'ntf' && K.el('setNtf')) K.el('setNtf').scrollIntoView({ block: 'start' });
     box.querySelectorAll('[data-set]').forEach(function (b) {
       b.onclick = function () {
         var it = shown.filter(function (x) { return x[0] === b.dataset.set; })[0], o = it[4] || {};
@@ -122,7 +169,9 @@
     '.set-row:hover{border-color:var(--ac)}.set-row:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.set-row.danger{color:#c0392b}' +
     '.set-trow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:44px}.set-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}' +
     '.set-seg button{border:0;background:transparent;color:inherit;font:inherit;font-size:13px;min-height:40px;padding:0 16px;cursor:pointer}.set-seg button[aria-checked=true]{background:var(--ac,#0071e3);color:#fff}' +
-    '.set-note{font-size:13px;color:var(--mut);margin-top:6px}.set-note:empty{display:none}';
+    '.set-note{font-size:13px;color:var(--mut);margin-top:6px}.set-note:empty{display:none}' +
+    '.set-sec #ntRow{margin-top:0!important}.set-chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;color:inherit;font-size:14px;cursor:pointer}.set-chk input{width:18px;height:18px;margin:0;flex:none}' +
+    'body.bos-big #view,body.bos-big #sheetc{zoom:1.12}';
   document.head.appendChild(css);
 
   window.bosSettings = { open: show, pending: pending };

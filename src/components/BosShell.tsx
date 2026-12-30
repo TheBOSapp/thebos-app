@@ -47,6 +47,7 @@ export function BosShell() {
   const [hosted, setHosted] = useState(false);
   const [late, setLate] = useState(false);
   const [open, setOpen] = useState(false);
+  const [focusLock, setFocusLock] = useState(false);
   // "Mam zaproszenie do firmy" is a screen of its own on top of the online / local question; "Cofnij" simply closes it.
   const [entering, setEntering] = useState(false);
   // The invitation box of this company opens at once when the app asks for it ("Zaproś osobę").
@@ -85,8 +86,10 @@ export function BosShell() {
       if (type === "bos-back") void back();
       else if (type === "bos-account") {
         setInviteOrg("");
+        setFocusLock((e.data as { focus?: string }).focus === "lock");
         setOpen(true);
       } else if (type === "bos-invite") {
+        setFocusLock(false);
         setInviteOrg(session.workspace.organization?.id ?? "");
         setOpen(true);
       }
@@ -296,6 +299,7 @@ export function BosShell() {
             setInviteOrg("");
           }}
           openInvite={inviteOrg}
+          focusLock={focusLock}
           install={!installed && installEvt ? () => void installEvt.prompt().then(() => setInstallEvt(null)) : null}
           installed={installed}
           onUpdate={appUpdate.available ? appUpdate.install : null}

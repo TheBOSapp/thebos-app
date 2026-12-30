@@ -302,8 +302,8 @@ Jak w komunikatorach: mała liczba na ikonie aplikacji. Działa tylko w prawdziw
 
 1. **Zainstaluj aplikację na ekranie telefonu (część „Zainstaluj aplikację”).**
 2. **Otwórz aplikację z ikony, nie ze strony w przeglądarce.**
-3. **Dotknij dzwonka na górnym pasku.**
-4. **W oknie dotknij Włącz i zaakceptuj pytanie telefonu.** Na iPhonie liczba przy ikonie pojawi się dopiero po tej zgodzie.
+3. **Dotknij kółka w prawym górnym rogu i wybierz Ustawienia.**
+4. **W części Powiadomienia dotknij Włącz i zaakceptuj pytanie telefonu.** Na iPhonie liczba przy ikonie pojawi się dopiero po tej zgodzie.
 5. **Zamknij aplikację. Liczba na ikonie pokaże, ile powiadomień czeka.**
 
 **Warto wiedzieć:**

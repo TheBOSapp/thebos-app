@@ -83,7 +83,7 @@
   /* ---- sprawdzenie numeracji ---- */
   function checkDialog() {
     var a = check('inv'), k = check('kor'), L = function (c, name) { return '<h3 class="sec">' + name + '</h3><div>Ostatni numer: <b>' + esc(c.last || 'brak') + '</b></div>' + (c.gaps.length ? '<div class="bad">Brakuje numerów: ' + c.gaps.slice(0, 30).map(esc).join(', ') + (c.gaps.length > 30 ? '…' : '') + '</div>' : '<div class="ok">Bez luk.</div>') + (Object.keys(c.dup).length ? '<div class="bad">Powtórzone: ' + Object.keys(c.dup).map(function (x) { return esc(x) + ' (' + c.dup[x] + '×)'; }).join(', ') + '</div>' : ''); };
-    open('<h3>Numeracja faktur sprzedażowych</h3>' + L(a, 'Faktury') + L(k, 'Korekty') + '<div class="bos-note" style="font-size:13px;margin-top:10px">Sprawdzane są numery pasujące do wzoru z „Wygląd i dane firmy” w bieżącym okresie. Luki mogą wynikać z usuniętych faktur roboczych. Faktury zatwierdzone powinny mieć numery bez luk.</div><div class="row" style="margin-top:12px"><button class="btn g" id="nkX">Zamknij</button></div>');
+    open('<h3>Numeracja faktur sprzedażowych</h3>' + L(a, 'Faktury') + L(k, 'Korekty') + '<div class="bos-note" style="font-size:13px;margin-top:10px">Sprawdzane są numery pasujące do wzoru z „Wygląd i numeracja” w bieżącym okresie. Luki mogą wynikać z usuniętych faktur roboczych. Faktury zatwierdzone powinny mieć numery bez luk.</div><div class="row" style="margin-top:12px"><button class="btn g" id="nkX">Zamknij</button></div>');
     K.el('nkX').onclick = close;
   }
 

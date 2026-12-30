@@ -63,8 +63,6 @@
     var dt = document.createElement('span'); dt.className = 'dg-d'; dt.textContent = DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear();
     wrap.insertBefore(dt, wrap.firstChild);
     g.appendChild(wrap);
-    var cfg = v.querySelector('#dwb');
-    if (cfg) { cfg.classList.add('dg-cfg'); g.appendChild(cfg); }
     v.querySelectorAll('.row').forEach(function (r) { if (!r.children.length && !r.textContent.trim()) r.remove(); });
   }
 

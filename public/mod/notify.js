@@ -120,7 +120,7 @@
   }
   function disable() { var c = cfg(); c.on = false; saveCfg(c); try { K.audit('Zmiana', 'Wyłączono powiadomienia systemowe', 'to urządzenie'); } catch (e) { } }
 
-  /* wiersz ustawień w oknie „Powiadomienia” (dzwonek) */
+  /* ustawienia powiadomień, pokazywane w Ustawieniach (mod/settings.js) */
   function row() {
     var c = cfg(), p = perm(), h;
     if (p === 'unsupported') h = '<div class="dis" data-keep style="color:var(--mut)">Ta przeglądarka nie obsługuje powiadomień systemowych.</div>';
@@ -151,7 +151,7 @@
       o(all);
       try {
         var sc = document.getElementById('sheetc'), x = sc && sc.querySelector('#v15x'), last = x && x.parentNode;
-        if (sc && !sc.querySelector('#ntRow')) { var tmp = document.createElement('div'); tmp.innerHTML = row(); if (last) sc.insertBefore(tmp.firstChild, last); else sc.appendChild(tmp.firstChild); wire(); }
+        if (sc && window.bosSettings && !sc.querySelector('#ntGo')) { var tmp = document.createElement('div'); tmp.innerHTML = '<div class="row" style="margin-top:14px"><button type="button" class="btn g sm" id="ntGo">Ustawienia powiadomień</button></div>'; if (last) sc.insertBefore(tmp.firstChild, last); else sc.appendChild(tmp.firstChild); document.getElementById('ntGo').onclick = function () { window.bosSettings.open('ntf'); }; }
       } catch (e) { }
     };
   })();
@@ -160,6 +160,6 @@
     var o = v15badge; v15badge = function () { o(); badge(); };
   })();
 
-  window.bosNotify = { cfg: cfg, tick: tick, enable: enable, disable: disable, perm: perm };
+  window.bosNotify = { cfg: cfg, tick: tick, enable: enable, disable: disable, perm: perm, row: row, wire: wire };
   start();
 })();

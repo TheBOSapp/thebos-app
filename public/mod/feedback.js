@@ -153,14 +153,25 @@
     [/e-?mail/, function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }, 'Adres poprawny', 'Sprawdź adres e-mail.', function () { return true; }]
   ];
   document.addEventListener('input', function (e) { var f = e.target; if (f.__note) note(f, ''); }, true);
-  document.addEventListener('change', function (e) {
-    var f = e.target; if (!f.matches || !f.matches('input[type=text],input[type=email],input:not([type]),textarea,select')) return;
+  /* Dopisek pod polem przesuwa resztę formularza. „change” przychodzi już przy wciśnięciu na innym elemencie,
+     więc czekamy do końca kliknięcia, inaczej pierwsze kliknięcie obok pola przepada. */
+  var pressed = false, waiting = [], off = 0;
+  function release() { clearTimeout(off); off = 0; pressed = false; var w = waiting; waiting = []; w.forEach(function (run) { setTimeout(run, 0); }); }
+  ['pointerdown', 'mousedown'].forEach(function (t) { document.addEventListener(t, function () { clearTimeout(off); off = setTimeout(release, 1500); pressed = true; }, true); });
+  document.addEventListener('mouseup', function () { clearTimeout(off); off = setTimeout(release, 50); }, true);
+  document.addEventListener('click', function () { if (pressed) release(); }, true);
+  function check(f) {
+    if (!f.isConnected) return;
     var v = String(f.value).trim(); if (!v) return note(f, '');
     var l = labelOf(f);
     for (var i = 0; i < CHECKS.length; i++) {
       var c = CHECKS[i];
       if (c[0].test(l) && c[4](v)) { var ok = c[1](v); return note(f, ok ? c[2] : c[3], ok); }
     }
+  }
+  document.addEventListener('change', function (e) {
+    var f = e.target; if (!f.matches || !f.matches('input[type=text],input[type=email],input:not([type]),textarea,select')) return;
+    if (pressed) waiting.push(function () { check(f); }); else check(f);
   }, true);
   window.bosToastMute = function (on) { muted = !!on; };
 

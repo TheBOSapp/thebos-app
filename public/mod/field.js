@@ -86,6 +86,7 @@
   }
   window.bosCrew = crew;
   window.bosMonth = month;
+  window.bosSimple = { active: function () { return simple(); }, narrow: function () { return narrow(); }, set: function (on) { setSimple(on); } };
 
   /* ---- pulpit i tryb prosty ---- */
   function setSimple(on) { K.set('awsimple', on ? '1' : '0'); S.panel = 'dash'; save(); renderApp(); }
@@ -95,6 +96,7 @@
     document.body.classList.toggle('bos-simple', on);
     document.body.classList.toggle('bos-dash', dash);
     document.body.classList.toggle('bos-sun', K.get('awsun') === '1');
+    document.body.classList.toggle('bos-big', K.get('bos_fs') === '1');
     var out = K.el('bosOut');
     if (on && !out && v) {
       if (v) v.insertAdjacentHTML('afterbegin', '<button class="btn g" id="bosOut" type="button" aria-label="Wyłącz tryb prosty">↩ Pełna aplikacja</button>');
@@ -115,8 +117,7 @@
     if (K.can('trm')) add('📅 Terminy', function () { K.go('trm'); });
     if (!on && K.can('rnt')) add('📊 Rentowność budów', function () { K.go('rnt'); });
     if (!on && K.role('Administrator', 'Prezes', 'HR', 'Księgowy', 'Kierownik projektu')) add('🧾 Godziny za miesiąc', function () { month(); });
-    if (on || narrow()) add(on ? '↩ Pełna aplikacja' : '📱 Tryb prosty', function () { setSimple(!on); });
-    add(K.get('awsun') === '1' ? '🌙 Zwykły kontrast' : '☀️ Wysoki kontrast', function () { K.set('awsun', K.get('awsun') === '1' ? '0' : '1'); renderApp(); });
+    if (!b.length) return;
     var html = '<section class="bos-x" id="bosXs">' + b.map(function (x, i) { return '<button type="button" class="btn g" data-bx="' + i + '">' + x[0] + '</button>'; }).join('') + '</section>';
     var today = K.el('bosToday');
     if (today) today.insertAdjacentHTML('afterend', html);
