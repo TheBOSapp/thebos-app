@@ -14,11 +14,21 @@ export type Docs = Record<string, string>;
 export type Split = "full" | "hidden" | undefined;
 
 // `chsec` is the change log of the confidential HR lists (public/mod/chlog.js): it holds their previous values.
-const LISTS = ["bd", "je", "acc", "inv", "rc", "ed", "ob", "chsec"];
+// `bacc`: bank accounts, cards and cash with balances (mod/accounts.js). `dun`: collection cases (mod/collect.js).
+const LISTS = ["bd", "je", "acc", "inv", "rc", "ed", "ob", "chsec", "bacc"];
+const OBJECTS = ["dun"];
 const NUMBERS = ["cash", "ar", "ap", "assets", "liab"];
 const MONTHS = ["rev", "cost"];
-export const CONFIDENTIAL = [...MONTHS, ...NUMBERS, ...LISTS];
-const empty = (key: string): unknown => (MONTHS.includes(key) ? Array(12).fill(0) : NUMBERS.includes(key) ? 0 : []);
+export const CONFIDENTIAL = [...MONTHS, ...NUMBERS, ...LISTS, ...OBJECTS];
+const empty = (key: string): unknown => (MONTHS.includes(key) ? Array(12).fill(0) : NUMBERS.includes(key) ? 0 : OBJECTS.includes(key) ? {} : []);
+
+// Keys that used to live in the company record. A record written before the move still carries them.
+const MOVED = ["bacc", "dun"];
+const hasData = (v: unknown): boolean => {
+  if (Array.isArray(v)) return v.length > 0;
+  const o = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
+  return ["cases", "plans"].some((k) => Object.keys((o[k] as object) ?? {}).length > 0);
+};
 
 type Data = Record<string, unknown>;
 const record = (v: unknown): Data => (v && typeof v === "object" ? (v as Data) : {});
@@ -138,7 +148,7 @@ function writeSecret(storage: Storage, name: string, value: string): boolean {
   const next = JSON.parse(value) as { data: Data; snap: Data };
   const apply = (b: Biz) => {
     const parts = divide(b.biz);
-    return { ...b, biz: combine(parts.open, next.data, next.snap) };
+    return { ...b, biz: combine(parts.open, { ...parts.secret, ...next.data }, { ...parts.snap, ...next.snap }) };
   };
   const list = parse<Biz[]>(storage, LIST) ?? [];
   const at = list.findIndex((b) => String(b.id) === name);
@@ -189,7 +199,12 @@ export function writeDoc(storage: Storage, docId: string, value: string | null, 
     const next = JSON.parse(value) as { id: number | string; biz: unknown; setup: boolean };
     if (split) {
       const mine = divide((open ? state : list[at])?.biz);
-      next.biz = combine(divide(next.biz).open, mine.secret, mine.snap);
+      const incoming = divide(next.biz);
+      // With access, data still sitting in an old company record is taken over, then saved to the confidential folder.
+      if (split === "full") {
+        for (const key of MOVED) if (!hasData(mine.secret[key]) && hasData(incoming.secret[key])) mine.secret[key] = incoming.secret[key];
+      }
+      next.biz = combine(incoming.open, mine.secret, mine.snap);
     }
     if (at >= 0) list[at] = { ...list[at], biz: next.biz, setup: next.setup };
     else list.push({ mode: "own", biz: next.biz, setup: next.setup, id: next.id, role: null, panel: "fin" });

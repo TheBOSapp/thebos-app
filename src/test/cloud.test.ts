@@ -242,6 +242,65 @@ describe("confidential folder", () => {
     expect(await t.texts(t.main)).not.toContain("FV1");
   });
 
+  const withAccounts = JSON.stringify([
+    { id: 7, mode: "own", biz: { name: "F", cash: 500, bacc: [{ id: "A1", iban: "PL-KONTO" }], dun: { rate: 14, cases: { FV9: { note: "SPRAWA" } } }, tasks: [] } },
+  ]);
+  const full = () => (JSON.parse(localStorage.getItem("awlist")!) as { biz: { bacc?: unknown[]; dun?: { cases?: object } } }[])[0]!.biz;
+
+  it("moves bank accounts and collections out of a company record written before they were confidential", async () => {
+    const t = setup();
+    const owner = memoryStore();
+    localStorage.setItem(OWNER_KEY, "w");
+    localStorage.setItem("awlist", withAccounts);
+    await t.run(owner, true); // no confidential folder yet: everything is in the company record
+    expect(await t.texts(t.main)).toContain("PL-KONTO");
+    const old = await t.texts(t.main);
+    await t.enable();
+
+    // a new device with access meets the old-format record first: nothing may be lost
+    localStorage.setItem("awlist", "[]");
+    const fresh = memoryStore();
+    await t.run(fresh);
+    expect(old).toContain("SPRAWA");
+    expect(full().bacc?.length).toBe(1);
+    await t.run(fresh);
+    expect(await t.texts(t.main)).not.toContain("PL-KONTO");
+    expect(await t.texts(t.main)).not.toContain("SPRAWA");
+    expect(await t.texts(t.secret)).toContain("PL-KONTO");
+    expect(await t.texts(t.secret)).toContain("SPRAWA");
+    expect(full().bacc?.length).toBe(1);
+    expect(Object.keys(full().dun?.cases ?? {})).toEqual(["FV9"]);
+
+    // without access they are gone from the device
+    t.state.refused = true;
+    await t.run(memoryStore());
+    expect(full().bacc).toEqual([]);
+    expect(full().dun).toEqual({});
+  });
+
+  it("the owner's device that already synced the old format moves accounts without losing them", async () => {
+    const t = setup();
+    const owner = memoryStore();
+    localStorage.setItem(OWNER_KEY, "w");
+    localStorage.setItem("awlist", withAccounts);
+    await t.run(owner, true); // the base of this device still has the accounts in the company record
+    await t.enable();
+    // the folder already holds a confidential record of the old shape
+    await t.secret.write(recordFileName("sec/7"), { key: "sec/7", value: '{"data":{"cash":500},"id":7,"snap":{}}', changedAt: "" }, null);
+    await t.run(owner, true);
+    await t.run(owner, true);
+    expect(full().bacc?.length).toBe(1);
+    expect(await t.texts(t.main)).not.toContain("PL-KONTO");
+    expect(await t.texts(t.secret)).toContain("PL-KONTO");
+    expect(await t.texts(t.secret)).toContain("SPRAWA");
+  });
+
+  it("a confidential record written before the move does not wipe accounts already on the device", async () => {
+    localStorage.setItem("awlist", withAccounts);
+    writeDoc(localStorage, "sec/7", JSON.stringify({ id: 7, data: { cash: 9 }, snap: {} }), "full");
+    expect(full().bacc?.length).toBe(1);
+  });
+
   it("never wipes the owner's data when the folder cannot be opened", async () => {
     const t = setup();
     localStorage.setItem(OWNER_KEY, "w");

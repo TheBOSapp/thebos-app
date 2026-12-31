@@ -75,10 +75,10 @@ Potrzebny jest katalog Microsoft Entra (ma go każda firma z Microsoft 365; pryw
 
 Właściciel firmy (OneDrive lub SharePoint): wybierz firmę jako aktywną przestrzeń → „Włącz folder poufny”.
 Obok folderu firmy powstaje „The BOS - POUFNE - …”. Udostępnij go („Może edytować”) tylko osobom, które mają widzieć:
-przychody i koszty, gotówkę, należności i zobowiązania, budżet, księgowania, faktury, rekrutację, dokumenty kadrowe i onboarding.
+przychody i koszty, gotówkę, należności i zobowiązania, budżet, księgowania, faktury, rekrutację, dokumenty kadrowe i onboarding oraz rachunki bankowe, karty, kasy i sprawy windykacyjne.
 Pozostali nie dostają tych danych, a sekcje są u nich ukryte.
 
-- Wcześniej wszyscy powinni zaktualizować aplikację.
+- Wcześniej wszyscy powinni zaktualizować aplikację. Starsza wersja nie wczyta nowszych danych i poprosi o aktualizację.
 - Historia wersji plików w folderze firmy może nadal zawierać starsze dane.
 - Nie są rozdzielane: stawki i budżety zapisane w projektach, dziennik zdarzeń oraz pliki dodane w innych sekcjach.
 - Co ktoś bez dostępu sam wpisze w ukrytych obszarach (np. fakturę z rozliczenia projektu), zostaje tylko na jego urządzeniu.

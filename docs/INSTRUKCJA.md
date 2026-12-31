@@ -387,3 +387,9 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 - **Na tablecie** menu boczne jest węższe, a górny pasek pokazuje samą nazwę ekranu.
 - **Małe przyciski z ikoną** (strzałki, koło zębate, krzyżyk, gwiazdka) działają jak dawniej; po najechaniu myszą lub w czytniku ekranu mają nazwę.
 
+
+## Dane poufne: rachunki i windykacja
+- Jeśli firma ma **folder poufny** (Organizacja › „Włącz folder poufny”), rachunki bankowe, karty, kasy z saldami i sprawy windykacyjne też są teraz w nim. Przenoszą się same przy pierwszej synchronizacji właściciela po aktualizacji.
+- Zaktualizuj aplikację na wszystkich urządzeniach. Starsza wersja nie wczyta nowych danych, dopóki jej nie zaktualizujesz.
+- Starsze wersje plików w historii OneDrive mogą nadal zawierać te dane.
+- Stawki i budżety projektów nie są rozdzielane: widzi je każdy, kto ma dostęp do folderu firmy.

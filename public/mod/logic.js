@@ -80,7 +80,9 @@
       add(b.modOff);
     },
     /* dziennik zmian w kadrach: `chlog` (dane otwarte) i `chsec` (dane poufne, osobny folder). Starsza aplikacja nie wie, że `chsec` jest poufne, stąd nowa wersja danych */
-    function (b) { b.chlog = b.chlog || []; }
+    function (b) { b.chlog = b.chlog || []; },
+    /* rachunki (`bacc`) i windykacja (`dun`) przeszły do folderu poufnego; starsza aplikacja wpisałaby je z powrotem do danych otwartych, stąd nowa wersja danych */
+    function () {}
   ];
   function migrate(biz) {
     if (!biz || typeof biz !== 'object') return biz;
