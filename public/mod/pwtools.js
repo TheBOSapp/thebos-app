@@ -12,7 +12,7 @@
   var SEGS = {
     dash: { base: 'Pulpit', ex: [['Moduły i fazy', 'M'], ['Aktywność', 'L:Aktywność'], ['Portfel', 'L:Portfel'], ['Automatyzacje', 'L:Automatyzacje']] },
     tsk: { base: 'Zadania', ex: [['Kanban', 'L:Kanban'], ['Eisenhower', 'L:Eisenhower'], ['RACI', 'L:RACI']] },
-    cal: { base: 'Kalendarz', ex: [['Fazy', 'L:Fazy'], ['Gantt', 'L:Gantt'], ['Gantt + kalendarz', 'L:Gantt+kal.'], ['Kalendarz pracy', 'L:Kal. pracy'], ['Kamienie milowe', 'L:Kamienie milowe'], ['Linia czasu', 'L:Linia czasu']] },
+    cal: { base: 'Kalendarz', ex: [['Gantt', 'L:Gantt'], ['Kalendarz pracy', 'L:Kal. pracy'], ['Kamienie milowe', 'L:Kamienie milowe'], ['Linia czasu', 'L:Linia czasu']] },
     ppl: { base: 'Ludzie', ex: [['Obciążenie', 'L:Obciążenie'], ['Podwykonawcy', 'L:Podwykonawcy']] },
     fin: { base: 'Finanse', ex: [['Budżet', 'L:Budżet'], ['Rozliczenie', 'L:Rozliczenie'], ['Inwestor', 'L:Inwestor']] },
     rej: { base: null, ex: [['Ryzyka', 'L:Ryzyka'], ['Decyzje', 'L:Decyzje'], ['Akceptacje', 'L:Akceptacje'], ['Problemy', 'L:Problemy']] }
@@ -59,14 +59,23 @@
     d.querySelectorAll('[data-pwgo]').forEach(function (b) { b.onclick = function () { S.panel = b.dataset.pwgo; save(); renderApp(); }; });
   }
 
+  /* Widoki modułu siedzą w aktywnym przycisku drugiego rzędu: są dwa poziomy zakładek, nie trzy. */
+  function picker(p, el, m, cfg, names, cur) {
+    var label = PWM.filter(function (x) { return x[0] === m; })[0][1], chip = document.querySelector('#view .pwsub [data-pwm="' + m + '"]');
+    var sv = document.createElement('select'); sv.id = 'pwvw'; sv.setAttribute('aria-label', 'Widok: ' + label);
+    sv.innerHTML = names.map(function (n) { return '<option value="' + n + '"' + (n === cur ? ' selected' : '') + '>' + (n === cfg.base ? label : label + ': ' + n) + '</option>'; }).join('');
+    sv.onchange = function () { SEG[m] = sv.value; projects(); };
+    if (chip) { sv.className = 'pwchip on'; chip.replaceWith(sv); } else { sv.className = 'pwchip'; el.insertBefore(sv, el.firstChild); }
+  }
+
   function wrap(m) {
     var cfg = SEGS[m], core = CORE[m];
     return function (p, el) {
       if (KEY !== p.id) { KEY = p.id; SEG = {}; }
       var names = (cfg.base ? [cfg.base] : []).concat(cfg.ex.map(function (x) { return x[0]; }));
-      var cur = names.indexOf(SEG[m]) >= 0 ? SEG[m] : names[0];
-      el.innerHTML = (names.length > 1 ? '<div class="row pwsg"><label class="pwvw">Widok <select class="sel" id="pwvw">' + names.map(function (n) { return '<option' + (n === cur ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label></div>' : '') + '<div id="pwsgc"></div>';
-      var sv = el.querySelector('#pwvw'); if (sv) sv.onchange = function () { SEG[m] = sv.value; projects(); };
+      var cur = names.indexOf(SEG[m]) >= 0 ? SEG[m] : (m === 'cal' && matchMedia('(min-width:821px)').matches ? 'Gantt' : names[0]);
+      el.innerHTML = '<div id="pwsgc"></div>';
+      if (names.length > 1) picker(p, el, m, cfg, names, cur);
       var c = el.querySelector('#pwsgc');
       if (cfg.base && cur === cfg.base) { if (core) core(p, c); links(m, c); return; }
       var x = cfg.ex.filter(function (y) { return y[0] === cur; })[0];

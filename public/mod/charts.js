@@ -140,7 +140,7 @@
     var m = mayMoney && +p.bud > 0 ? money(p) : null;
     if (m) {
       var num = function (l, v, bad) { return '<span>' + l + '<b' + (bad ? ' class="bad"' : '') + '>' + v + '</b></span>'; };
-      html += '<section class="ch-card" aria-label="Budżet i koszty"><h3>Budżet i koszty</h3><div class="ch-nums">' + num('Budżet', short(m.appr)) + num('Poniesiony', short(m.act)) +
+      html += '<section class="ch-card" aria-label="Budżet i koszty"><h3>Budżet i koszty</h3><div class="ch-nums">' + num(m.chB ? 'Budżet ze zmianami' : 'Budżet', short(m.appr)) + num('Poniesiony', short(m.act)) +
         num('Zamówione', short(m.com)) + num('Prognoza', short(m.eac), m.eac > m.appr) + '</div>' + bar(m) + LEG +
         '<div class="row" style="margin:10px 0 0"><button type="button" class="btn g sm" data-chm="fin">Finanse budowy</button></div></section>';
     }
@@ -151,7 +151,7 @@
     html += '<section class="ch-card" aria-label="Usterki i dokumenty"><h3>Na budowie</h3><div class="ch-nums"><span>Otwarte usterki<b>' + open.length + '</b></span>' +
       '<span>Po terminie<b' + (late ? ' class="bad"' : '') + '>' + late + '</b></span>' +
       (inv ? '<span>Faktury zakupu<b>' + inv.length + '</b></span><span>Do zapłaty<b>' + short(due) + '</b></span>' : '') + '</div>' +
-      '<div class="row" style="margin:10px 0 0;flex-wrap:wrap">' + [['ust', 'Usterki i odbiory'], ['bud', 'Dziennik budowy'], ['fil', 'Pliki']].filter(function (t) { return !(p.pwOff || []).includes(t[0]); })
+      '<div class="row" style="margin:10px 0 0;flex-wrap:wrap">' + [['ust', 'Usterki i odbiory'], ['bud', 'Dziennik budowy'], ['dok', 'Dokumenty i pliki']].filter(function (t) { return !(p.pwOff || []).includes(t[0]); })
         .map(function (t) { return '<button type="button" class="btn g sm" data-chm="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></section>';
     var d = document.createElement('div'); d.className = 'ch-wrap'; d.innerHTML = html;
     var after = el.querySelectorAll('.kpis'); after[after.length - 1].insertAdjacentElement('afterend', d);

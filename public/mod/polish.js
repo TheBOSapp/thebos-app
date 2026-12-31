@@ -144,7 +144,7 @@
     var cands = [].slice.call(v.querySelectorAll('.empty,.dis')).filter(function (e) { return isEmpty(e) && !e.querySelector('button,a,input,select,textarea') && e.children.length <= 1; });
     var fresh = cands.filter(function (e) { return !e.hasAttribute('data-es'); }); if (!fresh.length) return;
     /* następny krok tylko wtedy, gdy cały moduł jest pusty (jedna pusta lista, brak tabel z danymi) */
-    var lone = cands.length === 1 && v.querySelectorAll('table.tb tr').length < 2, act = lone ? mainAction() : null;
+    var lone = cands.length === 1 && v.querySelectorAll('table.tb tr').length < 2, act = lone && !v.querySelector('.pwhd') ? mainAction() : null;   /* w projekcie przycisk dodawania jest już u góry */
     fresh.forEach(function (e) {
       e.setAttribute('data-es', '1');
       var tx = (e.textContent || '').trim(), m = tx.match(/^(.+?[.!?])\s+(.+)$/), title = (m ? m[1] : tx).replace(/[.!?]$/, ''), hint = m ? m[2] : 'Gdy coś dodasz, zobaczysz to tutaj.';

@@ -182,7 +182,7 @@ Wszystkie panele mają ten sam układ: zakładki modułu pod paskiem górnym, je
 - Dawny przycisk „Narzędzia” został usunięty. Jego zawartość jest teraz w zakładkach paska nad projektem, jako przełącznik widoków tuż pod paskiem:
   - **Pulpit:** Moduły i fazy (z oś zdarzeń i „Przypnij do paska bocznego”), Aktywność, Portfel, Automatyzacje.
   - **Zadania:** Kanban, Eisenhower, RACI.
-  - **Harmonogram** (dawny Kalendarz): Fazy, Gantt, Gantt + kalendarz, Kalendarz pracy, Kamienie milowe, Linia czasu.
+  - **Harmonogram** (dawny Kalendarz): Kalendarz, Gantt (na laptopie otwiera się od razu), Kalendarz pracy, Kamienie milowe, Linia czasu.
   - **Ludzie:** Obciążenie, Podwykonawcy. **Finanse:** Budżet, Rozliczenie, Inwestor.
   - **Rejestry** (nowa zakładka): Ryzyka, Decyzje, Akceptacje, Problemy.
 - Skróty do Rentowności budów, Kaucji i gwarancji, Terminów i „Budowa: dokumenty” są w rzędzie „Powiązane” pod odpowiednią zakładką. Zakładki możesz wyłączyć w „⚙ Ustawienia”.
@@ -364,7 +364,15 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 - **Przewidywany zysk** to wartość umowy minus koszt na koniec budowy (budżet albo wyższa prognoza).
 
 ## Projekt, kalendarz i przegląd Finansów
-- W projekcie jest 5 części: **Przegląd, Plan, Koszty, Budowa, Dokumenty**. Pod nimi wybierasz moduł, a na liście **Widok** jego odmianę (np. Kanban albo Gantt). Ustawienia modułów są pod ikoną koła zębatego przy nazwie projektu.
+- Projekt otwiera się od razu na Pulpicie. **Cały projekt albo fazę** wybierasz z listy pod nazwą projektu.
+- W projekcie jest 5 części: **Przegląd, Plan, Koszty, Budowa, Dokumenty**. Pod nimi wybierasz moduł. Jeśli moduł ma kilka widoków (np. Zadania: Kanban), jego przycisk jest listą wyboru.
+- **Ustawienia projektu** (koło zębate): zdjęcie projektu i włączone moduły.
+- **Lista projektów** pokazuje termin, budżet ze zmianami i liczbę zadań po terminie.
+- **Zadania** pokazują domyślnie tylko niezakończone, zaległe na górze. Przycisk **Pokaż ukończone** przywraca resztę.
+- **Struktura:** ukończone fazy są zwinięte. **Ludzie:** stanowisko i telefon z kartoteki pracownika. **Ryzyka:** największe na górze, z kolorem oceny.
+- **Magazyn:** lista zawiera tylko miejsca, które mają magazyn. Przy zakładaniu nowego wybierasz, dla czego ma być.
+- **BHP:** każda osoba to jedna linia. Kliknij, żeby zobaczyć szczegóły.
+- **Dokumenty i pliki** to jedna lista z filtrem. Zakładki „Pliki” już nie ma.
 - W kalendarzu projektu każde zadanie to jeden pasek od początku do końca. Kliknij pasek, żeby otworzyć zadanie.
 - Na liście zadań kliknij wiersz, żeby otworzyć zadanie. **+ Podzadanie** i **Magazyn zadania** są w menu „⋯”.
 - **Finanse → Przegląd** pokazuje 6 najważniejszych kwot i wykres. Kliknij kwotę, żeby zobaczyć, skąd się bierze. Pozostałe wskaźniki są niżej.

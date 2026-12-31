@@ -21,7 +21,8 @@
         (p.tasks || []).forEach(function (t) { tasks++; if (t.st !== 'Gotowe') open++; });
         risks += (p.risks || []).length; bud += +p.bud || 0;
       });
-      return tile('Projekty', String(P.length), pl(tasks, ['zadanie', 'zadania', 'zadań']) + ' łącznie') +
+      var subp = P.filter(function (p) { return p.par && P.some(function (x) { return x.id === p.par; }); }).length;
+      return tile('Projekty', String(P.length - subp), (subp ? '+ ' + pl(subp, ['podprojekt', 'podprojekty', 'podprojektów']) + ' · ' : '') + pl(tasks, ['zadanie', 'zadania', 'zadań'])) +
         tile('Otwarte zadania', String(open), tasks ? Math.round(100 * (tasks - open) / tasks) + '% ukończone' : '') +
         tile('Budżet łączny', zl(bud), 'koszty planowane') +
         tile('Ryzyka', String(risks), risks ? 'do monitorowania' : 'brak zgłoszonych', risks ? 'warn' : '');

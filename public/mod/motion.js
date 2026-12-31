@@ -1,5 +1,5 @@
 /* Ruch (partia 4): przejścia widoków z kaskadą 20 ms, animacja układu listy (FLIP, sprężyna 400/28),
-   toczące się cyfry w kafelkach KPI i saldach, wyjście okna (150 ms), wspólny element (okładka projektu → nagłówek),
+   toczące się cyfry w kafelkach KPI i saldach, wyjście okna (150 ms),
    morf przycisku (etykieta → spinner → ✓ → etykieta) i „pop” przełączników.
    Tylko transform i opacity (wyjątek: jeden klon okładki animuje rozmiar). Przy „ograniczeniu ruchu” zamiast
    przesunięć i powiększeń jest prosty fade. Żadna funkcja ani dane aplikacji nie są zmieniane. */
@@ -224,40 +224,10 @@
     });
   }
 
-  /* ---------- wspólny element: okładka kafelka projektu rośnie do nagłówka projektu ---------- */
-  var shared = null;
-  document.addEventListener('click', function (e) {
-    try {
-      var b = e.target.closest && e.target.closest('[data-v6o]'); if (!b) return;
-      var card = b.closest('.card'); var cov = card && card.querySelector('img,[role=img]'); if (!cov) return;
-      var r = cov.getBoundingClientRect(); if (!r.width) return;
-      shared = { el: cov.cloneNode(true), r: r, t: Date.now() };
-    } catch (x) { }
-  }, true);
-  function trySharedEl() {
-    if (!shared) return;
-    if (Date.now() - shared.t > 1200) { shared = null; return; }
-    var tgt = document.querySelector('#pwcv,.pjm .pjc'); if (!tgt) return;
-    var s = shared; shared = null;
-    if (reduced() || !canAnim()) return;
-    var tr = tgt.getBoundingClientRect(); if (!tr.width) return;
-    var g = s.el; g.removeAttribute('id');
-    g.style.cssText += ';position:fixed;margin:0;z-index:40;pointer-events:none;object-fit:cover;left:' + s.r.left + 'px;top:' + s.r.top + 'px;width:' + s.r.width + 'px;height:' + s.r.height + 'px;border-radius:14px;overflow:hidden';
-    var prev = tgt.style.visibility;
-    quiet(function () { tgt.style.visibility = 'hidden'; document.body.appendChild(g); });
-    var fin = function () { quiet(function () { tgt.style.visibility = prev; if (g.parentNode) g.parentNode.removeChild(g); }); };
-    var a = g.animate([
-      { left: s.r.left + 'px', top: s.r.top + 'px', width: s.r.width + 'px', height: s.r.height + 'px', borderRadius: '14px' },
-      { left: tr.left + 'px', top: tr.top + 'px', width: tr.width + 'px', height: tr.height + 'px', borderRadius: '10px' }
-    ], { duration: Math.min(SP.ms + 60, 460), easing: SPRING, fill: 'forwards' });
-    a.onfinish = fin; setTimeout(fin, 900);
-  }
-
   /* ---------- główny przebieg ---------- */
   function tick() {
     raf = 0;
     var v = view(); if (!v || (typeof S !== 'undefined' && S.setup)) { pendingView = false; return; }
-    if (shared) trySharedEl();
     if (!pendingView) return;
     pendingView = false;
     var sig = sigNow(v);
@@ -280,7 +250,7 @@
       /* cały ekran złożony od nowa (#view przyszedł w dodanym fragmencie) */
       if ([].some.call(r.addedNodes, function (n) { return n.nodeType === 1 && (n === v || n.contains(v)); })) { pendingView = true; break; }
     }
-    if ((pendingView || shared) && !raf) raf = requestAnimationFrame(tick);
+    if (pendingView && !raf) raf = requestAnimationFrame(tick);
   }
   function start() {
     if (!document.body) { setTimeout(start, 200); return; }
