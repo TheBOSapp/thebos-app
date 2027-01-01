@@ -39,9 +39,16 @@
     return 0;
   }
 
-  /* ---- postać (twarz w kółku) ---- */
+  /* ---- awatar: zdjęcie albo inicjały; rysowana postać tylko, gdy ktoś sam ją ustawił w „Wygląd” ---- */
   var uid = 0;
+  function initials(r, px) {
+    var n = String(r.n || r.role || '?').trim(), w = n.split(/\s+/), t = (w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase();
+    var h = n.split('').reduce(function (a, c) { return (a * 31 + c.charCodeAt(0)) % 360; }, 7), id = 'bpi' + (++uid);
+    return '<svg viewBox="0 0 100 100" width="' + px + '" height="' + px + '" aria-hidden="true" focusable="false" style="display:inline-block;border-radius:50%;vertical-align:middle"><defs><clipPath id="' + id + '"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#' + id + ')">' +
+      (r.photo ? '<image href="' + r.photo + '" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>' : '<rect width="100" height="100" fill="hsl(' + h + ',22%,42%)"/><text x="50" y="50" dy=".35em" text-anchor="middle" fill="#fff" font-size="38" font-weight="600">' + esc(t) + '</text>') + '</g></svg>';
+  }
   function face(r, px) {
+    if (r.photo || !r.skin) return initials(r, px);
     var o = r.out && OUT[r.out] ? r.out : 'cas', c = OUT[o][1], sk = r.skin || '#e8b894', hr = r.hair || '#2b1b10', hs = r.hs || 'short', id = 'bpf' + (++uid);
     var body = '<path d="M8 100 Q8 66 50 62 Q92 66 92 100Z" fill="' + c + '" stroke="#0002"/>' +
       (o === 'bud' ? '<path d="M32 100 L32 72 L40 66 L40 100Z M68 100 L68 72 L60 66 L60 100Z" fill="#f59e0b"/>' : '') +
@@ -60,10 +67,14 @@
   if (typeof avatar === 'function') {
     var oAv = avatar;
     avatar = function (p, s) {
-      var h = oAv(p, s), r = p;
+      var r = p, pr = pres(r);
+      if (r.photo || !r.skin) {
+        var i = initials(r, s || 96);
+        return pr.s !== 'ok' ? i.replace('</svg>', '<g><title>' + esc(plabel(pr)) + '</title><circle cx="84" cy="84" r="12" fill="' + ST[pr.s][1] + '" stroke="#fff" stroke-width="3"/></g></svg>') : i;
+      }
+      var h = oAv(p, s);
       if (r.skin) h = h.replace('fill="#e8b894"', 'fill="' + r.skin + '"');
       if (r.hair && r.hs !== 'none' && r.out !== 'bud') h = h.replace(/(<circle cx="50" cy="34" r="22" fill="[^"]+"\/>)/, '$1<path d="M28 30 Q28 8 50 8 Q72 8 72 30 Q64 19 50 19 Q36 19 28 30Z" fill="' + r.hair + '"/>');
-      var pr = pres(r);
       if (pr.s !== 'ok') h = h.replace('</svg>', '<g><title>' + esc(plabel(pr)) + '</title><circle cx="82" cy="108" r="9" fill="' + ST[pr.s][1] + '" stroke="#fff" stroke-width="2.5"/></g></svg>');
       return h;
     };

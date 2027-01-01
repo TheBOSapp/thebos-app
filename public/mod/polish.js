@@ -47,6 +47,10 @@
     /* stan pusty z następnym krokiem */
     '.es-h{display:block;font-weight:700;font-size:16px;color:var(--ink);margin:0 0 4px}.es-p{display:block;color:var(--mut);max-width:42ch;margin:0 auto}',
     '.es-b{margin-top:14px;min-height:44px}',
+    'html body #view .kpi b{white-space:nowrap}html body #view .kpi b.bos-sm{font-size:18px}',
+    'html body #view .kpis.bos-zero{display:none!important}',
+    'html body #view p.bos-long:not(.open){display:none}',
+    '.bos-i{background:none;border:0;padding:4px 0;min-height:32px;margin:0 0 8px;color:var(--mut);font:inherit;font-size:13px;cursor:pointer;display:block}.bos-i:hover{color:var(--ink)}@media(pointer:coarse){.bos-i{min-height:44px}}',
     '.dis.es{display:block;text-align:center;padding:28px 20px;border-style:dashed}',
     /* szkielet */
     '.sk-b{display:block;border-radius:12px;min-height:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 6%,transparent) 25%,color-mix(in srgb,var(--ink) 12%,transparent) 50%,color-mix(in srgb,var(--ink) 6%,transparent) 75%);background-size:200% 100%}',
@@ -138,18 +142,18 @@
     var b = [].slice.call((document.getElementById('view') || document).querySelectorAll('.btn:not(.g):not(.del):not(:disabled)')).filter(function (x) { return !x.closest('.empty,.dis.es') && ACT.test((x.textContent || '').trim()) && x.offsetParent; })[0];
     return b || null;
   }
-  var isEmpty = function (e) { return e.classList.contains('empty') || /^(Brak|Nie ma|Pusto|Jeszcze nie)\b/i.test((e.textContent || '').trim()); };
+  var isEmpty = function (e) { var t = (e.textContent || '').trim(); return e.classList.contains('empty') || /^(Brak|Nie ma|Pusto|Jeszcze nie)(?![a-ząćęłńóśźż])/i.test(t) || (t.length < 120 && / nie ma jeszcze /i.test(t)); };
   function emptyUp() {
     var v = document.getElementById('view'); if (!v) return;
-    var cands = [].slice.call(v.querySelectorAll('.empty,.dis')).filter(function (e) { return isEmpty(e) && !e.querySelector('button,a,input,select,textarea') && e.children.length <= 1; });
+    var cands = [].slice.call(v.querySelectorAll('.empty,.dis,.card')).filter(function (e) { return isEmpty(e) && !e.querySelector('button,a,input,select,textarea') && e.children.length <= (e.classList.contains('card') ? 0 : 1); });
     var fresh = cands.filter(function (e) { return !e.hasAttribute('data-es'); }); if (!fresh.length) return;
     /* następny krok tylko wtedy, gdy cały moduł jest pusty (jedna pusta lista, brak tabel z danymi) */
     var lone = cands.length === 1 && v.querySelectorAll('table.tb tr').length < 2, act = lone && !v.querySelector('.pwhd') ? mainAction() : null;   /* w projekcie przycisk dodawania jest już u góry */
     fresh.forEach(function (e) {
       e.setAttribute('data-es', '1');
-      var h3 = e.querySelector('h3'), tx = (e.textContent || '').trim(), m = h3 ? [tx, h3.textContent.trim(), tx.slice(h3.textContent.length).trim()] : tx.match(/^(.+?[.!?])\s+(.+)$/), title = (m ? m[1] : tx).replace(/[.!?]$/, ''), hint = (m && m[2]) || 'Gdy coś dodasz, zobaczysz to tutaj.';
-      e.classList.add('es');
-      e.innerHTML = '<span class="es-h">' + esc(title) + '</span><span class="es-p">' + esc(hint) + '</span>' + (act ? '<button type="button" class="btn es-b" data-esb="1">' + esc(act.textContent.trim().replace(/^\+\s*/, '')) + '</button>' : '');
+      var h3 = e.querySelector('h3'), tx = (e.textContent || '').trim(), m = h3 ? [tx, h3.textContent.trim(), tx.slice(h3.textContent.length).trim()] : tx.match(/^(.+?[.!?])\s+(.+)$/), title = (m ? m[1] : tx).replace(/[.!?]$/, ''), hint = (m && m[2]) || '';
+      e.classList.add('es', 'empty');
+      e.innerHTML = '<span class="es-h">' + esc(title) + '</span>' + (hint ? '<span class="es-p">' + esc(hint) + '</span>' : '') + (act ? '<button type="button" class="btn es-b" data-esb="1">' + esc(act.textContent.trim().replace(/^\+\s*/, '')) + '</button>' : '');
       var pb = e.querySelector('[data-esb]'); if (pb) pb.onclick = function () { act.click(); };
     });
   }
@@ -169,8 +173,50 @@
     });
   }
 
+  /* ---- kwoty: nigdy nie łamią się przed walutą, w kafelkach bez „,00” ---- */
+  function amounts() {
+    ['view', 'sheetc'].forEach(function (id) {
+      var root = document.getElementById(id); if (!root) return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) {
+        var t = n.nodeValue; if (!/[ \u00a0](zł|PLN)|,00/.test(t) || n.parentElement.closest(NOFMT)) continue;
+        var x = t.replace(/(\d|tys\.|mln) (?=(zł|PLN|tys\.|mln)(?![a-ząćęłńóśźż]))/g, '$1\u00a0');
+        if (n.parentElement.closest('.kpi')) x = x.replace(/,00(?=\s*(zł|PLN))/g, '').replace(/PLN/g, 'zł');
+        if (n.parentElement.matches('.kpi b')) x = x.replace(/^(\s*[-−]?)(\d[\d\s\u00a0]*)[\s\u00a0]tys\.[\s\u00a0]zł\s*$/, function (m, z, d) { return z + (parseInt(d.replace(/\D/g, ''), 10) * 1000).toLocaleString('pl-PL', { useGrouping: 'always' }).replace(/ /g, '\u00a0') + '\u00a0zł'; });
+        if (x !== t) n.nodeValue = x;
+      }
+      root.querySelectorAll('.kpi b').forEach(function (b) {
+        if (!b.classList.contains('bos-sm') && b.scrollWidth > b.clientWidth + 1 && b.clientWidth) b.classList.add('bos-sm');
+      });
+    });
+  }
+
+  /* ---- same zera nad pustą listą nic nie mówią ---- */
+  function zeros() {
+    var v = document.getElementById('view'); if (!v) return;
+    var empty = !!v.querySelector('.empty:not([hidden])') && v.querySelectorAll('table.tb tr').length < 2;
+    v.querySelectorAll('.kpis:not(.dg-k)').forEach(function (k) {
+      var b = k.querySelectorAll('.kpi b');
+      var off = empty && b.length > 0 && [].every.call(b, function (x) { return /^0([,.]0+)?(\s*(zł|PLN|%))?$/.test(x.textContent.trim()); });
+      if (k.classList.contains('bos-zero') !== off) k.classList.toggle('bos-zero', off);
+    });
+  }
+
+  /* ---- długie objaśnienia pod przyciskiem „Jak to działa” ---- */
+  function longText() {
+    var v = document.getElementById('view'); if (!v) return;
+    v.querySelectorAll('p:not([id]):not([data-lt])').forEach(function (p) {
+      p.setAttribute('data-lt', '1');
+      var t = (p.textContent || '').trim();
+      if (t.length < 100 || p.closest('.empty,.es,table,form,label,[data-keep],.sheet') || p.querySelector('button,a,input,select') || /\d[\s\u00a0]?\d{3}|uwaga|nie wolno|niebezpie/i.test(t) || (t.match(/\d+/g) || []).length > 2) return;   /* zdania z liczbami to dane, nie instrukcja */
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'bos-i'; b.textContent = 'ⓘ Jak to działa'; b.setAttribute('aria-expanded', 'false');
+      b.onclick = function () { var o = p.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+      p.classList.add('bos-long'); p.parentNode.insertBefore(b, p);
+    });
+  }
+
   var pend = 0;
-  function run() { pend = 0; try { dates(); numcols(); emptyUp(); icons(); } catch (e) { if (window.console) console.warn('polish', e); } }
+  function run() { pend = 0; try { dates(); amounts(); numcols(); emptyUp(); zeros(); longText(); icons(); } catch (e) { if (window.console) console.warn('polish', e); } }
   function sched() { if (!pend) { pend = 1; (window.requestAnimationFrame || setTimeout)(run, 80); } }
   /* #view jest odtwarzany przy każdym renderze, więc obserwujemy body (z ograniczeniem do jednej klatki) */
   new MutationObserver(sched).observe(document.body, { childList: true, subtree: true }); sched();

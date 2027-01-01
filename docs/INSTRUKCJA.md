@@ -395,3 +395,10 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 - Zaktualizuj aplikację na wszystkich urządzeniach. Starsza wersja nie wczyta nowych danych, dopóki jej nie zaktualizujesz.
 - Starsze wersje plików w historii OneDrive mogą nadal zawierać te dane.
 - Stawki i budżety projektów nie są rozdzielane: widzi je każdy, kto ma dostęp do folderu firmy.
+
+## Układ ekranów
+
+- Główny przycisk ekranu jest po prawej stronie, pod zakładkami. Eksport znajdziesz w menu „Więcej” lub „⋯” przy tabeli.
+- Gdy zakładek jest więcej niż sześć, reszta jest pod „Więcej”.
+- Dłuższe objaśnienia otworzysz przyciskiem „ⓘ Jak to działa”.
+- Osoby mają awatar z inicjałami. Zdjęcie lub rysowaną postać ustawisz w menu profilu → „Wygląd”.

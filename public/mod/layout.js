@@ -75,6 +75,7 @@
     'html body #view>.ly-act,html body #pwv>.ly-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px!important;border:0;padding:0;overflow:visible}',
     '.ly-act>#cxbar{order:9;margin:0 0 0 auto!important;flex:0 0 auto!important}',
     'html .ly-act>.btn,html .ly-act>.ap-menu>summary{min-height:40px;margin:0}',
+    '@media(min-width:561px){html body .ly-act>.btn.ly-main{order:10;margin-left:auto!important}html body .ly-act>#cxbar{order:0;margin:0!important}}',
     '@media(pointer:coarse){html .ly-act>.btn,html .ly-act>.ap-menu>summary,.ly-act details.ap-scope>summary{min-height:44px}}',
     /* telefon: przycisk główny, „Więcej” i „Zakres” w jednym rzędzie */
     '@media(max-width:560px){html .ly-act>.btn,html .ly-act>.ap-menu{flex:0 0 auto;min-width:0;max-width:100%}html .ly-act>.btn.ly-main{flex:1 1 130px}.ly-act>.ap-menu>summary{justify-content:center}.ly-act>#cxbar{flex:0 0 auto!important;margin:0 0 0 auto!important}.ly-act .ap-scope>summary{width:auto}.ly-act .ap-scope>summary b.all{display:none}}',
@@ -231,7 +232,11 @@
       /* telefon: obok głównego najwyżej jeden przycisk; gdy jest ich więcej, wszystkie trafiają do „Więcej” */
       var other = menus.reduce(function (a, m) { return a.concat(m.items); }, rest.slice());
       if (other.length > 1) { list = main ? [main] : []; menus = []; extra = other; }
-    } else if (list.length > 3) { extra = list.slice(2); list = list.slice(0, 2); }
+    } else {
+      var isX = function (b) { return /^Eksport/.test(txt(b)); };
+      extra = list.filter(isX); list = list.filter(function (b) { return !isX(b); });
+      if (list.length > 3) { extra = list.slice(2).concat(extra); list = list.slice(0, 2); }
+    }
 
     var src = c.list.slice();
     c.menus.forEach(function (m) { src = src.concat(m.items, [m.el]); });
@@ -283,12 +288,13 @@
     btns.forEach(function (b) { b.removeAttribute('data-ly-off'); });
     if (more) more.remove();
     var max = innerWidth <= 560 ? 3 : 2, shown = btns.filter(function (b) { return b.style.display !== 'none'; });
-    if (rowsOf(shown) <= max) return;
+    var most = 6;   /* najwyżej sześć zakładek (z „Więcej”), reszta w menu */
+    if (rowsOf(shown) <= max && shown.length <= most) return;
     more = mk('details', 'ap-menu r ly-more');
     var sum = mk('summary', 'btn sm g', 'Więcej'), pop = mk('div', 'ap-pop'); more.appendChild(sum); more.appendChild(pop); box.appendChild(more);
     var can = shown.filter(function (b) { return b.id !== 'pwset'; });
     var left = function () { return shown.filter(function (b) { return !b.hasAttribute('data-ly-off'); }).concat(more); };
-    for (var i = can.length - 1; i > 0 && rowsOf(left()) > max; i--) can[i].setAttribute('data-ly-off', '');
+    for (var i = can.length - 1; i > 0 && (rowsOf(left()) > max || left().length > most); i--) can[i].setAttribute('data-ly-off', '');
     can.forEach(function (b) {
       if (!b.hasAttribute('data-ly-off')) return;
       var p = mk('button', 'btn g sm', txt(b)); p.type = 'button'; p.onclick = function () { more.open = false; b.click(); }; pop.appendChild(p);
@@ -368,6 +374,12 @@
     closeHelp(true);
   });
 
+  /* nazwa ekranu jest już w górnym pasku: nagłówek o tej samej treści w panelu to powtórzenie */
+  function oneTitle(v) {
+    var t = document.querySelector('#tbar>.bc b'), h = v.querySelector('h1,h2');
+    if (t && h && !h.closest('.sheet,.card,.empty') && txt(h) === txt(t) && !h.hasAttribute('data-ly-off')) h.setAttribute('data-ly-off', '');
+  }
+
   /* ---------- jedna kolejka ---------- */
   var queued = 0, watched = null;
   var sizes = window.ResizeObserver ? new ResizeObserver(function () { schedule(); }) : null;
@@ -376,6 +388,7 @@
     var v = K.el('view'); if (!v) return;
     if (sizes && watched !== v) { sizes.disconnect(); sizes.observe(v); watched = v; }
     pageBar();
+    oneTitle(v);
     if (S.panel !== 'dash' && !document.body.classList.contains('bos-simple')) {
       var mod = v.querySelector('#pwv');
       if (mod) actions(mod, modTabs(mod)); else actions(v, tabs(v));
