@@ -177,6 +177,7 @@
     order = order.concat(seen);
     var tip = v.querySelector('.dg-tip');
     [].slice.call(v.children).forEach(function (x) { if (x.tagName === 'P' && /Wskazówka: naciśnij/.test(x.textContent)) x.remove(); });
+    order = arrange(v, order, { attention: grp, kpi: [k], charts: [charts], team: [team], shortcuts: [sc], today: [today] });
     var want = order.filter(Boolean), cur = [].slice.call(v.children).filter(function (x) { return x !== tip; });
     if (want.length === cur.length && want.every(function (x, i) { return x === cur[i]; })) return;
     want.forEach(function (x) { v.appendChild(x); });
@@ -188,11 +189,44 @@
     if (tip) v.appendChild(tip);
   }
 
+  var SECT = [['attention', 'Wymaga uwagi'], ['kpi', 'Kafelki z liczbami'], ['charts', 'Wykresy'], ['team', 'Zespół'], ['shortcuts', 'Skróty'], ['today', 'Dziś na budowie']];
+  function dkey() { return S.uid || 'r:' + S.role; }
+  function dcfg() { var c = (S.biz.dashCfg || {})[dkey()] || {}; return { order: (c.order || []).slice(), hide: c.hide || {} }; }
+  /* własna kolejność i ukrywanie bloków; bez ustawień układ zostaje taki jak dotąd */
+  function arrange(v, order, by) {
+    var c = dcfg(), btn = v.querySelector('.dg-cfg');
+    SECT.forEach(function (s) { (by[s[0]] || []).forEach(function (e) { if (e) e.classList.toggle('dg-off', !!c.hide[s[0]]); }); });
+    if (c.order.length) {
+      var slots = [], blocks = [];
+      c.order.forEach(function (id) { (by[id] || []).forEach(function (e) { if (e && order.indexOf(e) >= 0) blocks.push(e); }); });
+      order.forEach(function (e, i) { if (blocks.indexOf(e) >= 0) slots.push(i); });
+      order = order.slice(); slots.forEach(function (at, i) { order[at] = blocks[i]; });
+    }
+    if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn g sm dg-cfg'; btn.textContent = 'Dostosuj pulpit'; btn.onclick = cfgSheet; }
+    return order.concat(btn);
+  }
+  function cfgSheet() {
+    var c = dcfg(), L = (c.order.length ? c.order : SECT.map(function (s) { return s[0]; })).filter(function (id) { return SECT.some(function (s) { return s[0] === id; }); });
+    var name = function (id) { return SECT.filter(function (s) { return s[0] === id; })[0][1]; };
+    var put = function () { (S.biz.dashCfg = S.biz.dashCfg || {})[dkey()] = { order: L, hide: c.hide }; save(); renderApp(); cfgDraw(); };
+    var cfgDraw = function () {
+      open('<h3>Dostosuj pulpit</h3>' + L.map(function (id, i) {
+        return '<div class="bos-line" data-keep style="padding:4px 0"><label style="display:flex;gap:10px;align-items:center;min-height:44px;margin:0;color:inherit"><input type="checkbox" data-dv="' + id + '" style="width:18px;height:18px;margin:0"' + (c.hide[id] ? '' : ' checked') + '> ' + name(id) + '</label><span style="display:flex;gap:6px"><button type="button" class="btn g sm" data-du="' + i + '" aria-label="Wyżej: ' + name(id) + '"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="btn g sm" data-dd="' + i + '" aria-label="Niżej: ' + name(id) + '"' + (i < L.length - 1 ? '' : ' disabled') + '>↓</button></span></div>';
+      }).join('') + '<div class="row" style="margin-top:12px"><button type="button" class="btn" id="dcOk">Gotowe</button><button type="button" class="btn g" id="dcR">Przywróć domyślny</button></div>');
+      var box = K.el('sheetc');
+      box.querySelectorAll('[data-dv]').forEach(function (x) { x.onchange = function () { c.hide[x.dataset.dv] = !x.checked; put(); }; });
+      box.querySelectorAll('[data-du],[data-dd]').forEach(function (x) { x.onclick = function () { var i = +(x.dataset.du || x.dataset.dd), j = x.dataset.du ? i - 1 : i + 1, t = L[i]; L[i] = L[j]; L[j] = t; put(); }; });
+      K.el('dcOk').onclick = close;
+      K.el('dcR').onclick = function () { if (S.biz.dashCfg) delete S.biz.dashCfg[dkey()]; save(); close(); renderApp(); };
+    };
+    cfgDraw();
+  }
+
   /* Pulpit składają kolejne warstwy (skróty, „Dziś na budowie”, zespół), które dochodzą po kilkudziesięciu ms.
      Do czasu ułożenia widok jest ukryty (visibility), żeby po F5 i wejściu na Pulpit nie mignął surowy, „stary” układ.
      Odkrywamy po 100 ms ciszy w #view, najpóźniej po 900 ms. */
   var cvT = null, cvQ = null, cvMo = null, cvRaf = 0;
-  var cvCss = document.createElement('style'); cvCss.textContent = 'html body.dg-cv #view{visibility:hidden}'; document.head.appendChild(cvCss);
+  var cvCss = document.createElement('style'); cvCss.textContent = 'html body #view .dg-off{display:none!important}html body #view .dg-cfg{align-self:flex-start;margin-top:16px}html body.dg-cv #view{visibility:hidden}'; document.head.appendChild(cvCss);
   function uncover() {
     document.body.classList.remove('dg-cv');
     if (cvMo) { cvMo.disconnect(); cvMo = null; }

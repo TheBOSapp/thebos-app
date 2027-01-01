@@ -376,3 +376,10 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 
 ### Menu
 - Powiązane ekrany mają jedną pozycję w menu i zakładki grupy; listy grup, modułów „w przygotowaniu” i ekranów otwieranych z Ustawień są tylko w `public/mod/groups.js`. Nowy ekran z tej samej dziedziny dopisuj do grupy.
+
+## Moduły: zadania, faktury, płatności, rentowność, kaucje
+- Faktury: kolumny z klasą `xc` są ukryte w widoku (zostają w eksporcie); typ i kategoria są pod kontrahentem (`td[data-sub]`).
+- Płatności: pasek `#txSum` (`mod/transfer.js`) pokazuje sumę zaznaczonych.
+- Rentowność: jedna tabela `.br-t`, szczegóły w wierszu `tr.br-d` po kliknięciu nazwy.
+- Moje zadania: osoba dobierana po nazwie lub e-mailu konta; administrator może dodać siebie do zespołu.
+- Pulpit: kolejność i ukryte sekcje w `S.biz.dashCfg` (klucz: osoba albo rola).

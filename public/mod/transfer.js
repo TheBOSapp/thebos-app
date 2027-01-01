@@ -171,6 +171,21 @@
     };
   }
 
+  /* pasek z sumą zaznaczonych: widoczny też po przewinięciu listy */
+  function sumBar(v, n, sum) {
+    var b = v.querySelector('#txSum');
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('div'); b.id = 'txSum'; b.setAttribute('role', 'status');
+      b.style.cssText = 'position:sticky;bottom:8px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--sf);box-shadow:0 8px 24px rgba(0,0,0,.14)';
+      b.innerHTML = '<b></b><span style="display:flex;gap:8px"><button type="button" class="btn g sm" data-x>Odznacz</button><button type="button" class="btn sm" data-f>Plik przelewów</button></span>';
+      v.appendChild(b);
+      b.querySelector('[data-f]').onclick = fileDialog;
+      b.querySelector('[data-x]').onclick = function () { v.querySelectorAll('[data-ps]:checked').forEach(function (c) { c.checked = false; c.dispatchEvent(new Event('change')); }); };
+    }
+    b.firstChild.textContent = 'Zaznaczono ' + n + ' · ' + zl(sum);
+  }
+
   /* ---- dokładamy przyciski do widoku Płatności ---- */
   function decorate() {
     var v = document.getElementById('view'); if (!v || S.panel !== 'pay' || v.querySelector('[data-txbar]')) return;
@@ -185,6 +200,7 @@
         var L = [].map.call(v.querySelectorAll('[data-ps]:checked'), function (x) { return INV()[x.dataset.ps]; });
         var sum = L.reduce(function (t, i) { return t + due(i); }, 0);
         fb.textContent = L.length ? 'Plik przelewów: ' + L.length + ' zaznaczone, ' + zl(sum) : 'Plik przelewów do banku';
+        sumBar(v, L.length, sum);
       };
     });
     v.querySelectorAll('[data-pay]').forEach(function (b) {

@@ -157,6 +157,11 @@
     }).join('');
     return '<div class="chart">' + head + info + warn + parts + '<div class="row" style="margin-top:8px"><button class="btn g sm" data-ks="' + idx + '">Ustawienia kaucji</button></div></div>';
   }
+  /* pozycje bez kaucji w jednej zwartej liście zamiast powtarzanych kart */
+  function none(L, k) {
+    var rows = L.map(function (x, i) { return x.plan.total ? '' : '<div class="kn-r" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0"><span style="flex:1;min-width:0">' + esc(x.name) + '</span><button type="button" class="btn g sm" data-ks="' + k + i + '" style="flex:0 0 auto;width:auto;margin:0">Ustaw kaucję</button></div>'; }).join('');
+    return rows ? '<div class="chart"><small style="color:var(--mut)">Bez ustawionej kaucji</small>' + rows + '</div>' : '';
+  }
   function view(el) {
     var A = projects(), B = subs(), all = A.concat(B);
     var sum = function (L, f) { return L.reduce(function (s, x) { return s + f(x); }, 0); };
@@ -169,8 +174,8 @@
     var soon = wr.filter(function (w) { var e = wrEnd(w); return e >= TODAY && e <= K.add(TODAY, 90); });
     var redo = function () { view(el); };
     el.innerHTML = '<h2>Kaucje i gwarancje</h2><div class="kpis">' + kpi('Kaucje zatrzymane przez inwestorów', K.zl(held)) + kpi('Można już wnioskować o zwrot', K.zl(parts(A, ['claim'])), 'ok') + kpi('Po terminie zwrotu', K.zl(late), late ? 'bad' : '') + kpi('Zatrzymane podwykonawcom', K.zl(owed)) + '</div>' +
-      '<h3 class="sec">Od inwestorów (nasze kaucje)</h3><div class="bos-list">' + (A.length ? A.map(function (x, i) { return card(x, redo, 'a' + i); }).join('') : '<div class="empty">Brak projektów budowlanych.</div>') + '</div>' +
-      '<h3 class="sec">Dla podwykonawców (zatrzymujemy my)</h3><div class="bos-list">' + (B.length ? B.map(function (x, i) { return card(x, redo, 'b' + i); }).join('') : '<div class="empty">Brak podwykonawców z kaucją. Dodasz je w „Kosztorys i płatności → Podwykonawcy”.</div>') + '</div>' +
+      '<h3 class="sec">Od inwestorów (nasze kaucje)</h3><div class="bos-list">' + (A.length ? A.map(function (x, i) { return x.plan.total ? card(x, redo, 'a' + i) : ''; }).join('') + none(A, 'a') : '<div class="empty">Brak projektów budowlanych.</div>') + '</div>' +
+      '<h3 class="sec">Dla podwykonawców (zatrzymujemy my)</h3><div class="bos-list">' + (B.length ? B.map(function (x, i) { return x.plan.total ? card(x, redo, 'b' + i) : ''; }).join('') + none(B, 'b') : '<div class="empty">Brak podwykonawców z kaucją. Dodasz je w „Kosztorys i płatności → Podwykonawcy”.</div>') + '</div>' +
       '<h3 class="sec">Gwarancje</h3><div class="bos-list"><div class="chart">' + sites().filter(function (p) { return p.kg && p.kg.acc; }).map(function (p) { var e = plan(p.kg, 0, 0).end; return '<div class="bos-line"><span>' + esc(p.name) + '<br><small style="color:var(--mut)">nasza gwarancja dla inwestora</small></span><span class="' + (e < TODAY ? '' : diff(e) <= 90 ? 'bad' : '') + '">do ' + K.date(e) + '<br><small>' + (e < TODAY ? 'zakończona' : 'za ' + ile(diff(e),'d')) + '</small></span></div>'; }).join('') +
       (soon.length ? '<h3 class="sec">Gwarancje na wyroby kończące się w 90 dni</h3>' + soon.map(function (w) { return '<div class="bos-line"><span>' + esc(w.t) + '<br><small style="color:var(--mut)">' + esc(w.pr || '') + '</small></span><span>' + K.date(wrEnd(w)) + '</span></div>'; }).join('') : '') +
       '<div class="row" style="margin-top:10px"><button class="btn g sm" id="kgW">Wszystkie gwarancje na wyroby</button></div></div></div>' +
@@ -179,7 +184,7 @@
     el.querySelectorAll('[data-ks]').forEach(function (b) { b.onclick = function () { settings(find(b.dataset.ks), redo); }; });
     el.querySelectorAll('[data-kp]').forEach(function (b) { var s = b.dataset.kp.split(':'); b.onclick = function () { prepare(find(s[0]), +s[1], redo); }; });
     K.el('kgW').onclick = function () { K.go('war'); };
-    if (all.length && !all.some(function (x) { return x.plan.total; })) el.insertAdjacentHTML('afterbegin', '<div class="bos-note">Zacznij od „Ustawienia kaucji” przy projekcie: wpisz kaucję z umowy i datę odbioru końcowego.</div>');
+    if (all.length && !all.some(function (x) { return x.plan.total; })) el.insertAdjacentHTML('afterbegin', '<div class="bos-note">Zacznij od „Ustaw kaucję” przy projekcie: wpisz kaucję z umowy i datę odbioru końcowego.</div>');
   }
   K.panel('kgw', 'Kaucje i gwarancje', ['Administrator', 'Prezes', 'Dyrektor finansowy', 'Księgowy', 'Kierownik projektu', 'Prawnik'], view);
 

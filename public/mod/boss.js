@@ -41,16 +41,20 @@
     var kpi = function (t, v, bad) { return '<div class="kpi"><span>' + t + '</span><b' + (bad ? ' class="bad"' : '') + '>' + v + '</b></div>'; };
     var margin = sum(F, function (f) { return f.margin; });
     view.innerHTML = '<h2>Rentowność budów</h2><div class="kpis">' + kpi('Przychód z umów', money(sum(F, function (f) { return f.rev; }))) + kpi('Koszty do tej pory', money(sum(F, function (f) { return f.cost; }))) + kpi('Przewidywany koszt na koniec', money(sum(F, function (f) { return f.end; }))) + kpi('Przewidywany zysk', money(margin), margin < 0) + '</div><div class="bos-list">' +
-      (L.length ? L.map(function (p, i) {
-        var f = F[i];
-        return '<div class="chart"><div class="bos-line"><b>' + esc(p.name) + '</b><b class="' + (f.margin < 0 ? 'bad' : 'ok') + '">' + money(f.margin) + '</b></div><p style="color:var(--mut);margin:0 0 6px;font-size:12.5px">Przewidywany zysk: umowa minus koszt na koniec (' + money(f.end) + ', budżet albo wyższa prognoza).</p>' +
-          f.warn.map(function (w) { return '<div class="bad" role="alert">⚠ ' + esc(w) + '</div>'; }).join('') +
-          '<table class="tb"><tr><td>Umowa z aneksami</td><td>' + money(f.rev) + '</td></tr><tr><td>Opłacone przez inwestora</td><td>' + money(f.paid) + '</td></tr><tr><td>Robocizna (godziny × stawka ' + money(p.rate) + ')</td><td>' + money(f.work) + '</td></tr><tr><td>Podwykonawcy (zapłacono)</td><td>' + money(f.sub) + '</td></tr><tr><td>Materiały, sprzęt i inne (wpisane koszty)</td><td>' + money(f.other) + '</td></tr><tr><td>Budżet kosztów / postęp prac</td><td>' + money(f.bud) + ' / ' + f.prog + '%</td></tr></table>' +
-          '<div class="row" style="margin-top:8px"><button class="btn sm" data-brc="' + i + '">Dodaj koszt</button><button class="btn g sm" data-bro="' + i + '">Kosztorys i płatności</button></div></div>';
-      }).join('') : '<div class="empty">Brak projektów budowlanych.</div>') + '</div><p style="font-size:13px;color:var(--mut)">Liczone tylko z tego, co wpisano w projektach. Faktury zakupowe nie są dodawane automatycznie, żeby nie liczyć kosztów dwa razy. To nie jest wynik księgowy.</p>';
+      (L.length ? '<div class="chart"><table class="tb br-t"><tr><th>Budowa</th><th>Umowa</th><th>Koszt dziś</th><th>Koszt na koniec</th><th>Zysk</th><th>Postęp</th></tr>' + L.map(function (p, i) {
+        var f = F[i], row = function (t, v) { return '<div class="bos-line"><span>' + t + '</span><b>' + v + '</b></div>'; };
+        return '<tr><td><button type="button" class="br-n clk-skip" data-brx="' + i + '" aria-expanded="false">' + (f.warn.length ? '⚠ ' : '') + esc(p.name) + '</button></td><td>' + money(f.rev) + '</td><td>' + money(f.cost) + '</td><td>' + money(f.end) + '</td><td class="' + (f.margin < 0 ? 'bad' : 'ok') + '">' + money(f.margin) + '</td><td>' + f.prog + '%</td></tr>' +
+          '<tr class="br-d" data-brd="' + i + '" hidden><td colspan="6">' + f.warn.map(function (w) { return '<div class="bad" role="alert">⚠ ' + esc(w) + '</div>'; }).join('') +
+          row('Opłacone przez inwestora', money(f.paid)) + row('Robocizna (godziny × stawka ' + money(p.rate) + ')', money(f.work)) + row('Podwykonawcy (zapłacono)', money(f.sub)) + row('Materiały, sprzęt i inne (wpisane koszty)', money(f.other)) + row('Budżet kosztów', money(f.bud)) +
+          '<div class="row" style="margin-top:8px"><button type="button" class="btn sm clk-skip" data-brc="' + i + '">Dodaj koszt</button><button type="button" class="btn g sm clk-skip" data-bro="' + i + '">Kosztorys i płatności</button></div></td></tr>';
+      }).join('') + '</table></div>' : '<div class="empty">Brak projektów budowlanych.</div>') + '<p style="font-size:13px;color:var(--mut)">Zysk to umowa z aneksami minus koszt na koniec (budżet albo wyższa prognoza). Liczone tylko z tego, co wpisano w projektach. Faktury zakupowe nie są dodawane automatycznie, żeby nie liczyć kosztów dwa razy. To nie jest wynik księgowy.</p>';
+    view.querySelectorAll('[data-brx]').forEach(function (x) { x.onclick = function () { var d = view.querySelector('[data-brd="' + x.dataset.brx + '"]'); d.hidden = !d.hidden; x.setAttribute('aria-expanded', String(!d.hidden)); }; });
     view.querySelectorAll('[data-brc]').forEach(function (x) { x.onclick = function () { addCost(L[+x.dataset.brc], view); }; });
     view.querySelectorAll('[data-bro]').forEach(function (x) { x.onclick = function () { var p = L[+x.dataset.bro]; p.id = p.id || K.id('p'); window.bosOpen(p, 'kos'); }; });
   }
+  var brCss = document.createElement('style');
+  brCss.textContent = 'html body .br-n{background:none;border:0;padding:0;min-height:36px;margin:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}html body .br-n::after{content:" ▾";color:var(--mut)}html body .br-n[aria-expanded="true"]::after{content:" ▴"}html body .br-t tr[hidden]{display:none!important}.br-d .bos-line{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0}.br-d .bos-line>:last-child{flex:0 0 auto;white-space:nowrap;margin-left:auto}';
+  document.head.appendChild(brCss);
   K.panel('rnt', 'Rentowność budów', ['Administrator', 'Prezes', 'Dyrektor finansowy', 'Kierownik projektu'], profit);
 
   /* ---- dokumenty podwykonawców ---- */

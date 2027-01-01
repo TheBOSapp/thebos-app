@@ -50,6 +50,7 @@
     'html body #view .kpi b{white-space:nowrap}html body #view .kpi b.bos-sm{font-size:18px}',
     'html body #view .kpis.bos-zero{display:none!important}',
     'html body #view p.bos-long:not(.open){display:none}',
+    'html body #view table.tb :is(th,td).xc{display:none!important}#view td[data-sub]::after{content:attr(data-sub);display:block;font-size:12px;color:var(--mut)}#view table.tb td:has(>.rw-more){white-space:nowrap}',
     '.bos-i{background:none;border:0;padding:4px 0;min-height:32px;margin:0 0 8px;color:var(--mut);font:inherit;font-size:13px;cursor:pointer;display:block}.bos-i:hover{color:var(--ink)}@media(pointer:coarse){.bos-i{min-height:44px}}',
     '.dis.es{display:block;text-align:center;padding:28px 20px;border-style:dashed}',
     /* szkielet */

@@ -119,11 +119,29 @@
     if (sel && !v.querySelector('.kpis')) {
       var saved = ''; try { saved = K.get('bos_mtkw') || ''; } catch (e) { }
       if (saved && !sel.value && [].some.call(sel.options, function (o) { return o.value === saved; }) && typeof MTK !== 'undefined' && !MTK.who) { MTK.who = saved; if (typeof mtkp === 'function') mtkp(); return; }
+      var acc = null; try { acc = S.acct && ACC.get().list.filter(function (x) { return x.id === S.acct; })[0]; } catch (e) { }
+      var low = function (s) { return String(s || '').trim().toLowerCase(); };
+      var own = acc && [].filter.call(sel.options, function (o) { return o.value && (low(o.value) === low(acc.name) || (acc.email && PP().some(function (p) { return p.n === o.value && low(p.email) === low(acc.email); }))); })[0];
+      if (own && !sel.value && !saved && !MTK.who) { MTK.who = own.value; mtkp(); return; }
+      var boss = !S.pv && (S.role === 'Administrator' || S.role === 'Prezes');
       var pr = [].slice.call(v.querySelectorAll(':scope>p')).filter(function (p) { return /nie jest przypisane/.test(p.textContent); })[0];
       if (pr) pr.innerHTML = 'To konto nie jest przypisane do osoby w zespole. Wybierz, czyje zadania chcesz zobaczyć. Wybór zostanie zapamiętany na tym urządzeniu.';
       var box = mk('div', 'sb-ppl'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Osoby z zespołu');
       [].slice.call(sel.options).forEach(function (o) { if (!o.value) return; var b = mk('button', 'btn g sm'); b.type = 'button'; b.textContent = o.value; b.style.minHeight = '44px'; b.onclick = function () { try { K.set('bos_mtkw', o.value); } catch (e) { } sel.value = o.value; sel.dispatchEvent(new Event('change')); }; box.appendChild(b); });
       var row = sel.closest('.row'); if (row) { row.parentNode.insertBefore(box, row); row.hidden = true; }
+      if (boss && row) {
+        if (pr) pr.textContent = 'Dodaj siebie do zespołu, a zobaczysz tu swoje zadania.';
+        var me1 = mk('div', 'row'); me1.setAttribute('data-keep', '1');
+        me1.innerHTML = '<label for="sbMe" style="margin:0">Twoje imię i nazwisko</label><input id="sbMe" autocomplete="name" style="max-width:260px"><button type="button" class="btn sm">To ja: dodaj mnie do zespołu</button>';
+        var inp = me1.querySelector('input'); inp.value = (acc && acc.name) || '';
+        me1.querySelector('button').onclick = function () {
+          var n = inp.value.trim(); if (!n) { inp.focus(); toast('Wpisz imię i nazwisko'); return; }
+          if (!PP().some(function (p) { return low(p.n) === low(n); })) { PE().push(pn({ n: n, role: S.role, dept: '', exp: 0, acc: S.role, email: (acc && acc.email) || '', phone: '', duty: [], eq: [] })); save(); }
+          try { K.set('bos_mtkw', n); } catch (e) { } MTK.who = n; mtkp();
+        };
+        var det = mk('details', 'sb-oth'), sm = mk('summary'); sm.textContent = 'Albo pokaż zadania innej osoby'; sm.style.cssText = 'min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mut)';
+        det.appendChild(sm); det.appendChild(box); row.parentNode.insertBefore(me1, row); row.parentNode.insertBefore(det, row);
+      }
       return;
     }
     /* grupy czasowe + szybkie „Zrobione” */

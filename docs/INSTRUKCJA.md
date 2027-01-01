@@ -409,3 +409,11 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 - „Projekty” i „Analizy” działu pojawiają się w menu, gdy dział ma projekt lub cel. Pierwszy cel dodasz z pulpitu działu („Moduły działu”).
 - „Zakresy dostępu” i „Kontekst danych” są w Ustawieniach, w części „Firma”.
 - Modułów bez treści (w przygotowaniu) nie ma w menu.
+
+## Zadania, faktury, płatności, rentowność, kaucje i pulpit
+- **Moje zadania**: aplikacja sama wybiera Twoją osobę. Jeśli nie ma Cię w zespole, administrator może kliknąć „To ja: dodaj mnie do zespołu”.
+- **Faktury**: typ i kategoria są pod nazwą kontrahenta; pozostałe działania są w menu ⋯.
+- **Płatności**: po zaznaczeniu faktur na dole widać ich liczbę i sumę.
+- **Rentowność budów**: kliknij nazwę budowy, aby zobaczyć koszty.
+- **Kaucje**: projekty bez kaucji są na krótkiej liście z przyciskiem „Ustaw kaucję”.
+- **Pulpit**: „Dostosuj pulpit” ukrywa sekcje i zmienia ich kolejność.
