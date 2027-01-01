@@ -4573,7 +4573,7 @@ UI.onView(m=>{S.whv=m;save();wvPick()});$('#wa').onclick=addWh}
 const mnId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
 mnPr=a=>a.filter(n=>n.k==='g'?(n.c=mnPr(n.c||[]),true):PANELS.some(p=>p[0]===n.p)),
 mnNodes=()=>mnAz(mnNodes0()),mnNodes0=sh=>{const m=sh?S.biz.menu:mnCur(),t=m?mnPr(m.t):mnPr(mnDef()),h=m?m.h:[],pl=new Set(),w=a=>a.forEach(n=>n.k==='p'?pl.add(n.p):w(n.c));w(t);return[...t,...PANELS.filter(p=>!pl.has(p[0])&&!h.includes(p[0])&&!/^gn_/.test(p[0])).map(p=>({id:'p_'+p[0],k:'p',p:p[0],n:p[1]}))]},
-mnVis=(n,al)=>n.k==='p'?(al.includes(n.p)||(mnLkOn()&&!allowed().includes(n.p))):n.c.some(x=>mnVis(x,al)),mnHas=(n,p)=>n.c.some(x=>x.k==='p'?x.p===p:mnHas(x,p)),
+mnVis=(n,al)=>n.k==='p'?!(window.bosHide&&window.bosHide(n.p))&&(al.includes(n.p)||(mnLkOn()&&!allowed().includes(n.p))):n.c.some(x=>mnVis(x,al)),mnHas=(n,p)=>n.c.some(x=>x.k==='p'?x.p===p:mnHas(x,p)),
 mnFind=(a,p)=>{for(const n of a){if(n.k==='p'&&n.p===p)return n;if(n.k==='g'){const r=mnFind(n.c,p);if(r)return r}}},
 mnHtml=(a,al,d)=>a.filter(n=>mnVis(n,al)).map(n=>{const pd=`style="padding-left:${12+d*14}px"`;if(n.k==='p')return al.includes(n.p)?`<button class="nav ${S.panel===n.p?'on':''}" data-p="${n.p}" ${pd}>${esc(n.n)}</button>`:`<button class="nav" data-lk="${n.p}" aria-disabled="true" title="Brak uprawnień" ${pd.replace(/"$/,';opacity:.6"')}>${tic('lock')} ${esc(n.n)}</button>`;
 const so=(S.mnO||{})[n.id],o=so!==undefined?so:(mnForce||mnHas(n,S.panel));return`<button class="nav" data-mg="${n.id}" aria-expanded="${!!o}" ${pd}>${esc(n.n)}</button>${o?mnHtml(n.c,al,d+1):''}`}).join('');
@@ -7782,6 +7782,7 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/fit.js"></script>
 <script src="mod/invform.js"></script>
 <script src="mod/rows.js"></script>
+<script src="mod/groups.js"></script>
 <script src="mod/layout.js"></script>
 </body>
 </html>

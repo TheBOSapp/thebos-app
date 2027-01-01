@@ -402,3 +402,10 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 - Gdy zakładek jest więcej niż sześć, reszta jest pod „Więcej”.
 - Dłuższe objaśnienia otworzysz przyciskiem „ⓘ Jak to działa”.
 - Osoby mają awatar z inicjałami. Zdjęcie lub rysowaną postać ustawisz w menu profilu → „Wygląd”.
+
+## Menu
+
+- Powiązane ekrany są pod jedną pozycją i przełączasz je zakładkami u góry: Projekty, Portfel, Harmonogram, BHP i uprawnienia, Należności, Gwarancje i kaucje, Finanse z Raportami.
+- „Projekty” i „Analizy” działu pojawiają się w menu, gdy dział ma projekt lub cel. Pierwszy cel dodasz z pulpitu działu („Moduły działu”).
+- „Zakresy dostępu” i „Kontekst danych” są w Ustawieniach, w części „Firma”.
+- Modułów bez treści (w przygotowaniu) nie ma w menu.

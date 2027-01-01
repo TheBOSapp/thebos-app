@@ -246,7 +246,8 @@
       return '<' + (go ? 'button type="button" data-ddp="pj_' + d[0] + '"' : 'div') + ' class="dd-p"><span class="dd-pn">' + esc2(p.name) + '</span><span class="dd-pb" role="img" aria-label="Postęp ' + pc + '%"><i style="width:' + pc + '%"></i></span><span class="dd-pc">' + pc + '%</span></' + (go ? 'button' : 'div') + '>';
     }).join('');
     var mods = d[3].filter(function (m) { return al.indexOf(m) >= 0; });
-    var mHtml = mods.map(function (m) { return '<button type="button" class="btn g dd-m" data-ddp="' + esc2(m) + '">' + esc2(name(m)) + '</button>'; }).join('');
+    if (al.indexOf('an_' + d[0]) >= 0) mods = mods.concat('an_' + d[0]);
+    var mHtml = mods.filter(function (m) { return !(window.bosPrep && window.bosPrep(m)); }).map(function (m) { return '<button type="button" class="btn g dd-m" data-ddp="' + esc2(m) + '">' + esc2(name(m)) + '</button>'; }).join('');
     var noData = !BUILD[d[0]];
     v.innerHTML = '<div class="dd" data-keep>' +
       '<p class="dd-lead">Najważniejsze liczby działu <b>' + esc2(d[1]) + '</b> (' + esc2(d[2]) + '). Wybierz liczbę, aby przejść do modułu.</p>' +

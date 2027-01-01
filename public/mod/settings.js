@@ -96,6 +96,8 @@
       ['setDun', 'Windykacja: odsetki i terminy', function () { return !S.pv && K.can('wnd') && !!window.bosCollect; }, function () { window.bosCollect.settings(); }],
       ['setTime', 'Czas pracy: zmiany i przerwy', function () { return !S.pv && K.can('tms') && typeof tmzApp === 'function' && tmzApp(); }, timeCfg],
       ['acl', 'Uprawnienia', chief, function () { aclSheet(); }],
+      ['setScp', 'Zakresy dostępu', function () { return !S.pv && chief() && K.can('scp'); }, function () { K.go('scp'); }],
+      ['setCtxd', 'Kontekst danych', function () { return !S.pv && chief() && K.can('ctxd'); }, function () { K.go('ctxd'); }],
       ['arl', function () { var n = pending(); return 'Prośby o dostęp' + (n ? ' (' + n + ')' : ''); }, function () { return !S.pv && accApprover(); }, function () { accList(); }],
       ['mac', 'Dostęp do organizacji', function () { return chief() && S.mode !== 'demo' && !(window.bosOnline && window.bosOnline.on()); }, function () { accEdit(); }],
       ['mmo', 'Moduły firmy', function () { return modEd(); }, function () { modEdit(); }],

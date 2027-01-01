@@ -373,3 +373,6 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Najwyżej sześć zakładek w rzędzie, reszta w „Więcej” (`fit` w `mod/layout.js`).
 - Kwoty, puste ekrany, ukrywanie samych zer i długich objaśnień robi `mod/polish.js`. Kafelki pokazują pełne złote.
 - Awatar: zdjęcie albo inicjały; rysowana postać tylko po ustawieniu w „Wygląd” (`mod/profile.js`).
+
+### Menu
+- Powiązane ekrany mają jedną pozycję w menu i zakładki grupy; listy grup, modułów „w przygotowaniu” i ekranów otwieranych z Ustawień są tylko w `public/mod/groups.js`. Nowy ekran z tej samej dziedziny dopisuj do grupy.

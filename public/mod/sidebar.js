@@ -110,8 +110,9 @@
     var tree = K.el('mntree'); if (!tree || S.setup || lastReveal === S.panel + '|' + (S.mnO ? 1 : 0)) return;
     var on = tree.querySelector('.nav.on[data-p]');
     if (!on) {
-      var m = null; try { m = mnMods().filter(function (x) { return x.p === S.panel; })[0]; } catch (e) {}
-      if (m && m.path.length && !tree.querySelector('.nav[data-p="' + S.panel + '"]')) {
+      var at = window.bosPrimary ? window.bosPrimary(S.panel) : S.panel;
+      var m = null; try { m = mnMods().filter(function (x) { return x.p === at; })[0]; } catch (e) {}
+      if (m && m.path.length && !tree.querySelector('.nav[data-p="' + at + '"]')) {
         var o = S.mnO = S.mnO || {}, ch = false;
         m.path.forEach(function (nm) { tree.querySelectorAll('.nav[data-mg]').forEach(function (b) { var t = (b.querySelector('.spn') || b).textContent.replace(/^[▸▾]\s*/, '').trim(); if (t === nm && o[b.dataset.mg] !== true) { o[b.dataset.mg] = true; ch = true; } }); });
         lastReveal = S.panel + '|1'; if (ch) { persist(); renderApp(); } return;
