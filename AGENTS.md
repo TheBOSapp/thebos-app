@@ -365,3 +365,5 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 
 
 - Stan projektu (czas/prace/budżet, kolor i powód) liczy wyłącznie `pwStan` w `public/bos.html`; kafelki, lista i Pulpit korzystają z niego przez `pwInfo`/`pwBars`. Wykresy projektu to klasy `.vz-*` (bez bibliotek).
+
+- Koszty i budżet projektu w każdym panelu liczą `pSpent` i `pBud`; stan i punkty „zdrowia” tylko `pwStan` (przez `pwInfo(...).s`). Nie dodawaj własnych wzorów.

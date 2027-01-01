@@ -1611,6 +1611,8 @@ const PRIO=['Niski','Średni','Wysoki','Krytyczny'],PRC={Niski:'var(--mut)',Śre
 const plg=(p,m)=>{p.log.unshift(TODAY+', '+S.role+': '+m);p.log=p.log.slice(0,60)};
 function pnorm(p){p.start=p.start||TODAY;p.bud=p.bud||0;p.rev=p.rev||0;p.rate=p.rate||100;p.risks=p.risks||[];p.rules=p.rules||{r1:1,r3:1,r4:1};p.log=p.log||[];p.tasks.forEach(t=>{t.pr=t.pr||'Średni';t.cl=t.cl||[];t.cm=t.cm||[];t.lg=t.lg||[];t.h=t.h||0;t.dep=t.dep||[];t.who=t.who||[]})}
 const kids=(p,t)=>p.tasks.filter(x=>x.par===t.id),hrs=t=>t.lg.reduce((s,x)=>s+(+x.h||0),0),pdue=(p,t,c)=>t.due||addD(p.start,(c.es[t.id]||0)+ +t.dur),pcost=p=>(p.tasks.reduce((s,t)=>s+hrs(t),0)+bosXh(p))*p.rate,pprog=p=>{const L=p.tasks.filter(t=>!kids(p,t).length);return L.length?Math.round(L.filter(t=>t.st==='Gotowe').length/L.length*100):0};
+/* koszty i budżet projektu liczone tak samo we wszystkich panelach (kosztorys, wydatki, podwykonawcy, praca; budżet ze zmianami) */
+const pSpent=p=>bosLogic.actualCost(p,pcost(p),'').total,pBud=p=>(+p.bud||0)+(p.chg||[]).filter(c=>c.st==='Zatwierdzona').reduce((a,c)=>a+(+c.amt||0),0);
 function setSt(p,t,st){if(t.st===st)return;t.st=st;plg(p,'Zadanie „'+t.name+'”: '+st);if(st==='Gotowe'&&t.rec&&p.rules.r4){const d=t.rec==='Co tydzień'?7:30;p.tasks.push({...t,id:'t'+Date.now()%1e7,st:'Do zrobienia',due:addD(t.due||TODAY,d),cl:t.cl.map(x=>({...x,ok:0})),cm:[],lg:[]});t.rec='';plg(p,'Utworzono kolejne zadanie cykliczne: '+t.name)}}
 function prules(p){const c=cpm(p.tasks);p.tasks.slice().forEach(t=>{if(p.rules.r1&&t.st==='Do zrobienia'&&t.dep.length&&t.dep.every(d=>(p.tasks.find(x=>x.id===d)||{st:'Gotowe'}).st==='Gotowe'))setSt(p,t,'W toku');if(p.rules.r2&&t.st!=='Gotowe'&&pdue(p,t,c)<TODAY&&t.pr!=='Krytyczny'){t.pr='Krytyczny';plg(p,'Eskalacja po terminie: '+t.name)}const k=kids(p,t);if(p.rules.r3&&k.length&&k.every(x=>x.st==='Gotowe'))setSt(p,t,'Gotowe')})}
 function NV(p,ts){const c=cpm(ts),V={},od=t=>t.st!=='Gotowe'&&pdue(p,t,c)<TODAY,pill=t=>`<span class="pill" style="color:${PRC[t.pr]}">${t.pr}</span>`,tl=t=>`<span data-tk="${t.id}" style="cursor:pointer;color:var(--ac)">${t.dur==0?'◆ ':''}${esc(t.name)}</span>${t.blk?` <span class="pill" style="color:#d70015" title="${esc(t.blkr||'')}">Zablokowane</span>`:''}`,ord=[],add=(t,d)=>{ord.push([t,d]);kids(p,t).forEach(k=>add(k,d+1))};ts.filter(t=>!t.par||!ts.some(x=>x.id===t.par)).forEach(t=>add(t,0));
@@ -2726,12 +2728,12 @@ document.querySelectorAll('[data-v15h]').forEach(b=>b.onclick=()=>{const m=v15sn
 const sm=a=>a.reduce((x,y)=>x+y,0),CL=['Wszystkie aktywne','W przygotowaniu','W realizacji','Zakończone','Zawieszone','Zagrożone','Opóźnione','Wymagają decyzji','Wymagają akceptacji','Wymagają interwencji'];
 function pinfo(p){pnorm(p);const ts=p.tasks,n=ts.length,done=ts.filter(t=>t.st==='Gotowe').length,pct=n?Math.round(done/n*100):0,T=cpm(ts).T,end=iso(new Date(D(p.start).getTime()+T*864e5)),
  el=Math.max(0,(D(TODAY)-D(p.start))/864e5),exp=Math.min(100,Math.round(el/T*100)),fin=n>0&&done===n,
- cost=sm(ts.map(t=>sm(t.lg.map(l=>+l.h||0))))*p.rate,bu=p.bud?cost/p.bud:0,hr=p.risks.filter(r=>r.p*r.i>=12).length,
+ cost=pSpent(p),bu=pBud(p)?cost/pBud(p):0,S0=pwInfo(p,ts.filter(t=>!kids(p,t).length)).s,
  st=fin?'Zakończony':p.hold?'Zawieszony':(p.start>TODAY||!ts.some(t=>t.st!=='Do zrobienia'))?'W przygotowaniu':'W realizacji',
- act=st==='W przygotowaniu'||st==='W realizacji',late=act&&p.start<=TODAY&&(end<TODAY||exp-pct>30),
- risk=act&&!late&&(bu>.85||hr>0||exp-pct>15),over=bu>1,itv=act&&(late||over||cr(p));
- let h=100;if(late)h-=25;else if(risk)h-=15;if(over)h-=20;else if(bu>.85)h-=10;h-=Math.min(15,hr*5);if(st==='Zawieszony')h-=10;h=Math.max(0,h);
- return{p,pct,end,exp,cost,bu,st,act,late,risk,over,itv,h,hc:h>=80?'ok':h>=50?'':'bad'}}
+ act=st==='W przygotowaniu'||st==='W realizacji',late=act&&(S0.late>0||(S0.days<0&&S0.work<100)),
+ risk=act&&!late&&S0.k==='warn',over=bu>1,itv=act&&(S0.k==='bad'||cr(p));
+ const h=S0.score===null?100:S0.score;
+ return{p,pct,end,exp,cost,bu,st,act,late,risk,over,itv,h,hc:h>=75?'ok':h>=50?'':'bad'}}
 const FL=[i=>i.act,i=>i.st==='W przygotowaniu',i=>i.st==='W realizacji',i=>i.st==='Zakończony',i=>i.st==='Zawieszony',i=>i.risk,i=>i.late,i=>od(i.p)>0||i.p.need==='decyzja',i=>oa(i.p)>0||i.p.need==='akceptacja',i=>i.itv];
 let PFI=0;const od=p=>(p.dec||[]).filter(x=>x.st==='Otwarta').length,oa=p=>(p.apr||[]).filter(x=>x.st==='Oczekuje').length,cr=p=>(p.iss||[]).some(x=>x.st!=='Zamknięty'&&x.sev==='Krytyczny'),nd=p=>(od(p)?` <span class="pill">Decyzje: ${od(p)}</span>`:'')+(oa(p)?` <span class="pill">Akceptacje: ${oa(p)}</span>`:'')+(p.need?` <span class="pill">Wymaga: ${p.need}</span>`:'');
 PANELS.splice(PANELS.findIndex(p=>p[0]==='prj'),0,['por','Portfel projektów',1]);
@@ -2739,8 +2741,8 @@ Object.keys(ROLES).forEach(r=>{if(Array.isArray(ROLES[r])&&ROLES[r].includes('pr
 function portp(){const P=PRF();if(!P.length){$('#view').innerHTML='<div class="empty"><h3>Brak projektów</h3>Utwórz pierwszy projekt w panelu Projekty, a portfel pokaże się tutaj.</div>';return}
  const I=P.map(pinfo),A=I.filter(i=>i.act),K=(a,v,e,c)=>`<div class="kpi"><span>${a}</span><b class="${c||''}">${v}</b>${e?`<em>${e}</em>`:''}</div>`,
  hs=A.length?Math.round(sm(A.map(i=>i.h))/A.length):0,tt=sm(P.map(p=>p.tasks.length)),td=sm(P.map(p=>p.tasks.filter(t=>t.st==='Gotowe').length)),
- g=A.filter(i=>i.h>=80).length,y=A.filter(i=>i.h>=50&&i.h<80).length,r=A.length-g-y,V=I.filter(FL[PFI]);
- $('#view').innerHTML=`<div class="kpis">${K('Aktywne projekty',A.length,'z '+P.length+' ogółem')}${K('Zdrowie portfela',hs+'/100','Średnia aktywnych',hs>=80?'ok':hs>=50?'':'bad')}${K('Postęp ogólny',(tt?Math.round(td/tt*100):0)+'%',td+' z '+ile(tt,'zdg'))}${K('Wymaga interwencji',I.filter(FL[9]).length,'Opóźnione lub ponad budżet',I.filter(FL[9]).length?'bad':'')}</div>
+ g=A.filter(i=>i.h>=75).length,y=A.filter(i=>i.h>=50&&i.h<75).length,r=A.length-g-y,V=I.filter(FL[PFI]);
+ $('#view').innerHTML=`<div class="kpis">${K('Aktywne projekty',A.length,'z '+P.length+' ogółem')}${K('Zdrowie portfela',hs+'/100','Średnia aktywnych',hs>=75?'ok':hs>=50?'':'bad')}${K('Postęp ogólny',(tt?Math.round(td/tt*100):0)+'%',td+' z '+ile(tt,'zdg'))}${K('Wymaga interwencji',I.filter(FL[9]).length,'Opóźnione lub ponad budżet',I.filter(FL[9]).length?'bad':'')}</div>
  <h3 class="sec">Zdrowie projektów</h3><div style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)"><i style="width:${A.length?g/A.length*100:0}%;background:var(--ok)"></i><i style="width:${A.length?y/A.length*100:0}%;background:#e0a800"></i><i style="width:${A.length?r/A.length*100:0}%;background:var(--bad)"></i></div><p style="font-size:13px;color:var(--mut)">Zdrowe ${g} · Do obserwacji ${y} · Krytyczne ${r}</p>
  <div class="row">${CL.map((c,k)=>`<button class="btn sm ${k===PFI?'':'g'}" data-pf="${k}">${c} (${I.filter(FL[k]).length})</button>`).join('')}</div>`+
  (V.length?V.map(i=>{const p=i.p;return`<div class="dis" style="color:var(--ink);flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>${esc(p.name)}</b> <span class="pill">${i.st}</span>${i.late?' <span class="pill bad">Opóźniony</span>':''}${i.risk?' <span class="pill">Zagrożony</span>':''}${nd(p)}<div class="bar" style="margin:8px 0"><i style="width:${i.pct}%"></i></div><div style="font-size:13px;color:var(--mut)">Postęp ${i.pct}% (plan ${i.exp}%) · koniec ${i.end} · budżet ${p.bud?Math.round(i.bu*100)+'%':'brak'} · zdrowie <span class="${i.hc}">${i.h}</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-po="${P.indexOf(p)}">Otwórz</button><button class="btn g sm" data-ph="${P.indexOf(p)}">${p.hold?'Wznów':'Zawieś'}</button><select class="sel" data-pn="${P.indexOf(p)}" aria-label="Wymaga"><option value="">Wymaga: —</option>${['decyzja','akceptacja'].map(x=>`<option ${p.need===x?'selected':''}>${x}</option>`).join('')}</select></div></div>`}).join(''):'<div class="empty" style="margin-top:20px"><h3>Brak projektów w tym widoku</h3></div>');
@@ -2789,7 +2791,7 @@ function rejp(){const P=PRF();if(!P.length){$('#view').innerHTML='<div class="em
 {
 const sm=a=>a.reduce((x,y)=>x+y,0),fk=n=>Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'})+' zł',lg=t=>sm((t.lg||[]).map(l=>+l.h||0)),
 rem=t=>t.st==='Gotowe'?0:t.h?Math.max(0,t.h-lg(t)):t.dur*8,
-fin=p=>{pnorm(p);const ts=p.tasks,cost=sm(ts.map(lg))*p.rate,est=sm(ts.map(t=>t.h)),pc=ts.length?ts.filter(t=>t.st==='Gotowe').length/ts.length:0,
+fin=p=>{pnorm(p);const ts=p.tasks,cost=pSpent(p),est=sm(ts.map(t=>t.h)),pc=ts.length?ts.filter(t=>t.st==='Gotowe').length/ts.length:0,
  eac=est?cost+sm(ts.filter(t=>t.st!=='Gotowe').map(t=>t.h?Math.max(0,t.h-lg(t)):0))*p.rate:(pc>0?cost/pc:cost);return{p,cost,eac,rem:sm(ts.map(rem)),m:p.rev-eac}},
 TB=['Budżet','Ryzyka','Szanse','Zasoby','Priorytety'],CAP=160;let AT='Budżet';
 PANELS.splice(PANELS.findIndex(p=>p[0]==='rej')+1,0,['ana','Analiza portfela',1]);
@@ -2805,8 +2807,8 @@ function ritem(k,pi,ri){const P=PRF(),pr=ri==null?P[pi]||P[0]:P[pi],L=ri==null?n
   if(L)pr[k].splice(ri,1);(t[k]=t[k]||[]).push(o);save();close();anap()}}
 function anap(){const P=PRF();if(!P.length){$('#view').innerHTML='<div class="empty"><h3>Brak projektów</h3></div>';return}
  const F=P.map(fin),K=(a,v,e)=>`<div class="kpi"><span>${a}</span><b>${v}</b>${e?`<em>${e}</em>`:''}</div>`;let h=`<div class="row">${UI.tabs('at',TB,AT)}</div>`;
- if(AT==='Budżet'){const b=sm(P.map(p=>p.bud)),c=sm(F.map(f=>f.cost)),e=sm(F.map(f=>f.eac));
-  h+=`<div class="kpis">${K('Budżet portfela',fk(b))}${K('Wydano',fk(c),b?Math.round(c/b*100)+'% budżetu':'')}${K('Prognoza końcowa',fk(e),e>b?'Ponad budżet o '+fk(e-b):'W budżecie')}${K('Prognozowana marża',fk(sm(P.map(p=>p.rev))-e))}</div>`+tbl(['Projekt','Budżet','Wydano','Prognoza','Odchylenie','Marża'],F.map(f=>[esc(f.p.name),fk(f.p.bud),fk(f.cost),fk(f.eac),`<span class="${f.p.bud&&f.eac>f.p.bud?'bad':''}">${fk(f.p.bud-f.eac)}</span>`,fk(f.m)]))+'<p style="font-size:13px;color:var(--mut)">Koszt = przepracowane godziny × stawka projektu. Prognoza = koszt + szacowane pozostałe godziny zadań (bez szacunków: koszt ÷ postęp).</p>'}
+ if(AT==='Budżet'){const b=sm(P.map(pBud)),c=sm(F.map(f=>f.cost)),e=sm(F.map(f=>f.eac));
+  h+=`<div class="kpis">${K('Budżet portfela',fk(b))}${K('Wydano',fk(c),b?Math.round(c/b*100)+'% budżetu':'')}${K('Prognoza końcowa',fk(e),e>b?'Ponad budżet o '+fk(e-b):'W budżecie')}${K('Prognozowana marża',fk(sm(P.map(p=>p.rev))-e))}</div>`+tbl(['Projekt','Budżet','Wydano','Prognoza','Odchylenie','Marża'],F.map(f=>[esc(f.p.name),fk(pBud(f.p)),fk(f.cost),fk(f.eac),`<span class="${pBud(f.p)&&f.eac>pBud(f.p)?'bad':''}">${fk(pBud(f.p)-f.eac)}</span>`,fk(f.m)]))+'<p style="font-size:13px;color:var(--mut)">Koszt = praca, wydatki, koszty kosztorysu i podwykonawcy. Prognoza = koszt + szacowane pozostałe godziny zadań (bez szacunków: koszt ÷ postęp).</p>'}
  if(AT==='Ryzyka'||AT==='Szanse'){const k=AT==='Ryzyka'?'risks':'opps',I=[];P.forEach((p,pi)=>(p[k]||[]).forEach((x,ri)=>I.push(Object.assign({},x,{pn:p.name,pi,ri}))));I.sort((a,b)=>b.p*b.i-a.p*a.i);
   h+=`<div class="row"><button class="btn" id="rad">${k==='risks'?'Nowe ryzyko':'Nowa szansa'}</button></div>`+matrix(I)+(I.length?I.map(x=>`<div class="dis" style="color:var(--ink)"><span style="background:${sc(x.p*x.i)};color:#fff;border-radius:6px;padding:4px 8px;font-weight:700">${x.p*x.i}</span><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><div style="font-size:13px;color:var(--mut)">${esc(x.pn)}${x.mit?' · '+esc(x.mit):''}</div></div><button class="btn g sm" data-ri="${x.pi}:${x.ri}">Edytuj</button></div>`).join(''):'<div class="empty" style="margin-top:16px"><h3>Brak wpisów</h3></div>');
   setTimeout(()=>{if($('#rad'))$('#rad').onclick=()=>ritem(k,0);document.querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.ri.split(':');ritem(k,+a,+c)})})}
@@ -3579,14 +3581,14 @@ mnDef=function(){const n=x=>(PANELS.find(q=>q[0]===x)||[])[1]||x,g=(id,t,c)=>({i
 function prodPlanHtml(){
  const P=PR();if(!P.length)return'<div class="empty"><h3>Plan robót</h3>Brak projektów. Dodaj projekt w panelu Projekty.</div>';
  const e7=addD(TODAY,6),e14=addD(TODAY,13),rows=[],load={};
- P.forEach((p,pi)=>{const c=cpm(p.tasks);p.tasks.forEach(t=>{if(t.st==='Gotowe'||kids(p,t).length)return;const s=addD(p.start,c.es[t.id]||0),e=pdue(p,t,c);rows.push({pi,p,t,s,e});
+ P.forEach((p,pi)=>{if(p.type==='Marketingowy')return;const c=cpm(p.tasks);p.tasks.forEach(t=>{if(t.st==='Gotowe'||kids(p,t).length)return;const s=addD(p.start,c.es[t.id]||0),e=pdue(p,t,c);rows.push({pi,p,t,s,e});
   if(e>=TODAY&&s<=e7)(t.who||[]).forEach(n=>{const o=load[n]=load[n]||{n:0,h:0};o.n++;o.h+=(+t.h||0)})})});
  rows.sort((a,b)=>a.s.localeCompare(b.s));
  const late=rows.filter(r=>r.e<TODAY),wk=rows.filter(r=>r.e>=TODAY&&r.s<=e7),nx=rows.filter(r=>r.s>e7&&r.s<=e14),
- row=r=>`<div class="dis" data-pp="${r.pi}" style="cursor:pointer"><span class="pill">${esc(r.p.name)}</span> ${r.t.dur==0?'◆ ':''}${esc(r.t.name)}${r.t.blk?` <span class="pill" style="color:#d70015" title="${esc(r.t.blkr||'')}">Zablokowane</span>`:''}<small style="margin-left:auto;text-align:right">${r.s.slice(5)} → ${r.e.slice(5)}${(r.t.who||[]).length?'<br>'+esc(r.t.who.join(', ')):''}${r.t.loc?'<br>'+esc(r.t.loc):''}</small></div>`,
+ row=r=>`<div class="dis" data-pp="${r.pi}" style="cursor:pointer"><span class="pill">${esc(r.p.name)}</span> ${r.t.dur==0?'◆ ':''}${esc(r.t.name)}${r.t.blk?` <span class="pill" style="color:#d70015" title="${esc(r.t.blkr||'')}">Zablokowane</span>`:''}<small style="margin-left:auto;text-align:right">${r.s} → ${r.e}${(r.t.who||[]).length?'<br>'+esc(r.t.who.join(', ')):''}${r.t.loc?'<br>'+esc(r.t.loc):''}</small></div>`,
  grp=(t,L,col)=>`<div class="card" style="margin-bottom:14px;${col?'border-top:3px solid '+col:''}"><h3>${t} (${L.length})</h3>${L.map(row).join('')||'<div class="dis">Brak.</div>'}</div>`,
  pl=Object.keys(load).sort((a,b)=>load[b].h-load[a].h||load[b].n-load[a].n);
- return`<p style="color:var(--mut)">Production · Plan robót. Dane z zadań i harmonogramów projektów. Dziś: ${TODAY}.</p>
+ return`<p style="color:var(--mut)">Plan robót. Dane z zadań i harmonogramów projektów. Dziś: ${TODAY}.</p>
 <div class="cards" style="margin-top:0"><div class="card"><h3>Opóźnione</h3><p style="font-size:26px;margin:0;color:${late.length?'#d70015':'inherit'}">${late.length}</p></div><div class="card"><h3>Ten tydzień</h3><p style="font-size:26px;margin:0">${wk.length}</p></div><div class="card"><h3>Kolejne 7 dni</h3><p style="font-size:26px;margin:0">${nx.length}</p></div></div>
 ${grp('Opóźnione',late,'#d70015')}${grp('Ten tydzień',wk,'#0071e3')}${grp('Kolejne 7 dni',nx,'')}
 <div class="card"><h3>Obłożenie brygad (ten tydzień)</h3>${pl.map(n=>`<div style="margin:8px 0"><div class="dis" style="padding:0">${esc(n)}<small style="margin-left:auto">${load[n].n} zad.${load[n].h?' · '+load[n].h+' h':''}</small></div><div class="bar"><i style="width:${Math.min(100,Math.round(load[n].h/40*100))||(load[n].n?8:0)}%"></i></div></div>`).join('')||'<div class="dis">Nikt nie ma przypisanych zadań w tym tygodniu.</div>'}<small style="color:var(--mut)">Pasek: godziny szacowane względem 40 h tygodniowo.</small></div>`}
@@ -3601,9 +3603,9 @@ function qcHtml(){
  let td=0,ok=0,ng=0,df=0,dl=0,nco=0;
  P.forEach(p=>{QL(p).forEach(q=>{q.st==='Zaliczona'?ok++:q.st==='Niezgodna'?ng++:td++});DL(p).forEach(d=>{df++;if(d.due&&d.due<TODAY)dl++});NL(p).forEach(n=>{if(n.st!=='Zamknięta')nco++})});
  const kp=(t,v,c)=>`<div class="card"><h3>${t}</h3><p style="font-size:26px;margin:0;color:${c||'inherit'}">${v}</p></div>`;
- return`<p style="color:var(--mut)">Production · Kontrola jakości. Punkty kontrolne i odbiory na etapach projektu, usterki z zakładki Budowa.</p>
+ return`<p style="color:var(--mut)">Kontrola jakości. Punkty kontrolne i odbiory na etapach projektu, usterki z zakładki Budowa.</p>
 <div class="cards" style="margin-top:0">${kp('Do wykonania',td)}${kp('Zaliczone',ok)}${kp('Niezgodne',ng,ng?'#d70015':'')}${kp('Usterki otwarte',df+(dl?' ('+dl+' po terminie)':''),dl?'#d70015':'')}${kp('Niezgodności otwarte',nco,nco?'#d70015':'')}</div>
-${P.map((p,pi)=>{const L=QL(p).slice().sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),D=DL(p),fin=L.some(q=>q.ty==='Odbiór końcowy'&&q.st!=='Zaliczona');
+${P.map((p,pi)=>{if(p.type==='Marketingowy')return'';const L=QL(p).slice().sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),D=DL(p),fin=L.some(q=>q.ty==='Odbiór końcowy'&&q.st!=='Zaliczona');
  return`<div class="card" style="margin-top:14px"><div class="row" style="margin:0 0 8px"><h3 style="margin:0">${esc(p.name)}</h3><button class="btn sm" data-qa="${pi}" style="margin-left:auto">Dodaj punkt</button></div>
  ${L.map(q=>`<div class="dis"><span class="pill">${esc(q.ty)}</span> ${esc(q.n)}<small style="margin-left:6px">${esc(q.ph||'')}${q.by?' · '+esc(q.by):''}${q.due?' · <span style="color:'+(q.st==='Do wykonania'&&q.due<TODAY?'#d70015':'inherit')+'">'+q.due+'</span>':''}</small><button class="btn sm g" data-qs="${pi}:${q.id}" style="margin-left:auto;color:${QCOL[q.st]}">${q.st}</button>${q.st==='Niezgodna'?`<button class="btn sm g" data-qn="${pi}:${q.id}">Zgłoś niezgodność</button>`:''}<button class="btn sm g" data-qd="${pi}:${q.id}" aria-label="Usuń punkt">✕</button></div>`).join('')||'<div class="dis">Brak punktów kontrolnych.</div>'}
  ${fin&&D.length?'<p style="font-size:13px;color:#d70015;margin:8px 0 0">Odbiór końcowy czeka, a są otwarte usterki ('+D.length+').</p>':''}
@@ -3637,7 +3639,7 @@ function eqHtml(){
  const L=EL(),s30=addD(TODAY,30),late=L.filter(e=>e.next&&e.next<TODAY).length,n30=L.filter(e=>e.next&&e.next>=TODAY&&e.next<=s30).length,svc=L.filter(e=>e.st!=='Sprawny').length,PN=PR().map(p=>p.name),
  V=L.filter(e=>!eqF.p||(eqF.p==='-'?!e.prj:e.prj===eqF.p)).sort((a,b)=>(a.next||'9').localeCompare(b.next||'9')),
  kp=(t,v,c)=>`<div class="card"><h3>${t}</h3><p style="font-size:26px;margin:0;color:${c||'inherit'}">${v}</p></div>`;
- return`<p style="color:var(--mut)">Production · Sprzęt i maszyny. Rejestr sprzętu własnego i wynajętego, przypisanie do projektu i terminy przeglądów. Dziś: ${TODAY}.</p>
+ return`<p style="color:var(--mut)">Sprzęt i maszyny. Rejestr sprzętu własnego i wynajętego, przypisanie do projektu i terminy przeglądów. Dziś: ${TODAY}.</p>
 <div class="cards" style="margin-top:0">${kp('Sprzęt razem',L.length)}${kp('Przegląd po terminie',late,late?'#d70015':'')}${kp('Przegląd w 30 dni',n30,n30?'#e08a00':'')}${kp('Poza ruchem',svc,svc?'#e08a00':'')}</div>
 <div class="row" style="margin:14px 0"><select id="eqfl" aria-label="Filtr projektu"><option value="">Wszystkie projekty</option><option value="-" ${eqF.p==='-'?'selected':''}>Bez projektu</option>${PN.map(n=>`<option ${eqF.p===n?'selected':''}>${esc(n)}</option>`).join('')}</select><button class="btn sm" id="eqa" style="margin-left:auto">Dodaj sprzęt</button></div>
 ${V.map(e=>{const col=!e.next?'inherit':e.next<TODAY?'#d70015':e.next<=s30?'#e08a00':'inherit';
@@ -3676,7 +3678,7 @@ function bhHtml(){
  if(bF.t==='ins')body=`<div class="row" style="margin:0 0 10px"><b>Instruktaże</b><button class="btn sm" data-ba="ins" style="margin-left:auto">Dodaj instruktaż</button></div>${miss.length?`<div class="card" style="margin-bottom:10px;border-top:3px solid #d70015"><h3>Bez ważnego instruktażu (${miss.length})</h3>${miss.map(n=>`<div class="dis">${esc(n)}<button class="btn sm g" data-bp="${esc(n)}" style="margin-left:auto">Dodaj instruktaż</button></div>`).join('')}</div>`:''}${B.ins.slice().sort((a,b)=>a.until.localeCompare(b.until)).map(i=>`<div class="dis"><span class="pill">${esc(i.ty)}</span> ${esc(i.who)}<small style="margin-left:6px">${i.d}${i.by?' · '+esc(i.by):''} · ważny do <span style="color:${i.until<TODAY?'#d70015':i.until<=s30?'#e08a00':'inherit'}">${i.until}</span></small><button class="btn sm g" data-bd="ins:${i.id}" aria-label="Usuń" style="margin-left:auto">✕</button></div>`).join('')||'<div class="dis">Brak zapisanych instruktaży.</div>'}`;
  if(bF.t==='chk')body=`<div class="row" style="margin:0 0 10px"><b>Kontrole BHP</b><button class="btn sm" data-ba="chk" style="margin-left:auto">Dodaj kontrolę</button></div>${B.chk.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(c=>`<div class="dis" style="flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;gap:6px"><span class="pill" style="color:${BRC[c.res]}">${esc(c.res)}</span> <b>${esc(c.prj||'Bez projektu')}</b><small style="color:var(--mut)">${c.d}${c.by?' · '+esc(c.by):''}</small><button class="btn sm g" data-bd="chk:${c.id}" aria-label="Usuń" style="margin-left:auto">✕</button></div>${c.note?'<div style="font-size:13px">'+esc(c.note)+'</div>':''}</div>`).join('')||'<div class="dis">Brak zapisanych kontroli.</div>'}`;
  if(bF.t==='evt')body=`<div class="row" style="margin:0 0 10px"><b>Zdarzenia</b><button class="btn sm" data-ba="evt" style="margin-left:auto">Zgłoś zdarzenie</button></div>${B.evt.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(e=>`<div class="dis" style="flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="pill">${esc(e.ty)}</span> <b>${esc(e.t)}</b><button class="btn sm g" data-be="${e.id}" style="margin-left:auto;color:${BEC[e.st]}">${e.st}</button><button class="btn sm g" data-bd="evt:${e.id}" aria-label="Usuń">✕</button></div><small style="color:var(--mut)">${[e.d,e.prj,e.who&&('poszkodowany: '+e.who)].filter(Boolean).map(esc).join(' · ')}</small>${e.act?'<div style="font-size:13px">Działanie: '+esc(e.act)+'</div>':''}</div>`).join('')||'<div class="dis">Brak zgłoszonych zdarzeń.</div>'}`;
- return`<p style="color:var(--mut)">Production · BHP na budowie. Instruktaże, kontrole i zdarzenia. Dziś: ${TODAY}.</p>
+ return`<p style="color:var(--mut)">BHP na budowie. Instruktaże, kontrole i zdarzenia. Dziś: ${TODAY}.</p>
 <div class="cards" style="margin-top:0">${kp('Bez ważnego instruktażu',miss.length,miss.length?'#d70015':'')}${kp('Instruktaż wygasa w 30 dni',e30,e30?'#e08a00':'')}${kp('Zdarzenia otwarte',eo,eo?'#d70015':'')}${kp('Kontrole (30 dni)',c30)}</div>
 <div class="row" style="margin:14px 0">${tab('ins','Instruktaże')}${tab('chk','Kontrole')}${tab('evt','Zdarzenia')}</div><div class="card">${body}</div>`}
 function bhBind(){
@@ -4323,10 +4325,10 @@ v20z=n=>(+n||0).toLocaleString('pl-PL',{useGrouping:'always',maximumFractionDigi
 function v20m(p){pnorm(p);const ts=p.tasks||[],c=cpm(ts),L=ts.filter(t=>!kids(p,t).length),open=L.filter(t=>t.st!=='Gotowe'),prog=pprog(p),end=ts.length?addD(p.start,c.T):p.start,
 od=open.filter(t=>pdue(p,t,c)<TODAY),odc=od.filter(t=>c.cr[t.id]),
 auto=(!ts.length||(p.start>TODAY&&!ts.some(t=>t.st!=='Do zrobienia')))?'Przygotowanie':(L.length&&!open.length?'Zakończony':'Realizacja'),
-st=p.pst||auto,act=st==='Przygotowanie'||st==='Realizacja',cost=pcost(p),bud=+p.bud||0,eac=prog>0?cost/(prog/100):cost,over=bud>0?(eac/bud-1):0,
+st=p.pst||auto,act=st==='Przygotowanie'||st==='Realizacja',cost=pSpent(p),bud=pBud(p),S0=pwInfo(p,L).s,eac=prog>0?cost/(prog/100):cost,over=bud>0?(eac/bud-1):0,
 rk=Math.max(0,...(p.risks||[]).map(r=>(+r.p||0)*(+r.i||0))),el=Math.max(0,(D(TODAY)-D(p.start))/864e5),plan=Math.min(100,Math.round(el/Math.max(1,c.T)*100)),lag=Math.max(0,plan-prog),
 odr=open.length?od.length/open.length:0,pen={'Opóźnienia':Math.min(35,Math.round(odr*70)+(odc.length?10:0)),'Budżet':Math.min(25,Math.round(Math.max(0,over)*100)),'Ryzyka':Math.min(20,Math.round(rk/25*20)),'Harmonogram':Math.min(20,Math.round(lag*.4))},
-health=act?Math.max(0,100-Object.values(pen).reduce((a,b)=>a+b,0)):null,
+health=act?(S0.score===null?100:S0.score):null,
 delayed=act&&(od.length>0||(end<TODAY&&prog<100)),risky=act&&(rk>=15||over>.1||lag>=25),interv=act&&(health<50||rk>=20||odc.length>=2),why=[];
 if(act){if(od.length)why.push('Zadania po terminie: '+od.length);if(end<TODAY&&prog<100)why.push('Po planowanym terminie końca');if(over>.1)why.push('Prognoza kosztów '+Math.round(over*100)+'% ponad budżet');if(rk>=15)why.push('Ryzyko '+rk+' z 25');if(lag>=25)why.push('Postęp '+prog+'% przy planowanych '+plan+'%')}
 const W=t=>Math.max(1,+t.dur||1);
@@ -4376,7 +4378,7 @@ if(t.dataset.v21s&&!v21ro()){const f=v21f(t.dataset.v21s),x=f.p&&(f.p[f.k]||[]).
 {const o=NV;NV=function(p,ts){const V=o(p,ts),pi=PR().indexOf(p);Object.keys(V21).forEach(k=>V[V21[k].n]=()=>v21view(k,pi));return V}}
 {const o=v20m;v20m=function(p){const m=o(p),op=k=>(p[k]||[]).filter(x=>V21[k].o.includes(x.st)),late=x=>x.due&&x.due<TODAY,is=op('iss'),cr=is.filter(x=>x.sev==='Krytyczna').length,hi=is.filter(x=>x.sev==='Wysoka').length,ml=v21ms(p).filter(x=>x.st==='Planowany'&&late(x)).length,lp=[...op('dec'),...op('apr')].filter(late).length;
 m.dec=op('dec').length;m.apr=op('apr').length;m.iss=is.length;m.issc=cr;m.msl=ml;m.latepend=lp;
-if(m.act){const pi=Math.min(10,cr*5+hi*2)+Math.min(10,ml*5);m.pen['Problemy i kamienie milowe']=pi;m.health=Math.max(0,m.health-pi);if(ml)m.delayed=true;if(cr>0||m.health<50||lp>0)m.interv=true;
+if(m.act){const pi=Math.min(10,cr*5+hi*2)+Math.min(10,ml*5);m.pen['Problemy i kamienie milowe']=pi;if(ml)m.delayed=true;if(cr>0||m.health<50||lp>0)m.interv=true;
 if(m.dec)m.why.push('Decyzje do podjęcia: '+m.dec);if(m.apr)m.why.push('Akceptacje oczekujące: '+m.apr);if(cr)m.why.push('Krytyczne problemy: '+cr);if(ml)m.why.push('Kamienie milowe po terminie: '+ml);if(lp)m.why.push('Decyzje lub akceptacje po terminie: '+lp)}return m}}
 V20K.push(['Wymagają decyzji',m=>m.dec>0],['Wymagają akceptacji',m=>m.apr>0]);
 V20T['Rejestry']=()=>{const cnt=k=>PR().filter(p=>new Set(v20P()).has(p)).reduce((s,p)=>s+v21it(p,k).filter(x=>V21[k].o.includes(x.st)).length,0);
@@ -6878,10 +6880,9 @@ const pwMoney=()=>window.bosK&&(bosK.can('rnt')||bosK.can('fin')||S.role==='Kier
 /* termin, zaległe i budżet do kafelków na liście projektów */
 /* stan projektu: czas, prace i budżet w jednym miejscu (kafelki, lista, pulpit) */
 const pwDay=(a,b)=>Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5);
-const pwSpent=p=>bosLogic.actualCost(p,pcost(p),'').total;
 const pwStan=(p,L,whole)=>{const dt=dates(p);let start='',end='',late=0;L.forEach(t=>{const d=dt[t.id];if(!d)return;if(!start||d[0]<start)start=d[0];if(d[1]>end)end=d[1];if(t.st!=='Gotowe'&&d[1]<TODAY)late++});
   const n=L.length,work=n?Math.round(L.filter(t=>t.st==='Gotowe').length/n*100):0,time=end?Math.max(0,Math.min(100,Math.round((pwDay(start,TODAY)+1)/(pwDay(start,end)+1)*100))):0,
-    bud=whole&&+p.bud>0&&pwMoney()?budAll(p):0,used=bud?Math.round(pwSpent(p)/bud*100):null,days=end?pwDay(TODAY,end):null;
+    bud=whole&&pBud(p)>0&&pwMoney()?pBud(p):0,used=bud?Math.round(pSpent(p)/bud*100):null,days=end?pwDay(TODAY,end):null;
   let k='ok',lab='Zgodnie z planem',why='';
   if(!n){k='';lab='Brak zadań'}
   else if(work===100){lab='Ukończony'}
@@ -6890,7 +6891,13 @@ const pwStan=(p,L,whole)=>{const dt=dates(p);let start='',end='',late=0;L.forEac
   else if(late){k='warn';lab='Ryzyko opóźnienia';why=ile(late,'zd')+' po terminie'}
   else if(time-work>15){k='warn';lab='Ryzyko opóźnienia';why='prace '+(time-work)+' pkt za czasem'}
   else if(used!==null&&used-work>15){k='warn';lab='Uwaga na koszty';why='koszty wyprzedzają prace'}
-  return{n,start,end,late,work,time,bud,used,days,k,lab,why}};
+  /* punkty 0–100 dla portfela: ten sam stan, tylko liczbą */
+  const IS=(p.iss||[]).filter(x=>x.st!=='Zamknięty'),cr=IS.filter(x=>x.sev==='Krytyczny'||x.sev==='Krytyczna').length,hi=IS.filter(x=>x.sev==='Wysoki'||x.sev==='Wysoka').length;
+  if(k==='ok'&&n&&work<100&&cr){k='warn';lab='Uwaga';why='krytyczne problemy: '+cr}
+  const rk=Math.max(0,...(p.risks||[]).map(r=>(+r.p||0)*(+r.i||0))),pen={'Opóźnienia':(days<0&&work<100?40:0)+(late?10+Math.min(20,Math.round(late/n*60)):0),'Budżet':used>100?30:used!==null&&used-work>15?10:0,'Harmonogram':time-work>15?Math.min(20,Math.round((time-work)*.4)):0,'Ryzyka':Math.min(10,Math.round(rk/25*10)),'Problemy':Math.min(15,cr*5+hi*2)};
+  let score=!n?null:work===100?100:Math.max(0,100-Object.values(pen).reduce((a,b)=>a+b,0));
+  if(score!==null&&work<100)score=k==='bad'?Math.min(49,score):k==='warn'?Math.max(50,Math.min(74,score)):Math.max(75,score);
+  return{n,start,end,late,work,time,bud,used,days,k,lab,why,pen,score}};
 const pwDays=s=>s.days===null||s.work===100||s.days<0?'':s.days===0?'Termin dzisiaj':'Zostało '+ile(s.days,'d');
 const pwRow=(l,v,c)=>`<span class="vz-r"><span>${l}</span><span class="vz-t"><i style="width:${Math.min(100,v)}%;background:${c}"></i></span><span>${v}%</span></span>`;
 const pwBars=s=>!s.n?'':pwRow('Czas',s.time,'var(--mut)')+pwRow('Prace',s.work,s.k==='bad'?'var(--bad)':s.k==='warn'?'#c27c0e':'var(--ok)')+(s.used===null?'':pwRow('Budżet',s.used,s.used>100?'var(--bad)':'var(--ac)'));

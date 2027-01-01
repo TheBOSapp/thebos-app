@@ -19,7 +19,7 @@
       var tasks = 0, open = 0, risks = 0, bud = 0;
       P.forEach(function (p) {
         (p.tasks || []).forEach(function (t) { tasks++; if (t.st !== 'Gotowe') open++; });
-        risks += (p.risks || []).length; bud += +p.bud || 0;
+        risks += (p.risks || []).length; bud += typeof pBud === 'function' ? pBud(p) : +p.bud || 0;
       });
       var subp = P.filter(function (p) { return p.par && P.some(function (x) { return x.id === p.par; }); }).length;
       return tile('Projekty', String(P.length - subp), (subp ? '+ ' + pl(subp, ['podprojekt', 'podprojekty', 'podprojektów']) + ' · ' : '') + pl(tasks, ['zadanie', 'zadania', 'zadań'])) +

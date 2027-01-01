@@ -147,7 +147,7 @@
     var lone = cands.length === 1 && v.querySelectorAll('table.tb tr').length < 2, act = lone && !v.querySelector('.pwhd') ? mainAction() : null;   /* w projekcie przycisk dodawania jest już u góry */
     fresh.forEach(function (e) {
       e.setAttribute('data-es', '1');
-      var tx = (e.textContent || '').trim(), m = tx.match(/^(.+?[.!?])\s+(.+)$/), title = (m ? m[1] : tx).replace(/[.!?]$/, ''), hint = m ? m[2] : 'Gdy coś dodasz, zobaczysz to tutaj.';
+      var h3 = e.querySelector('h3'), tx = (e.textContent || '').trim(), m = h3 ? [tx, h3.textContent.trim(), tx.slice(h3.textContent.length).trim()] : tx.match(/^(.+?[.!?])\s+(.+)$/), title = (m ? m[1] : tx).replace(/[.!?]$/, ''), hint = (m && m[2]) || 'Gdy coś dodasz, zobaczysz to tutaj.';
       e.classList.add('es');
       e.innerHTML = '<span class="es-h">' + esc(title) + '</span><span class="es-p">' + esc(hint) + '</span>' + (act ? '<button type="button" class="btn es-b" data-esb="1">' + esc(act.textContent.trim().replace(/^\+\s*/, '')) + '</button>' : '');
       var pb = e.querySelector('[data-esb]'); if (pb) pb.onclick = function () { act.click(); };

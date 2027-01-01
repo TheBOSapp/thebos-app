@@ -130,7 +130,7 @@
   };
 
   BUILD.a_sa = function () {
-    var d = arr('deals'), val = d.reduce(function (s, x) { return s + num(x.val); }, 0), w = d.reduce(function (s, x) { return s + num(x.val) * num(x.prob) / 100; }, 0);
+    var d = arr('deals').filter(function (x) { return x.s < 5; }), val = d.reduce(function (s, x) { return s + num(x.val); }, 0), w = d.reduce(function (s, x) { return s + num(x.val) * num(x.prob) / 100; }, 0);
     var ct = arr('contracts'), act = ct.filter(function (c) { return c.st === 'Aktywna'; });
     return {
       k: [['Szanse sprzedaży', String(d.length), 'w lejku', 'sal', ''],
