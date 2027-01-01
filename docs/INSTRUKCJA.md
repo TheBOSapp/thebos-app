@@ -368,7 +368,9 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 - W projekcie jest 5 części: **Przegląd, Plan, Koszty, Budowa, Dokumenty**. Pod nimi wybierasz moduł. Jeśli moduł ma kilka widoków (np. Zadania: Kanban), jego przycisk jest listą wyboru.
 - **Ustawienia projektu** (koło zębate): zdjęcie projektu i włączone moduły.
 - **Lista projektów** pokazuje termin, budżet ze zmianami i liczbę zadań po terminie.
-- **Zadania** pokazują domyślnie tylko niezakończone, zaległe na górze. Przycisk **Pokaż ukończone** przywraca resztę.
+- **Zadania** pokazują domyślnie tylko niezakończone, zaległe na górze. Nad listą jest pasek podziału: **Ukończone, W toku, Do zrobienia, Po terminie** — kliknij, aby zobaczyć tylko te zadania, kliknij ponownie, aby wrócić.
+- **Stan projektu** (na kafelku, liście i Pulpicie): paski **Czas**, **Prace** (udział ukończonych zadań) i **Budżet** (tylko dla osób widzących kwoty). Czerwony: minął termin albo przekroczono budżet. Żółty: są zadania po terminie, prace są o ponad 15 punktów za czasem albo koszty o ponad 15 punktów przed pracami. To porównanie orientacyjne: każde zadanie liczy się tak samo.
+- **Pulpit** ma oś czasu faz z kreską „dzisiaj”. **Finanse** pokazują, na co idą pieniądze, i wydatki narastająco na tle budżetu. **Ryzyka** mają macierz 5×5, **BHP** tabelę uprawnień osób, **Ludzie** paski otwartych zadań, **Dziennik budowy** galerię zdjęć.
 - **Struktura:** ukończone fazy są zwinięte. **Ludzie:** stanowisko i telefon z kartoteki pracownika. **Ryzyka:** największe na górze, z kolorem oceny.
 - **Magazyn:** lista zawiera tylko miejsca, które mają magazyn. Przy zakładaniu nowego wybierasz, dla czego ma być.
 - **BHP:** każda osoba to jedna linia. Kliknij, żeby zobaczyć szczegóły.

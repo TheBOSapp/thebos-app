@@ -363,3 +363,5 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Telefon: filtry `details.ap-filters` to arkusz od dołu (`.af-bg`, `.af-body` tworzone w `mod/apple.js`, warstwa „Wstecz” w `navhist.js`).
 - Tablet 821–1100 px: węższe menu (232 px), w pasku sama nazwa ekranu. Od 2000 px treść ma limit 1760 px.
 
+
+- Stan projektu (czas/prace/budżet, kolor i powód) liczy wyłącznie `pwStan` w `public/bos.html`; kafelki, lista i Pulpit korzystają z niego przez `pwInfo`/`pwBars`. Wykresy projektu to klasy `.vz-*` (bez bibliotek).
