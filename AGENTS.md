@@ -383,3 +383,9 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Rentowność: jedna tabela `.br-t`, szczegóły w wierszu `tr.br-d` po kliknięciu nazwy.
 - Moje zadania: osoba dobierana po nazwie lub e-mailu konta; administrator może dodać siebie do zespołu.
 - Pulpit: kolejność i ukryte sekcje w `S.biz.dashCfg` (klucz: osoba albo rola).
+
+## Tablice, magazyn, kalendarz zespołu, karta firmy (`mod/boards.js`)
+- `bosBoard(root, move)`: przeciąganie `[data-drag]` na `[data-drop]` (lejek, rekrutacja); przyciski na kartach zostają dla ekranów dotykowych.
+- `bosStock(qty, min)`: pasek stanu; przyciski − i + w tabeli mają `clk-skip`, żeby `rows.js` ich nie chował w ⋯.
+- `bosCal(...)`: kalendarz urlopów i dni z wpisem czasu pracy.
+- Karta firmy to `v14card` (CRM i Kontrahenci). Osoby kontaktowe klienta są w `S.biz.cli[].ppl`, pozostałych w karcie `S.biz.ctr[].ppl`. Bez dostępu do Kontrahentów CRM otwiera profil klienta (bez faktur).

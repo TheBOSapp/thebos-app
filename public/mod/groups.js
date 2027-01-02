@@ -9,6 +9,7 @@
     ['Harmonogram', [['tl', 'Terminy'], ['pfe', 'Oś zdarzeń']]],
     ['BHP i uprawnienia', [['ph_pr4', 'Na budowie'], ['mylic', 'Moje uprawnienia']]],
     ['Należności', [['ivr', 'Należności'], ['wnd', 'Windykacja']]],
+    ['Klienci i kontrahenci', [['crm', 'CRM'], ['ctr', 'Kontrahenci']]],
     ['Gwarancje i kaucje', [['war', 'Gwarancje'], ['kgw', 'Kaucje']]],
     ['Finanse', [['fin', 'Finanse'], ['rpt', 'Raporty']]]
   ];

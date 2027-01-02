@@ -417,3 +417,9 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 - **Rentowność budów**: kliknij nazwę budowy, aby zobaczyć koszty.
 - **Kaucje**: projekty bez kaucji są na krótkiej liście z przyciskiem „Ustaw kaucję”.
 - **Pulpit**: „Dostosuj pulpit” ukrywa sekcje i zmienia ich kolejność.
+
+## Lejek, rekrutacja, magazyn, urlopy i karta firmy
+- **Sprzedaż i Rekrutacja**: przeciągnij kartę do innego etapu myszą; na telefonie użyj przycisków na karcie.
+- **Magazyn (lista)**: pasek pod ilością pokazuje stan; kreska to minimum.
+- **Urlopy**: „Kalendarz zespołu” pokazuje urlopy, wnioski do decyzji i dni z wpisanym czasem pracy.
+- **CRM i Kontrahenci**: kliknięcie firmy otwiera kartę z osobami kontaktowymi, historią, fakturami, zamówieniami i szansami.
