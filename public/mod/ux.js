@@ -4,14 +4,20 @@
 
   /* ---- kreator pierwszych kroków ---- */
   function steps() {
-    var b = S.biz;
+    var b = S.biz, c = b.ksefCfg || {};
     return [
-      ['Uzupełnij dane firmy (NIP, adres, konto)', !!(b.own && (b.own.nip || b.own.name)) || !!(b.biz && b.biz.nip), 'wtd'],
+      ['Uzupełnij dane firmy i logo', !!(c.nip && (c.addr || (b.brand || {}).logo)), 'firm'],
+      ['Dodaj pracowników', PE().length > 1, 'hr'],
       ['Dodaj pierwszy projekt', PR().length > 0, 'prj'],
+      ['Dodaj klientów i dostawców', (b.ctr || []).length + (b.cli || []).length > 0, 'ctr'],
       ['Dodaj pierwszą fakturę', INV().length > 0, 'inv'],
       ['Zapisz kopię zapasową', !!K.get('bos_backup_done'), 'eks']
     ];
   }
+  /* pulpit układa swoje sekcje po kreatorze, więc kolejność wymusza styl */
+  var wzCss = document.createElement('style');
+  wzCss.textContent = '#view:has(>#bosWiz){display:flex;flex-direction:column}#view>#bosWiz{order:-1}';
+  document.head.appendChild(wzCss);
   function wizard() {
     if (!K.ready() || S.panel !== 'dash' || !S.biz || S.biz.onbDone || S.mode === 'demo' || !K.boss() || K.el('bosWiz') || !K.el('view')) return;
     var L = steps(), done = L.filter(function (x) { return x[1]; }).length;
@@ -20,7 +26,7 @@
     d.innerHTML = '<div class="bos-line"><b>Pierwsze kroki: ' + done + ' z ' + L.length + '</b><button type="button" class="btn g sm" id="bosWizX">Ukryj</button></div>' + L.map(function (x) { return '<div class="bos-chk"><span aria-hidden="true">' + (x[1] ? '✓' : '○') + '</span><span style="flex:1;' + (x[1] ? 'text-decoration:line-through;opacity:.6' : '') + '">' + x[0] + '</span>' + (x[1] ? '' : '<button type="button" class="btn g sm" data-wz="' + x[2] + '">Zrób to</button>') + '</div>'; }).join('');
     K.el('view').insertBefore(d, K.el('view').firstChild);
     K.el('bosWizX').onclick = function () { S.biz.onbDone = 1; save(); d.remove(); };
-    d.querySelectorAll('[data-wz]').forEach(function (b) { b.onclick = function () { if (b.dataset.wz === 'eks') K.set('bos_backup_done', '1'); K.go(b.dataset.wz); }; });
+    d.querySelectorAll('[data-wz]').forEach(function (b) { b.onclick = function () { if (b.dataset.wz === 'eks') K.set('bos_backup_done', '1'); if (b.dataset.wz === 'firm') window.bset(function () { renderApp(); }); else K.go(b.dataset.wz); }; });
   }
 
   /* ---- ulubione i ostatnio otwarte ---- */

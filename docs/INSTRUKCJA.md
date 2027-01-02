@@ -2,7 +2,7 @@
 
 ## Pierwsze kroki
 1. Otwórz aplikację i wybierz: **Zaloguj się kontem Microsoft** (dane synchronizują się z Twoim OneDrive/SharePoint) albo **Lokalnie na tym urządzeniu**.
-2. Na Pulpicie zobaczysz „Pierwsze kroki”: dane firmy, pierwszy projekt, pierwsza faktura, kopia zapasowa.
+2. Na Pulpicie zobaczysz „Pierwsze kroki”: dane firmy i logo, pracownicy, pierwszy projekt, klienci i dostawcy, pierwsza faktura, kopia zapasowa.
 3. Przycisk **‹ Cofnij** wraca do wyboru online/lokalnie. Działa tak samo za każdym razem (także po Demo, „Stwórz konto”, „Zaloguj się” i „Mam zaproszenie”).
 
 ## Faktury i KSeF
@@ -429,3 +429,12 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 - **Szkolenia**: termin kursu obowiązkowego ustawisz w „Edytor”.
 - **Symulacje**: wynik widać także na wykresie. W menu są te, które korzystają z danych firmy; pozostałe znajdziesz w wyszukiwarce.
 - **Wirtualne biuro**: inicjały na biurku pokazują, kto przy nim pracuje.
+
+## Na budowie, oferty i import
+- **Dziś na budowie** (menu, pod „Moje zadania”): obecność brygady, zdjęcie, wpis do dziennika i usterka jednym dotknięciem. Na dole raport dzienny i tygodniowy dla inwestora (bez kwot).
+- **Rysunek na zdjęciu usterki:** po wybraniu zdjęcia zaznacz miejsce palcem i wybierz **Zapisz rysunek**.
+- **Podpis palcem:** przy raporcie dziennym, liście obecności i protokole odbioru. Podpisy trafiają tylko na wydruk i nie są zapisywane. To nie jest podpis kwalifikowany.
+- **Oferta w PDF:** w projekcie, w zakładce kosztorysu. Ceny z kosztorysu są netto; wybierasz VAT i termin ważności.
+- **Wczytaj z Excela:** u dołu list pracowników, kontrahentów i towarów (.xlsx lub .csv; wzór do pobrania w oknie).
+- **Logo i dane firmy** z „Danych firmy” pojawiają się na wydrukach.
+- Aby zapisać PDF, w oknie drukowania wybierz **Zapisz jako PDF**.

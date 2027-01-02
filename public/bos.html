@@ -2339,11 +2339,11 @@ if(c||r.length){r.push(c);R.push(r)}return R.filter(x=>x.some(y=>y.trim()))},
 V11T={people:{l:'Pracownicy',h:['Imię i nazwisko','Stanowisko','Dział','Doświadczenie (lata)','E-mail','Telefon'],get:()=>PP().map(p=>[p.n,p.role,p.dept,p.exp,p.email||'',p.phone||'']),add:r=>{if(!r[0])return 0;PE().push(pn({n:r[0],role:r[1]||'',dept:r[2]||'',exp:+r[3]||0,email:r[4]||'',phone:r[5]||'',duty:[],eq:[]}));return 1}},
 items:{l:'Towary',h:['SKU','Nazwa','Magazyn (id)','Ilość','Minimum','Cena'],get:()=>(S.biz.items||[]).map(x=>[x.sku,x.name,x.wh,x.qty,x.min,x.price]),add:r=>{const w=(S.biz.wh||[])[0];if(!r[0]||!(r[2]||w))return 0;(S.biz.items=S.biz.items||[]).push({sku:r[0],name:r[1]||r[0],wh:r[2]||w.id,qty:+String(r[3]).replace(',','.')||0,min:+String(r[4]).replace(',','.')||0,price:+String(r[5]).replace(',','.')||0});return 1}},
 inv:{l:'Faktury',h:['Numer','Typ','Kontrahent','NIP','Netto','VAT','Brutto','Data wystawienia','Termin','Status','Numer KSeF'],get:()=>(S.biz.inv||[]).map(x=>[x.id,x.type,x.party,x.nip,x.net,x.vat,x.gross,x.issue,x.due,x.st,x.ksef||''])}};
-function v11data(){open(`<h3>Eksport i import danych</h3><h3 class="sec" style="margin-top:6px">Pełna kopia firmy</h3><div class="row"><button class="btn" id="v11b">Pobierz plik kopii</button><label class="btn g" style="cursor:pointer">Wczytaj kopię z pliku<input type="file" id="v11r" accept=".json,application/json" hidden></label></div><h3 class="sec">Eksport do CSV (Excel)</h3><div class="row">${Object.keys(V11T).map(k=>`<button class="btn g sm" data-v11e="${k}">${V11T[k].l}</button>`).join('')}</div><h3 class="sec">Import z CSV</h3><p style="color:var(--mut);font-size:13px">Pierwszy wiersz to nagłówki. Najłatwiej: wyeksportuj dane, uzupełnij w Excelu i wczytaj z powrotem.</p><div class="row">${Object.keys(V11T).filter(k=>V11T[k].add).map(k=>`<label class="btn g sm" style="cursor:pointer">${V11T[k].l}<input type="file" data-v11i="${k}" accept=".csv,text/csv" hidden></label>`).join('')}</div><div class="row" style="margin:16px 0 0"><button class="btn" id="v11x">Zamknij</button></div>`);
+function v11data(){open(`<h3>Eksport i import danych</h3><h3 class="sec" style="margin-top:6px">Pełna kopia firmy</h3><div class="row"><button class="btn" id="v11b">Pobierz plik kopii</button><label class="btn g" style="cursor:pointer">Wczytaj kopię z pliku<input type="file" id="v11r" accept=".json,application/json" hidden></label></div><h3 class="sec">Eksport do CSV (Excel)</h3><div class="row">${Object.keys(V11T).map(k=>`<button class="btn g sm" data-v11e="${k}">${V11T[k].l}</button>`).join('')}</div><h3 class="sec">Import z Excela lub CSV</h3><p style="color:var(--mut);font-size:13px">Pierwszy wiersz to nagłówki. Najłatwiej: wyeksportuj dane, uzupełnij w Excelu i wczytaj z powrotem.</p><div class="row">${Object.keys(V11T).filter(k=>V11T[k].add).map(k=>`<label class="btn g sm" style="cursor:pointer">${V11T[k].l}<input type="file" data-v11i="${k}" accept=".csv,.xlsx,text/csv" hidden></label>`).join('')}</div><div class="row" style="margin:16px 0 0"><button class="btn" id="v11x">Zamknij</button></div>`);
 $('#v11x').onclick=close;$('#v11b').onclick=()=>saveFile((S.biz.name||'firma').replace(/[^\w\-]+/g,'_')+'_kopia.json',JSON.stringify(S.biz));
 document.querySelectorAll('[data-v11e]').forEach(b=>b.onclick=()=>{const T=V11T[b.dataset.v11e];saveFile(b.dataset.v11e+'.csv',csvOf([T.h,...T.get()]))});
 $('#v11r').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async ()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!o.name||!Array.isArray(o.rev))throw 0;if(!await window.bosAsk('Wczytanie kopii zastąpi wszystkie dane tej firmy. Kontynuować?'))return;S.biz=Object.assign(JSON.parse(JSON.stringify(EMPTY)),o);(S.biz.audit=S.biz.audit||[]).unshift({t:new Date().toISOString().slice(0,16).replace('T',' '),w:v11who(),p:'',m:'Wczytano kopię z pliku'});save();close();renderApp();toast('Kopia wczytana')}catch(x){toast('To nie jest plik kopii The BOS')}};r.readAsText(f)};
-document.querySelectorAll('[data-v11i]').forEach(i=>i.onchange=e=>{const f=e.target.files[0],T=V11T[i.dataset.v11i];if(!f)return;const r=new FileReader();r.onload=()=>{const R=v11csv(r.result).slice(1);let n=0;R.forEach(x=>{try{n+=T.add(x)}catch(z){}});save();close();renderApp();toast(n?'Zaimportowano: '+n+' z '+R.length:'Nic nie zaimportowano. Sprawdź kolumny.')};r.readAsText(f)})}
+document.querySelectorAll('[data-v11i]').forEach(i=>i.onchange=e=>{const f=e.target.files[0],k=i.dataset.v11i;if(!f)return;window.bosReadRows(f).then(R=>{const n=window.bosImportRows(k,R);close();renderApp();toast(n.ok?'Zaimportowano: '+n.ok+' z '+(n.ok+n.skipped):'Nic nie zaimportowano. Sprawdź kolumny.')}).catch(x=>toast(x&&x.message||'Nie udało się odczytać pliku'))})}
 {const o=renderApp;renderApp=function(){o();if(S.biz&&!S.setup&&S.biz!==v11ref){v11ref=S.biz;v11snap=v11sn()}}}
 
 /* ---- v12: faktury: numeracja, korekty, należności i przypomnienia ---- */
@@ -5823,7 +5823,7 @@ tdet = function (project, id) {
   st.textContent =
     '.dgr{margin:0 0 14px}.dgr b{font-size:20px;display:block}.dgr small{color:var(--mut)}' +
     '.att{display:flex;gap:10px;align-items:center;width:100%;min-height:48px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}' +
-    '.att span.t{flex:1;min-width:0;overflow-wrap:anywhere}.att small{color:var(--mut);white-space:nowrap}' +
+    '.att span.t{flex:1;min-width:0;overflow-wrap:anywhere}.att small{color:var(--mut);white-space:nowrap}@media (max-width:480px){.att small{white-space:normal;text-align:right;max-width:36%}}' +
     '.att .lv{flex:0 0 auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:980px;background:color-mix(in srgb,var(--mut) 18%,transparent);color:var(--mut)}' +
     '.att.u .lv{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}' +
     '.att:focus-visible{outline:2px solid var(--ac);outline-offset:2px}';
@@ -7103,6 +7103,7 @@ const pw_imgs=(fs,cb)=>{const L=[...fs].slice(0,6),o=[];if(!L.length){cb(o);retu
 const pw_th=a=>(a||[]).length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${a.map(d=>`<a href="${d}" target="_blank" rel="noopener"><img src="${d}" alt="Zdjęcie z budowy" style="width:84px;height:84px;object-fit:cover;border-radius:8px;display:block"></a>`).join('')}</div>`:'';
 const pw_ppl2=p=>[...new Set([...(p.team||[]).map(m=>m.n),...PE().map(x=>x.n),...(p.tasks||[]).flatMap(t=>t.who||[])])].filter(Boolean);
 const pw_me=()=>(typeof me==='function'&&me()?me().n:S.role);
+Object.assign(window.bosPw=window.bosPw||{},{uid,me:pw_me,imgs:pw_imgs,dates});
 const pw_inScope=x=>PW.scope==='all'||x.ph===PW.scope;
 const WTH=['☀️ Słonecznie','⛅ Pochmurno','🌧️ Deszcz','❄️ Śnieg','💨 Silny wiatr','🥶 Mróz'];
 
@@ -7180,7 +7181,7 @@ function pw_kos(p,el){
   if(PW.kt==='Kosztorys'){
     h=`${!K.length?'':`<div class="kpis"><div class="kpi"><span>Wartość kosztorysu</span><b>${zl(plan)}</b></div><div class="kpi"><span>Wykonano (wg ilości)</span><b>${zl(done)}</b></div><div class="kpi"><span>Koszt rzeczywisty</span><b>${zl(real)}</b></div><div class="kpi"><span>Różnica</span><b style="color:${done-real<0?'var(--bad,#d33a2c)':'inherit'}">${zl(done-real)}</b></div></div>`}
     ${plan?`${bar(Math.min(100,Math.round(done/plan*100)))}<p style="color:var(--mut);margin:-6px 0 14px">Zaawansowanie robót ${Math.round(done/plan*100)}%</p>`:''}
-    <div class="row"><button class="btn sm" id="pwk+">Dodaj pozycję</button></div>
+    <div class="row"><button class="btn sm" id="pwk+">Dodaj pozycję</button>${K.length?'<button class="btn g sm" id="pwkof">Oferta w PDF</button>':''}</div>
     ${K.length?`<div class="chart"><table class="tb"><tr><th>Pozycja</th><th>Ilość plan / wyk.</th><th>Cena jedn.</th><th>Plan</th><th>Wykonano</th><th>Koszt rzecz.</th><th></th></tr>${K.map(k=>{const o=(+k.r||0)>dv(k)&&dv(k)>0;return `<tr><td>${esc(k.n)}${S==='all'&&k.ph?`<br><small style="color:var(--mut)">${esc(phN(p,k.ph))}</small>`:''}</td><td>${+k.q||0} / ${+k.qd||0} ${esc(k.u)}</td><td>${zl(k.c)}</td><td>${zl(pv(k))}</td><td>${zl(dv(k))}</td><td>${zl(k.r)}${o?' '+tag('ponad','pwsl'):''}</td><td><button class="btn g sm" data-pwke="${k.id}">Aktualizuj</button></td></tr>`}).join('')}</table></div>`:'<div class="empty">Brak pozycji. Dodaj roboty z kosztorysu, np. „Wykop pod fundamenty” – 120 m³.</div>'}`;
   }else if(PW.kt==='Płatności inwestora'){
     h=`${!contract&&!I.length?'':`<div class="kpis"><div class="kpi"><span>Wartość umowy z aneksami</span><b>${zl(contract)}</b></div><div class="kpi"><span>Opłacone</span><b>${zl(paid)}</b></div><div class="kpi"><span>Wystawione, nieopłacone</span><b>${zl(iss)}</b></div><div class="kpi"><span>Do zafakturowania</span><b>${zl(contract-paid-iss)}</b></div></div>`}
@@ -7205,6 +7206,7 @@ function pw_kos(p,el){
     $('#pwFx').onclick=close;$('#pwFok').onclick=()=>{const v={};fs.forEach(f=>v[f[0]]=$('#pwF'+f[0]).value.trim());if(ok(v)===false)return;save();close();projects()}};
   const need=(v,k,m)=>{if(!v[k]){toast(m);return false}return true};
   const b=id=>el.querySelector('[id="'+id+'"]');
+  if(b('pwkof'))b('pwkof').onclick=()=>bosOffer(p,K);
   if(b('pwk+'))b('pwk+').onclick=()=>F('Nowa pozycja kosztorysu',[['n','Nazwa roboty'],['u','Jednostka (m², m³, mb, szt.)','text','m²'],['q','Ilość planowana','number'],['c','Cena jednostkowa (zł)','number']],v=>{if(!need(v,'n','Podaj nazwę'))return false;B.kos.push({id:uid('k'),n:v.n,u:v.u,q:+v.q||0,c:+v.c||0,qd:0,r:0,ph})});
   el.querySelectorAll('[data-pwke]').forEach(x=>x.onclick=()=>{const k=B.kos.find(y=>y.id===x.dataset.pwke);F(esc(k.n),[['qd','Wykonana ilość ('+esc(k.u)+')','number',k.qd],['r','Koszt rzeczywisty (zł)','number',k.r],['q','Ilość planowana','number',k.q],['c','Cena jednostkowa (zł)','number',k.c]],v=>{k.qd=+v.qd||0;k.r=+v.r||0;k.q=+v.q||0;k.c=+v.c||0})});
   if(b('pwi+'))b('pwi+').onclick=()=>F('Nowy etap płatności',[['n','Nazwa etapu','text','Stan surowy'],['a','Kwota (zł)','number'],['d','Termin','date',TODAY]],v=>{if(!need(v,'n','Podaj nazwę')||!need(v,'a','Podaj kwotę'))return false;B.inv.push({id:uid('i'),n:v.n,a:+v.a,d:v.d,st:'Planowana',ph})});
@@ -7425,11 +7427,12 @@ function pd_F(title,fs,ok,del){
 const PD_CSS='@page{size:A4;margin:18mm}*{box-sizing:border-box}body{font:13px/1.55 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111;margin:0}header{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:18px;font-size:12px}header b{font-size:15px;display:block}h1{font-size:22px;margin:0 0 2px}.sub{color:#444;margin:0 0 14px}h2{font-size:13px;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.05em}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:6px 8px;border:1px solid #999;vertical-align:top}th{background:#eee}.kv th{width:30%}p{margin:0 0 8px;white-space:pre-wrap}.sg{display:grid;grid-template-columns:1fr 1fr;gap:44px 40px;margin-top:56px;break-inside:avoid}.sg div{border-top:1px solid #111;padding-top:6px;font-size:12px}img{width:150px;height:110px;object-fit:cover;margin:0 6px 6px 0;border:1px solid #999}footer{margin-top:26px;font-size:11px;color:#555}';
 function pd_page(p,title,sub,kv,body,sign){
   return`<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${PD_CSS}</style></head><body><header><div><b>${esc(S.biz.name||'')}</b>Wykonawca</div><div style="text-align:right"><b>${esc(p.name)}</b>Budowa / projekt</div></header><h1>${esc(title)}</h1><p class="sub">${esc(sub||'')}</p>${kv&&kv.length?`<table class="kv">${kv.filter(r=>r[1]).map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>`:''}${body||''}${sign&&sign.length?`<div class="sg">${sign.map(s=>`<div>${esc(s)}</div>`).join('')}</div>`:''}<footer>Wydrukowano z The BOS · ${pd_fy(TODAY)}</footer></body></html>`}
-function pd_print(h){if(window.bosStamp)h=window.bosStamp(h);const f=document.createElement('iframe');f.id='pdprint';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';const old=document.getElementById('pdprint');if(old)old.remove();document.body.appendChild(f);const d=f.contentWindow.document;d.open();d.write(h);d.close();
+function pd_print(h){if(window.bosStamp)h=window.bosStamp(h);if(window.bosLetterhead)h=window.bosLetterhead(h);const f=document.createElement('iframe');f.id='pdprint';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';const old=document.getElementById('pdprint');if(old)old.remove();document.body.appendChild(f);const d=f.contentWindow.document;d.open();d.write(h);d.close();
   toast('W oknie drukowania wybierz „Zapisz jako PDF”, aby dostać plik');
   setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(x){toast('Drukowanie nie jest dostępne w tej przeglądarce')}},400)}
 const pd_tbl=(H,R)=>`<table><tr>${H.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${R.map(r=>`<tr>${r.map(c=>`<td>${esc(c==null?'':String(c))}</td>`).join('')}</tr>`).join('')}</table>`;
 const pd_sec=(t,b)=>b?`<h2>${esc(t)}</h2><p>${esc(b)}</p>`:'';
+Object.assign(window.bosPw=window.bosPw||{},{tbl:pd_tbl,sec:pd_sec,fy:pd_fy});
 
 window.bosReport=p=>{
   const e=(p.diary||[]).filter(x=>x.d===TODAY),h=(p.time||[]).filter(x=>x.d===TODAY),u=(p.defects||[]).filter(x=>x.d===TODAY&&x.k!=='Odbiór');
@@ -7549,7 +7552,7 @@ function pd_bhp(p,el){
     v=>{if(!v.d){toast('Podaj datę');return false}if(!v.who.length){toast('Zaznacz uczestników');return false}Object.assign(x,v);if(n){x.id=uid('s');B.tr.push(x)}toast('Zapisano')},n?null:()=>{B.tr=B.tr.filter(y=>y!==x)})};
   if(b('pdt+'))b('pdt+').onclick=()=>{if(!P.length){toast('Najpierw dodaj osoby w module „Ludzie”');return}trDlg(null)};
   pd_each(el,'data-pdte',v=>trDlg(B.tr.find(x=>x.id===v)));
-  pd_each(el,'data-pdtp',v=>{const x=B.tr.find(y=>y.id===v);pd_print(pd_page(p,'Lista obecności: '+x.k,pd_fy(x.d),[['Rodzaj',x.k],['Data',pd_fy(x.d)],['Prowadzący',x.lead],['Zakres',x.topic]],'<h2>Uczestnicy</h2><p>Potwierdzam zapoznanie się z zasadami BHP w podanym zakresie i zobowiązuję się do ich przestrzegania.</p>'+pd_tbl(['Lp.','Imię i nazwisko','Stanowisko','Podpis'],(x.who||[]).map((w,i)=>[i+1,w,(PE().find(e=>e.n===w)||{}).role||'','']))+'<style>td:last-child{width:32%;height:34px}</style>',['Prowadzący: '+(x.lead||''),'Kierownik budowy']))});
+  pd_each(el,'data-pdtp',v=>{const x=B.tr.find(y=>y.id===v);bosSigned([...(x.who||[]),'Prowadzący: '+(x.lead||''),'Kierownik budowy'],()=>pd_print(pd_page(p,'Lista obecności: '+x.k,pd_fy(x.d),[['Rodzaj',x.k],['Data',pd_fy(x.d)],['Prowadzący',x.lead],['Zakres',x.topic]],'<h2>Uczestnicy</h2><p>Potwierdzam zapoznanie się z zasadami BHP w podanym zakresie i zobowiązuję się do ich przestrzegania.</p>'+pd_tbl(['Lp.','Imię i nazwisko','Stanowisko','Podpis'],(x.who||[]).map((w,i)=>[i+1,w,(PE().find(e=>e.n===w)||{}).role||'','']))+'<style>td:last-child{width:32%;height:34px}</style>',['Prowadzący: '+(x.lead||''),'Kierownik budowy'])))});
   const inDlg=x=>{const n=!x;x=x||{d:TODAY,k:PD_IK[0],ds:'',loc:'',who:'',act:'',st:'Otwarte',ph:pd_all()?'':PW.scope};
     pd_F(n?'Nowe zdarzenie BHP':'Zdarzenie BHP',[['k','Rodzaj','sel',x.k,PD_IK],['d','Data','date',x.d],['ds','Co się stało','ta',x.ds,3],['loc','Miejsce','text',x.loc,null,'np. Strop nad parterem'],['who','Kogo dotyczy','sel',x.who,[['','—'],...names.map(y=>[y,y])]],['act','Działania naprawcze','ta',x.act,2],['st','Stan','sel',x.st,['Otwarte','Zamknięte']]],
     v=>{if(!v.ds){toast('Opisz zdarzenie');return false}Object.assign(x,v);if(n){x.id=uid('z');x.by=pw_me();B.inc.push(x)}toast('Zapisano')},n?null:()=>{B.inc=B.inc.filter(y=>y!==x)})};
@@ -7649,6 +7652,7 @@ function today(v){
   if(!ro)b+=btn('bosT',c?tic('stop')+' Zakończ pracę<br><small>'+hm(Date.now()-c.s)+'</small>':tic('play')+' Rozpocznij pracę',c?' ':'g');
   if(prj&&!ro&&M.includes('ust'))b+=btn('bosU',tic('alert')+' Zgłoś usterkę');
   if(prj&&!ro&&M.includes('mat'))b+=btn('bosM',tic('box')+' Zamów materiał');
+  if(!ro&&window.bosCrew&&(['Administrator','Prezes','Kierownik projektu','HR'].includes(S.role)||/kierownik|brygadz|majster/i.test((me()||{}).role||'')))b+=btn('bosO','👷 Obecność brygady');
   if(!b)return;
   const mb=used();
   v.insertAdjacentHTML('afterbegin','<section class="chart bos-today" id="bosToday"><h3 style="margin:0 0 8px">Dziś na budowie</h3><select class="sel" id="bosP" aria-label="Budowa"'+(c?' disabled':'')+'>'+L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===p.id?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><div class="bos-grid">'+b+'</div>'+(c&&Date.now()-c.s>36e6?'<div class="dis bad" role="alert" style="margin-top:10px">Licznik pracy działa ponad 10 godzin. Zakończ pracę i popraw liczbę godzin.</div>':'')+(prj?'<button type="button" class="btn g" id="bosR" style="width:100%;margin-top:10px">'+tic('doc')+' Raport dnia (PDF)</button>':'')+(mb>3.5?'<div class="dis bad" style="margin-top:10px">Pamięć na urządzeniu jest prawie pełna (ok. '+mb.toFixed(1).replace('.',',')+' MB z około 5). Zrób kopię zapasową i usuń zbędne zdjęcia.</div>':'')+'</section>');
@@ -7656,7 +7660,7 @@ function today(v){
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   const go=(m,id)=>()=>{window.bosOpen(p,m);const e=document.getElementById(id);if(e)e.click()};
   on('bosD',go('bud','pwdn'));on('bosU',go('ust','pwun'));on('bosM',go('mat','pcr+'));
-  on('bosT',()=>c?stop():start(p));
+  on('bosT',()=>c?stop():start(p));on('bosO',()=>window.bosCrew(TODAY,p.id));
   on('bosR',()=>window.bosReport(p));
 }
 
@@ -7689,7 +7693,7 @@ function bosSigned(labels,print){
   $('#bsgClr').onclick=()=>C.forEach(c=>{c.getContext('2d').clearRect(0,0,c.width,c.height);delete c.dataset.used});
   $('#bsgX').onclick=close;
   $('#bsgOk').onclick=()=>{const img=C.map(c=>c.dataset.used?c.toDataURL('image/png'):'');close();
-    window.bosStamp=h=>{window.bosStamp=null;const i=h.indexOf('<div class="sg">');if(i>=0){let tail=h.slice(i);labels.forEach((l,k)=>{if(img[k])tail=tail.replace('<div>'+esc(l)+'</div>','<div><img src="'+img[k]+'" alt="Podpis" style="width:180px!important;height:60px!important;border:0;display:block;margin:0 auto;object-fit:contain">'+esc(l)+'</div>')});h=h.slice(0,i)+tail}return h};
+    window.bosStamp=h=>{window.bosStamp=null;const i=h.indexOf('<div class="sg">');if(i>=0){let tail=h.slice(i);labels.forEach((l,k)=>{if(img[k])tail=tail.replace('<div>'+esc(l)+'</div>','<div><img src="'+img[k]+'" alt="Podpis" style="width:180px!important;height:60px!important;border:0;display:block;margin:0 auto;object-fit:contain">'+esc(l)+'</div>')});h=h.slice(0,i)+tail}labels.forEach((l,k)=>{if(!img[k])return;const a='<td>'+esc(l)+'</td>';for(let j=h.indexOf(a);j>=0;j=h.indexOf(a,j+1)){const e=h.indexOf('<td></td></tr>',j);if(e<0||e>h.indexOf('</tr>',j))continue;h=h.slice(0,e)+'<td><img src="'+img[k]+'" alt="Podpis" style="width:120px!important;height:32px!important;border:0;margin:0;object-fit:contain"></td></tr>'+h.slice(e+14);break}});return h};
     try{print()}finally{window.bosStamp=null}};
 }
 {
@@ -7793,6 +7797,7 @@ const o=homeScr;homeScr=function(){o();add()};add();
 <script src="mod/invform.js"></script>
 <script src="mod/rows.js"></script>
 <script src="mod/boards.js"></script>
+<script src="mod/site.js"></script>
 <script src="mod/groups.js"></script>
 <script src="mod/layout.js"></script>
 </body>

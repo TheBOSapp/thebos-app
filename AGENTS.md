@@ -395,3 +395,13 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Kurs obowiązkowy ma `due` (data); panel nauki sortuje: obowiązkowe nieukończone według terminu.
 - `smOut` dodaje wykres `.sm-ch` (kwoty, a gdy ich brak: liczby). Symulacje działów bez danych firmy są ukryte w menu (`PREP` w `mod/groups.js`), dostępne z wyszukiwarki.
 - Wirtualne biuro w podglądzie kadruje plan do zawartości.
+
+## Budowa w telefonie, oferty, import (`mod/site.js`)
+- Panel `dzis` „Dziś na budowie” (Administrator, Prezes, Kierownik projektu, Pracownik), bez kwot. W menu za „Moje zadania” (owinięte `mnDef`).
+- Rysowanie po zdjęciu: przechwytuje `change` pól plików w oknie, którego `h3` zawiera „usterk”, i oddaje plik przez `DataTransfer`.
+- `bosWeekly(p)` raport tygodniowy (bez kwot), `bosOffer(p, rows)` oferta z `p.pwB.kos` (cena `c` jest netto).
+- `bosImport(klucz)` / `bosReadRows` / `bosImportRows` (xlsx, csv) na `V11T`.
+- `bosLetterhead(html)`: logo i dane firmy w `pd_print`, pomijane gdy dokument ma `iv-logo`.
+- Funkcje z bloków `bos.html` moduł bierze z `window.bosPw`.
+- Kreator „Pierwsze kroki” jest tylko jeden, w `mod/ux.js`.
+- Podpisy z `bosSigned` trafiają też do wierszy tabeli uczestników (lista obecności).
