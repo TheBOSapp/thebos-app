@@ -125,7 +125,7 @@ Na górze widzisz datę i powitanie, potem „Wymaga uwagi”. Każdą sprawę o
 
 ## Chcę zrobić, Kalendarz, Zadania, Wnioski
 
-W „Chcę zrobić” wpisz w wyszukiwarce, co chcesz zrobić, albo zacznij od podpowiedzi na pustej liście. W kalendarzu dotknij karty (Zaległe, Dziś, W tym tygodniu), żeby zobaczyć tylko tę grupę; własne wpisy przełożysz na jutro lub dziś. W „Moich zadaniach” zadania są pogrupowane według terminu, a „Zrobione” zamyka zadanie jednym kliknięciem. W „Moich wnioskach” wybierz rodzaj wniosku nad listą; wycofanie można cofnąć. Osoby, które rozpatrują wnioski, widzą ich licznik przy pozycji w menu. Pomoc do panelu rozwiniesz przyciskiem „Jak działa ten panel”.
+W kalendarzu dotknij karty (Zaległe, Dziś, W tym tygodniu), żeby zobaczyć tylko tę grupę; własne wpisy przełożysz na jutro lub dziś. W „Moich zadaniach” zadania są pogrupowane według terminu, a „Zrobione” zamyka zadanie jednym kliknięciem. W „Moich wnioskach” wybierz rodzaj wniosku nad listą; wycofanie można cofnąć. Osoby, które rozpatrują wnioski, widzą ich licznik przy pozycji w menu. Pomoc do panelu rozwiniesz przyciskiem „Jak działa ten panel”.
 
 ## Wszystkie prace, Działalność bieżąca, Projekty
 - W menu działów nie ma już osobnej pozycji „Działalność bieżąca”, bo powtarzała moduły widoczne obok. Wszystkie wpisy ogólne są w **Cała działalność bieżąca**.
@@ -189,9 +189,13 @@ Wszystkie panele mają ten sam układ: zakładki modułu pod paskiem górnym, je
 - Telefon: znaczek powiadomień nie jest już ucinany, zdjęcie profilu jest wyśrodkowane, pole „Szukaj w menu” ma zwykłą szarą ramkę, a pod treścią jest wolne miejsce na niebieski „+”.
 
 
-## Chcę zrobić: termin „do kiedy”
-- Przy dodawaniu akcji lub własnego zadania do „mojej listy” pojawia się okno z terminem (Dziś, Jutro, Za tydzień, własna data albo „Bez terminu”). Termin możesz potem zmienić przy wierszu.
-- Takie pozycje są w **Moich zadaniach** (filtr „Chcę zrobić”) i w kalendarzu. Bez terminu trafiają do grupy „Bez terminu”. „Zrób teraz” otwiera procedurę, „Zrobione” zdejmuje pozycję z listy.
+## Chcę zrobić
+- **Szukaj**: wpisz np. „faktura”, „usterka”, „urlop”. Enter otwiera pierwszy wynik.
+- **Kafelki**: dotknij kategorii, potem czynności. „+” dodaje ją do Twojej listy z terminem, gwiazdka przypina na górze ekranu.
+- **Moja lista** jest Twoja osobista. Kółko po lewej oznacza „Zrobione” (można cofnąć), przycisk z datą zmienia termin. Pozycje są też w **Moich zadaniach** i w kalendarzu.
+- **Zadania i procedury firmy**: dodają je i zmieniają Administrator, Prezes, HR i Kierownik projektu. Pod „⋯” są: przypisanie osobie, postęp zespołu, edycja, usunięcie.
+- **Gotowe procedury**: odbiór łazienki, przed betonowaniem, BHP nowego pracownika. Dopasuj kroki do swojej firmy.
+- Postęp innych osób widać po synchronizacji danych firmy.
 
 ## Moje wnioski: załączniki
 Do wniosku (np. urlopu) możesz dołączyć do 5 plików (zdjęcia, PDF, Word, Excel, tekst). Limit rozmiaru jest podany pod polem. Załączniki są na liście wniosków i można je pobrać.

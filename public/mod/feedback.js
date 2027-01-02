@@ -15,7 +15,7 @@
     /* powiadomienia */
     '#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;gap:8px;align-items:stretch;width:min(400px,calc(100vw - 24px));pointer-events:none}',
     '@media(min-width:821px){#toast{left:auto;right:20px;transform:none;width:360px}}',
-    '@media(max-width:820px){#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}',
+    '@media(max-width:820px){#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(#sheet.on) #toast,body:has(#prcT) #toast{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}}',
     '.tst{pointer-events:auto;position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;box-sizing:border-box;flex:none;padding:10px 8px 12px 12px;border:1px solid var(--line);border-radius:16px;background:var(--sf);color:var(--ink);font-size:14px;line-height:1.4;box-shadow:0 12px 32px rgba(0,0,0,.16);touch-action:pan-y}',
     '.tst>i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;font-weight:800;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}',
     '.tst{--c:var(--ac)}.tst.ok{--c:#1a7f4b}.tst.err{--c:var(--bad,#c62828)}',
@@ -183,7 +183,7 @@
       d.className = 'ask'; d.setAttribute('aria-label', String(text).split(/[.?\n]/)[0]);
       d.innerHTML = '<p>' + esc(text) + '</p>' + (o.value !== undefined ? '<input type="text" aria-label="' + esc(String(text)) + '">' : '') +
         '<div class="row">' + (o.note ? '' : '<button type="button" class="btn g" data-no>' + esc(o.no || 'Anuluj') + '</button>') +
-        '<button type="button" class="btn' + (o.danger ? ' danger' : '') + '" data-yes>' + esc(o.ok || 'Tak') + '</button></div>';
+        '<button type="button" class="btn' + (o.danger ? ' danger' : '') + '" data-yes data-dlg="1">' + esc(o.ok || 'Tak') + '</button></div>';
       document.body.appendChild(d);
       var inp = d.querySelector('input'); if (inp) inp.value = o.value;
       var finish = function (yes) {

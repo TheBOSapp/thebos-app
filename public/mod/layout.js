@@ -27,7 +27,7 @@
   var BOXED = /(^|\s)(card|chart|dis|tk|empty|kpis|stg|cg|sheet|mn-g|pwsg)(\s|$)/;
 
   var HELP = {
-    wtd: 'Wybierz akcję z listy. „Zrób teraz” otwiera właściwy edytor, „Dodaj do mojej listy” zapamiętuje ją na później.',
+    wtd: 'Kliknij czynność, aby ją od razu zrobić. „+” dodaje ją do Twojej listy, gwiazdka przypina na górze.',
     cal: 'Dodaj własny wpis albo przejrzyj terminy: zaległe, dziś i później. „Otwórz” przenosi do źródła terminu.',
     mtk: 'Zadania przypisane do Ciebie z projektów i działalności bieżącej. Status zmienisz bezpośrednio na liście.',
     wnk: 'Wybierz rodzaj wniosku. Decyzję zobaczysz tu i w powiadomieniach.',

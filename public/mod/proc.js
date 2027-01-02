@@ -29,10 +29,13 @@
   }
 
   /* ---- stan (na tym urządzeniu) ---- */
-  var key = function (id) { return 'bos_procr_' + (S.id || '') + '_' + id; };
+  var base = function (id) { return 'bos_procr_' + (S.id || '') + '_' + id; };
+  var key = function (id) { return base(id) + (S.uid ? '_' + S.uid : ''); };
   function load(o) {
     var S2 = stepsOf(o), st = null;
     try { st = JSON.parse(K.get(key(o.id)) || 'null'); } catch (e) { st = null; }
+    /* postęp zapisany przed podziałem na osoby */
+    if (!st && S.uid && K.get(base(o.id))) { try { st = JSON.parse(K.get(base(o.id))); K.set(key(o.id), K.get(base(o.id))); localStorage.removeItem(base(o.id)); } catch (e) { st = null; } }
     if (!st || typeof st !== 'object') {
       st = { c: [], f: [], h: [] };
       var old = []; try { old = JSON.parse(K.get('bos_proc_' + (S.id || '') + '_' + o.id) || '[]'); } catch (e) { old = []; }
@@ -42,7 +45,15 @@
     S2.forEach(function (s, i) { st.c[i] = +st.c[i] || 0; st.f[i] = st.f[i] ? 1 : 0; });
     st.c.length = st.f.length = S2.length; return st;
   }
-  var persist = function (o, st) { if (st.h.length > 200) st.h = st.h.slice(-200); K.set(key(o.id), JSON.stringify(st)); };
+  var persist = function (o, st) { if (st.h.length > 200) st.h = st.h.slice(-200); K.set(key(o.id), JSON.stringify(st)); report(o, st); };
+  /* postęp widoczny kierownikowi (synchronizuje się z danymi firmy) */
+  function report(o, st) {
+    if (!S.biz || S.pv) return;
+    var S2 = stepsOf(o), L = S.biz.procLog = S.biz.procLog || {}, m = typeof me === 'function' ? me() : null, u = S.uid || 'r:' + S.role;
+    var e = L[o.id] = L[o.id] || {}, i = cur(S2, st);
+    e[u] = { n: m ? m.n : S.role, i: i < 0 ? S2.length : i, of: S2.length, p: pct(S2, st), at: TODAY };
+    save();
+  }
   var fin = function (s, st, i) { return st.f[i] === 1 || (!s.ra && st.c[i] >= s.rep); };
   function cur(S2, st) { for (var i = 0; i < S2.length; i++) if (!fin(S2[i], st, i)) return i; return -1; }
   function pct(S2, st) {
@@ -71,7 +82,7 @@
     persist(o, st);
     if (cur(S2, st) < 0) audit('Zakończono procedurę', o.t);
   }
-  function reset(o) { K.set(key(o.id), JSON.stringify({ c: [], f: [], h: [] })); try { localStorage.removeItem('bos_proc_' + (S.id || '') + '_' + o.id); } catch (e) { } }
+  function reset(o) { K.set(key(o.id), JSON.stringify({ c: [], f: [], h: [] })); report(o, load(o)); try { localStorage.removeItem('bos_proc_' + (S.id || '') + '_' + o.id); } catch (e) { } }
 
   /* ---- styl ---- */
   var css = document.createElement('style');

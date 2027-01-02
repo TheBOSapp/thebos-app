@@ -1,12 +1,11 @@
-/* Podmoduły Pulpitu: Chcę zrobić (wtd), Mój kalendarz (cal), Moje zadania (mtk), Moje wnioski (wnk).
+/* Podmoduły Pulpitu: Mój kalendarz (cal), Moje zadania (mtk), Moje wnioski (wnk).
    Dopracowanie przez DOM po renderze (idempotentne, wywoływane przez mod/layout.js). Logika paneli zostaje bez zmian. */
 (function () {
   var K = window.bosK, I = window.bosIcons;
   if (!K) return;
-  var PANELS_ = { wtd: 1, cal: 1, mtk: 1, wnk: 1, wsz: 1, gen: 1, prj: 1 };
+  var PANELS_ = { cal: 1, mtk: 1, wnk: 1, wsz: 1, gen: 1, prj: 1 };
   var ico = function (id) { return I ? I.icon(id) : ''; };
   var strip = function (s) { return String(s || '').replace(/[←-⯿\uD800-\uDFFF️‍]+/g, '').replace(/\s+/g, ' ').trim(); };
-  var ROLE_CAT = { 'Magazynier': 'Magazyn', 'Księgowy': 'Finanse', 'Dyrektor finansowy': 'Finanse', 'Kierownik projektu': 'Projekty', 'Handlowiec': 'Sprzedaż', 'HR': 'HR', 'Prawnik': 'Prawo' };
   var WNI = [[/urlop/i, 'cal'], [/awans/i, 'rnt'], [/podwy/i, 'pay'], [/szkol/i, 'lrn'], [/zdaln/i, 'org'], [/sprzęt|sprzet/i, 'box'], [/zaliczk/i, 'pay'], [/inny/i, 'wtd']];
   var TOD = function () { return typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0, 10); };
   var addDays = function (d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
@@ -32,44 +31,6 @@
 
   var mk = function (tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   var esc_ = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-
-  /* ---- Chcę zrobić ---- */
-  function wtd(v) {
-    var own = v.querySelector('#owBox'), hs = [].slice.call(v.querySelectorAll(':scope>h3.sec'));
-    var hl = hs.filter(function (h) { return /Moja lista/.test(h.textContent); })[0], hc = hs.filter(function (h) { return /Co chcesz zrobić/.test(h.textContent); })[0];
-    if (!hl || !hc) return;
-    /* wyszukiwarka akcji */
-    var inp = mk('input'); inp.type = 'search'; inp.className = 'sb-s'; inp.placeholder = 'Co chcesz zrobić? np. faktura, towar, umowa'; inp.setAttribute('aria-label', 'Szukaj akcji');
-    var cats = [].slice.call(v.querySelectorAll(':scope>details'));
-    cats.forEach(function (d) { var n = d.querySelectorAll('[data-rw]').length, sm = d.querySelector('summary'); if (sm && !sm.querySelector('.sb-c')) sm.insertAdjacentHTML('beforeend', '<span class="sb-c">· ' + n + '</span>'); if (!d.dataset.o) { d.dataset.o = '1'; var nm = strip(sm.textContent).replace(/·.*$/, '').trim(); if (ROLE_CAT[S.role] === nm) d.open = true; } });
-    var firstP = v.firstElementChild;
-    inp.addEventListener('input', function () {
-      var q = inp.value.trim().toLowerCase();
-      cats.forEach(function (d) {
-        var any = false;
-        d.querySelectorAll('.dis').forEach(function (r) { var m = !q || r.textContent.toLowerCase().indexOf(q) >= 0; r.hidden = !m; if (m) any = true; });
-        d.hidden = !any; if (q && any) d.open = true;
-      });
-    });
-    /* stan pusty listy: trzy sugestie z własnej listy akcji */
-    var empty = hl.nextElementSibling;
-    if (empty && /Lista jest pusta/.test(empty.textContent)) {
-      var rw = [].slice.call(v.querySelectorAll('details [data-rw]')).slice(0, 3);
-      empty.innerHTML = '<span>Lista jest pusta. Zacznij od jednej z najczęstszych akcji:</span>';
-      var g = mk('div', 'sb-sg'); g.style.marginTop = '8px';
-      rw.forEach(function (b) { var row = b.closest('.dis'), t = row ? row.querySelector('span').textContent : 'Akcja'; var n = mk('button', 'btn g sm'); n.type = 'button'; n.textContent = t; n.onclick = function () { b.click(); }; g.appendChild(n); });
-      if (rw.length) { empty.style.flexWrap = 'wrap'; empty.appendChild(g); }
-    }
-    /* kolejność: wyszukiwarka, Moja lista, Co chcesz zrobić, firmowe na końcu */
-    var intro = v.querySelector(':scope>p'); if (intro) intro.remove();
-    var n = hl;
-    var list = []; while (n && n !== hc) { list.push(n); n = n.nextElementSibling; }
-    var rest = []; n = hc; while (n && n !== own) { if (n.id !== 'subM') rest.push(n); n = n.nextElementSibling; }
-    var frag = [inp].concat(list, rest);
-    frag.forEach(function (x) { v.appendChild(x); });
-    if (own) { v.appendChild(own); var nb = v.querySelector('#owNew'); if (nb) nb.className = 'btn g sm'; }
-    v.insertBefore(inp, v.firstChild);
-  }
 
   /* ---- Mój kalendarz ---- */
   function cal(v) {
@@ -147,7 +108,7 @@
     /* grupy czasowe + szybkie „Zrobione” */
     var rows = [].slice.call(v.querySelectorAll(':scope>.dis')), t = TOD(), wk = addDays(t, 7), seen = {};
     rows.forEach(function (r) {
-      var sm = r.querySelector('small'), m = sm && /termin\s*(\d{4}-\d{2}-\d{2})/.exec(sm.textContent), d = m ? m[1] : '';
+      var sm = r.querySelector('small'), m = sm && /termin\s*(?:(\d{4}-\d{2}-\d{2})|(\d{2})\.(\d{2})\.(\d{4}))/.exec(sm.textContent), d = r.dataset.due || (m ? m[1] || m[4] + '-' + m[3] + '-' + m[2] : '');
       var s = r.querySelector('select[data-mtks]'), done = s ? s.value === 'Gotowe' : /Gotowe/.test(r.textContent);
       var g = done ? 'Gotowe' : !d ? 'Bez terminu' : d < t ? 'Po terminie' : d === t ? 'Dziś' : d <= wk ? 'W tym tygodniu' : 'Później';
       if (!seen[g]) { seen[g] = 1; var h = mk('h3', 'sb-gh' + (g === 'Po terminie' ? ' bad' : '')); h.textContent = g; r.parentNode.insertBefore(h, r); }
@@ -203,7 +164,7 @@
     var p = S && S.panel; if (!PANELS_[p] || S.setup || !S.biz) return;
     var v = K.el('view'); if (!v) return;
     if (v.querySelector('#subM')) return;
-    try { if (p === 'wtd') wtd(v); else if (p === 'cal') cal(v); else if (p === 'mtk') mtk(v); else if (p === 'wnk') wnk(v); } catch (e) { if (window.console) console.warn('sub', e); }
+    try { if (p === 'cal') cal(v); else if (p === 'mtk') mtk(v); else if (p === 'wnk') wnk(v); } catch (e) { if (window.console) console.warn('sub', e); }
     if (!v.querySelector('#subM')) { var m = mk('i'); m.id = 'subM'; m.hidden = true; v.appendChild(m); }
   }
 
