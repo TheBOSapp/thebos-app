@@ -423,3 +423,9 @@ Krótka lista do przejścia na komputerze i telefonie: `docs/TEST_NA_URZADZENIAC
 - **Magazyn (lista)**: pasek pod ilością pokazuje stan; kreska to minimum.
 - **Urlopy**: „Kalendarz zespołu” pokazuje urlopy, wnioski do decyzji i dni z wpisanym czasem pracy.
 - **CRM i Kontrahenci**: kliknięcie firmy otwiera kartę z osobami kontaktowymi, historią, fakturami, zamówieniami i szansami.
+
+## Zgodność z prawem, szkolenia, symulacje, plan biura
+- **Zgodność z prawem**: dotknij nazwy obszaru, aby rozwinąć punkty. Pilne są na górze.
+- **Szkolenia**: termin kursu obowiązkowego ustawisz w „Edytor”.
+- **Symulacje**: wynik widać także na wykresie. W menu są te, które korzystają z danych firmy; pozostałe znajdziesz w wyszukiwarce.
+- **Wirtualne biuro**: inicjały na biurku pokazują, kto przy nim pracuje.

@@ -14,7 +14,8 @@
     ['Finanse', [['fin', 'Finanse'], ['rpt', 'Raporty']]]
   ];
   var KEEP = { mylic: 1 };                              /* rzeczy osobiste zostają w menu na swoim miejscu */
-  var PREP = { ph_rd1: 1, ph_rd2: 1, ph_rd3: 1, ph_fu1: 1, ph_as1: 1, ph_it1: 1 };   /* moduły bez treści */
+  var PREP = { ph_rd1: 1, ph_rd2: 1, ph_rd3: 1, ph_fu1: 1, ph_as1: 1, ph_it1: 1,   /* moduły bez treści */
+    sim_a_rd: 1, sim_a_pr: 1, sim_a_mk: 1, sim_a_as: 1, sim_a_it: 1, sim_a_in: 1 };   /* symulacje bez danych firmy: tylko z wyszukiwarki */
   var ADMIN = { ctxd: 1, scp: 1 };                       /* otwierane z Ustawień */
 
   function can(p) { try { return allowed().indexOf(p) >= 0; } catch (e) { return false; } }

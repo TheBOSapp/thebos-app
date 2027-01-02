@@ -389,3 +389,9 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - `bosStock(qty, min)`: pasek stanu; przyciski − i + w tabeli mają `clk-skip`, żeby `rows.js` ich nie chował w ⋯.
 - `bosCal(...)`: kalendarz urlopów i dni z wpisem czasu pracy.
 - Karta firmy to `v14card` (CRM i Kontrahenci). Osoby kontaktowe klienta są w `S.biz.cli[].ppl`, pozostałych w karcie `S.biz.ctr[].ppl`. Bez dostępu do Kontrahentów CRM otwiera profil klienta (bez faktur).
+
+## Zgodność, szkolenia, symulacje, plan biura
+- `mod/legal.js`: karty w `<details class="lg-ar">` wg obszaru, najpilniejsze na górze, postęp „Ocenione x z y”.
+- Kurs obowiązkowy ma `due` (data); panel nauki sortuje: obowiązkowe nieukończone według terminu.
+- `smOut` dodaje wykres `.sm-ch` (kwoty, a gdy ich brak: liczby). Symulacje działów bez danych firmy są ukryte w menu (`PREP` w `mod/groups.js`), dostępne z wyszukiwarki.
+- Wirtualne biuro w podglądzie kadruje plan do zawartości.

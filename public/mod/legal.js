@@ -120,7 +120,11 @@
   }
 
   var css = document.createElement('style');
-  css.textContent = '.lg-n{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:13.5px;line-height:1.45;color:var(--mut)}' +
+  css.textContent = '.lg-p{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.lg-p i{display:block;height:100%;background:var(--ok)}' +
+    '.lg-pr{margin:10px 0}.lg-pr b{display:block;margin-bottom:6px}.lg-bad{color:var(--bad)}' +
+    '.lg-ar{border:1px solid var(--line);border-radius:16px;margin:8px 0;padding:0 12px}.lg-ar>summary{cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;min-height:44px;list-style:none}.lg-ar>summary::-webkit-details-marker{display:none}' +
+    '.lg-ar>summary b::after{content:" ▾";color:var(--mut)}.lg-ar[open]>summary b::after{content:" ▴"}.lg-ar>summary small{color:var(--mut);text-align:right}.lg-ar>summary .lg-p{grid-column:1/-1}' +
+    '.lg-n{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:13.5px;line-height:1.45;color:var(--mut)}' +
     '.lg-n b{color:var(--ink)}' +
     '.lg-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));margin:10px 0}' +
     '.lg-c{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card,var(--sf,#fff));min-width:0;display:flex;flex-direction:column;gap:6px}' +
@@ -148,6 +152,30 @@
     });
   }
 
+  /* kolejność: najpilniejsze na górze; obszary zwinięte, żeby nie pokazywać wszystkich kart naraz */
+  var OPEN = {};
+  function weight(it) {
+    var r = rec(it.id), n = r.nx ? days(r.nx) : null;
+    if (r.st === 'gap') return 0;
+    if (n !== null && n < 0) return 1;
+    return r.st === 'ok' ? 3 : r.st === 'na' ? 4 : 2;
+  }
+  function done(L) { return L.filter(function (it) { return !!rec(it.id).st; }).length; }
+  function bar(n, all) { return '<span class="lg-p" role="img" aria-label="Ocenione ' + n + ' z ' + all + '"><i style="width:' + (all ? n / all * 100 : 0) + '%"></i></span>'; }
+  function progress() { return '<div class="lg-pr"><b>Ocenione: ' + done(CAT) + ' z ' + CAT.length + '</b>' + bar(done(CAT), CAT.length) + '</div>'; }
+  function groups(L) {
+    var G = AREAS.map(function (a) {
+      var l = L.filter(function (it) { return it.a === a; }).sort(function (x, y) { return weight(x) - weight(y); });
+      return { a: a, l: l, w: l.length ? weight(l[0]) : 9 };
+    }).filter(function (g) { return g.l.length; }).sort(function (x, y) { return x.w - y.w; });
+    var filtered = F.q || F.a || F.s;
+    return G.map(function (g, i) {
+      var all = CAT.filter(function (it) { return it.a === g.a; }), gaps = all.filter(function (it) { return weight(it) < 2; }).length;
+      var open = filtered ? true : OPEN[g.a] !== undefined ? OPEN[g.a] : i === 0;
+      return '<details class="lg-ar" data-a="' + g.a + '"' + (open ? ' open' : '') + '><summary><b>' + g.a + '</b><small>' + done(all) + ' z ' + all.length + ' ocenionych' + (gaps ? ' · <span class="lg-bad">pilne: ' + gaps + '</span>' : '') + '</small>' + bar(done(all), all.length) + '</summary><div class="lg-g">' + g.l.map(card).join('') + '</div></details>';
+    }).join('');
+  }
+
   function view(v) {
     var c = counts(), L = rows(), ed = canEdit();
     v.innerHTML = '<div class="kpis lg-k"><div class="kpi"><span>Zgodne</span><b>' + c.ok + '</b></div><div class="kpi"><span>Do poprawy</span><b' + (c.gap ? ' style="color:var(--bad)"' : '') + '>' + c.gap + '</b></div><div class="kpi"><span>Do sprawdzenia</span><b>' + c.todo + '</b></div><div class="kpi"><span>Ostrzeżenia z danych</span><b' + (c.warn ? ' style="color:var(--warn)"' : '') + '>' + c.warn + '</b></div></div>' +
@@ -156,7 +184,9 @@
       '<select id="lgA" aria-label="Obszar" style="max-width:190px"><option value="">Wszystkie obszary</option>' + AREAS.map(function (a) { return '<option' + (F.a === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select>' +
       '<select id="lgS" aria-label="Status" style="max-width:170px"><option value="">Każdy status</option>' + ['todo', 'ok', 'gap', 'na'].map(function (k) { return '<option value="' + k + '"' + (F.s === k ? ' selected' : '') + '>' + ST[k === 'todo' ? '' : k] + '</option>'; }).join('') + '</select>' +
       '<button class="btn g" id="lgE">Eksport</button></div>' +
-      (L.length ? '<div class="lg-g">' + L.map(card).join('') + '</div>' : '<div class="empty"><h3>Brak wyników</h3>Zmień szukaną frazę, obszar lub status.</div>');
+      progress() +
+      (L.length ? groups(L) : '<div class="empty"><h3>Brak wyników</h3>Zmień szukaną frazę, obszar lub status.</div>');
+    v.querySelectorAll('details.lg-ar').forEach(function (d) { d.ontoggle = function () { OPEN[d.dataset.a] = d.open; }; });
     var q = K.el('lgQ'); if (q) q.oninput = function () { F.q = q.value; var pos = q.selectionStart; view(v); var n = K.el('lgQ'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } };
     K.el('lgA').onchange = function () { F.a = K.el('lgA').value; view(v); };
     K.el('lgS').onchange = function () { F.s = K.el('lgS').value; view(v); };

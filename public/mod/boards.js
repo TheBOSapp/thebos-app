@@ -3,6 +3,9 @@
 (function () {
   var css = document.createElement('style');
   css.textContent =
+    '@media(max-width:700px){.of-view text{font-size:16px}}' +
+    '.sm-ch{grid-column:1/-1;flex:1 0 100%;display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:16px;font-size:13px}.sm-ch>div{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto;gap:8px;align-items:center}' +
+    '.sm-ch i{display:block;height:12px;border-radius:6px;background:var(--bg);overflow:hidden}.sm-ch b{display:block;height:100%;background:var(--ac)}.sm-ch b.neg{background:var(--bad)}.sm-ch em{font-style:normal;text-align:right;white-space:nowrap}' +
     '.bd-drag{cursor:grab}.bd-drag:active{cursor:grabbing}.bd-over{outline:2px dashed var(--ac);outline-offset:-2px}' +
     'html body .stg.bd{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;overflow:visible}html body .stg.bd.fun{grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.85fr))}' +
     'html body .stg.bd .col{min-width:0;padding:6px}html body .stg.bd .col>b{font-size:13px}html body .stg.bd .tk{overflow-wrap:break-word;hyphens:auto;padding:8px;font-size:13px}.bd-sum{display:block;font-weight:600}' +
