@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { beforeUpdate } from "@/lib/beforeUpdate";
 import { setupPwa } from "@/lib/pwa";
 import { useAppUpdate } from "@/lib/useAppUpdate";
+import { Spinner } from "@/components/Spinner";
 import { installLayerBridge, useBackLayer } from "@/lib/backLayers";
 import { setAutoOnline, useCloudSession } from "@/lib/useCloudSession";
 import { INDICATOR_DOT, syncIndicator } from "@/lib/syncIndicator";
@@ -224,15 +225,17 @@ export function BosShell() {
         />
       )}
 
-      {appUpdate.notice && (
+      {(appUpdate.notice || appUpdate.installing) && (
         <div role="status" className="fixed left-1/2 top-3 z-[70] flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-2 rounded-full bg-foreground py-1.5 pl-4 pr-2 text-sm text-background shadow-lg">
-          <span>Jest nowa wersja aplikacji</span>
-          <button onClick={appUpdate.install} className="rounded-full bg-blue-600 px-3 py-1 font-medium text-white hover:bg-blue-500">
-            Zainstaluj
+          <span>{appUpdate.installing ? "Aplikacja zaraz się odświeży" : "Jest nowa wersja aplikacji"}</span>
+          <button onClick={appUpdate.install} disabled={appUpdate.installing} aria-busy={appUpdate.installing} className="rounded-full bg-blue-600 px-3 py-1 font-medium text-white transition-transform hover:bg-blue-500 active:scale-95 disabled:cursor-progress motion-reduce:transition-none">
+            {appUpdate.installing ? <><Spinner />Instaluję…</> : "Zainstaluj"}
           </button>
-          <button onClick={appUpdate.skip} className="rounded-full px-2 py-1 text-xs text-background/80 underline hover:text-background">
-            Pomiń tę wersję
-          </button>
+          {!appUpdate.installing && (
+            <button onClick={appUpdate.skip} className="rounded-full px-2 py-1 text-xs text-background/80 underline hover:text-background">
+              Pomiń tę wersję
+            </button>
+          )}
         </div>
       )}
 
@@ -302,7 +305,8 @@ export function BosShell() {
           focusLock={focusLock}
           install={!installed && installEvt ? () => void installEvt.prompt().then(() => setInstallEvt(null)) : null}
           installed={installed}
-          onUpdate={appUpdate.available ? appUpdate.install : null}
+          onUpdate={appUpdate.available || appUpdate.installing ? appUpdate.install : null}
+          updating={appUpdate.installing}
           onBack={() => void back()}
           onLockNow={gate.lockNow}
           lockSlot={gate.slot}

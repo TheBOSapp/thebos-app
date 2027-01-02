@@ -405,3 +405,6 @@ Te same elementy mają być w tym samym miejscu na każdym ekranie i rozmiarze. 
 - Funkcje z bloków `bos.html` moduł bierze z `window.bosPw`.
 - Kreator „Pierwsze kroki” jest tylko jeden, w `mod/ux.js`.
 - Podpisy z `bosSigned` trafiają też do wierszy tabeli uczestników (lista obecności).
+
+## Instalowanie aktualizacji
+- Jedyna droga to `installUpdate()` w `src/lib/pwa.ts`: drugie wywołanie nic nie robi, stan `isInstalling()` daje kółko i „Instaluję…” na przyciskach (pasek u góry i panel konta), po 8 s bez przejęcia strony następuje zwykłe odświeżenie.

@@ -35,7 +35,7 @@ async function unregisterOld() {
 }
 
 import { runBeforeUpdate } from "@/lib/beforeUpdate";
-import { announce, markAvailable, refreshFromServer, readPending } from "@/lib/updateState";
+import { announce, isInstalling, markAvailable, refreshFromServer, readPending, setInstalling } from "@/lib/updateState";
 
 type Reg = ServiceWorkerRegistration;
 let registration: Reg | undefined;
@@ -70,13 +70,24 @@ export async function checkForUpdate(): Promise<"ready" | "none" | "off"> {
   return newer ? "ready" : "none";
 }
 
-/** Installs the waiting version (a safety copy of the open company is made first). */
+/** If the new version does not take over the page by itself, reload after this long. */
+const RELOAD_AFTER_MS = 8000;
+
+/** Installs the waiting version (a safety copy of the open company is made first). A second click does nothing. */
 export function installUpdate() {
+  if (isInstalling()) return;
+  setInstalling(true);
   void runBeforeUpdate().finally(async () => {
-    if (!registration) return void location.reload();
-    if (!registration.waiting) await checkForUpdate();
-    if (registration.waiting && swUpdate) await swUpdate(true);
-    else location.reload(); // the new files are on the server, the old worker has nothing waiting: a plain reload fetches them
+    try {
+      if (!registration) return void location.reload();
+      if (!registration.waiting) await checkForUpdate();
+      if (registration.waiting && swUpdate) {
+        setTimeout(() => location.reload(), RELOAD_AFTER_MS);
+        await swUpdate(true);
+      } else location.reload(); // the new files are on the server, the old worker has nothing waiting: a plain reload fetches them
+    } catch {
+      location.reload();
+    }
   });
 }
 
@@ -103,12 +114,11 @@ export async function setupPwa(options: { applyAtOnce?: boolean } = {}) {
       (window as unknown as { __bosUpdate: unknown }).__bosUpdate = {
         check: checkForUpdate,
         apply: installUpdate,
-        run: () => {
-          void checkForUpdate().then((r) => {
+        run: () =>
+          checkForUpdate().then((r) => {
             if (r === "ready") installUpdate();
             else window.alert(r === "none" ? "Masz najnowszą wersję aplikacji." : "Aktualizacje nie są dostępne w tym oknie. Odśwież stronę.");
-          });
-        },
+          }),
       };
       // The badge must show up by itself: check every minute, when the window gets focus and when the connection returns.
       const poll = () => {

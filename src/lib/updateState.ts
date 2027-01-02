@@ -90,6 +90,14 @@ export function announce() {
   }
 }
 
+// "The update is being installed right now": kept in the memory of the page (the reload that ends the install clears it).
+let installing = false;
+export const isInstalling = (): boolean => installing;
+export function setInstalling(v: boolean) {
+  installing = v;
+  announce();
+}
+
 /** Build identifier that the server publishes in version.json, or null when it cannot be read (offline, no file). */
 export async function fetchServerBuild(base: string, fetcher: typeof fetch = fetch): Promise<string | null> {
   try {

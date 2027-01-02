@@ -5,6 +5,7 @@ import { deviceId, type CloudSession } from "@/lib/useCloudSession";
 import { OrganizationManager } from "@/components/OrganizationManager";
 import { SetupGuide } from "@/components/SetupGuide";
 import { LockSettings } from "@/components/AccessGate";
+import { Spinner } from "@/components/Spinner";
 
 const primary = "w-full min-h-11 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 const secondary = "w-full min-h-11 rounded-xl border bg-background px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-transform active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100";
@@ -15,6 +16,8 @@ export function MicrosoftAccountPanel(props: {
   installed: boolean;
   install: (() => void) | null;
   onUpdate: (() => void) | null;
+  /** The update is being installed. */
+  updating?: boolean;
   onBack?: () => void;
   onLockNow?: () => void;
   /** The lock of the open role (signed in) or of work on this device only; null until a role is unlocked. */
@@ -32,6 +35,7 @@ export function MicrosoftAccountPanel(props: {
   const [guide, setGuide] = useState(false);
   const [forgetting, setForgetting] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
+  const [checking, setChecking] = useState(false);
   const owned = (profile?.organizations ?? []).filter((o) => o.role === "owner");
   const pairing = profile?.devicePairingCode ?? null;
   const remaining = pairing ? Math.max(0, Date.parse(pairing.expiresAt) - now) : 0;
@@ -189,17 +193,22 @@ export function MicrosoftAccountPanel(props: {
         <button className={secondary} onClick={() => setGuide(true)}>Instrukcja krok po kroku</button>
         {guide && <SetupGuide onClose={() => setGuide(false)} />}
         {props.onUpdate ? (
-          <button onClick={props.onUpdate} className={primary}>Zainstaluj aktualizację</button>
+          <button onClick={props.onUpdate} disabled={props.updating} aria-busy={props.updating} className={primary}>
+            {props.updating ? <><Spinner />Instaluję aktualizację…</> : "Zainstaluj aktualizację"}
+          </button>
         ) : (
           <button
             className={secondary}
+            disabled={checking}
+            aria-busy={checking}
             onClick={() => {
-              const u = (window as unknown as { __bosUpdate?: { run: () => void } }).__bosUpdate;
-              if (u) u.run();
-              else window.location.reload();
+              const u = (window as unknown as { __bosUpdate?: { run: () => Promise<void> } }).__bosUpdate;
+              if (!u) return window.location.reload();
+              setChecking(true);
+              void u.run().finally(() => setChecking(false));
             }}
           >
-            Sprawdź aktualizacje
+            {checking ? <><Spinner />Sprawdzam…</> : "Sprawdź aktualizacje"}
           </button>
         )}
         {props.onBack && <button onClick={props.onBack} className={secondary}>‹ Cofnij do wyboru: online / lokalnie</button>}
